@@ -1535,6 +1535,24 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   Nota: il chip legge una fetta della linea alta 55 um (altezza del pixel).
 - Prossima prova: oggetto di diametro sicuramente uniforme (gambo di punta da trapano o spina calibrata) reinserito
   5-10 volte: se si ripete entro pochi um la variazione viene dagli oggetti, se no dallo strumento.
+- PROVA PUNTA DA TRAPANO Ø 1.57 (gambo rettificato, punta corta appoggiata sul FONDO della gola, non sui cuscinetti;
+  `prove_2026-12-03/D01..D05.json`), 5 inserimenti:
+  | ins. | grezza | fronti 50% | centro | k |
+  | 1 | 1.3523 | 1.6970 | +0.446 | 1.002 |
+  | 2 | 1.3683 | 1.6999 | +0.457 | 1.001 |
+  | 3 | 1.4116 | 1.6956 | +0.214 | 0.997 |
+  | 4 | 1.3279 | 1.6654 | +0.386 | 1.020 |
+  | 5 | 1.3374 | 1.6915 | +0.217 | 0.970 |
+  -> con un oggetto uniforme la grezza varia di 84 um e i fronti di 35 um: la variazione e' (anche) dello STRUMENTO.
+  k (luce media lontano dall'ombra / riferimento) cambia di +/-3% fra inserimenti, mentre e' fermo senza toccare (30 min,
+  spegnimenti: 1.026-1.029).
+- PROVA "TOCCATO" (T01): punta lasciata ferma, Stefano ripete i gesti dell'inserimento senza muoverla: grezza 1.3324
+  (prima 1.3374), fronti 1.6907 (1.6915), centro +0.220 (+0.217), k 0.971 (0.970) -> maneggiare la macchina NON cambia la
+  misura. Cambia solo quando si sposta l'oggetto.
+  => l'oggetto, a seconda di come e' messo, cambia la luce anche su pixel lontani dalla sua ombra (k +/-3%) e dentro
+  l'ombra (fondo 4-16%). In un fascio collimato un oggetto puo' cambiare solo i pixel sotto di se': quindi al chip arriva
+  una parte di luce NON diretta (diffusa/riflessa, da direzioni inclinate) che l'oggetto intercetta in modo diverso a ogni
+  posizione. IPOTESI di lavoro, da quantificare: luce parassita di alcuni % (fondo dell'ombra) -> errori di decine di um.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
