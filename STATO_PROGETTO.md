@@ -1481,6 +1481,16 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - DATO (Stefano): i "cilindri" sono **aghi da lana metallici lucidi**, non spine calibrate. Il diametro e' stato misurato al
   micrometro (1.88 confermato) ma la sezione che attraversa il fascio puo' non essere la stessa a ogni inserimento.
   Le spiegazioni sopra (frange, salti di modo, polvere) restano IPOTESI non verificate.
+- FLY LINE Ø 1.12 (opaca, diametro dato da Stefano), riferimento di ~25 min prima, linea mai toccata:
+  - 60 letture: grezza 1.1841 (dev.std 3.1 um), fronti 50% 1.2193, centro -0.020. Con la calibrazione degli aghi (A 1.1147,
+    B -0.0651) darebbe ~1.255 -> aghi e linea NON stanno sulla stessa calibrazione.
+  - Fascia in penombra a destra (0.63-0.81) larga ~5 px e finita al px 77-78, piu' una a sinistra px 48-50 (0.61-0.83):
+    la "fascia fissa al px 80" vista con gli aghi NON e' fissa (smentito).
+  - **30 minuti di lettura (179 letture, una ogni 10 s, `prove_2026-12-03/fly112_30min.json`)**: medie su 1 minuto della grezza
+    1.1797-1.1855, fronti 1.2193-1.2212, centro fermo, flat 5.13 -> 5.26, k ~1.004. **Nessuna deriva nel tempo** con
+    l'oggetto fermo. 7 letture su 179 (4%) con k 1.11-1.18 e diametro fino a -95 um (1.0875).
+  - => la variabilita' fino a 70 um vista con gli aghi NON viene dal tempo (almeno su 30 min): viene dall'inserimento
+    (sezione dell'ago, inclinazione, riflessi) o da qualcosa successo nell'ora precedente. I salti di k restano un problema a parte.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
