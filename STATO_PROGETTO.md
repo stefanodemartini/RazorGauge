@@ -1588,6 +1588,15 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - Riferimento vecchio contro nuovo: differenza rms 13.4%; il miglior spostamento rigido del disegno (-0.35 px) la riduce
   solo a 12.6% -> il cambiamento NON e' uno scorrimento del disegno lungo la fila (coerente con meccanica ferma): cambiano
   alcune macchie e altre no (cambiamento "locale" del disegno). Causa ancora sconosciuta.
+- Stefano: "stiamo complicando? serve una misura ogni cm a linea in movimento, tolleranza 0.01 mm". Firmware controllato
+  (master 1.0.4-alpha): scan a 2 cm/s (regolato sull'encoder), ~10 misure/s da 8 frame, a ogni nuovo cm invia la mediana
+  delle ultime 7 misure (~0.7 s = ~1.4 cm; la mediana scarta gia' i salti di k), MA arrotonda il diametro a 0.01 mm
+  (roundf x100, riga ~1283) -> da portare a 3 decimali; calibrazione attuale degli aghi, da rifare con linee.
+- PRIMO SCAN REALE (23:41-23:53, riferimento fresco + finestra pulita, `prove_2026-12-03/scan_ws.txt` = messaggi {"cm"} del
+  master, cm 112-1601; il primo tratto 0-111 non registrato; il log parallelo di /gauge e' rimasto vuoto):
+  diametro 1.02-1.37 con la calibrazione degli aghi, salti fra cm vicini dev.std 16 um (media 10), picchi isolati di
+  -50/-90 um, **gradino di -0.16 mm in un cm al cm ~1480** (1.22-1.27 -> 1.05-1.09). Stefano: "il profilo e' completamente
+  sbagliato". Grafico in scratchpad (scan1.png).
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
