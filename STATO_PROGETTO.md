@@ -1577,6 +1577,17 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   (slitta/scheda del sensore o un elemento della gola), e il disegno a grana fine (+/-30% fra pixel vicini) scorre sul chip.
 - Prossima prova: gola vuota, premere/spingere leggermente dove appoggia l'oggetto (fondo della gola sopra il chip,
   slitta del sensore) e rilasciare: se il disegno cambia a scatto e resta -> movimento meccanico confermato e localizzato.
+- Stefano: la meccanica NON si muove (garantito) -> ipotesi "spostamento meccanico" scartata.
+- Ipotesi "il laser cambia modo per la luce riflessa indietro dall'oggetto e resta cosi'": SMENTITA. RazorBoard spenta e
+  riaccesa a gola vuota (`R_after.json`): disegno identico a prima (flat 12.5%, px 48 161%, px 116 62%).
+- Ipotesi polvere: Stefano ha pulito la finestra del chip. Effetti (stesso riferimento vecchio): luce cambiata rms 4.5%,
+  alcuni pixel di 8-20% (23, 24, 77, 87, 102), ma px 48 e 116 INVARIATI (1943 -> 1978, 1249 -> 1200). Rifatti gauge_dark
+  (220 mV) e gauge_ref (97 us, picco 1983, min 863, flat 0.15%). Grana del riferimento (scarto dalla media su 7 px) uguale
+  prima e dopo: 10.1% -> 10.6%; macchie scure fisse ai px 58, 63, 64, 77, 80, 81 in entrambi. => polvere sulla finestra
+  NON confermata come causa principale.
+- Riferimento vecchio contro nuovo: differenza rms 13.4%; il miglior spostamento rigido del disegno (-0.35 px) la riduce
+  solo a 12.6% -> il cambiamento NON e' uno scorrimento del disegno lungo la fila (coerente con meccanica ferma): cambiano
+  alcune macchie e altre no (cambiamento "locale" del disegno). Causa ancora sconosciuta.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
