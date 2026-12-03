@@ -1561,6 +1561,22 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   Nota: fra "toccato" (1.3324, centro +0.220) e luce accesa (1.2808, +0.213) la punta, che non doveva essere toccata, ha dato
   -52 um; fra luce accesa e buio il centro si e' spostato di 12 um -> la punta appoggiata sul fondo si muove di poco
   (forse rotola) e anche spostamenti di ~10 um del centro vanno insieme a cambi di 10-50 um nella misura.
+- PROVA DEL CARTONCINO (disegno `prove_2026-12-03/prova_cartoncino.png`): gola vuota, cartoncino nero nel fascio a >= 3 mm
+  dalla fila di pixel, lato opposto alla ruota, sportello aperto. Con/senza cartoncino (`C_card2` / `C_none`): differenza
+  pixel 16-125 media -0.2%, rms 0.8%, max +3/-4% (cambiano solo px 0-2). => da quella zona del fascio NON arriva luce
+  inclinata: ipotesi "secondo fascio inclinato" smentita per quel lato. (Il primo `C_card` aveva ancora la punta nella gola.)
+- Gola vuota a fine prove (riferimento delle 22:05 circa): flat 12.6%, e la zona chiara px 48-51 (161/143/133) c'e' ANCHE
+  senza oggetti -> non la creano gli oggetti (corretto quanto detto prima).
+- **CRONOLOGIA DEL DISEGNO DELLA LUCE** (norm sui pixel lontani dall'ombra e px 48-51, 116-117 per ogni serie, in ordine di
+  tempo): il disegno resta FERMO finche' nessuno inserisce/toglie un oggetto (P0-P3 con 3 spegnimenti; D05 -> T01 "toccato"
+  -> L_on -> L_off -> cartoncino: px 116 = 57/57/56/57/57-62) e CAMBIA A SCATTI agli inserimenti (es. px 116: D03 87 ->
+  D04 107 -> D05 57; px 48: M10 97 -> D01 168; rms lontano: B1 2.4% -> B4 8.5%, D03 3.9% -> D05 12.8%), e il cambiamento
+  RESTA anche dopo aver tolto l'oggetto (gola vuota = come D05). => ogni inserimento (non il toccare la macchina, non la
+  luce della stanza, non il cartoncino) sposta in modo permanente il disegno della luce rispetto al chip, e il riferimento
+  non vale piu'. IPOTESI piu' semplice compatibile: inserendo l'oggetto si sposta di pochi um qualcosa fra fascio e chip
+  (slitta/scheda del sensore o un elemento della gola), e il disegno a grana fine (+/-30% fra pixel vicini) scorre sul chip.
+- Prossima prova: gola vuota, premere/spingere leggermente dove appoggia l'oggetto (fondo della gola sopra il chip,
+  slitta del sensore) e rilasciare: se il disegno cambia a scatto e resta -> movimento meccanico confermato e localizzato.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
