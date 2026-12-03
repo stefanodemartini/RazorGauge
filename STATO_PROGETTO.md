@@ -1418,3 +1418,9 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - Esito: la RazorSensor v1 con MCP6001 misura un'ombra vera -> condizione per ordinare la rev 1.2 SODDISFATTA (decisione
   sull'ordine a Stefano). Da fare: secondo cilindro di diametro diverso (es. 1.5-2 mm) per la pendenza (calA), capire le
   misure isolate fuori di 50-75 um e la penombra a destra dell'ombra, ricentrare il fascio.
+- Ricontrollo sul 0.90 (calibrazione +0.0342): `gauge_stat 200` media **0.9029** mm, dev.std 12.0 um, escursione 79 um.
+- VERIFICA con cilindro Ø 0.85 mm (NON usato come punto di calibrazione: 0.05 mm di distanza dal 0.90 con ~10 um di rumore
+  darebbero una pendenza sbagliata del ~20%): `gauge_stat 200` media **0.8536** mm (+3.6 um), dev.std 6.5 um, escursione 53 um,
+  fronti 50% 0.852, centro +0.457 mm. -> offset a un punto confermato fra 0.85 e 0.90 (errore < 4 um).
+- Penombra (norm 580-730) a destra dell'ombra anche col 0.85: si e' spostata con l'ombra (px 71-80 -> 75-81, centro +0.28 mm)
+  -> legata all'oggetto (riflesso/diffrazione sul cilindro o fascio non perpendicolare), non polvere fissa sul chip.
