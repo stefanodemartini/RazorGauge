@@ -1553,6 +1553,14 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   l'ombra (fondo 4-16%). In un fascio collimato un oggetto puo' cambiare solo i pixel sotto di se': quindi al chip arriva
   una parte di luce NON diretta (diffusa/riflessa, da direzioni inclinate) che l'oggetto intercetta in modo diverso a ogni
   posizione. IPOTESI di lavoro, da quantificare: luce parassita di alcuni % (fondo dell'ombra) -> errori di decine di um.
+- PROVA LUCE DELLA STANZA (idea di Stefano; punta 1.57 non toccata, `L_on.json` / `L_off.json`):
+  stanza illuminata: grezza 1.2808, fronti 1.6805, centro +0.213, fondo dell'ombra 297 mV (norm 0.041);
+  stanza al buio: grezza 1.2935, fronti 1.6850, centro +0.225, fondo 293 mV (norm 0.039); luce fuori ombra px 20-40
+  1514 -> 1492 mV, px 100-120 1804 -> 1804. => la luce della stanza vale ~4 mV (0.3%): trascurabile. Il fondo dell'ombra
+  (~75 mV sopra il buio salvato) c'e' anche al buio -> viene dal laser (luce non diretta) o dall'elettronica, non dalla stanza.
+  Nota: fra "toccato" (1.3324, centro +0.220) e luce accesa (1.2808, +0.213) la punta, che non doveva essere toccata, ha dato
+  -52 um; fra luce accesa e buio il centro si e' spostato di 12 um -> la punta appoggiata sul fondo si muove di poco
+  (forse rotola) e anche spostamenti di ~10 um del centro vanno insieme a cambi di 10-50 um nella misura.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
