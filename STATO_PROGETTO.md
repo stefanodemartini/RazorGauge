@@ -1406,3 +1406,15 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - Da fare: prova con una linea (o un filo calibrato) nella gola -> ombra, L/R, diametro; poi gauge_cal con un calibro noto;
   ricentrare il fascio (pagina /align) per migliorare l'uniformita'. Condizione per ordinare la rev 1.2 quasi soddisfatta:
   manca la misura di un'ombra reale.
+- PRIMA OMBRA REALE (stesso giorno): cilindro Ø 0.90 mm (nominale, Stefano) nella gola.
+  - Misura grezza ~0.866 mm, ok=true, k ~1.005, centro +0.175 mm, fronti al 50% 0.930 mm, nessun pixel saturo.
+    Ombra profonda sui pixel ~56-70 (norm 70-150/1000), a destra una fascia in penombra pixel ~71-80 (norm 650-880) da capire
+    (riflesso sul cilindro, fascio non uniforme o polvere).
+  - `gauge_stat 200` (20.4 s, ~10 misure/s): media 0.8672 mm, **dev.std 10.5 um**, min 0.8059, max 0.8809 (escursione 75 um,
+    dovuta a qualche misura isolata fuori), centro dev 4 um, uniformita' fuori ombra 8.4%.
+  - `gauge_cal 0.90` (1 punto): mm = 1.000000 * misura + **0.0342** (con un solo punto il firmware corregge solo l'offset).
+    Nel JSON di /gauge "diam" resta la misura grezza, "cal"/"disp" quella calibrata: subito dopo 0.903-0.911 (deriva della
+    grezza 0.866 -> 0.870 nei minuti successivi).
+- Esito: la RazorSensor v1 con MCP6001 misura un'ombra vera -> condizione per ordinare la rev 1.2 SODDISFATTA (decisione
+  sull'ordine a Stefano). Da fare: secondo cilindro di diametro diverso (es. 1.5-2 mm) per la pendenza (calA), capire le
+  misure isolate fuori di 50-75 um e la penombra a destra dell'ombra, ricentrare il fascio.
