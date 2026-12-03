@@ -1505,6 +1505,16 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   ogni inserimento. Il problema NON e' l'ago lucido. Fatto osservato: le serie con il bordo sinistro netto danno misure
   piu' alte. Fondo dell'ombra 0.09-0.16. La causa del bordo graduale non e' nota (ipotesi da verificare: altezza/posizione
   della linea nella gola con fascio non collimato, linea non dritta o non tonda nel punto).
+- Stefano: la linea appoggia sempre sui cuscinetti inferiori (in gola) e sulla ruota dell'encoder; e' tonda (ovalita' trascurabile).
+- CONTO POSIZIONE L2 (domanda di Stefano, dati dal CAD: Z_L1 105.2, Z_L2 24.5, L2 PCX R 51.68 N-BK7, L1 F12F-19.3 assunta
+  biconcava simmetrica N-BK7, n(650) 1.5145): f2 = 100.45, f1 = -19.39 a 650 nm; L2 spessore al centro 3.32, faccia piana
+  Z 25.78, piano principale anteriore Z 23.59. Collimazione: fuoco virtuale di L1 a Z 124.59 -> piano principale di L2 ideale
+  a Z 24.14 = carrello **+0.55 mm** sopra il nominale (incertezza dominata dalla focale vera di L1, +/-1-2% = +/-0.3-0.4 mm).
+  Effetto sull'ombra (oggetto a 2.5 mm dal chip): carrello -5 mm -> ingrandimento 0.9987 (-1.5 um su 1.12), +6 mm -> 1.0014
+  (+1.6 um); 1 mm di altezza in piu' della linea cambia la misura di < 0.7 um in tutta la corsa.
+  => la posizione di L2 NON puo' spiegare ne' il rapporto 1.08 dei fronti ne' i 65 um fra inserimenti (smentita la mia
+  ipotesi "fascio non collimato, si sistema con L2"). Neanche la luce nel fondo dell'ombra (4-16%): servono raggi a >= ~12°,
+  L2 cambia gli angoli di meno di 1 mrad.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
