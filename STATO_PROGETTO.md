@@ -1467,3 +1467,17 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   parallele davanti al chip; (firmware) scartare i frame con k fuori 0.97-1.03, misura ai fronti con livello locale invece
   dell'area, riferimento aggiornato a gola vuota. Calibrazione sul master ancora quella a 2 punti (0.90/1.57), da rifare
   dopo il rimedio.
+- Stefano: prima di rimedi (diffusore) capire PERCHE'. Confronto pixel per pixel delle tre serie del 0.90 (0.866 / 0.797 /
+  0.933, script `cmp090.py` in scratchpad, dati in `scheda_sensore/prove_2026-12-03/`):
+  - Il NUCLEO dell'ombra (fronti al 50% sul profilo medio) e' stabile: 0.930 / 0.908 / 0.931 mm. La variabilita' viene da
+    fuori dal nucleo, dentro la finestra dell'area (+/-8 px).
+  - (a) Fascia in penombra (norm 0.65-0.88) a destra del nucleo che FINISCE SEMPRE al pixel 80-81, qualunque sia la posizione
+    del cilindro (centri da -0.02 a +0.46 mm; idem 0.85 e 1.57) -> difetto fisso in coordinate del chip, presente solo
+    col cilindro. Nel riferimento i pixel 77-81 sono gia' piu' scuri (~1100 contro ~1700 dei vicini); il 27/10 erano stati
+    notati pixel 46, 75, 81 piu' scuri anche con la sola luce ambiente (polvere sulla finestra? mai verificato).
+  - (b) Gobba chiara fissa ai pixel 49-51 (norm 1.2-1.6) con i riferimenti vecchi, sparita col riferimento fresco
+    -> disegno del fascio cambiato rispetto al riferimento in quel punto.
+  - (c) Salti di k (+17..28%) in ~5% dei frame, con disegno diverso nello stesso frame.
+- Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
+  difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
+  3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
