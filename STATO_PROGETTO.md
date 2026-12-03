@@ -1597,6 +1597,28 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   diametro 1.02-1.37 con la calibrazione degli aghi, salti fra cm vicini dev.std 16 um (media 10), picchi isolati di
   -50/-90 um, **gradino di -0.16 mm in un cm al cm ~1480** (1.22-1.27 -> 1.05-1.09). Stefano: "il profilo e' completamente
   sbagliato". Grafico in scratchpad (scan1.png).
+- Stefano: il tratto finale della linea scansionata e' Ø 1.06 -> scan cm 1490-1601 media 1.062 (livello giusto); gli
+  scalini ai cm ~1100 (salita a 1.36) e ~1480 (-0.16 mm) sono "errori di sicuro". Rumore cm per cm 16-21 um: fuori tolleranza.
+- Proposta LED + foro al posto del laser (luce non coerente, niente macchie): Stefano NON vuole cambiare ancora l'hardware,
+  chiede una strada di elaborazione dell'ombra. => prima si esaurisce la strada software.
+- ALGORITMI SENZA RIFERIMENTO (bordi trovati sul segnale grezzo meno il buio, rispetto alla luce locale accanto all'ombra;
+  `prove_2026-12-03/algoritmi_senza_riferimento.py`), sugli stessi inserimenti:
+  | metodo | punta 1.57: media / fra ins. / dentro | linea 1.12: fra ins. |
+  | area col riferimento (firmware) | 1.360 / 29.4 um / 2.6 um | 13.5 um |
+  | bordi 50% luce locale | 1.599 / 19.0 / 0.3 | 21.5 |
+  | bordi 40% luce locale | **1.576 / 15.7 / 0.4** | 17.1 |
+  | bordi 60% luce locale | 1.622 / 22.1 / 0.3 | 27.4 |
+  | gradiente massimo | 1.608 / 22.0 / 0.2 | 41.0 |
+  | fit modello erf del bordo | 1.593 / 20.1 / 0.7 | 19.9 |
+  => senza riferimento: valore quasi giusto SENZA calibrazione (1.576 vs 1.57), rumore a oggetto fermo < 1 um, niente
+  riferimento che invecchia; ma fra inserimenti restano 15-20 um (M02 e M07 quasi stessa posizione: 1.153 vs 1.193).
+  Nessun legame con la posizione del centro o la fase sub-pixel.
+- **PROSSIMO PASSO (4/12 mattina)**: scan di prova registrando le letture grezze (/gauge raw+norm, ~5/s) insieme ai cm
+  (WebSocket), firmware invariato; sul PC profilo col metodo attuale e col metodo "bordi 40% luce locale senza riferimento".
+  Se gli scalini spariscono e il rumore scende verso 10 um -> nuovo metodo nel firmware (+ 3 decimali). Se restano ->
+  prova che il problema e' nella luce (allora LED/diffusore). Da sistemare il logger parallelo di /gauge (stanotte file
+  vuoto: probabilmente richieste HTTP fallite in silenzio mentre era aperto il WebSocket; registrare gli errori).
+  Stato macchina: riferimento fresco delle ~23:35 (97 us), finestra del chip pulita, calibrazione ancora quella degli aghi.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
