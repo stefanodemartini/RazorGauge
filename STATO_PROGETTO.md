@@ -1515,6 +1515,13 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   => la posizione di L2 NON puo' spiegare ne' il rapporto 1.08 dei fronti ne' i 65 um fra inserimenti (smentita la mia
   ipotesi "fascio non collimato, si sistema con L2"). Neanche la luce nel fondo dell'ombra (4-16%): servono raggi a >= ~12°,
   L2 cambia gli angoli di meno di 1 mrad.
+- PROVA SPEGNIMENTI (fly line 1.12 appoggiata e MAI toccata, RazorBoard spenta e riaccesa 3 volte, 30 letture per serie,
+  `prove_2026-12-03/P0..P3.json`): grezza 1.0523 / 1.0539 / 1.0551 / 1.0546 (escursione 2.8 um), fronti 1.2155-1.2161,
+  centro +0.640 fisso, k 1.026-1.029. Al riavvio il master riprende buio, riferimento, calibrazione ed esposizione 97 us.
+  => la riaccensione del laser (partenza a freddo) NON sposta la misura. I 65 um della prova B vengono dall'inserimento.
+  Dati di tutte le serie con la stessa linea (centro -> grezza): 0.478 -> 1.0995, 0.509 -> 1.0719, 0.576 -> 1.0347,
+  0.640 -> 1.053, 0.651 -> 1.0518, 0.673 -> 1.0620 (non monotona). Ipotesi da verificare: errore che dipende da dove cade
+  l'ombra sul chip (disegno del fascio, luce parassita, coda della lettura dei pixel).
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
