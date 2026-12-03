@@ -1445,3 +1445,25 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - Misure isolate fuori: legate a salti di k (energia dell'impulso) - nelle letture sul 1.88 k ~1.00 di solito, ogni tanto 1.18 o
   1.46 (picco 2210 invece di ~1815), con la misura che si sposta di 20-30 um nonostante la correzione k. Ipotesi: accensione del
   pilota del laser variabile con impulsi brevi (82 us) e intervalli irregolari fra le pose.
+- Stefano: 1.88 confermato al micrometro.
+- Profili medi (60 letture di /gauge per cilindro, scartate quelle con k fuori 0.97-1.03; dati e script in
+  `scheda_sensore/prove_2026-12-03/`): misura grezza ADESSO 0.85 -> 0.777, 0.90 -> 0.797, 1.57 -> 1.397, 1.88 -> 1.684
+  (dev.std 2-4 um dentro ogni serie). Prima: 0.819 / 0.866 / 1.467 / 1.695 -> la misura si e' spostata fino a 70 um fra
+  le serie. La "non linearita'" del 1.88 era in realta' una DERIVA, non un errore di scala.
+- Gola vuota dopo ~1 h: uniformita' (flat) 9.9% contro 0.28% subito dopo il gauge_ref -> il disegno del fascio sul chip cambia.
+  gauge_ref rifatto (82 us, picco 1797, min 649) e flat seguito per 5 min a gola vuota: 0.2 -> 0.6% di deriva lenta, piu'
+  salti improvvisi (k 1.17-1.18 con flat ~5% nello stesso frame, due in 5 min) dopo i quali la deriva riparte piu' in alto.
+  Interpretazione: laser coerente -> frange di interferenza (riflessioni nel percorso ottico, es. vetro del TSL1401) che si
+  spostano con temperatura e salti di modo del diodo; il riferimento fotografa un disegno che poi cambia.
+- 0.90 con riferimento fresco: grezza **0.9326** (dev.std 2.3 um), centro +0.164 (la prima volta, sempre con riferimento
+  fresco e centro +0.175: 0.866). Stessa posizione, 7% di differenza -> NON basta rifare il riferimento.
+  Il cilindro sta nella gola e non si puo' spostare lungo il fascio (Stefano): l'ipotesi "profondita' lungo il fascio
+  divergente" non e' verificabile cosi' ed e' improbabile (posizione fissata dalla gola).
+- Lettura continua 40 s sul 0.90 (fermo): frame normali raw 0.926-0.940, edge 0.971-0.973; nei frame con salto di k
+  (1.17-1.28) raw 0.864-0.895 (-40/-66 um) mentre il diametro ai fronti 50% cambia di soli 2-20 um -> il metodo ad AREA
+  e' molto sensibile al disegno del fascio, quello ai FRONTI molto meno (ma anche i fronti si spostano fra serie: 0.908-0.972).
+- CONCLUSIONE PROVVISORIA: limite attuale = disegno del fascio laser non stabile (frange/modi), non l'elettronica (rumore 2-4 um).
+  Rimedi da valutare: (hardware) diffusore/vetro smerigliato o riduzione della coerenza, eliminare le superfici riflettenti
+  parallele davanti al chip; (firmware) scartare i frame con k fuori 0.97-1.03, misura ai fronti con livello locale invece
+  dell'area, riferimento aggiornato a gola vuota. Calibrazione sul master ancora quella a 2 punti (0.90/1.57), da rifare
+  dopo il rimedio.
