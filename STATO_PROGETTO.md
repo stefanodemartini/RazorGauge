@@ -1430,3 +1430,6 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - `gauge_cal 1.57` (secondo punto): **mm = 1.114701 * misura - 0.0651** (2 punti, residui 0). Letture subito dopo 1.560-1.570.
   Ricalcolo a posteriori sulle medie grezze: 0.85 -> ~0.848 (-2 um), 0.90 -> ~0.903. Calibrazione salvata nelle preferenze del master.
   Da fare: ricontrollare 0.85 e 0.90 con questa calibrazione; un cilindro piu' grosso (2-3 mm) per vedere se la scala e' lineare.
+- Verifica 0.90 con la calibrazione a 2 punti (cilindro rimesso, centro +0.537 mm invece di +0.175): `gauge_stat 200` media
+  **0.9040** mm (+4 um), dev.std 4.8 um, escursione 41 um. Anche con il cilindro spostato di ~0.36 mm nel fascio l'errore resta
+  ~4 um -> calibrazione valida, poco sensibile alla posizione.
