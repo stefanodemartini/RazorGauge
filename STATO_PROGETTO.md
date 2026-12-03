@@ -1522,6 +1522,19 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   Dati di tutte le serie con la stessa linea (centro -> grezza): 0.478 -> 1.0995, 0.509 -> 1.0719, 0.576 -> 1.0347,
   0.640 -> 1.053, 0.651 -> 1.0518, 0.673 -> 1.0620 (non monotona). Ipotesi da verificare: errore che dipende da dove cade
   l'ombra sul chip (disegno del fascio, luce parassita, coda della lettura dei pixel).
+- MAPPA INSERIMENTI (stessa fly line 1.12, 10 inserimenti M01..M10, 20 letture ciascuno, stesso riferimento, Stefano:
+  la gola dei cuscinetti tiene la linea in un punto solo, ma il centro misurato varia da +0.281 a +0.676):
+  grezze 1.0545 / 1.0345 / 1.0531 / 1.0534 / 1.0531 / 1.0573 / 1.0810 / 1.0696 / 1.0708 / 1.0792.
+  M01-M10: media 1.0606, **dev.std 13.6 um**, escursione 47 um; con B1-B5: dev.std 16.8 um, escursione 65 um.
+  Dentro ogni inserimento dev.std 1.5-4.2 um. CORREZIONE: il "gruppo di 10 serie entro +/-1.7 um" detto in chat contava
+  P0-P3 (stesso inserimento, solo spegnimenti) -> sbagliato; gli inserimenti veri variano di ~14-17 um (dev.std).
+  Nessun legame con il centro (M02 1.0345 e M07 1.0810 entrambi a +0.49) ne' con la posizione dei bordi dentro il pixel.
+- ALGORITMI provati offline sugli stessi 16 inserimenti (`alg2.py` in scratchpad): area fw +/-8 px dev.std 15.3 um;
+  area +/-3 px 17.8; area normalizzata sulla luce locale 16.1; fronti 50% 20.4; fronti al 40/50/60% della luce locale 17-18.
+  Nessuno riduce la variazione -> la larghezza dell'ombra cambia davvero fra inserimenti, non e' un artefatto del calcolo.
+  Nota: il chip legge una fetta della linea alta 55 um (altezza del pixel).
+- Prossima prova: oggetto di diametro sicuramente uniforme (gambo di punta da trapano o spina calibrata) reinserito
+  5-10 volte: se si ripete entro pochi um la variazione viene dagli oggetti, se no dallo strumento.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
