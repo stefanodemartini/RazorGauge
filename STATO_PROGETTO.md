@@ -1433,3 +1433,15 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - Verifica 0.90 con la calibrazione a 2 punti (cilindro rimesso, centro +0.537 mm invece di +0.175): `gauge_stat 200` media
   **0.9040** mm (+4 um), dev.std 4.8 um, escursione 41 um. Anche con il cilindro spostato di ~0.36 mm nel fascio l'errore resta
   ~4 um -> calibrazione valida, poco sensibile alla posizione.
+- Cilindro Ø 1.88 mm (calibrazione a 2 punti 0.90/1.57): `gauge_stat 200` media **1.8242** mm (**-56 um**), dev.std 5.4 um,
+  escursione 33 um, fronti 50% 2.0327, centro +0.312. NON aggiunto alla calibrazione.
+  Misura grezza (area dell'ombra) / vero: 0.85 -> 0.819 (0.964), 0.90 -> 0.866 (0.962), 1.57 -> 1.467 (0.934), 1.88 -> 1.695 (0.902):
+  pendenza locale 1.08 (0.85-0.90), 1.11 (0.90-1.57), **1.36** (1.57-1.88) -> la risposta NON e' lineare, oppure il 1.88 non e'
+  1.88 (da verificare col micrometro).
+  Il diametro ai fronti 50% invece e' proporzionale per 1.57 e 1.88: 1.698/1.57 = 1.0815, 2.033/1.88 = 1.0813 (fascio divergente,
+  ingrandimento ~1.081); sui piccoli no (0.85 -> 0.852, 0.90 -> 0.93-0.96).
+  Nell'ombra profonda il segnale non va a zero: norm 0.04-0.07 (raw ~331 mV contro buio 218) = luce diffusa/parassita; il fronte
+  sinistro dell'ombra scende lento su ~8 pixel, il destro sale netto.
+- Misure isolate fuori: legate a salti di k (energia dell'impulso) - nelle letture sul 1.88 k ~1.00 di solito, ogni tanto 1.18 o
+  1.46 (picco 2210 invece di ~1815), con la misura che si sposta di 20-30 um nonostante la correzione k. Ipotesi: accensione del
+  pilota del laser variabile con impulsi brevi (82 us) e intervalli irregolari fra le pose.
