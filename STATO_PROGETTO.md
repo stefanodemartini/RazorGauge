@@ -1424,3 +1424,9 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   fronti 50% 0.852, centro +0.457 mm. -> offset a un punto confermato fra 0.85 e 0.90 (errore < 4 um).
 - Penombra (norm 580-730) a destra dell'ombra anche col 0.85: si e' spostata con l'ombra (px 71-80 -> 75-81, centro +0.28 mm)
   -> legata all'oggetto (riflesso/diffrazione sul cilindro o fascio non perpendicolare), non polvere fissa sul chip.
+- Cilindro Ø 1.57 mm con la sola calibrazione di offset: `gauge_stat 200` media **1.4995** mm (**-70 um**), dev.std 8.3 um,
+  escursione 52 um, fronti 50% 1.698, centro +0.299 (dev 2 um). -> serve la pendenza: la misura grezza sottostima di ~11%
+  la differenza fra diametri.
+- `gauge_cal 1.57` (secondo punto): **mm = 1.114701 * misura - 0.0651** (2 punti, residui 0). Letture subito dopo 1.560-1.570.
+  Ricalcolo a posteriori sulle medie grezze: 0.85 -> ~0.848 (-2 um), 0.90 -> ~0.903. Calibrazione salvata nelle preferenze del master.
+  Da fare: ricontrollare 0.85 e 0.90 con questa calibrazione; un cilindro piu' grosso (2-3 mm) per vedere se la scala e' lineare.
