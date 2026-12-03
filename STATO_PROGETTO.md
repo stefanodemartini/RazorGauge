@@ -1478,6 +1478,9 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   - (b) Gobba chiara fissa ai pixel 49-51 (norm 1.2-1.6) con i riferimenti vecchi, sparita col riferimento fresco
     -> disegno del fascio cambiato rispetto al riferimento in quel punto.
   - (c) Salti di k (+17..28%) in ~5% dei frame, con disegno diverso nello stesso frame.
+- DATO (Stefano): i "cilindri" sono **aghi da lana metallici lucidi**, non spine calibrate. Il diametro e' stato misurato al
+  micrometro (1.88 confermato) ma la sezione che attraversa il fascio puo' non essere la stessa a ogni inserimento.
+  Le spiegazioni sopra (frange, salti di modo, polvere) restano IPOTESI non verificate.
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
