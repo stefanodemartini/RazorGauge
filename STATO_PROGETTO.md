@@ -1491,6 +1491,20 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
     l'oggetto fermo. 7 letture su 179 (4%) con k 1.11-1.18 e diametro fino a -95 um (1.0875).
   - => la variabilita' fino a 70 um vista con gli aghi NON viene dal tempo (almeno su 30 min): viene dall'inserimento
     (sezione dell'ago, inclinazione, riflessi) o da qualcosa successo nell'ora precedente. I salti di k restano un problema a parte.
+- Gola vuota dopo i 30 min (riferimento di ~1 h): flat 7.5%, picco 1680 (rif. 1797), 3 frame su 6 con k ~1.17.
+  Nuovo gauge_ref: esposizione **97 us** (prima 82), picco 1972, poi 40 frame a gola vuota: flat 0.11-0.32%, k mai anomalo.
+- PROVA B (fly line 1.12 reinserita 5 volte nello stesso punto segnato, riferimento fresco, 20 letture per inserimento,
+  `prove_2026-12-03/B1..B5.json`):
+  | ins. | grezza | sd | fronti 50% | centro | bordo sinistro dell'ombra |
+  | 1 | 1.0995 | 3.1 | 1.2916 | +0.478 | netto |
+  | 2 | 1.0347 | 3.2 | 1.2040 | +0.576 | graduale su 3-4 px |
+  | 3 | 1.0719 | 5.8 | 1.2595 | +0.509 | netto |
+  | 4 | 1.0620 | 4.0 | 1.2251 | +0.673 | graduale |
+  | 5 | 1.0518 | 2.2 | 1.2078 | +0.651 | graduale |
+  -> anche con un oggetto opaco la misura cambia di 65 um (grezza) e 88 um (fronti) fra inserimenti, contro 2-6 um dentro
+  ogni inserimento. Il problema NON e' l'ago lucido. Fatto osservato: le serie con il bordo sinistro netto danno misure
+  piu' alte. Fondo dell'ombra 0.09-0.16. La causa del bordo graduale non e' nota (ipotesi da verificare: altezza/posizione
+  della linea nella gola con fascio non collimato, linea non dritta o non tonda nel punto).
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
