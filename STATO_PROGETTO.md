@@ -1390,3 +1390,19 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   Dopo l'MCP6001 il gauge_ref ridurra' da solo l'esposizione (oggi 20 ms, salvata con U2 bloccato).
 - Regola: nessun ordine PCB/PCBA senza `python strumenti/verifica_elettrica_scheda.py` tutto OK e revisione indipendente
   delle piedinature sul datasheet del codice esatto.
+
+## 03/12/2026 - RazorSensor v1: U2 sostituito con MCP6001T-I/OT -> la catena analogica FUNZIONA
+- Stefano ha sostituito U2 (LMV321 -> MCP6001T-I/OT). JP2 su 2-3 (5 V), master 1.0.4-alpha su 192.168.1.239.
+- Prima lettura /gauge (n. 1327, riferimenti vecchi): pixel diversi fra loro 408..673 mV (prima: 142 mV o 3155 mV piatti)
+  -> il segnale del TSL1401CL arriva all'ADC. Esposizione in uso 20 us (non 20 ms come scritto il 25-27/11: il campo "exp" e' in us).
+- Gola vuota, comandi via WebSocket ws://192.168.1.239:81:
+  - `gauge_dark` OK: buio 216..221 mV, piatto (offset VREF ~0.15 V + pavimento ADC, come previsto dal progetto).
+  - `gauge_ref` OK: esposizione **82 us**, picco 1778 mV, minimo 758 mV, uniformita' 43%, nessun pixel saturo.
+    Profilo del fascio: sale da ~940 mV (pixel 0) a ~1500-1900 mV (pixel 60-127), con creste/avvallamenti di ~20-30%
+    (lobi del fascio LFD650, gia' visti nelle immagini del produttore). Il fascio e' spostato verso i pixel alti (da ricentrare,
+    vedi allineamento laser). Pixel 0..15 vivi su questo sensore (i pixel morti 0-13 erano del sensore della prova ccd_test).
+  - Dopo il ref: k 0.997, flat 0.279, "nessun cavo" corretto a gola vuota.
+- Esito: rimedio U2 confermato al banco. Sensore e laser ora funzionano insieme per la prima volta.
+- Da fare: prova con una linea (o un filo calibrato) nella gola -> ombra, L/R, diametro; poi gauge_cal con un calibro noto;
+  ricentrare il fascio (pagina /align) per migliorare l'uniformita'. Condizione per ordinare la rev 1.2 quasi soddisfatta:
+  manca la misura di un'ombra reale.
