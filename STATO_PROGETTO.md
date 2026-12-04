@@ -1790,3 +1790,14 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   **-18 um** (+/-5 per la risoluzione 0.01 del micrometro). Area con la calibrazione degli aghi: 1.655-1.678 (+95 um).
   3/12 (ottica sporca, bordi 40% offline): media 1.576, dev.std 15.7 um. Al 50% la stessa spina leggeva ~23 um in piu'
   -> l'assoluto dipende dalla soglia: serve una correzione tarata su piu' diametri noti (aghi 0.85 / 0.90 / 1.88).
+- AGO 0.85 da fermo (parte cilindrica; `ago085_1..3.json`): 0.8284 / 0.8330 / 0.8621 -> media 0.8412 (-9 um), escursione 34 um.
+- **CONFRONTO COL MICROMETRO SULLA FLY LINE** (Stefano: punti segnati, micrometro nel punto, segno portato al sensore;
+  `punti_linea.csv`, `strumenti/punto.py`; Stefano non ha pezzi rigidi e il riferimento d'uso e' il micrometro):
+  10 punti 1.22-2.20 mm: scarto laser - micrometro medio **+4.7 um** (incertezza della media ~+/-7 -> nessun errore
+  sistematico, NESSUNA correzione nel firmware), dev.std 20.7 um (da -21 a +48); ne' offset ne' scala la riducono.
+  Stesso punto rimisurato col micrometro: 2.06 -> 2.04 (20 um) -> la dispersione e' dello stesso ordine della
+  variabilita' del micrometro sulla linea (PVC, ovalita', posizione). Stefano: "stiamo facendo esattamente quello che
+  farei in una lettura tradizionale". Il laser ripete meglio (6 um per cm, 8 um di livello fra scan, 7.5 um fra
+  inserimenti della spina, < 1 um da fermo).
+  DECISIONE: metodo 1.0.6 (bordi 40% senza riferimento e senza calibrazione) accettato come misura; la calibrazione
+  degli aghi non si usa piu'.
