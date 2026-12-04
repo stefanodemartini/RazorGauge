@@ -8,7 +8,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
 | `slave/` | **0.6.8** | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.5-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `master_razorgauge/` | **1.0.6-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -50,6 +50,18 @@ Serial). Con `on` il master non manda più `SETHZ`: lo scan resta alla frequenza
 Non è salvato: all'accensione la regolazione è attiva. Il messaggio `speed` ora porta anche `hz` (frequenza
 chiesta), `fixed` e `sethz` (numero di SETHZ inviati dall'accensione), per verificare dai log se la regolazione
 agisce. Serve alla prova sull'oscillazione di 3.2 s della velocità (STATO_PROGETTO, 04/12/2026).
+
+**master_razorgauge 1.0.6-alpha (4/12/2026)** — nuovo metodo di misura (dalle prove degli scan del 4/12):
+- ogni frame è controllato da solo: energia = somma dei pixel meno il buio; si scartano i frame lontani più dell'8%
+  dalla mediana degli 8 (il laser ha un secondo stato, +24% di energia e fascio di forma diversa);
+- diametro = distanza fra i bordi al 40% fra il fondo dell'ombra e la luce locale accanto a ciascun bordo, sul
+  segnale meno il buio, **senza riferimento e senza calibrazione** (`gauge_method edge`, default all'accensione);
+  `gauge_method area` torna al metodo dell'area con riferimento e calibrazione degli aghi;
+- valore di ogni cm = mediana delle misure fatte dentro quel cm (prima: ultime 7 misure, ~1.5 cm, in ritardo);
+  il messaggio `{"cm"}` porta anche `n` (misure usate);
+- diametro a **3 decimali** nel WebSocket, nella lista dei punti e nel CSV (l'app legge i numeri come double);
+- `/gauge` porta anche `e40`, `xl`, `xr` (bordi in pixel), `used`/`rej` (frame usati/scartati), `method`.
+Il riferimento (`gauge_ref`) serve ancora per trovare l'ombra e per il metodo dell'area.
 
 ## Diagnostica UART master-slave
 

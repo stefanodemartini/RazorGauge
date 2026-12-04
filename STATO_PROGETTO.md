@@ -1766,3 +1766,7 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   potenza. Intervalli fra misure energiche irregolari (0.2-7.7 s). Stefano: vede la luce del laser pulsare "anche da
   prima". IPOTESI: il laser salta fra due modi/regimi di emissione (impulso di 97 us; il driver interno potrebbe non
   stabilizzarsi). Possibile rimedio software: k per singolo frame e scarto dei frame nello stato minoritario.
+- **Master 1.0.6-alpha** (compilato, DA CARICARE; Stefano ha detto si'): scarto frame per frame dei frame nel secondo stato
+  del laser (+/-8% dalla mediana dell'energia degli 8), diametro = bordi 40% luce locale senza riferimento ne'
+  calibrazione (default; `gauge_method area` per il vecchio), valore del cm = mediana delle misure di quel cm, 3 decimali.
+  Dettagli in FIRMWARE.md. Prossimo: caricare, rimontare L2 se non fatto, gauge_ref, scan senza guarnizione col logger.

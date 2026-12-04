@@ -16,7 +16,7 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.5-alpha"
+#define FIRMWARE_VERSION "1.0.6-alpha"
 #define FIRMWARE_DATE "2026-10-10"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
@@ -264,6 +264,17 @@ static const uint32_t G_EXP_MIN = 2, G_EXP_MAX = 20000;
 static const int      G_MAX_CAL = 10;
 #define GAUGE_FRAMES_PER_MEAS 8                 // frame mediati per ogni misura del task
 #define GAUGE_BUF_SIZE        7                 // misure nel buffer mediano (come CAL_BUF_SIZE)
+// 1.0.6-alpha (4/12/2026) — dalle prove degli scan del 4/12 (STATO_PROGETTO, scheda_sensore/prove_2026-12-04):
+//  * il laser ha due stati (energia +24%, forma del fascio diversa del 4%) -> ogni frame viene controllato da solo
+//    (energia = somma dei pixel meno il buio) e si scartano quelli lontani piu di G_FRAME_TOL dalla mediana degli 8;
+//  * il diametro e' la distanza fra i bordi al 40% fra il fondo dell'ombra e la luce LOCALE accanto a ciascun bordo,
+//    calcolata sul segnale meno il buio, SENZA riferimento e senza calibrazione (scan 4: 6.6 um per cm contro 22 um
+//    del metodo dell'area); il metodo dell'area resta calcolato per confronto ("gauge_method area" per usarlo);
+//  * il valore di ogni cm e' la mediana delle misure fatte DENTRO quel cm (prima: le ultime 7, ~1.5 cm, in ritardo).
+#define G_FRAME_TOL   0.08f                      // scarto massimo dell'energia di un frame dalla mediana degli 8
+#define G_EDGE_FRAC   0.40f                      // soglia dei bordi fra fondo dell'ombra e luce locale
+#define GAUGE_SEQ_SIZE 32                        // ultime misure con numero progressivo (valore per cm)
+static bool gMethodEdge = true;                  // true = bordi 40% (default), false = area + riferimento + calibrazione
 
 static uint16_t gRaw[G_NPIX];
 static float    gDark[G_NPIX], gRef[G_NPIX], gAcc[G_NPIX], gNorm[G_NPIX];
@@ -279,6 +290,9 @@ static portMUX_TYPE gMux = portMUX_INITIALIZER_UNLOCKED;
 static portMUX_TYPE gPulseMux = portMUX_INITIALIZER_UNLOCKED;   // solo per l'impulso laser
 static float    gBuf[GAUGE_BUF_SIZE];
 static int      gBufCount = 0, gBufIdx = 0;
+static float    gSeq[GAUGE_SEQ_SIZE];            // misure finali (mm, gia' nel metodo scelto) con numero progressivo
+static volatile uint32_t gSeqCount = 0;          // numero di misure valide inserite in gSeq dall'avvio
+static uint16_t gFrames[GAUGE_FRAMES_PER_MEAS][G_NPIX];
 static volatile float    gLastRawMm = 0.0f, gLastPosMm = 0.0f;
 static volatile bool     gLastValid = false;
 static volatile uint32_t gMeasCount = 0;
@@ -289,6 +303,9 @@ struct GaugeDiag {
   char     why[28];        // motivo se non valida
   float    diam;           // mm, area (non calibrato)
   float    diamEdge;       // mm, distanza tra i fronti al 50% (solo controllo)
+  float    e40;            // mm, bordi al 40% luce locale senza riferimento (metodo 1.0.6)
+  float    xl, xr;         // pixel (frazionari) dei due bordi al 40%
+  int      nUsed, nRej;    // frame usati / scartati (impulso anomalo)
   float    center;         // mm, posizione del centro dell'ombra rispetto al centro del sensore
   float    k;              // energia dell'impulso rispetto al riferimento (1 = come al gauge_ref)
   float    flat;           // %, scarto RMS dei pixel illuminati fuori ombra dopo la correzione k (uniformita/deriva)
@@ -389,12 +406,66 @@ static bool gFail(const char* why) {
   return false;
 }
 
+static float gMedian(float* v, int n) {          // ordina v (n piccolo)
+  for (int i = 1; i < n; i++) { float key = v[i]; int j = i - 1; while (j >= 0 && v[j] > key) { v[j + 1] = v[j]; j--; } v[j + 1] = key; }
+  return (n & 1) ? v[n / 2] : 0.5f * (v[n / 2 - 1] + v[n / 2]);
+}
+static float gMedianRange(const float* s, int a, int b) {   // mediana di s[a..b] inclusi
+  float t[G_NPIX]; int n = 0;
+  for (int i = max(a, 0); i <= min(b, G_NPIX - 1); i++) t[n++] = s[i];
+  return n ? gMedian(t, n) : 0.0f;
+}
+
+// Acquisisce n frame, scarta quelli con energia lontana dalla mediana (secondo stato del laser), media gli altri in out.
+static void gAverageChecked(float* out, int n, int& used, int& rej) {
+  float e[GAUGE_FRAMES_PER_MEAS], es[GAUGE_FRAMES_PER_MEAS];
+  n = min(n, GAUGE_FRAMES_PER_MEAS);
+  for (int f = 0; f < n; f++) {
+    gCapture(true, gFrames[f]);
+    float sum = 0; for (int i = G_PIX_FIRST; i <= G_PIX_LAST; i++) sum += gFrames[f][i] - gDark[i];
+    e[f] = es[f] = sum;
+    vTaskDelay(1);
+  }
+  float med = gMedian(es, n);
+  used = 0; rej = 0;
+  for (int i = 0; i < G_NPIX; i++) out[i] = 0;
+  for (int f = 0; f < n; f++) {
+    if (med > 0 && fabsf(e[f] / med - 1.0f) <= G_FRAME_TOL) { for (int i = 0; i < G_NPIX; i++) out[i] += gFrames[f][i]; used++; }
+    else rej++;
+  }
+  if (used == 0) { for (int f = 0; f < n; f++) for (int i = 0; i < G_NPIX; i++) out[i] += gFrames[f][i]; used = n; rej = 0; }
+  for (int i = 0; i < G_NPIX; i++) out[i] /= used;
+}
+
+// Bordi al G_EDGE_FRAC fra fondo dell'ombra e luce locale accanto a ciascun bordo, sul segnale meno il buio (senza
+// riferimento). Stesso calcolo di raw_local() in scheda_sensore/prove_2026-12-03/algoritmi_senza_riferimento.py.
+static bool gEdgesLocal(const float* s, float& xl, float& xr) {
+  int i = G_PIX_FIRST;
+  for (int k = G_PIX_FIRST; k <= G_PIX_LAST; k++) if (s[k] < s[i]) i = k;
+  float half = 0.5f * gMedianRange(s, G_PIX_FIRST, G_PIX_LAST);
+  int l = i, r = i;
+  while (l > G_PIX_FIRST && s[l] < half) l--;
+  while (r < G_PIX_LAST && s[r] < half) r++;
+  if (l - 8 < G_PIX_FIRST || r + 8 > G_PIX_LAST) return false;
+  float floorv = (r - 3 >= l + 3) ? gMedianRange(s, l + 3, r - 3) : s[i];
+  float pl = gMedianRange(s, l - 8, l - 3), pr = gMedianRange(s, r + 3, r + 8);
+  float tl = floorv + G_EDGE_FRAC * (pl - floorv), tr = floorv + G_EDGE_FRAC * (pr - floorv);
+  int k = i;
+  while (k > G_PIX_FIRST && s[k] < tl) k--;
+  xl = (s[k + 1] != s[k]) ? k + (tl - s[k]) / (s[k + 1] - s[k]) : k + 0.5f;
+  k = i;
+  while (k < G_PIX_LAST && s[k] < tr) k++;
+  xr = (s[k] != s[k - 1]) ? (k - 1) + (tr - s[k - 1]) / (s[k] - s[k - 1]) : k - 0.5f;
+  return xr > xl;
+}
+
 // Misura grezza (non calibrata), mm. false = nessun cavo / ombra fuori campo. Riempie gDiagTmp.
 static bool gaugeMeasureRaw(int nAvg, float& diamMm, float& centerMm) {
   gDiagTmp.ok = false; gDiagTmp.why[0] = 0; gDiagTmp.diam = gDiagTmp.diamEdge = gDiagTmp.center = 0;
   gDiagTmp.k = 0; gDiagTmp.flat = 0; gDiagTmp.L = gDiagTmp.R = -1;
+  gDiagTmp.e40 = 0; gDiagTmp.xl = gDiagTmp.xr = 0; gDiagTmp.nUsed = gDiagTmp.nRej = 0;
   if (!gHaveDark || !gHaveRef) return gFail("manca buio/riferimento");
-  gAverage(true, gAcc, nAvg);
+  { int used, rej; gAverageChecked(gAcc, nAvg, used, rej); gDiagTmp.nUsed = used; gDiagTmp.nRej = rej; }
   int sat = 0;
   for (int i = 0; i < G_NPIX; i++) {
     gDiagTmp.raw[i] = (uint16_t)constrain(lroundf(gAcc[i]), 0L, 65535L);
@@ -439,6 +510,12 @@ static bool gaugeMeasureRaw(int nAvg, float& diamMm, float& centerMm) {
   float xr = r - 1 + (gNorm[r - 1] - G_EDGE_FIND) / (gNorm[r - 1] - gNorm[r] + 1e-6f);
   gDiagTmp.diamEdge = (xr - xl) * G_PIXEL_MM;
   gDiagTmp.diam = diamMm; gDiagTmp.center = centerMm; gDiagTmp.L = L; gDiagTmp.R = R;
+  {
+    float sig[G_NPIX]; for (int i = 0; i < G_NPIX; i++) sig[i] = gAcc[i] - gDark[i];
+    float xl, xr;
+    if (!gEdgesLocal(sig, xl, xr)) return gFail("bordi non trovati");
+    gDiagTmp.e40 = (xr - xl) * G_PIXEL_MM; gDiagTmp.xl = xl; gDiagTmp.xr = xr;
+  }
   gDiagTmp.ok = true;
   return true;
 }
@@ -599,9 +676,11 @@ static void gaugeTask(void*) {
       bool ok = gaugeMeasureRaw(GAUGE_FRAMES_PER_MEAS, d, c);
       portENTER_CRITICAL(&gMux);
       if (ok) {
-        gBuf[gBufIdx % GAUGE_BUF_SIZE] = d;
+        float v = gMethodEdge ? gDiagTmp.e40 : gCalA * d + gCalB;   // valore finale in mm
+        gBuf[gBufIdx % GAUGE_BUF_SIZE] = v;
         gBufIdx++;
         if (gBufCount < GAUGE_BUF_SIZE) gBufCount++;
+        gSeq[gSeqCount % GAUGE_SEQ_SIZE] = v; gSeqCount++;
       } else {
         gBufCount = 0;               // cavo assente: niente valori vecchi nel buffer
       }
@@ -637,7 +716,7 @@ void gaugeSetup() {
   gLoadAll();
   memset(&gDiag, 0, sizeof(gDiag)); memset(&gDiagTmp, 0, sizeof(gDiagTmp));
   for (int i = 0; i < 3; i++) gReadFrame(gRaw);
-  xTaskCreatePinnedToCore(gaugeTask, "gauge", 6144, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore(gaugeTask, "gauge", 8192, nullptr, 1, nullptr, 0);   // 1.0.6: 8 KB (bordi e mediane usano ~1.5 KB in piu)
   Serial.printf("RazorGauge: dark %s, riferimento %s, esposizione %u us, calibrazione %d punti\n",
                 gHaveDark ? "OK" : "MANCANTE", gHaveRef ? "OK" : "MANCANTE", (unsigned)gExposureUs, gNCal);
   if (!gHaveDark || !gHaveRef) Serial.println("RazorGauge: senza cavo inviare gauge_dark e gauge_ref (o dalla pagina http://<ip>/diag)");
@@ -654,7 +733,23 @@ float gaugeReadDisplay() {
   portEXIT_CRITICAL(&gMux);
   if (n == 0) return NAN;
   for (int i = 1; i < n; i++) { float key = tmp[i]; int j = i - 1; while (j >= 0 && tmp[j] > key) { tmp[j + 1] = tmp[j]; j--; } tmp[j + 1] = key; }
-  return gCalA * tmp[n / 2] + gCalB;
+  return tmp[n / 2];                                // valori gia' nel metodo scelto (calibrazione solo per l'area)
+}
+
+// Valore di un cm: mediana delle misure valide arrivate dopo il numero 'since' (gSeqCount al cm precedente).
+// Se nel cm non e' arrivata nessuna misura usa l'ultima. NAN se non ce n'e'. Aggiorna 'since'.
+float gaugeReadSince(uint32_t& since, int& nUsed) {
+  float tmp[GAUGE_SEQ_SIZE]; int n = 0;
+  portENTER_CRITICAL(&gMux);
+  uint32_t now = gSeqCount;
+  bool valid = gBufCount > 0;
+  if (now - since > GAUGE_SEQ_SIZE) since = now - GAUGE_SEQ_SIZE;
+  for (uint32_t q = since; q < now; q++) tmp[n++] = gSeq[q % GAUGE_SEQ_SIZE];
+  if (n == 0 && valid && now > 0) tmp[n++] = gSeq[(now - 1) % GAUGE_SEQ_SIZE];
+  portEXIT_CRITICAL(&gMux);
+  since = now; nUsed = n;
+  if (n == 0 || !valid) return NAN;
+  return gMedian(tmp, n);
 }
 
 // Risposta a un comando gauge: sempre su Serial e nella pagina /diag, e al solo client WebSocket che l'ha inviato
@@ -685,6 +780,13 @@ void gaugePollRequest() {
 // Gestione comandi gauge_*: true se il comando era suo.
 bool gaugeHandleCommand(const String& cmd) {
   if (!cmd.startsWith("gauge_")) return false;
+  if (cmd == "gauge_method edge" || cmd == "gauge_method area") {
+    gMethodEdge = cmd.endsWith("edge");
+    portENTER_CRITICAL(&gMux); gBufCount = 0; portEXIT_CRITICAL(&gMux);
+    gaugeReply(gCmdClient, gMethodEdge ? "gauge_method: bordi 40% luce locale, senza riferimento ne' calibrazione"
+                                       : "gauge_method: area + riferimento + calibrazione (metodo fino alla 1.0.5)");
+    return true;
+  }
   if (cmd == "gauge_dark")        gaugePost(GREQ_DARK, 0);
   else if (cmd == "gauge_ref")    gaugePost(GREQ_REF, 0);
   else if (cmd == "gauge_profile") gaugePost(GREQ_PROFILE, 0);
@@ -717,7 +819,7 @@ bool gaugeHandleCommand(const String& cmd) {
              isfinite(disp) ? disp : 0.0f, gDiag.k, gDiag.flat, gDiag.peak, gDiag.sat);
     gaugeReply(gCmdClient, b);
   }
-  else gaugeReply(gCmdClient, "gauge: comandi gauge_dark | gauge_ref | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_stat [n] | gauge_status | gauge_profile");
+  else gaugeReply(gCmdClient, "gauge: comandi gauge_dark | gauge_ref | gauge_method edge|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_stat [n] | gauge_status | gauge_profile");
   return true;
 }
 
@@ -735,11 +837,12 @@ static void gaugeHttpJson() {
   snprintf(b, sizeof(b),
            "{\"fw\":\"%s\",\"n\":%lu,\"ok\":%s,\"why\":\"%s\",\"diam\":%.4f,\"cal\":%.4f,\"disp\":%.4f,\"edge\":%.4f,\"center\":%.4f,"
            "\"k\":%.4f,\"flat\":%.3f,\"peak\":%.0f,\"sat\":%d,\"L\":%d,\"R\":%d,\"exp\":%u,\"dark\":%s,\"ref\":%s,\"ncal\":%d,"
-           "\"calA\":%.6f,\"calB\":%.5f,\"busy\":%s,\"msg\":\"",
+           "\"calA\":%.6f,\"calB\":%.5f,\"busy\":%s,\"e40\":%.4f,\"xl\":%.3f,\"xr\":%.3f,\"used\":%d,\"rej\":%d,"
+           "\"method\":\"%s\",\"msg\":\"",
            FIRMWARE_VERSION, (unsigned long)d.n, d.ok ? "true" : "false", d.why, d.diam, d.ok ? gCalA * d.diam + gCalB : 0.0f,
            isfinite(disp) ? disp : 0.0f, d.ok ? gCalA * d.diamEdge + gCalB : 0.0f, d.center, d.k, d.flat, d.peak, d.sat, d.L, d.R,
            (unsigned)gExposureUs, gHaveDark ? "true" : "false", gHaveRef ? "true" : "false", gNCal, gCalA, gCalB,
-           gReq != GREQ_NONE ? "true" : "false");
+           gReq != GREQ_NONE ? "true" : "false", d.e40, d.xl, d.xr, d.nUsed, d.nRej, gMethodEdge ? "edge" : "area");
   j += b; j += msg; j += "\",\"raw\":[";
   for (int i = 0; i < G_NPIX; i++) { j += d.raw[i]; if (i < G_NPIX - 1) j += ','; }
   j += "],\"norm\":[";
@@ -848,7 +951,7 @@ void addDataPoint(int cm, int encoderCm, float diameter, float rawDisplay) {
   if (!newPoint) { Serial.println("[OOM] DataPoint alloc failed"); return; }  // FW-11
   newPoint->cm = cm;
   newPoint->encoderCm = encoderCm;
-  newPoint->diameter = roundf(diameter * 100.0f) / 100.0f;  // 0.01 mm: stesso formato di prima verso l'app WPF
+  newPoint->diameter = roundf(diameter * 1000.0f) / 1000.0f;  // 0.001 mm (1.0.6; prima 0.01)
   newPoint->rawDisplay = rawDisplay;
   newPoint->next = nullptr;
 
@@ -1163,7 +1266,7 @@ void setup() {
     char line[64];
     int n = 0;
     for (DataPoint* cur = firstDataPoint; cur != nullptr; cur = cur->next) {
-      snprintf(line, sizeof(line), "%d,%.2f\r\n", cur->cm, cur->diameter);
+      snprintf(line, sizeof(line), "%d,%.3f\r\n", cur->cm, cur->diameter);
       server.sendContent(line);
       if ((++n % 50) == 0) delay(1);
       else delay(0);
@@ -1285,10 +1388,11 @@ void loop() {
   if (!isGoToActive && currentCm != lastCm && currentCm >= 0 && scanEnabled) {
     lastCm = currentCm;
 
-    float displayValue = gaugeReadDisplay();   // mediana del buffer RazorGauge, calibrata; NAN = nessun cavo
+    static uint32_t cmSeq = 0; int nInCm = 0;
+    float displayValue = gaugeReadSince(cmSeq, nInCm);   // mediana delle misure fatte in questo cm; NAN = nessun cavo
 
     float compensatedDiameter = displayValue - displayZeroValue - caliperZeroOffset;
-    compensatedDiameter = roundf(compensatedDiameter * 100.0f) / 100.0f;  // 0.01 mm precision
+    compensatedDiameter = roundf(compensatedDiameter * 1000.0f) / 1000.0f;  // 0.001 mm (1.0.6)
     // Guard: NaN/Inf in JSON silently breaks JSON.parse in the browser
     if (!isfinite(compensatedDiameter)) compensatedDiameter = 0.0f;
     if (!isfinite(displayValue))        displayValue        = 0.0f;
@@ -1299,13 +1403,14 @@ void loop() {
 
     addDataPoint(actualCm, currentCm, compensatedDiameter, displayValue);
 
-    String json = "{\"cm\":" + String(actualCm) + ",\"diameter\":" + String(compensatedDiameter, 2) + 
-                  ",\"rawDisplay\":" + String(displayValue, 2) + ",\"totalPoints\":" + String(getTotalDataPoints()) + "}";
+    String json = "{\"cm\":" + String(actualCm) + ",\"diameter\":" + String(compensatedDiameter, 3) + 
+                  ",\"rawDisplay\":" + String(displayValue, 3) + ",\"n\":" + String(nInCm) +
+                  ",\"totalPoints\":" + String(getTotalDataPoints()) + "}";
     webSocket.broadcastTXT(json);
 
     Serial.print(actualCm);
     Serial.print(",");
-    Serial.print(compensatedDiameter, 2);
+    Serial.print(compensatedDiameter, 3);
     Serial.print(",");
     Serial.println(displayValue, 2);
   } else if (isGoToActive) {
@@ -1395,7 +1500,8 @@ void handleCommand(String cmd) {
     Serial.println("  resetwifi           - Reset WiFi");
     Serial.println("  scan_on / scan_off  - Abilita/disabilita ricezione punti");
     Serial.println("  motor scan|stop|fast_s|fast_o|status");
-    Serial.println("  gauge_dark | gauge_ref | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_status | gauge_profile");
+    Serial.println("  gauge_dark | gauge_ref | gauge_method edge|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_status | gauge_profile");
+    Serial.println("  scan_hz_fixed on|off");
     return;
   }
 
