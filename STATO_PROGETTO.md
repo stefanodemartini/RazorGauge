@@ -1806,3 +1806,11 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   0.35 -> **0.92**, invariato dopo l'incollaggio (64.6 / 0.92). Nuovo `gauge_ref` (`rif_centrato.json`): 97 us, picco 1900,
   **minimo 1091 = 57%** (prima 8%), grana rms **5.4%** (px 45-95 5.2%), max 15%; storia: sporca 10.7% / lenti pulite 6.3% /
   fuori centro 7.4% / centrato 5.4%. Il secondo stato del laser c'e' ancora (frame scartati in 5 misure su 20).
+- **SCAN 7, LINEA NUOVA** (fascio centrato, firmware 1.0.6, `scan7_linea_nuova/`, grafico `scan7.png`): cm 0-1569, linea
+  conica 1.04 -> 1.84 (cm 0-1250), 1.84 fino al cm ~1450, poi cala (1.40 / 1.07 negli ultimi 100 cm).
+  Rumore per cm (firmware) 9.0 um (robusto 7.3), 3 salti > 50 um; PER DIAMETRO: 6.5 um (Ø 1.09) / 7.4 (1.19) / 7.1 (1.34) /
+  9.5 (1.60) / 9.4 (1.76) / 11.0 (1.84) -> il rumore cresce col diametro (causa non nota: linea o misura).
+  Frame scartati 2.6%; flat 9.2%; centro +0.28..+0.54.
+  Due cm a 0: il 1569 (fine) e il **583**: misura fallita "energia laser anomala" (k fuori 0.5-1.5, controllo del
+  metodo dell'area) -> buffer svuotato -> NAN. DA CORREGGERE nel firmware: in modo "edge" il controllo di k non deve
+  invalidare la misura.
