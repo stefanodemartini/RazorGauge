@@ -1875,3 +1875,5 @@ nastro adesivo col centro a 2.00 m (metro). Domanda: lo scan e' spostato di 2.8 
   Resta **~+1 cm** fra scan e metro a 2 m. Su 2 m sarebbe 0.5%, 5 volte l'incertezza del PPC (0.1%) -> piu' probabile
   uno scarto fisso all'inizio. IPOTESI: il punto dove il fascio incrocia la linea non e' esattamente dove e' stato
   messo il segno 0; o posizione del nastro/lettura del metro. Larghezza del nastro da chiedere (dai dati ~2.1 cm).
+  Larghezza del nastro (Stefano): poco meno di 24 mm. Con i bordi visti (inizio fra 199.91 e 200.28, fine fra 202.10 e
+  202.39) e larghezza 2.4 cm -> centro 201.1-201.2 cm (meno il ritardo della lettura /gauge, qualche mm) -> **scarto ~+1.0-1.1 cm** confermato.
