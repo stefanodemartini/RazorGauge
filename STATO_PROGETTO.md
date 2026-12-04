@@ -1711,3 +1711,8 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   prima rms 10.7%, max 47% -> **dopo rms 6.3%, max 18%**; spariti i punti -20/-42/+46% ai px 60-66; il disegno della
   grana prima/dopo non si somiglia (corr -0.03) -> la grana grossa veniva dall'ottica (lenti/allineamento), non dai pixel
   del chip (che non cambiano). File `lenti_pulite_rif_vecchio.json`, `lenti_pulite_rif_nuovo.json`.
+- L2 ALLONTANATA DA L1 (Stefano; di quanto: da annotare). Col riferimento precedente flat 8.4% (il disegno e' cambiato);
+  nuovo `gauge_ref`: picco 1897 al px 84, minimo 328 (17%). Grana rms 7.1% (px 55-85: 5.5%), max 17%; con le lenti
+  appena pulite 6.3% (6.0%), max 18%. Disegno della grana lenti pulite / L2 spostata: corr +0.50 (meta' resta uguale).
+  => spostare L2 non migliora la grana; meta' della grana residua non dipende dalla posizione di L2.
+  Ingrandimento: dal conto del 3/12 qualche mm di L2 cambia la misura di ~1-2 um (trascurabile).
