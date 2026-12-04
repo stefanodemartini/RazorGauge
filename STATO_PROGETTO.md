@@ -1865,3 +1865,13 @@ cm = encoder/PPC - 2.8 parte da 0 esattamente col punto che e' sotto il sensore 
 goto (riga ~1198), non spostano lo scan. Il cm N contiene la mediana delle misure fatte fra N-1 e N (centro N-0.5).
 => metro M = cm 100M (non 100M-3 come scritto sopra). Rifatto con offset 0, 1-14 m: scan7 - mic +2.0 um (rms 15),
 scan8 - mic -1.5 um (rms 17), media dei due +0.2 um (rms 14, max 23), scan7 - scan8 rms 16 max 25. Conclusioni invariate.
+
+**Prova del nastro a 2 m (4/12)** — `scheda_sensore/prove_2026-12-04/nastro_2m`: segno 0 sotto il laser, Reset Posizione,
+nastro adesivo col centro a 2.00 m (metro). Domanda: lo scan e' spostato di 2.8 cm (offset ruota-sensore)?
+- valori per cm del firmware: 200 = 1.109, **201 = 2.399, 202 = 2.600**, 203 = 1.311 (parziale), 204 = 1.108.
+- misure singole posizionate nel tempo: nastro da ~200.1 a ~202.2 cm -> **centro ~201.1 cm** (incertezza ~0.3-0.4 cm:
+  passo delle misure 0.35 cm + ritardo della lettura /gauge).
+- FATTO: nessuno spostamento di 2.8 cm (sarebbe centro a 197.2 o 202.8 con inizio a ~201.8, i dati danno inizio a 200.1).
+  Resta **~+1 cm** fra scan e metro a 2 m. Su 2 m sarebbe 0.5%, 5 volte l'incertezza del PPC (0.1%) -> piu' probabile
+  uno scarto fisso all'inizio. IPOTESI: il punto dove il fascio incrocia la linea non e' esattamente dove e' stato
+  messo il segno 0; o posizione del nastro/lettura del metro. Larghezza del nastro da chiedere (dai dati ~2.1 cm).
