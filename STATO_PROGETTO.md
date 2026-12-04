@@ -1743,3 +1743,17 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   riaccensione del 3/12 non la esclude: alla stessa temperatura puo' tornare nello stesso modo).
   Proposto: 1) bordi 40% nel firmware (3 decimali, valore del cm dalle misure del cm); 2) prova da fermo: punta 1.57
   inserita/tolta ~10 volte, larghezza vs stato della luce.
+- **PROVA SPORTELLO a gola vuota** (Stefano aveva messo una guarnizione fra sportellino e castello del laser PRIMA dello
+  scan 5 -> scan 4 e 5 non erano nelle stesse condizioni). Log `sportello/` e `sportello_senza_guarnizione/`,
+  analisi `analisi_sportello.py`, `sportello_segmenti.py` (periodi a sportello chiuso e fermi, disegno della luce
+  confrontato col periodo precedente, rms del rapporto pixel per pixel, energia tolta):
+  | | cambio del disegno fra due chiusure |
+  | sportello chiuso, nessuno tocca (11:43-11:46) | 0.1% |
+  | CON guarnizione, 5 aperture (20 s aperto) | 2.5-3.6% a chiusura, dopo la serie 4.5-5.5% dal punto di partenza |
+  | togliere la guarnizione | 7.5% |
+  | SENZA guarnizione, 5 aperture | 0.3-1.2% a chiusura |
+  => aprire/chiudere lo sportello cambia in modo permanente la luce sul chip: con la guarnizione ~3 volte di piu'.
+  Qualcosa nel percorso della luce si muove quando si tocca lo sportello / il castello (laser nella sede, L1, carrello
+  L2 o il castello intero: non ancora individuato). Spiega lo "stato fissato al caricamento" (per caricare si apre).
+  Fatto collaterale: circa un frame ogni pochi secondi ha k 1.15-1.33 (impulso laser piu' energico), anche a sportello
+  chiuso; causa non nota.
