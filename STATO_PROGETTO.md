@@ -1770,3 +1770,17 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   del laser (+/-8% dalla mediana dell'energia degli 8), diametro = bordi 40% luce locale senza riferimento ne'
   calibrazione (default; `gauge_method area` per il vecchio), valore del cm = mediana delle misure di quel cm, 3 decimali.
   Dettagli in FIRMWARE.md. Prossimo: caricare, rimontare L2 se non fatto, gauge_ref, scan senza guarnizione col logger.
+- **SCAN 6 col master 1.0.6-alpha** (caricato e verificato; L2 rimontata, sportello delle lenti chiuso senza guarnizione e
+  non riaperto; nuovo `gauge_ref`: esposizione 82 us, picco 2149 al px 96, minimo 180 = 8% -> fascio fuori centro,
+  bordi della linea su 1000-1300 mV; `scan6/`, cm 0-1589):
+  | | scan 6 (valori del FIRMWARE per cm) |
+  | rumore per cm | **6.2 um** (robusto 5.2), nessun salto > 50 um, 9 > 30 um |
+  | cm a zero | 0 su 1590; misure per cm 4.3 in media (min 1) |
+  | frame scartati (secondo stato del laser) | 1.8% (581 su 32232) |
+  | livello contro scan 4 (bordi 40%, ottica diversa: L2 tolta e rimessa, riferimento nuovo) | **+8 um**, dev.std 4 |
+  | forma contro scan 4 | corr 0.999 |
+  Livelli (medie di 50 cm): 1.188 (cm 0) / 1.248-1.254 (cm 100-1100) / 1.190 / 1.136 / 1.129 / 1.096 (cm 1500).
+  => PRIMO RISULTATO DENTRO LA TOLLERANZA: rumore 6 um per cm e ripetibilita' del livello 8 um fra due scan con
+  ottica smontata e rimontata in mezzo. Restano da fare: altri scan di ripetibilita' (caricamento con sportello
+  invariato), verifica assoluta con un diametro noto (punta 1.57 o spina), fascio da ricentrare, causa del secondo stato
+  del laser, perche' SETHZ non agisce.

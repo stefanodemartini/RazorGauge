@@ -1070,3 +1070,10 @@
 1796382190.846	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
 1796382191.859	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
 1796382192.845	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
+1796382193.846	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
+1796382194.677	{"type":"motor","mode":"OFFLINE","dir":"--"}
+1796382194.686	{"type":"motor","mode":"STOP","dir":"FWD"}
+1796382194.845	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
+1796382195.855	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
+1796382196.859	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
+1796382197.860	{"type":"speed","speed":0.00,"hz":1500,"fixed":true,"sethz":0}
