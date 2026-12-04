@@ -1859,3 +1859,9 @@ Base di confronto per ogni modifica successiva.
   sportello; SETHZ senza effetto; supporto bobina quadrato (oscillazione velocita' 3.2 s); distanza fra i segni 15 e
   15.58 m da ricontrollare.
 - Prossima domanda: perche' il livello cambia fra due passaggi della stessa linea.
+
+**Correzione sull'offset 2.8 cm (4/12)**: dal codice, `reset` e l'avvio impostano l'encoder a 2.8 x PPC, quindi
+cm = encoder/PPC - 2.8 parte da 0 esattamente col punto che e' sotto il sensore in quel momento. I 28 mm servono solo al
+goto (riga ~1198), non spostano lo scan. Il cm N contiene la mediana delle misure fatte fra N-1 e N (centro N-0.5).
+=> metro M = cm 100M (non 100M-3 come scritto sopra). Rifatto con offset 0, 1-14 m: scan7 - mic +2.0 um (rms 15),
+scan8 - mic -1.5 um (rms 17), media dei due +0.2 um (rms 14, max 23), scan7 - scan8 rms 16 max 25. Conclusioni invariate.
