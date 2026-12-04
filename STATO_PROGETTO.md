@@ -1757,3 +1757,12 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   L2 o il castello intero: non ancora individuato). Spiega lo "stato fissato al caricamento" (per caricare si apre).
   Fatto collaterale: circa un frame ogni pochi secondi ha k 1.15-1.33 (impulso laser piu' energico), anche a sportello
   chiuso; causa non nota.
+- **SENZA L2** (Stefano l'ha tolta, gola vuota, `senza_L2.json`): picco 1586 al px 81, minimo 27%, grana 11.1% (max 43%);
+  il calo di luce verso px 2 c'e' anche senza L2 (viene da laser/L1); la grana non nasce in L2.
+- **DUE STATI DEL LASER** (senza L2, 1.5 min, 329 misure da 8 frame, `senza_L2_modi/`): k 0.81 nell'84% delle misure,
+  ~1.00-1.02 (fino a 1.32) nel 16% -> energia +24%; valori intermedi = misure che mescolano frame dei due stati.
+  Il DISEGNO e' diverso fra i due stati: 4.0% rms (normali fra loro 0.03%, energiche fra loro 0.7%), con un'inclinazione
+  lungo il chip (+4..+6% a sinistra, -3..-9% a destra) -> nello stato energico cambia la forma del fascio, non solo la
+  potenza. Intervalli fra misure energiche irregolari (0.2-7.7 s). Stefano: vede la luce del laser pulsare "anche da
+  prima". IPOTESI: il laser salta fra due modi/regimi di emissione (impulso di 97 us; il driver interno potrebbe non
+  stabilizzarsi). Possibile rimedio software: k per singolo frame e scarto dei frame nello stato minoritario.
