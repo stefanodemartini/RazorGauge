@@ -1801,3 +1801,8 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   inserimenti della spina, < 1 um da fermo).
   DECISIONE: metodo 1.0.6 (bordi 40% senza riferimento e senza calibrazione) accettato come misura; la calibrazione
   degli aghi non si usa piu'.
+- **FASCIO RICENTRATO E LASER INCOLLATO** (Stefano: laser mosso a mano, bloccato con resina UV; monitor
+  `strumenti/centratura.py` -> `centratura.log`): baricentro della luce px 83 -> **64.5** (obiettivo 63.5), sinistra/destra
+  0.35 -> **0.92**, invariato dopo l'incollaggio (64.6 / 0.92). Nuovo `gauge_ref` (`rif_centrato.json`): 97 us, picco 1900,
+  **minimo 1091 = 57%** (prima 8%), grana rms **5.4%** (px 45-95 5.2%), max 15%; storia: sporca 10.7% / lenti pulite 6.3% /
+  fuori centro 7.4% / centrato 5.4%. Il secondo stato del laser c'e' ancora (frame scartati in 5 misure su 20).
