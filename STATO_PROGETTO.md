@@ -1923,3 +1923,15 @@ ruota/rullo) + un picco al laser.
   goto. ATTENZIONE: la taratura del 27/11 (goto 1500 su un'altra linea) dava 30.02 +/-0.13%; se la causa e' l'allungamento
   di questa linea, su altre linee 30.18 puo' sbagliare nell'altro verso. Verifica: rifare lo scan delle palline (atteso
   300/600/900/1200/1500 entro ~1 cm), poi una linea diversa.
+
+**Verifica PPC 30.18 (4/12)** — `prove_2026-12-04/palline_ppc3018`, stessa linea, stesse palline, zero sulla ruota:
+- pallina 15 m: picco a **1505.3** (atteso ~1500; con 30.02 era 1507.7 -> riscalato sarebbe 1499.7). 6 m: calo a 598.3-598.7
+  (run 30.02: 601.4 -> riscalato 598.2, coerente). 3 m: cali a 298.1-298.6 e 303.1-303.5, nessun picco. 9 e 12 m: niente.
+- coda della linea: run 30.02 ultimo cm 1564 (46 953 impulsi), run 30.18 ultimo cm 1562 (47 141 impulsi) -> **lo stesso
+  tratto di linea ha contato lo 0.4% di impulsi in piu' nel secondo passaggio** (6 cm su 15 m).
+- FATTO: la lunghezza letta varia fra due passaggi consecutivi di ~0.4%, quanto la correzione fatta. Con due corse non si
+  puo' dire se 30.18 sia giusto. Il 27/11 la dispersione era +/-0.13% (altra linea, goto).
+- FATTO: le palline di colla non sono marcatori affidabili: a volte picco, a volte calo (colla trasparente?), il logger
+  vede ~1 misura su 2 e le perde. Il nastro da 24 mm invece si vede bene anche nei valori per cm.
+- PPC lasciato a 30.18 per ora (fra le due corse). Prossimo: marcatori di nastro (2-3 lungo la linea) e 3 corse di fila
+  senza toccare niente -> dispersione vera e PPC medio.
