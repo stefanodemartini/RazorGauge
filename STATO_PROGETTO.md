@@ -1705,3 +1705,9 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   Domanda di Stefano: lenti? Conto: granello/difetto su L2 (~22 mm dal chip) -> anelli ~sqrt(lambda z) = 0.12 mm = 2 px
   (la grana vista); L1 ~4 px; finestra del chip < 1 px. Le lenti ferme spiegherebbero la parte fissa, non quella che
   cambia. Prove proposte: pulizia L1/L2 con riferimento prima/dopo; L2 spostata di ~1 mm a gola vuota.
+- LENTI PULITE + LASER RIALLINEATO (Stefano, 4/12 tarda mattinata). Gola vuota: col riferimento vecchio flat 26.5%,
+  k 0.864; nuovo `gauge_ref` (97 us, picco 1999, minimo 379 = 19%, "bordi poco illuminati": la luce cala verso px 2,
+  il fascio e' piu' spostato verso px ~80) -> flat 0.24%. GRANA (scarto dalla media dei 7 vicini, px 10-117):
+  prima rms 10.7%, max 47% -> **dopo rms 6.3%, max 18%**; spariti i punti -20/-42/+46% ai px 60-66; il disegno della
+  grana prima/dopo non si somiglia (corr -0.03) -> la grana grossa veniva dall'ottica (lenti/allineamento), non dai pixel
+  del chip (che non cambiano). File `lenti_pulite_rif_vecchio.json`, `lenti_pulite_rif_nuovo.json`.
