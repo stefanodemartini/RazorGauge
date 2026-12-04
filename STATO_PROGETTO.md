@@ -1900,3 +1900,21 @@ altrove, e' MEAS_OFFSET_CM 2.8 da correggere: e' anche la sua misura).
   prima del laser) e fa sobbalzare la linea. Se cosi', la distanza ruota-laser NON e' 3.6 cm, quindi lo scarto non viene
   dai 28 mm: MEAS_OFFSET_CM NON corretto. Prossima prova: pallina a ~10 m (scarto fisso ~+0.8 -> zero/inizio; scarto
   che cresce a ~+2.7 -> scala, per es. linea allungata dal tiro rispetto al metro a riposo).
+
+**Prova palline ogni 3 m, zero sulla ruota, master 1.0.8 (4/12)** — `prove_2026-12-04/palline_ogni_3m` (ws + gauge + export).
+Le palline non si vedono nei valori per cm (mediana di ~5 misure, la pallina ne tocca 1): trovate nelle misure singole
+(/gauge campiona ~1 misura su 2, alcune palline perse). Ogni pallina = un calo ~2 cm prima (IPOTESI: passaggio sotto
+ruota/rullo) + un picco al laser.
+| pallina (metro) | picco al laser | scarto |
+|---|---|---|
+| 3 m (prova precedente, 2 scan) | ~300.8 | +0.8 |
+| 6 m | 603.5 | +3.5 |
+| 9 m | 905.5 | +5.5 |
+| 12 m | picco perso (calo a 1204.1) | (~+6?) |
+| 15 m | 1507.7 | +7.7 |
+- FATTO: lo scarto CRESCE con la lunghezza, ~0.5% (retta per l'origine 0.54%): lo scan legge la linea ~8 cm piu' lunga su
+  15 m rispetto al metro. Non e' uno scarto fisso all'inizio ne' i 28 mm.
+- Incompatibile con la taratura del PPC (27/11: 8 corse, media 30.017, dispersione +/-0.13%).
+- IPOTESI: (a) la linea sotto tiro nella macchina e' allungata ~0.5% rispetto a quando e' misurata a riposo (questa linea
+  nuova; il PPC fu tarato su un'altra); (b) le distanze fra palline non sono esattamente 3.00 m; (c) scorrimento ruota.
+  Prova proposta: distanza fra due palline misurata a riposo e poi tirata a mano con forza simile a quella della macchina.
