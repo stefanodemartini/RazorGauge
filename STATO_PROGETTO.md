@@ -1684,3 +1684,24 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   verificato che ci sia). **Master 1.0.5-alpha** (compilato, DA CARICARE): `scan_hz_fixed on` spegne la regolazione
   (niente SETHZ); il messaggio speed porta hz/fixed/sethz. Prova: scan a frequenza fissa col logger -> se l'oscillazione
   di 3.2 s sparisce e' la regolazione, se resta e' meccanica.
+- SCAN 3 a frequenza fissa (master 1.0.5-alpha caricato da Stefano, verificato: PPC/buio/rif/cal intatti; `scan_hz_fixed on`,
+  0 SETHZ; 10:26-10:39, cm 0-1586, `scan3/`). Velocita' (media / terzi / oscillazione):
+  scan1 2.023 / 1.94-2.04-2.09 / 3.20 s +/-0.125; scan2 2.016 / 1.93-2.01-2.10 / 3.20 s +/-0.121;
+  scan3 2.020 / 1.94-2.02-2.10 / 3.20 s +/-0.113.
+  => **la regolazione negli scan 1-2 non ha avuto effetto** (stessa deriva +8% e stessa oscillazione a frequenza fissa):
+  Stefano aveva ragione. Perche' i SETHZ non agiscano (UART? stato dello slave?) e' da capire, problema separato.
+  => l'oscillazione e' **fissa nel tempo (3.20 s) con motore a frequenza costante**, mentre la velocita' della linea sale
+  dell'8% man mano che la bobina si riempie -> e' un pezzo che gira col motore. Stefano: il supporto di avvolgimento
+  e' ad espansione su 4 piedi, di fatto quadrato. Conto (IPOTESI): 4 cicli/giro -> un giro 12.8 s = ~26 cm di linea,
+  lato ~6.5 cm; +8% di raggio = ~3.3 mm con 15.8 m di linea Ø1.2 -> larghezza della bobina ~2 cm. Da misurare il lato.
+  Stefano: la velocita' non c'entra direttamente col diametro (giusto: il diametro dipende dalla posizione dell'ombra).
+- Diametro scan3: rumore per cm 40 um (firmware) / 42 um (bordi40); contro scan1 i bordi40 danno +53 um di media
+  (dev.std 31), forma corr 0.64 (scan1-scan2: +6 um, 0.90). Ombra in media su altri pixel: centro mediano +0.470 mm
+  (scan1 +0.418, scan2 +0.364). Coerente con la grana della luce sotto i bordi.
+- ERRORE PER POSIZIONE (scan1/2, `bordi_per_pixel.py`, `curva_centro.py`): la curva "errore di larghezza vs posizione
+  dell'ombra" stimata su uno scan corregge l'altro da 36-40 a 26-29 um rms per lettura (circa 1/3 fisso, legato ai
+  pixel); fase sub-pixel +/-7 um. Riferimento di stamattina a gola vuota, luce rispetto ai 7 vicini sui pixel dei bordi:
+  px 60 -20%, 61 -21%, 63 +46%, 65 -22%, 66 -42%, 74 -11%, 79 -15%, 83-84 +10/12% (grana del fascio).
+  Domanda di Stefano: lenti? Conto: granello/difetto su L2 (~22 mm dal chip) -> anelli ~sqrt(lambda z) = 0.12 mm = 2 px
+  (la grana vista); L1 ~4 px; finestra del chip < 1 px. Le lenti ferme spiegherebbero la parte fissa, non quella che
+  cambia. Prove proposte: pulizia L1/L2 con riferimento prima/dopo; L2 spostata di ~1 mm a gola vuota.
