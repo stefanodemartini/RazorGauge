@@ -1655,3 +1655,22 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - Opzioni da decidere con Stefano: (a) LED + foro/diffusore al posto del laser (luce non coerente); (b) guida laterale
   che tenga ferma la linea sul chip (riduce il punto 3 ma non il 2); (c) mappa dell'errore in funzione della posizione
   (non regge: la mappa cambia con lo stato della luce).
+- OSCILLAZIONE LATERALE (stesso scan1, `analisi_scan1_b.py`): il centro dell'ombra oscilla in modo regolare con periodo
+  6.2-6.6 cm (= ~3.1 s a 2.04 cm/s), ampiezza ~50 um; il diametro letto oscilla con lo stesso periodo (12-28 um). Media su
+  5-10 cm: differenze fra blocchi vicini 8.6 um (da 18). Dai disegni (build_profiler.py, STATO 7-8/10): rulli 2x625 Ø16
+  = 5.03 cm/giro, ruota encoder Ø63.66 = 20 cm/giro -> nessun pezzo che gira ha ~6.3 cm. Di lato la linea e' tenuta solo
+  dalle guide a J, gola 3.0 mm (gioco 1.7-1.9 mm con linee 1.1-1.3).
+- SCAN 2 (stessa linea, stesso capo, stesso riferimento; 09:33-09:46, `scan2/`, cm 0-1537; scan1 ripulito dei dati
+  registrati dopo la sua fine). Confronto `confronto_scan.py` (`confronto_scan.png`): allineamento scan2 cm 0 = scan1
+  cm 20 (corr 0.90 sul profilo dei bordi).
+  | metodo | livello (media 21 cm) scan2 - scan1 |
+  | firmware area + riferimento | media **+103 um**, dev.std 55, da -28 a +201 |
+  | bordi 40% senza riferimento | media **+6 um**, dev.std 21, da -47 a +70 |
+  => il metodo del firmware non ripete il livello fra due scan (riferimento che invecchia/cambia stato); i bordi senza
+  riferimento ripetono la forma del profilo e il livello medio.
+  Oscillazione laterale: presente anche nello scan2 (periodo 6.3-6.5 cm, in tempo ~3.0-3.1 s, ampiezza meta': 20-30 um)
+  ma NON negli stessi cm (correlazione centro scan1/scan2 0.14, nessun picco a +/-6 cm) -> NON e' una proprieta' della
+  linea in quel punto; viene dalla macchina o dal moto. Velocita' dai tempi dei cm 1.77-2.31 cm/s (5-95%), la ricerca di
+  periodicita' sui tempi dei messaggi non e' conclusiva (tempi WebSocket irregolari).
+  Prossima prova proposta: scan a velocita' diversa (es. 1 cm/s): se il periodo resta ~3.1 s e' qualcosa nel tempo
+  (regolazione del motore, bobina), se resta ~6.3 cm e' qualcosa che rotola con la linea.
