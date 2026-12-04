@@ -1819,3 +1819,19 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 metodo dell'area (k fuori 0.5-1.5, pochi pixel illuminati, area nulla) restano solo come annotazione: la misura coi
 bordi vale lo stesso, il buffer non si svuota. Prossimo: ripetere lo scan della stessa linea nuova (scan8), sportello
 chiuso, per capire se il rumore che cresce col diametro e' della linea o della misura (stessi cm rumorosi = linea).
+
+**Scan 8 (4/12, master 1.0.7, stessa linea nuova dello scan 7, stesso capo, sportello chiuso)** — `scheda_sensore/prove_2026-12-04/scan8_linea_nuova`, analisi `confronto_7_8.py`:
+- nessun cm a 0 (scan 7 ne aveva uno da "energia laser anomala"); frame scartati 1.6%.
+- allineamento cm a cm senza spostamento (corr 0.999); livello scan8 - scan7: -7.6 um di media, dev.std 15 um.
+- rumore cm-cm (scarto dalla media mobile di 21 cm), per fascia di diametro:
+  | Ø mm | rumore 7 | rumore 8 | correlazione 7/8 | parte non ripetuta |
+  |---|---|---|---|---|
+  | 0.90-1.20 | 7.5 | 7.3 | +0.10 | 7.0 |
+  | 1.20-1.45 | 9.3 | 7.9 | +0.21 | 7.7 |
+  | 1.45-1.70 | 11.1 | 12.3 | +0.56 | 7.8 |
+  | 1.70-1.90 | 13.2 | 14.7 | +0.65 | 8.3 |
+- FATTO: la parte che NON si ripete fra i due scan (rumore della misura) e' 7-8 um per cm a tutti i diametri.
+  Il rumore in piu' nella parte spessa si ripete negli stessi cm -> e' la linea (variazioni vere di ~10-12 um da cm a cm).
+  Il "rumore che cresce col diametro" dello scan 7 e' quindi della linea, non della misura.
+- Nota dati: il log dello scan 7 conteneva la coda di un passaggio precedente e l'inizio dello scan 8: rifilati per tempo
+  (inizio scan 8, cm 0-34, spostato nella cartella dello scan 8; mancano ~10 cm fra i due logger).
