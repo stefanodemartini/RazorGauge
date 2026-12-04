@@ -1732,3 +1732,14 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   rigonfiamento a cm ~1465 (visto anche nello scan 1).
   PROSSIMO: secondo scan nelle stesse condizioni per la ripetibilita' del livello; poi bordi 40% nel firmware (3 decimali,
   valore del cm dalle misure di quel cm invece della mediana delle ultime 7).
+- **SCAN 5 di ripetibilita'** (stesse condizioni dello scan 4, nessun tocco all'ottica, `scan5/`; scan4 ripulito dei dati
+  dello scan5 registrati in parallelo; escluse le letture dell'uscita della coda, centro |c| > 1.5 mm):
+  rumore per cm bordi40 scan4 6.6 um / scan5 10.3 um (robusto 8.6, 7 salti > 50 um); forma scan5 vs scan4 corr 0.997;
+  **livello scan5 - scan4 = -31 um** (dev.std 7 su medie di 21 cm) -> errore di LIVELLO fra caricamenti, fuori
+  tolleranza; firmware +164 um. Flat durante lo scan stabile ma diverso: scan4 10.3%, scan5 13.3%; gola vuota fra i due
+  scan 9.7% -> 12.3%, dopo lo scan5 16.8%: lo stato della luce si fissa al caricamento e resta. Centro +0.434 / +0.497
+  (1 px: spiega <= 2 um con la pendenza attuale).
+  IPOTESI (non provata): il laser cambia modo per la luce rimandata dalla linea all'ingresso/uscita (la prova di
+  riaccensione del 3/12 non la esclude: alla stessa temperatura puo' tornare nello stesso modo).
+  Proposto: 1) bordi 40% nel firmware (3 decimali, valore del cm dalle misure del cm); 2) prova da fermo: punta 1.57
+  inserita/tolta ~10 volte, larghezza vs stato della luce.

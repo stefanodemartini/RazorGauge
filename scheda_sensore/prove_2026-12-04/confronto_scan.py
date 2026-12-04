@@ -8,7 +8,7 @@ def load(D):
         t, s = line.rstrip('\n').split('\t', 1)
         if '"cm"' in s: j=json.loads(s); cmT.append(float(t)); cmV.append(j['cm'])
     fr=[json.loads(l) for l in open(f'{D}/gauge.jsonl')]
-    fr=[x for x in fr if 'err' not in x and x['ok'] and cmT[1]<=x['t']<=cmT[-1]]
+    fr=[x for x in fr if 'err' not in x and x['ok'] and cmT[1]<=x['t']<=cmT[-1] and abs(x['center'])<1.5]   # esclusa l'uscita della coda (ombra al bordo del chip)
     def pos(t):
         i=bisect.bisect_right(cmT,t)-1
         if i>=len(cmT)-1: return cmV[-1]
