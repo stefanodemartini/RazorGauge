@@ -1848,3 +1848,14 @@ lo scarto di posizione non si determina dai dati entro ±6 cm, sui tratti quasi 
   cm ~1557, cioe' 45 cm fra i due segni contro 58 misurati -> posizione di uno dei due segni (o del metro) da ricontrollare;
   esclusi dal confronto.
 - 0 m fuori scan (primo cm valido dopo l'offset).
+
+### PUNTO FERMO RazorSensor — 4/12/2026 (tag git `razorsensor-base-2026-12-04`, master 1.0.7-alpha)
+Base di confronto per ogni modifica successiva.
+- CHIUSO (metodo): bordi al 40% su raw-buio, senza riferimento ne' calibrazione; scarto frame per energia; media
+  vs micrometro -2 um su 14 punti (1-14 m); rumore cm-cm 7-8 um a tutti i diametri; scan ripetuti allineati cm per cm;
+  ottica pulita, fascio centrato (px ~64.3), laser incollato con resina UV; guarnizione sportello tolta.
+- APERTO (precisione): **il livello si sposta ~10 um fra due passaggi (fino a 30 um in un punto)** -> prossimo problema.
+  Poi: una sola linea provata (PVC); laser a due stati (filtrato, causa ignota); luce che cambia a ogni chiusura dello
+  sportello; SETHZ senza effetto; supporto bobina quadrato (oscillazione velocita' 3.2 s); distanza fra i segni 15 e
+  15.58 m da ricontrollare.
+- Prossima domanda: perche' il livello cambia fra due passaggi della stessa linea.
