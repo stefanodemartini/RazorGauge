@@ -17,7 +17,7 @@ def load(D):
     for x in fr:
         x['e40']=raw_local([v-DARK for v in x['raw']]); b.setdefault(int(pos(x['t'])),[]).append(x)
     return {c:{k:st.median(x[k] for x in L) for k in ('cal','e40','center','flat')} for c,L in b.items()}
-A=load('scan1'); B=load('scan2')
+A=load(sys.argv[1] if len(sys.argv)>1 else 'scan1'); B=load(sys.argv[2] if len(sys.argv)>2 else 'scan2')
 def hp(d, key, w=10):
     out={}
     for c in d:
@@ -64,4 +64,4 @@ seg=[c for c in common if 300<=m(c)<=420]
 ax[2].plot([m(c) for c in seg],[1000*hca[m(c)] for c in seg],'.-',lw=.7,label='centro scan 1')
 ax[2].plot([m(c) for c in seg],[1000*hcb[c] for c in seg],'.-',lw=.7,label='centro scan 2')
 ax[2].set_title('posizione laterale (componente veloce), cm 300-420'); ax[2].set_ylabel('um'); ax[2].set_xlabel('cm (scan 1)'); ax[2].legend(); ax[2].grid(alpha=.3)
-plt.tight_layout(); plt.savefig('confronto_scan.png',dpi=100)
+plt.tight_layout(); plt.savefig(sys.argv[3] if len(sys.argv)>3 else 'confronto_scan.png',dpi=100)
