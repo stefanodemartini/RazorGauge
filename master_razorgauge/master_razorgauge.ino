@@ -16,7 +16,7 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.6-alpha"
+#define FIRMWARE_VERSION "1.0.7-alpha"
 #define FIRMWARE_DATE "2026-10-10"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
@@ -497,24 +497,37 @@ static bool gaugeMeasureRaw(int nAvg, float& diamMm, float& centerMm) {
   for (int i = 0; i < G_NPIX; i++) gDiagTmp.norm[i] = (int16_t)constrain(lroundf(1000.0f * gNorm[i] / (k > 0.5f && k < 1.5f ? k : 1.0f)), -32000L, 32000L);
   if (!shadow) return gFail("nessun cavo");
   if (L < G_PIX_FIRST || R > G_PIX_LAST) return gFail("ombra al bordo del sensore");
-  if (nK < 10) return gFail("troppo pochi pixel illuminati");
-  if (k > 0.5f && k < 1.5f) for (int i = L; i <= R; i++) gNorm[i] /= k;
-  else return gFail("energia laser anomala");
-  float area = 0, moment = 0;
-  for (int i = L; i <= R; i++) { float d = 1.0f - gNorm[i]; area += d; moment += d * i; }
-  if (area <= 0) return gFail("area nulla");
-  diamMm   = area * G_PIXEL_MM;
-  centerMm = (moment / area - (G_NPIX - 1) / 2.0f) * G_PIXEL_MM;   // 0 = centro fisico del chip
-  // diametro di controllo: fronti al 50% interpolati (sensibile alle frange, serve solo come confronto)
-  float xl = l + (G_EDGE_FIND - gNorm[l]) / (gNorm[l + 1] - gNorm[l] + 1e-6f);
-  float xr = r - 1 + (gNorm[r - 1] - G_EDGE_FIND) / (gNorm[r - 1] - gNorm[r] + 1e-6f);
-  gDiagTmp.diamEdge = (xr - xl) * G_PIXEL_MM;
-  gDiagTmp.diam = diamMm; gDiagTmp.center = centerMm; gDiagTmp.L = L; gDiagTmp.R = R;
+  // 1.0.7: prima i bordi (metodo usato); i controlli seguenti riguardano solo il metodo dell'area e in modo "edge"
+  // non invalidano piu' la misura (scan 7, cm 583: un "energia laser anomala" aveva dato un cm a 0).
   {
     float sig[G_NPIX]; for (int i = 0; i < G_NPIX; i++) sig[i] = gAcc[i] - gDark[i];
-    float xl, xr;
-    if (!gEdgesLocal(sig, xl, xr)) return gFail("bordi non trovati");
-    gDiagTmp.e40 = (xr - xl) * G_PIXEL_MM; gDiagTmp.xl = xl; gDiagTmp.xr = xr;
+    float exl, exr;
+    if (!gEdgesLocal(sig, exl, exr)) return gFail("bordi non trovati");
+    gDiagTmp.e40 = (exr - exl) * G_PIXEL_MM; gDiagTmp.xl = exl; gDiagTmp.xr = exr;
+    centerMm = (0.5f * (exl + exr) - (G_NPIX - 1) / 2.0f) * G_PIXEL_MM;
+    diamMm = 0;
+    gDiagTmp.center = centerMm; gDiagTmp.L = L; gDiagTmp.R = R;
+  }
+  const char* areaFail = nullptr;
+  if (nK < 10) areaFail = "troppo pochi pixel illuminati";
+  else if (!(k > 0.5f && k < 1.5f)) areaFail = "energia laser anomala";
+  if (areaFail) {
+    if (!gMethodEdge) return gFail(areaFail);
+    strncpy(gDiagTmp.why, areaFail, sizeof(gDiagTmp.why) - 1);   // annotato, misura valida coi bordi
+  } else {
+    for (int i = L; i <= R; i++) gNorm[i] /= k;
+    float area = 0, moment = 0;
+    for (int i = L; i <= R; i++) { float d = 1.0f - gNorm[i]; area += d; moment += d * i; }
+    if (area <= 0) { if (!gMethodEdge) return gFail("area nulla"); }
+    else {
+      diamMm   = area * G_PIXEL_MM;
+      centerMm = (moment / area - (G_NPIX - 1) / 2.0f) * G_PIXEL_MM;   // 0 = centro fisico del chip
+      // diametro di controllo: fronti al 50% interpolati (sensibile alle frange, serve solo come confronto)
+      float xl = l + (G_EDGE_FIND - gNorm[l]) / (gNorm[l + 1] - gNorm[l] + 1e-6f);
+      float xr = r - 1 + (gNorm[r - 1] - G_EDGE_FIND) / (gNorm[r - 1] - gNorm[r] + 1e-6f);
+      gDiagTmp.diamEdge = (xr - xl) * G_PIXEL_MM;
+      gDiagTmp.diam = diamMm; gDiagTmp.center = centerMm;
+    }
   }
   gDiagTmp.ok = true;
   return true;

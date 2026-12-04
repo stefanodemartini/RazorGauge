@@ -1814,3 +1814,8 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   Due cm a 0: il 1569 (fine) e il **583**: misura fallita "energia laser anomala" (k fuori 0.5-1.5, controllo del
   metodo dell'area) -> buffer svuotato -> NAN. DA CORREGGERE nel firmware: in modo "edge" il controllo di k non deve
   invalidare la misura.
+
+**Master 1.0.7-alpha (4/12, compilato, da caricare)**: corretto il cm a 0 dello scan 7. In modo "edge" i controlli del
+metodo dell'area (k fuori 0.5-1.5, pochi pixel illuminati, area nulla) restano solo come annotazione: la misura coi
+bordi vale lo stesso, il buffer non si svuota. Prossimo: ripetere lo scan della stessa linea nuova (scan8), sportello
+chiuso, per capire se il rumore che cresce col diametro e' della linea o della misura (stessi cm rumorosi = linea).
