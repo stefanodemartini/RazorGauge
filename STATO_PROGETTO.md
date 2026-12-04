@@ -1894,3 +1894,9 @@ altrove, e' MEAS_OFFSET_CM 2.8 da correggere: e' anche la sua misura).
 - FATTO: lo zero sulla ruota funziona (nessuno spostamento di 2.8 cm). Resta **~+0.8 cm (±0.4)**, simile al +1.1 cm del
   nastro con lo zero sotto il laser. Da una sola prova non si separa errore dei 28 mm, posizione dello zero a occhio,
   ritardo di lettura. Se fosse tutto dei 28 mm, la distanza vera sarebbe ~3.6 cm: NON corretto finche' non si ripete.
+- Ripetizione (scan 2, solo /export per cm, logger spento): eccesso al cm 301 +133 um e 302 +29 um -> pallina a **~300.9**
+  (scan 1: ~300.7-300.8). Lo scarto **+0.8-0.9 cm si ripete**. Disturbo prima della pallina: cm 298 -595 um, 299 -98 um
+  (scan 1: 298.2-298.8) -> ~2-3 cm prima della pallina. IPOTESI: e' la pallina che passa sotto la ruota/rullo (2.8 cm
+  prima del laser) e fa sobbalzare la linea. Se cosi', la distanza ruota-laser NON e' 3.6 cm, quindi lo scarto non viene
+  dai 28 mm: MEAS_OFFSET_CM NON corretto. Prossima prova: pallina a ~10 m (scarto fisso ~+0.8 -> zero/inizio; scarto
+  che cresce a ~+2.7 -> scala, per es. linea allungata dal tiro rispetto al metro a riposo).
