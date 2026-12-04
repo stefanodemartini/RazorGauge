@@ -1835,3 +1835,16 @@ chiuso, per capire se il rumore che cresce col diametro e' della linea o della m
   Il "rumore che cresce col diametro" dello scan 7 e' quindi della linea, non della misura.
 - Nota dati: il log dello scan 7 conteneva la coda di un passaggio precedente e l'inizio dello scan 8: rifilati per tempo
   (inizio scan 8, cm 0-34, spostato nella cartella dello scan 8; mancano ~10 cm fra i due logger).
+
+**Micrometro ogni metro sulla linea degli scan 7/8 (4/12)** — `micrometro_ogni_metro.txt` (0 = punto sotto il sensore a
+inizio scan, micrometro a 0.01 mm), analisi `confronto_micrometro_metro.py` (valore scan = media cm ±1, metro M = cm 100M-3;
+lo scarto di posizione non si determina dai dati entro ±6 cm, sui tratti quasi costanti non conta).
+- 1-14 m (14 punti): scan7 - mic **+1.5 um** di media, rms 13; scan8 - mic **-5.6 um**, rms 12; media dei due scan - mic
+  -2.1 um, rms 10, max 25.
+- **scan7 - scan8 negli stessi punti: rms 14 um, max 30 um (5 m: 1.247 vs 1.217)** -> il livello del laser non si ripete
+  meglio di ~10 um per scan su tratti di 3 cm; e' il limite principale oggi (vs micrometro letto a 0.01, gia' visto
+  variare 20 um su PVC).
+- 15 m (1.52) e 15.58 m (1.09) sono in rastremazione posteriore (~14 um/cm): lo scan passa da 1.52 al cm ~1512 e da 1.09 al
+  cm ~1557, cioe' 45 cm fra i due segni contro 58 misurati -> posizione di uno dei due segni (o del metro) da ricontrollare;
+  esclusi dal confronto.
+- 0 m fuori scan (primo cm valido dopo l'offset).
