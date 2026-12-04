@@ -1918,3 +1918,8 @@ ruota/rullo) + un picco al laser.
 - IPOTESI: (a) la linea sotto tiro nella macchina e' allungata ~0.5% rispetto a quando e' misurata a riposo (questa linea
   nuova; il PPC fu tarato su un'altra); (b) le distanze fra palline non sono esattamente 3.00 m; (c) scorrimento ruota.
   Prova proposta: distanza fra due palline misurata a riposo e poi tirata a mano con forza simile a quella della macchina.
+- DECISIONE (4/12, Stefano): 7.7 cm su 15 m sono troppi -> **PPC 30.02 -> 30.18** (setppc:30.18 via WebSocket, EEPROM,
+  riletto 30.1800). Calcolo: retta dello scarto 0.55% (300/600/900/1500 cm) -> 30.02 x 1.0055 = 30.185. Vale anche per il
+  goto. ATTENZIONE: la taratura del 27/11 (goto 1500 su un'altra linea) dava 30.02 +/-0.13%; se la causa e' l'allungamento
+  di questa linea, su altre linee 30.18 puo' sbagliare nell'altro verso. Verifica: rifare lo scan delle palline (atteso
+  300/600/900/1200/1500 entro ~1 cm), poi una linea diversa.
