@@ -1674,3 +1674,8 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   periodicita' sui tempi dei messaggi non e' conclusiva (tempi WebSocket irregolari).
   Prossima prova proposta: scan a velocita' diversa (es. 1 cm/s): se il periodo resta ~3.1 s e' qualcosa nel tempo
   (regolazione del motore, bobina), se resta ~6.3 cm e' qualcosa che rotola con la linea.
+- DESCRIZIONE DELLA MISURA ATTUALE (richiesta di Stefano, prima di toccare il firmware): `scheda_sensore/COME_MISURIAMO.md`.
+  Fatto nuovo: la velocita' (messaggi speed, 1/s) oscilla con periodo **3.20 s**, +/-0.13 cm/s, in entrambi gli scan:
+  stesso periodo dell'oscillazione laterale (3.0-3.3 s). La regolazione (`calculateSpeed`) corregge ogni secondo l'intera
+  differenza in un colpo. IPOTESI: la regolazione fa oscillare il motore e la linea serpeggia. Prova proposta: scan a
+  frequenza fissa (regolazione disattivata) invece che a velocita' diversa.
