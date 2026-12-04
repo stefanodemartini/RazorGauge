@@ -1877,3 +1877,11 @@ nastro adesivo col centro a 2.00 m (metro). Domanda: lo scan e' spostato di 2.8 
   messo il segno 0; o posizione del nastro/lettura del metro. Larghezza del nastro da chiedere (dai dati ~2.1 cm).
   Larghezza del nastro (Stefano): poco meno di 24 mm. Con i bordi visti (inizio fra 199.91 e 200.28, fine fra 202.10 e
   202.39) e larghezza 2.4 cm -> centro 201.1-201.2 cm (meno il ritardo della lettura /gauge, qualche mm) -> **scarto ~+1.0-1.1 cm** confermato.
+
+**Cambio di paradigma dello zero (4/12, decisione di Stefano): master 1.0.8-alpha** — il segno 0 si mette sull'asse
+della ruota encoder (visibile), non sotto il laser (dietro, poco visibile; prima allineato "a occhio sul centro del
+sensore", probabile origine del +1 cm). Al reset l'encoder vale 0; posizione = encoder/PPC - 2.8 -> il segno della
+ruota diventa cm 0 quando arriva al laser. ATTENZIONE: tutti gli scan fino al 4/12 (1.0.7 e prima) hanno lo zero sotto
+il laser; uno zero messo sulla ruota con quei firmware sposta il profilo di +2.8 cm.
+Verifica da fare dopo il caricamento: nastro a 2 m dal segno sull'asse della ruota -> deve cadere a cm 200 (se cade
+altrove, e' MEAS_OFFSET_CM 2.8 da correggere: e' anche la sua misura).

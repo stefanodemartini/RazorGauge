@@ -16,7 +16,7 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.7-alpha"
+#define FIRMWARE_VERSION "1.0.8-alpha"
 #define FIRMWARE_DATE "2026-10-10"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
@@ -44,6 +44,10 @@
 // asse ruota Z 49.55, linea di pixel del TSL1401 / asse laser Z 21.55  ->  28.00 mm (da CAD, cifra tonda dal 8/10/2026).
 // Stesso verso di prima: il punto di misura sta dalla stessa parte della ruota in cui stava il calibro, 8.0 mm piu lontano.
 #define MEAS_OFFSET_CM  2.800f
+// 1.0.8: allo zero (reset/resetpos/accensione) l'encoder vale 0 -> il segno 0 della linea va messo sull'ASSE DELLA RUOTA
+// (visibile), non sotto il laser. Il segno arriva al laser dopo MEAS_OFFSET_CM e da li' e' il cm 0; i primi 2.8 cm di
+// avanzamento hanno posizione negativa e non vengono registrati. Prima (fino a 1.0.7) lo zero era sotto il laser.
+#define ZERO_ENCODER    0L
 #define WIFI_RESET_PIN 14
 // ── Encoder calibration ────────────────────────────────────────────────────
 // Change ENCODER_PPR and WHEEL_CIRC_MM to match your hardware.
@@ -1238,7 +1242,7 @@ void setup() {
   EEPROM.get(EEPROM_ADDR_CALIB_PPC, calibratedPpc);
   if (isnan(calibratedPpc) || calibratedPpc < 5.0f || calibratedPpc > 500.0f) calibratedPpc = 0.0f;
   // Align encoder init value to calibrated PPC so display starts at 0 cm
-  setEncoderValue((long)ceilf(MEAS_OFFSET_CM * getActivePpc()));
+  setEncoderValue(ZERO_ENCODER);   // 1.0.8: zero sull'asse della ruota
   calStartEncoder = getEncoderValue();
   Serial.print("PPC attivo: ");
   Serial.println(getActivePpc(), 4);
@@ -1554,8 +1558,8 @@ void handleCommand(String cmd) {
   }
 
   if (cmd == "reset") {
-    // Set encoder so the measuring-point position reads 0: encoder/activePpc - MEAS_OFFSET_CM = 0
-    setEncoderValue((long)ceilf(MEAS_OFFSET_CM * getActivePpc()));
+    // 1.0.8: encoder a 0 = segno sull'asse della ruota; il laser lo vede a cm 0 dopo MEAS_OFFSET_CM di avanzamento
+    setEncoderValue(ZERO_ENCODER);   // 1.0.8: zero sull'asse della ruota
     lastCm = -1;
     clearAllData();
     Serial.println("Lunghezza azzerata e dati resettati.");
@@ -1564,7 +1568,7 @@ void handleCommand(String cmd) {
 
   if (cmd == "resetpos") {
     // Reset only the encoder position (display → 0); does NOT clear measurement data.
-    setEncoderValue((long)ceilf(MEAS_OFFSET_CM * getActivePpc()));
+    setEncoderValue(ZERO_ENCODER);   // 1.0.8: zero sull'asse della ruota
     calStartEncoder = getEncoderValue();  // mark baseline for next calibration run
     lastCm = -1;
     actualPositionCm = 0.0f;

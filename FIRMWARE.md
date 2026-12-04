@@ -8,7 +8,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
 | `slave/` | **0.6.8** | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.7-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `master_razorgauge/` | **1.0.8-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -50,6 +50,12 @@ Serial). Con `on` il master non manda più `SETHZ`: lo scan resta alla frequenza
 Non è salvato: all'accensione la regolazione è attiva. Il messaggio `speed` ora porta anche `hz` (frequenza
 chiesta), `fixed` e `sethz` (numero di SETHZ inviati dall'accensione), per verificare dai log se la regolazione
 agisce. Serve alla prova sull'oscillazione di 3.2 s della velocità (STATO_PROGETTO, 04/12/2026).
+
+**master_razorgauge 1.0.8-alpha (4/12/2026)** — **lo zero si fa sull'asse della ruota encoder**, non piu' sotto il laser
+(il sensore e' dietro e poco visibile). Reset/resetpos/accensione mettono l'encoder a 0 (`ZERO_ENCODER`); la posizione
+resta encoder/PPC - 2.8, quindi alla partenza vale -2.8, i primi 2.8 cm non si registrano e il cm 0 e' il segno della
+ruota quando arriva al laser. Goto invariato (stessa formula). Prova del nastro a 2 m del 4/12 (zero a occhio sotto il
+laser): centro a ~201.1 cm.
 
 **master_razorgauge 1.0.7-alpha (4/12/2026)** — in modo "edge" (default) i controlli del vecchio metodo dell'area
 ("energia laser anomala" = k fuori 0.5-1.5, "troppo pochi pixel illuminati", "area nulla") non invalidano piu' la misura:
