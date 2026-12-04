@@ -1784,3 +1784,9 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   ottica smontata e rimontata in mezzo. Restano da fare: altri scan di ripetibilita' (caricamento con sportello
   invariato), verifica assoluta con un diametro noto (punta 1.57 o spina), fascio da ricentrare, causa del secondo stato
   del laser, perche' SETHZ non agisce.
+- **SPINA 1.57 da ferma col 1.0.6** (Stefano: micrometro 1.57; sportello lenti chiuso; `spina157_1..5.json`, `strumenti/ins.py`):
+  1.5475 / 1.5408 / 1.5619 / 1.5547 / 1.5573 -> media **1.5525**, dev.std fra inserimenti **7.5 um** (escursione 21),
+  dentro l'inserimento 0.2-0.8 um; legame col centro -0.036 mm/mm (posizioni -0.08..+0.25 mm). Scarto dal micrometro
+  **-18 um** (+/-5 per la risoluzione 0.01 del micrometro). Area con la calibrazione degli aghi: 1.655-1.678 (+95 um).
+  3/12 (ottica sporca, bordi 40% offline): media 1.576, dev.std 15.7 um. Al 50% la stessa spina leggeva ~23 um in piu'
+  -> l'assoluto dipende dalla soglia: serve una correzione tarata su piu' diametri noti (aghi 0.85 / 0.90 / 1.88).
