@@ -8,7 +8,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
 | `slave/` | **0.6.8** | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.4-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `master_razorgauge/` | **1.0.5-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -44,6 +44,12 @@ Il firmware attivo del master è stato compilato per ESP32; per la scheda e la c
 correnti, il target del master è il classico ESP32. Anche lo slave attivo usa il classico ESP32.
 Il master regola in retroazione la velocità di scansione; `SCAN_HZ = 1500` sullo slave è il valore
 iniziale, non una frequenza fissa garantita durante tutta la scansione.
+
+**master_razorgauge 1.0.5-alpha (4/12/2026)**: comando `scan_hz_fixed on` / `scan_hz_fixed off` (WebSocket o
+Serial). Con `on` il master non manda più `SETHZ`: lo scan resta alla frequenza di partenza dello slave (1500 Hz).
+Non è salvato: all'accensione la regolazione è attiva. Il messaggio `speed` ora porta anche `hz` (frequenza
+chiesta), `fixed` e `sethz` (numero di SETHZ inviati dall'accensione), per verificare dai log se la regolazione
+agisce. Serve alla prova sull'oscillazione di 3.2 s della velocità (STATO_PROGETTO, 04/12/2026).
 
 ## Diagnostica UART master-slave
 

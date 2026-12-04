@@ -16,7 +16,7 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.4-alpha"
+#define FIRMWARE_VERSION "1.0.5-alpha"
 #define FIRMWARE_DATE "2026-10-10"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
@@ -110,6 +110,11 @@ const uint32_t SCAN_HZ_INIT = 1500;            // initial estimate (calibrated: 
 const uint32_t SCAN_HZ_MIN  = 800;             // never go below ~1 cm/s — avoids cogging zone
 const uint32_t SCAN_HZ_MAX  = 4000;            // headroom for spool growth compensation
 uint32_t currentScanHz = SCAN_HZ_INIT;
+// 1.0.5-alpha (4/12/2026): "scan_hz_fixed on" spegne la regolazione della velocita' (nessun SETHZ allo slave:
+// lo scan resta alla frequenza di partenza). Serve a capire se l'oscillazione di 3.2 s della velocita' viene dalla
+// regolazione o dalla meccanica. Non salvato: all'accensione la regolazione e' sempre attiva.
+bool scanHzFixed = false;
+uint32_t sethzSent = 0;            // SETHZ inviati dall'accensione (nel messaggio speed, per i log)
 bool isGoToActive = false;
 float goToTargetCm = 0;
 bool goToFwd = true;                  // direction of current GOTOPOS move (saved for overshoot guard)
@@ -1215,17 +1220,20 @@ void calculateSpeed() {
     currentSpeed = abs(encoderDiff / getActivePpc());
     lastSpeedEncoder = getEncoderValue();
     lastSpeedTime = currentTime;
-    String json = "{\"type\":\"speed\",\"speed\":" + String(currentSpeed, 2) + "}";
+    String json = "{\"type\":\"speed\",\"speed\":" + String(currentSpeed, 2) +
+                  ",\"hz\":" + String(currentScanHz) + ",\"fixed\":" + String(scanHzFixed ? "true" : "false") +
+                  ",\"sethz\":" + String(sethzSent) + "}";
     webSocket.broadcastTXT(json);
 
     // Closed-loop scan speed control: compensates for spool diameter growth.
     // Sends SETHZ:<hz> to slave proportionally — runs every second.
-    if (scanEnabled && !isGoToActive && currentSpeed > 0.1f) {
+    if (scanEnabled && !isGoToActive && !scanHzFixed && currentSpeed > 0.1f) {
       float ratio = TARGET_SCAN_SPEED_CMS / currentSpeed;
       uint32_t newHz = (uint32_t)constrain((float)currentScanHz * ratio, (float)SCAN_HZ_MIN, (float)SCAN_HZ_MAX);
       if (abs((int32_t)newHz - (int32_t)currentScanHz) > 10) {
         currentScanHz = newHz;
         motorQueueTx("SETHZ:" + String(currentScanHz));
+        sethzSent++;
       }
     }
   }
@@ -1340,6 +1348,15 @@ void loop() {
 // -----------------------------
 void handleCommand(String cmd) {
   if (gaugeHandleCommand(cmd)) return;   // comandi gauge_* (RazorGauge)
+
+  if (cmd == "scan_hz_fixed on" || cmd == "scan_hz_fixed off") {
+    scanHzFixed = cmd.endsWith("on");
+    String m = String("scan_hz_fixed: ") + (scanHzFixed ? "ON - regolazione velocita' SPENTA, frequenza fissa "
+                                                      : "OFF - regolazione velocita' attiva, partenza ") + String(SCAN_HZ_INIT) + " Hz";
+    Serial.println(m);
+    webSocket.broadcastTXT("{\"type\":\"gauge\",\"msg\":\"" + m + "\"}");
+    return;
+  }
 
   if (cmd.startsWith("goto ")) {
     float target = cmd.substring(5).toFloat();

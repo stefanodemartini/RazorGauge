@@ -1679,3 +1679,8 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   stesso periodo dell'oscillazione laterale (3.0-3.3 s). La regolazione (`calculateSpeed`) corregge ogni secondo l'intera
   differenza in un colpo. IPOTESI: la regolazione fa oscillare il motore e la linea serpeggia. Prova proposta: scan a
   frequenza fissa (regolazione disattivata) invece che a velocita' diversa.
+- Stefano: "la velocita' sembra costante" (a occhio; l'oscillazione misurata e' +/-6.5%, non visibile). Restano due
+  ipotesi con lo stesso periodo: regolazione che oscilla / qualcosa di meccanico che gira ogni 3.2 s (bobina? non
+  verificato che ci sia). **Master 1.0.5-alpha** (compilato, DA CARICARE): `scan_hz_fixed on` spegne la regolazione
+  (niente SETHZ); il messaggio speed porta hz/fixed/sethz. Prova: scan a frequenza fissa col logger -> se l'oscillazione
+  di 3.2 s sparisce e' la regolazione, se resta e' meccanica.
