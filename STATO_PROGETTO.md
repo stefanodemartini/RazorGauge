@@ -1885,3 +1885,12 @@ ruota diventa cm 0 quando arriva al laser. ATTENZIONE: tutti gli scan fino al 4/
 il laser; uno zero messo sulla ruota con quei firmware sposta il profilo di +2.8 cm.
 Verifica da fare dopo il caricamento: nastro a 2 m dal segno sull'asse della ruota -> deve cadere a cm 200 (se cade
 altrove, e' MEAS_OFFSET_CM 2.8 da correggere: e' anche la sua misura).
+
+**Prova pallina di colla a 3 m, zero sull'asse della ruota, master 1.0.8 (4/12)** — `prove_2026-12-04/colla_3m_zero_ruota`:
+- per cm: 299 = 0.991 (basso), **301 = 1.567** (cm 300-301), resto 1.09-1.14.
+- misure singole: ombra larga 2.03 mm (pallina, bordi px 49.6-81.6) a **~300.8 cm** (fra 300.35 e 301.18; una sola
+  misura, quindi pallina < ~0.8 cm). Prima, a ~298.2-298.8, un "nessun cavo" e un'ombra stretta 0.62 mm: 2.4 cm prima
+  della pallina. IPOTESI: la pallina che passa nella guida/rulli prima del laser fa saltare la linea.
+- FATTO: lo zero sulla ruota funziona (nessuno spostamento di 2.8 cm). Resta **~+0.8 cm (±0.4)**, simile al +1.1 cm del
+  nastro con lo zero sotto il laser. Da una sola prova non si separa errore dei 28 mm, posizione dello zero a occhio,
+  ritardo di lettura. Se fosse tutto dei 28 mm, la distanza vera sarebbe ~3.6 cm: NON corretto finche' non si ripete.
