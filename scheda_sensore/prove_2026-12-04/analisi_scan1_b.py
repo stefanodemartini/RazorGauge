@@ -4,10 +4,10 @@ src = open('analisi_scan1.py', encoding='utf-8').read()
 ns = {}; exec(src.split("cmT = []")[0].replace("D = sys.argv[1]", "D='scan1'"), ns)
 raw_local = ns['raw_local']; DARK = ns['DARK']
 cmT=[]; cmV=[]
-for line in open('scan1/ws.txt', encoding='utf-8'):
+for line in open((sys.argv[1] if len(sys.argv)>1 else 'scan1')+'/ws.txt', encoding='utf-8'):
     t, s = line.rstrip('\n').split('\t', 1)
     if '"cm"' in s: j=json.loads(s); cmT.append(float(t)); cmV.append(j['cm'])
-fr = [json.loads(l) for l in open('scan1/gauge.jsonl')]
+fr = [json.loads(l) for l in open((sys.argv[1] if len(sys.argv)>1 else 'scan1')+'/gauge.jsonl')]
 fr = [x for x in fr if 'err' not in x and x['ok'] and cmT[1] <= x['t'] <= cmT[-1]]
 for x in fr: x['e40'] = raw_local([v - DARK for v in x['raw']])
 def hp(y, w=15):  # togli la media mobile (componente lenta)
@@ -18,7 +18,7 @@ def hp(y, w=15):  # togli la media mobile (componente lenta)
 def corr(a, b):
     ma, mb = st.mean(a), st.mean(b); sa = sum((x-ma)**2 for x in a)**.5; sb = sum((x-mb)**2 for x in b)**.5
     return sum((x-ma)*(y-mb) for x, y in zip(a, b)) / (sa*sb)
-for lo, hi in ((0, 530), (530, 1600)):
+for lo, hi in ((0, 530), (530, 1600)) if len(sys.argv)<2 else ((0,800),(800,1600)):
     sel = [x for x in fr if lo <= x['t'] and True]
     # selezione per cm tramite tempo
     import bisect
@@ -38,7 +38,7 @@ for lo, hi in ((0, 530), (530, 1600)):
 
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 fig, axs = plt.subplots(2, 2, figsize=(13, 9))
-for row, (lo, hi) in enumerate(((0, 530), (600, 1090))):
+for row, (lo, hi) in enumerate(((0, 530), (600, 1090)) if len(sys.argv)<2 else ((0,800),(800,1600))):
     sel = [x for x in fr if lo <= cm_at(x['t']) < hi]
     fwh = hp([x['cal'] for x in sel]); e4h = hp([x['e40'] for x in sel]); cc = [x['center'] for x in sel]
     for col, (nm, y) in enumerate((('firmware cal', fwh), ('bordi 40%', e4h))):
@@ -52,4 +52,4 @@ for row, (lo, hi) in enumerate(((0, 530), (600, 1090))):
         # quanto spiega la curva media
         res = [v - st.mean(bins[round(c/0.02)]) for c, v in zip(cc, y) if round(c/0.02) in bx]
         print(f"cm {lo}-{hi} {nm}: rms {1000*st.pstdev(y):.1f} um -> togliendo la curva media per posizione {1000*st.pstdev(res):.1f} um")
-plt.tight_layout(); plt.savefig('scan1_centro.png', dpi=100)
+plt.tight_layout(); plt.savefig((sys.argv[1] if len(sys.argv)>1 else 'scan1')+'_centro.png', dpi=100)

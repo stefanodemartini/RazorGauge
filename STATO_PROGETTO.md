@@ -1716,3 +1716,19 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
   appena pulite 6.3% (6.0%), max 18%. Disegno della grana lenti pulite / L2 spostata: corr +0.50 (meta' resta uguale).
   => spostare L2 non migliora la grana; meta' della grana residua non dipende dalla posizione di L2.
   Ingrandimento: dal conto del 3/12 qualche mm di L2 cambia la misura di ~1-2 um (trascurabile).
+- **SCAN 4 dopo pulizia lenti + laser riallineato + L2 spostata** (stessa linea, `scan4/`, cm 0-1588, riferimento fresco):
+  | | scan 1-3 | scan 4 |
+  | rumore per cm, bordi 40% senza riferimento | 27-42 um | **6.6 um** |
+  | rumore per cm, firmware area + riferimento | 27-40 um | 22.3 um |
+  | per lettura, bordi40 (togliendo la media mobile) | 19-46 um | 9.6-11.0 um |
+  | pendenza bordi40 / posizione dell'ombra | -0.09 / -0.37 mm/mm | -0.03 / -0.007 |
+  | flat durante lo scan | 9.6-19.2%, a due livelli | 10.1-12.4%, niente salti |
+  => la dipendenza dalla posizione sul chip e' sparita per i bordi senza riferimento; la causa era la grana del fascio
+  (ottica sporca/disallineata). Il firmware (area) resta a 22 um e segue k (corr +0.70/+0.84): metodo da sostituire.
+  Tratto finale (ultimi 60 cm, fino al cm 1588): bordi40 **1.060** senza calibrazione (Stefano 3/12: tratto finale Ø 1.06;
+  NB lo scan 4 arriva piu' vicino alla fine della linea dei precedenti, offset +57 cm rispetto allo scan1).
+  Livello contro gli scan 1-3: -47/-54/-103 um (ottica diversa: non confrontabile, non si sa quale fosse giusto).
+  Un cm col firmware a 0 (cm ~190, misura fallita). Profilo: ~1.25 fino al cm ~1100, poi conicita' fino a 1.05,
+  rigonfiamento a cm ~1465 (visto anche nello scan 1).
+  PROSSIMO: secondo scan nelle stesse condizioni per la ripetibilita' del livello; poi bordi 40% nel firmware (3 decimali,
+  valore del cm dalle misure di quel cm invece della mediana delle ultime 7).
