@@ -1622,3 +1622,36 @@ Cartella `piastra_alluminio/`. Sorgenti: `layout.py` (assieme), `fori.py` (unica
 - Esperimenti proposti (in ordine): 1) guardare/pulire la finestra del TSL1401 nella zona dei pixel 70-82; 2) mappa del
   difetto fisso: lo stesso cilindro in 4-5 posizioni laterali, si guarda se la fascia resta inchiodata al px 80;
   3) salti di k: registrare k e il tempo fra le pose, poi provare a "scaldare" il laser prima della posa (firmware di prova).
+
+## 04/12/2026 - RazorSensor: scan di prova con log grezzo (dati e script in `scheda_sensore/prove_2026-12-04/`)
+
+- Strumenti nuovi (Python, `strumenti/`): `scanlog.py` (WebSocket cm + /gauge grezzo ~5/s, errori registrati: 0 errori su
+  4655 letture col WebSocket aperto -> il file vuoto del 3/12 era colpa dello script PowerShell, non della macchina),
+  `grab.py` (n letture /gauge in json), `wscmd.py` (comando al master via WebSocket).
+- Mattina, gola vuota col riferimento del 3/12 sera: flat 13% alle 08:48 (il disegno era cambiato con lo scan di ieri),
+  poi 18.9% con k 1.07: **sportello aperto, luce del giorno** (nel log: sportello aperto k 1.107; richiuso k 0.997).
+  Con lo sportello aperto la luce ambiente NON e' trascurabile (+7-11% su k) -> scan sempre a sportello chiuso.
+- `gauge_ref` nuovo a gola vuota e sportello chiuso (`vuota_rif_vecchio.json` / `vuota_rif_nuovo.json`): 97 us, picco
+  2209, minimo 787 (36%), flat dopo 0.58%. Appena caricata la linea il flat e' gia' 9-13%.
+- SCAN (08:55-09:10, cm 0-1583, 2.04 cm/s, `scan1/ws.txt` + `scan1/gauge.jsonl`, 3801 letture valide = 2.4 per cm).
+  Analisi `analisi_scan1.py` (grafico `scan1.png`) e `analisi_scan1_b.py` (`scan1_centro.png`). FATTI:
+  1. Rumore cm per cm: firmware (area + riferimento) 26.7 um, bordi 40% senza riferimento 29.2 um. Nessuno dei due
+     metodi si avvicina a 10 um.
+  2. Durante lo scan il flat salta fra DUE livelli, ~12.5% e ~18.7% (cm 85, 600, 720, 750, 1095, 1135), senza
+     inserimenti e senza salti della posizione della linea (centro invariato ai salti). La differenza fra i due metodi
+     salta negli stessi punti (+45 um -> -50 um): il "gradino" del firmware ai cm 600-1100 (1.22 -> 1.33) e' legato allo
+     stato della luce; coi bordi senza riferimento quel tratto resta ~1.28.
+  3. **Il diametro misurato dipende dalla posizione dell'ombra sul chip** (componente veloce, togliendo la media mobile):
+     correlazione col centro firmware -0.85 (cm 0-530) / -0.71 (cm 530-1600), bordi40 -0.47 / -0.59. La linea si sposta
+     lateralmente durante lo scan (centro 5-95%: +0.19..+0.55 mm) e il diametro cambia fino a 100-150 um su 0.3 mm di
+     spostamento; la curva ha un tratto ripido fra centro 0.30 e 0.42 mm (~2 px) e la sua forma cambia con lo stato
+     della luce. Togliendo la curva media per posizione resta 13-18 um (rms per lettura).
+  4. Lettura -> lettura successiva (~0.4 cm, 0.2 s): 15 um (cm 0-530), 23-31 um (dopo).
+- CONCLUSIONE (come deciso nel piano del 3/12: "se gli scalini restano -> il problema e' nella luce"): togliere il
+  riferimento elimina solo la parte lenta legata al riferimento; l'errore dominante e' nella luce che arriva al chip
+  (dipende da dove cade l'ombra e cambia stato da sola). Con questa illuminazione la strada solo software non porta a
+  10 um. IPOTESI (non verificate): luce a grana fine/coerente non uniforme sulla scala di 1-2 px (macchie del laser);
+  il cambio di stato a due livelli potrebbe essere un salto di modo del laser.
+- Opzioni da decidere con Stefano: (a) LED + foro/diffusore al posto del laser (luce non coerente); (b) guida laterale
+  che tenga ferma la linea sul chip (riduce il punto 3 ma non il 2); (c) mappa dell'errore in funzione della posizione
+  (non regge: la mappa cambia con lo stato della luce).
