@@ -2071,3 +2071,13 @@ flat **1.2%**. Spina 1.57 tolta e rimessa 7 volte a caso, sportello aperto (`spi
 **Master 1.0.9-alpha (5/12, compilato 84%, DA CARICARE)**: bordi al 40% sul segnale diviso per il riferimento (dettagli in
 FIRMWARE.md). Dopo il caricamento: gola vuota a sportello chiuso -> gauge_ref; poi due passaggi della stessa linea (2 m),
 confronto cm per cm; ogni tanto pulizia del vetro del chip + gauge_ref.
+
+**1.0.9 caricata (5/12)**: fw 1.0.9-alpha, method edge (normalizzato). Prima del gauge_ref la gola vuota era al 7.5% dal
+riferimento di un'ora prima (riavvio/sportello); dopo il gauge_ref nuovo (97 us, picco 2068, minimo 1186 = 57%) **0.8%**.
+**Sportello aperto/chiuso a gola vuota** (dopo il riferimento fresco): flat 0.8 -> **1.8 -> 2.45 -> 3.5%** dopo 1, 2, 3 aperture
+(CUMULATIVO, k ~0.95). Profilo dopo 3 aperture, medie di 8 px: 973 993 996 1001 1013 998 998 989 993 1000 1016 1007 1011 1005
+1007 **741** (px 122-125) -> centro del chip entro +/-2-3%, il grosso all'estremo.
+- FATTO: ogni apertura dello sportello sposta qualcosa nel percorso ottico, sempre un po' di piu' (come il 4/12). Causa
+  meccanica da cercare (laser nella sede, carrello L2, castello).
+- Procedura proposta: gauge_ref a gola vuota e sportello chiuso, poi una sola apertura per caricare la linea (~1%).
+  Prova: due scan continui degli stessi 2 m, logger acceso (e40 normalizzato dal firmware + grezzo ricalcolato offline).
