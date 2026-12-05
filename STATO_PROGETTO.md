@@ -2223,3 +2223,15 @@ sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su bl
   che rovinava il bordo era SPORCO, tolto da questa pulizia (le tre di prima non l'avevano raggiunto). `ref_dopo_pulizia4.json`.
 - Soglia del riferimento: un calo del 36% in zona ha rovinato la misura, il riferimento pulito di ora e' 20% -> proposta
   G_DIRT_REF 0.50 -> 0.30, da decidere dopo uno scan di verifica del tratto 0.9 mm.
+
+**Scan E, chip pulito (5/12 notte, master 1.0.12, riferimento dopo la 4a pulizia, `continuo_E_pulito/`)** — linea nuova con
+la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). Bordi nel tratto sottile: xl 60.8, xr 76.3 px
+(il sinistro accanto ai px 62-64, ora puliti). Rumore cm-cm per blocchi di 200 cm:
+| | 1.5 mm | ~1.1 mm | tratto sottile | salti > 50 um nel tratto sottile |
+| scan D (calo ai px 62-64) | 5.6-7.4 um | 9-10 | 13-20 (0.90 mm) | 13-35 ogni 200 cm |
+| scan E (pulito) | 4.8-6.8 | 5.0-5.1 | 5.2-11 (0.98 mm), tipico 6-7 | 0 |
+- FATTO: col chip pulito il tratto sottile e' rumoroso come quello da 1.5 mm, nessun salto > 50 um in 3.7 m. Il rumore alto
+  dello scan D veniva dallo sporco ai px 62-64 sotto il bordo. (Diametro sottile non identico: 0.98 contro 0.90.)
+- Nota: i messaggi `motor OFFLINE` alternati a `SCAN` ci sono in TUTTI gli scan di oggi (A 56, B 62, C 46, D 559, E 382):
+  non sono legati al blocco dello scan D. Da capire a parte.
+- DECISIONE da prendere: soglia del riferimento G_DIRT_REF 0.50 -> 0.30 (36% ha rovinato la misura, pulito = 20%).
