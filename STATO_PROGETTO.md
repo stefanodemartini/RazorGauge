@@ -2034,3 +2034,4 @@ Stefano: la linea e' tonda (ovalita' esclusa).
   pixel) sposta il bordo al 40% (luce LOCALE) quando i bordi dell'ombra cadono su punti diversi del disegno; la spina ferma
   non lo mostra. Contro: il 4/12 su 5 inserimenti della spina -36 um/mm (debole, lineare). Prova proposta: spina spostata
   di lato a piccoli passi, e40 contro centro.
+- Stefano: il laser NON attraversa il PVC -> ipotesi trasparenza esclusa (la luce nel fondo dell'ombra non viene dalla linea).
