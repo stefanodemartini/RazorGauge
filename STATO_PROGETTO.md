@@ -2196,3 +2196,15 @@ sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su bl
 - Stefano: escludere a priori che sia la linea irregolare (la linea e' regolare). Restano: il calo ai px 62-64 sotto il
   bordo, oppure vibrazione della linea sottile. Prova proposta: tratto da 0.9 mm fermo, in posizione normale e spostato di
   lato nella gola.
+- **Prova a linea ferma nel tratto 0.9 mm** (cm ~2130, 2 minuti, 352 letture, `continuo_D_1012/` dopo lo STOP): bordo
+  sinistro xl 63.8-63.9 px (SUL calo px 62-64), destro xr 77.4 px (fuori).
+  | finestra 10 s | sd xl | sd xr |
+  | tutte (13 finestre) | 1.0-4.9 um | 0.1-0.7 um (0.1-0.2 dopo 20 s) |
+  e40 sd 3.2 um, salto mediano 0.7 um, max 24.8 um. Assestamento nei primi 60 s: xr +0.05 px, xl +0.13 px -> e40
+  0.8656 -> 0.8605 (-5 um).
+- FATTO: a linea FERMA, nello stesso istante, il bordo sul calo e' 10-30 volte piu' rumoroso dell'altro, e allo stesso
+  piccolo spostamento della linea risponde quasi il triplo. La vibrazione non serve a spiegarlo: il rumore del tratto
+  sottile viene dalla lettura del bordo sopra il calo dei px 62-64.
+- Il calo e' sotto la soglia dell'avviso (35.9% < 50%) ma rovina la misura: la soglia del riferimento va rivista nella
+  zona dei bordi. Il calo e' rimasto dopo 3 pulizie: natura non nota (sporco non raggiunto, difetto del chip/finestra,
+  fascio).
