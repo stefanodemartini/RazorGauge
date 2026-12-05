@@ -1026,7 +1026,7 @@ Il cavo analogico AO va tenuto corto (≤30–50 cm) e schermato.
   `reset` al master (azzera posizione E punti) ma il nome dice solo "pulisci il grafico" -> Stefano non lo trova come
   "Reset"; rinominare/spiegare. (2) "Clear Scan" compare DUE volte (MainWindow.xaml righe ~392 e ~543, stesso
   `ClearScan_Click`): toglierne una. (3) "Clear Scan" pulisce solo l'app, non il master: chiarire la differenza.
-- [~] **Avviso "sensore sporco"** (richiesta di Stefano, 5/12/2026) — FATTO in master 1.0.10-alpha + app (card Sensor), DA CARICARE E VERIFICARE; vedi sezione 5/12 "Avviso sensore sporco": il firmware lo rileva e lo manda all'app (messaggio
+- [x] **Avviso "sensore sporco"** (richiesta di Stefano, 5/12/2026) — FATTO in master 1.0.10-alpha + app (card Sensor), DA CARICARE E VERIFICARE; vedi sezione 5/12 "Avviso sensore sporco": il firmware lo rileva e lo manda all'app (messaggio
   WebSocket, mostrato nell'app). Base dei dati del 5/12: lo sporco sul vetro del chip da' cali STRETTI e fissi (pochi pixel,
   -20...-50% rispetto ai vicini) nel profilo a gola vuota diviso per il riferimento (px 28-29, 44, 51, 88), mentre lo
   sportello da' deformazioni larghe e lente (+/-2-3% al centro). Proposta da definire: (1) a gola vuota ("nessun cavo"),
@@ -2177,3 +2177,5 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
 - Flat 2.1% dopo il riavvio (sportello NON toccato, Stefano): profilo normalizzato medio 997/1003/1003 (px 10-40 / 50-80 /
   90-120), stabile su 6 letture in 1 minuto; e' scarto pixel-pixel di +/-1-2%, nessuna deformazione larga. Lo 0.17% era la
   lettura subito dopo il gauge_ref. Nessun problema. Zona bordi: calo max 6% px 83.
+- **1.0.12-alpha caricata e verificata** (5/12 sera): al boot refDirt 35.9% px 64 (= atteso 36% px 64, sotto 50%),
+  refDirty false; a vuoto dirt 2.5%, dirty false; card Sensor OK. Avviso sensore sporco: FATTO.
