@@ -1022,6 +1022,10 @@ Il cavo analogico AO va tenuto corto (≤30–50 cm) e schermato.
 - [x] ~~Leggere dal vecchio ESP32 il PPC attivo e annotarlo~~ → **fatto 19/10/2026. PPC attivo letto: 30.2100 (calibrato).** Verificato su linea graduata al metro, 18 punti da 100 a 1798 cm: un solo errore di scala dello **0.087%** (il salto da −1 a −2 cm è il troncamento `(int)`, non due regimi). **PPC corretto da impostare: 30.1837** (`setppc:30.1837`). Niente slittamento, nessuna dipendenza dal diametro — conferma sperimentale della decisione "contatto tangente → nessuna correzione".
 - [x] **Pixel 0–13 del TSL1401 a 0 fisso** (24/10/2026): morti, esclusi nel master 1.0.1-alpha (`G_PIX_FIRST`) — vedi sezione 25 ottobre
 - [ ] Ordinare un TSL1401 di scorta
+- [ ] **App, pulsanti di reset (Stefano, 5/12/2026)**: (1) "Clear Chart" (`Reset_Click`, MainWindow.xaml ~442) manda
+  `reset` al master (azzera posizione E punti) ma il nome dice solo "pulisci il grafico" -> Stefano non lo trova come
+  "Reset"; rinominare/spiegare. (2) "Clear Scan" compare DUE volte (MainWindow.xaml righe ~392 e ~543, stesso
+  `ClearScan_Click`): toglierne una. (3) "Clear Scan" pulisce solo l'app, non il master: chiarire la differenza.
 - [ ] **Avviso "sensore sporco"** (richiesta di Stefano, 5/12/2026): il firmware lo rileva e lo manda all'app (messaggio
   WebSocket, mostrato nell'app). Base dei dati del 5/12: lo sporco sul vetro del chip da' cali STRETTI e fissi (pochi pixel,
   -20...-50% rispetto ai vicini) nel profilo a gola vuota diviso per il riferimento (px 28-29, 44, 51, 88), mentre lo
