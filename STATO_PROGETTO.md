@@ -2024,3 +2024,13 @@ con uno stecchino (prima lato rullo), poi sollevata in mezzo. Valori e40 per sec
 - FATTO: lo stato in cui la linea si ferma nella gola cambia la lettura di decine di um anche SENZA spostamento laterale.
   Due spiegazioni compatibili: altezza sotto il laser (linea in aria, fascio divergente) oppure rotazione di una linea
   ovale. Prova proposta per separarle: rotazione a mano della linea ferma, 8 posizioni su mezzo giro.
+
+**RITIRATA l'ipotesi "altezza della linea x fascio divergente" (5/12)**: era gia' smentita il 3/12 (conto L1+L2 dal CAD:
+fascio collimato, 1 mm di altezza = < 0.7 um; il 1.081 era un effetto della soglia 50%, al 40% la spina legge 1.5755).
+Stefano: la linea e' tonda (ovalita' esclusa).
+- Luce nel fondo dell'ombra (`strumenti/fondo_ombra.py`, prova pressione): linea 4.3-7.3%, spina 3.6-4.7%; corr e40/fondo
+  -0.23 (-6 um per 1%): nei primi 38 s e40 -34 um con fondo +1% -> la trasparenza del PVC non basta a spiegarlo.
+- Nella prova pressione corr e40/centro +0.44. IPOTESI: il disegno fisso della luce sul chip (a vuoto sd 15%, cali di
+  pixel) sposta il bordo al 40% (luce LOCALE) quando i bordi dell'ombra cadono su punti diversi del disegno; la spina ferma
+  non lo mostra. Contro: il 4/12 su 5 inserimenti della spina -36 um/mm (debole, lineare). Prova proposta: spina spostata
+  di lato a piccoli passi, e40 contro centro.
