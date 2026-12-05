@@ -582,6 +582,26 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Sensor health (firmware 1.0.10+): red when the chip window looks dirty or the reference is
+                         stale. The hover text says what to do. -->
+                    <Border Style="{StaticResource MetricCard}" MinWidth="130" ToolTip="{Binding SensorDetail}">
+                        <StackPanel>
+                            <TextBlock Text="Sensor" FontSize="10" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock Text="{Binding SensorStatus}" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource Success}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SensorWarning}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Danger}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
                     <Border Style="{StaticResource MetricCard}" MinWidth="130">
                         <StackPanel>
                             <TextBlock Text="Length" FontSize="10" Foreground="{StaticResource TextMuted}"/>

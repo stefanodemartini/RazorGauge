@@ -16,7 +16,7 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.9-alpha"
+#define FIRMWARE_VERSION "1.0.10-alpha"
 #define FIRMWARE_DATE "2026-10-10"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
@@ -286,6 +286,23 @@ static bool gMethodEdge = true;                  // true = bordi 40% (default), 
 // "gauge_method edgeraw" = metodo 1.0.6-1.0.8 (bordi sul segnale grezzo), per confronto.
 static bool gEdgeNorm = true;
 
+// 1.0.10 (5/12/2026): AVVISO SENSORE SPORCO. Lo sporco sul vetro del chip da' cali STRETTI (1-3 px) e fissi; lo sportello e
+// la forma del fascio cambiano la luce in modo LARGO. Indice = calo massimo di un pixel rispetto alla mediana dei vicini a
+// 3..7 px per lato (agli estremi del chip 3..12 px dal lato disponibile), su TUTTI i pixel usati.
+//  (1) a gola vuota, sul profilo diviso per il riferimento: > 25% per G_DIRT_PERSIST misure -> avviso (luce cambiata dopo il
+//      riferimento: sporco nuovo o riferimento vecchio); torna OK sotto il 15% per altrettante misure;
+//  (2) a ogni gauge_ref, sul riferimento grezzo (rif - buio): > 50% -> avviso "probabile sporco gia' presente".
+// Soglie dai dati del 5/12 (scheda_sensore/prove_2026-12-05, strumenti/sporco.py e sporco_grezzo.py): normalizzato sporco
+// 54-70%, pulito dopo 3 aperture dello sportello 13%, riferimento vecchio 31%; grezzo sporco 56-74%, riferimenti puliti 17-41%.
+// Stato inviato all'app: {"type":"sensor",...} a ogni cambio e a ogni nuova connessione.
+static const float G_DIRT_ON = 0.25f, G_DIRT_OFF = 0.15f, G_DIRT_REF = 0.50f;
+static const int   G_DIRT_PERSIST = 50;          // misure consecutive (~5 s) prima di cambiare stato
+static float gDirtIdx = 0.0f;  static int gDirtPx = -1;       // ultimo indice a gola vuota
+static int   gDirtRun = 0, gCleanRun = 0;
+static volatile bool gDirty = false;    static float gDirtyIdx = 0.0f; static int gDirtyPx = -1;   // stato (1)
+static volatile bool gRefDirty = false; static float gRefDirtIdx = 0.0f; static int gRefDirtPx = -1; // stato (2)
+static volatile bool gDirtNotify = false;
+
 static uint16_t gRaw[G_NPIX];
 static float    gDark[G_NPIX], gRef[G_NPIX], gAcc[G_NPIX], gNorm[G_NPIX];
 static bool     gHaveDark = false, gHaveRef = false;
@@ -426,6 +443,35 @@ static float gMedianRange(const float* s, int a, int b) {   // mediana di s[a..b
   return n ? gMedian(t, n) : 0.0f;
 }
 
+// 1.0.10: calo stretto massimo (frazione) di un pixel rispetto ai vicini; px = pixel peggiore. Vedi G_DIRT_*.
+static float gNarrowDip(const float* s, int& px) {
+  float worst = 0.0f; px = -1;
+  for (int i = G_PIX_FIRST; i <= G_PIX_LAST; i++) {
+    float t[10]; int n = 0;
+    if (i - 7 >= G_PIX_FIRST && i + 7 <= G_PIX_LAST) { for (int k = 3; k <= 7; k++) { t[n++] = s[i - k]; t[n++] = s[i + k]; } }
+    else if (i - 7 < G_PIX_FIRST)                    { for (int k = 3; k <= 12; k++) t[n++] = s[i + k]; }
+    else                                             { for (int k = 3; k <= 12; k++) t[n++] = s[i - k]; }
+    float base = gMedian(t, n);
+    if (base <= 0.0f) continue;
+    float d = 1.0f - s[i] / base;
+    if (d > worst) { worst = d; px = i; }
+  }
+  return worst;
+}
+
+// 1.0.10: controllo (1), chiamato a gola vuota con gNorm = (acc - buio) / (rif - buio).
+static void gDirtUpdate() {
+  int px; float d = gNarrowDip(gNorm, px);
+  gDirtIdx = d; gDirtPx = px;
+  if (d > G_DIRT_ON) {
+    gCleanRun = 0;
+    if (++gDirtRun >= G_DIRT_PERSIST && !gDirty) { gDirty = true; gDirtyIdx = d; gDirtyPx = px; gDirtNotify = true; }
+  } else if (d < G_DIRT_OFF) {
+    gDirtRun = 0;
+    if (++gCleanRun >= G_DIRT_PERSIST && gDirty) { gDirty = false; gDirtNotify = true; }
+  } else { gDirtRun = 0; gCleanRun = 0; }
+}
+
 // Acquisisce n frame, scarta quelli con energia lontana dalla mediana (secondo stato del laser), media gli altri in out.
 static void gAverageChecked(float* out, int n, int& used, int& rej) {
   float e[GAUGE_FRAMES_PER_MEAS], es[GAUGE_FRAMES_PER_MEAS];
@@ -505,7 +551,7 @@ static bool gaugeMeasureRaw(int nAvg, float& diamMm, float& centerMm) {
     gDiagTmp.flat = 100.0f * sqrtf(s2 / nK);
   }
   for (int i = 0; i < G_NPIX; i++) gDiagTmp.norm[i] = (int16_t)constrain(lroundf(1000.0f * gNorm[i] / (k > 0.5f && k < 1.5f ? k : 1.0f)), -32000L, 32000L);
-  if (!shadow) return gFail("nessun cavo");
+  if (!shadow) { gDirtUpdate(); return gFail("nessun cavo"); }   // 1.0.10: controllo sporco a gola vuota
   if (L < G_PIX_FIRST || R > G_PIX_LAST) return gFail("ombra al bordo del sensore");
   // 1.0.7: prima i bordi (metodo usato); i controlli seguenti riguardano solo il metodo dell'area e in modo "edge"
   // non invalidano piu' la misura (scan 7, cm 583: un "energia laser anomala" aveva dato un cm a 0).
@@ -638,8 +684,17 @@ static void gServeRequest(int req) {
     for (int i = G_PIX_FIRST; i <= G_PIX_LAST; i++) mn = min(mn, gRef[i] - gDark[i]);
     gSaveRefs();
     portENTER_CRITICAL(&gMux); gBufCount = 0; gBufIdx = 0; portEXIT_CRITICAL(&gMux);
-    snprintf(gReqMsg, sizeof(gReqMsg), "gauge_ref OK: esposizione %u us, picco %.0f mV, minimo %.0f mV (uniformita %.0f%%)%s%s",
-             (unsigned)gExposureUs, pk, mn, pk > 0 ? 100.0f * mn / pk : 0.0f,
+    // 1.0.10: controllo (2) sul riferimento grezzo; il controllo (1) riparte da zero col riferimento nuovo
+    {
+      float s[G_NPIX]; for (int i = 0; i < G_NPIX; i++) s[i] = gRef[i] - gDark[i];
+      int px; float d = gNarrowDip(s, px);
+      gRefDirty = d > G_DIRT_REF; gRefDirtIdx = d; gRefDirtPx = px;
+      gDirty = false; gDirtRun = 0; gCleanRun = 0;
+      gDirtNotify = true;
+      if (gRefDirty && !*warn) warn =" — ATTENZIONE: probabile sporco sul chip (vedi avviso), pulire e rifare gauge_ref";
+    }
+    snprintf(gReqMsg, sizeof(gReqMsg), "gauge_ref OK: esposizione %u us, picco %.0f mV, minimo %.0f mV (uniformita %.0f%%), calo stretto max %.0f%% px %d%s%s",
+             (unsigned)gExposureUs, pk, mn, pk > 0 ? 100.0f * mn / pk : 0.0f, 100.0f * gRefDirtIdx, gRefDirtPx,
              (mn < 0.3f * pk) ? " — bordi poco illuminati" : "", warn);
   } else if (req == GREQ_CAL) {
     float trueMm = gReqArg, sum = 0, d, c; int ok = 0;
@@ -794,8 +849,21 @@ static void gaugePost(int req, float arg) {
   gaugeReply(gCmdClient, "RazorGauge: comando in esecuzione...");
 }
 
+// 1.0.10: stato dell'avviso sporco all'app. client < 0 = a tutti.
+// {"type":"sensor","dirty":bool,"px":N,"dip":%,"refDirty":bool,"refPx":N,"refDip":%}
+// dirty = luce cambiata a gola vuota rispetto al riferimento (sporco nuovo o riferimento vecchio);
+// refDirty = calo stretto nel riferimento stesso (sporco gia' presente al gauge_ref).
+void gaugeSendSensor(int client) {
+  char b[160];
+  snprintf(b, sizeof(b), "{\"type\":\"sensor\",\"dirty\":%s,\"px\":%d,\"dip\":%.1f,\"refDirty\":%s,\"refPx\":%d,\"refDip\":%.1f}",
+           gDirty ? "true" : "false", gDirtyPx, 100.0f * gDirtyIdx, gRefDirty ? "true" : "false", gRefDirtPx, 100.0f * gRefDirtIdx);
+  if (client >= 0) webSocket.sendTXT((uint8_t)client, b); else webSocket.broadcastTXT(b);
+  if (client < 0) Serial.println(b);
+}
+
 // Da chiamare a ogni giro di loop(): consegna i risultati dei comandi eseguiti dal task.
 void gaugePollRequest() {
+  if (gDirtNotify) { gDirtNotify = false; gaugeSendSensor(-1); }   // 1.0.10
   if (!gReqDone) return;
   gReqDone = false;
   gaugeReply(gReqClient, gReqMsg);
@@ -858,17 +926,18 @@ static void gaugeHttpJson() {
   portEXIT_CRITICAL(&gMux);
   float disp = gaugeReadDisplay();
   String j; j.reserve(4200);
-  char b[480];
+  char b[600];
   String msg = String(gLastMsg); msg.replace("\\", "/"); msg.replace("\"", "'");
   snprintf(b, sizeof(b),
            "{\"fw\":\"%s\",\"n\":%lu,\"ok\":%s,\"why\":\"%s\",\"diam\":%.4f,\"cal\":%.4f,\"disp\":%.4f,\"edge\":%.4f,\"center\":%.4f,"
            "\"k\":%.4f,\"flat\":%.3f,\"peak\":%.0f,\"sat\":%d,\"L\":%d,\"R\":%d,\"exp\":%u,\"dark\":%s,\"ref\":%s,\"ncal\":%d,"
            "\"calA\":%.6f,\"calB\":%.5f,\"busy\":%s,\"e40\":%.4f,\"xl\":%.3f,\"xr\":%.3f,\"used\":%d,\"rej\":%d,"
-           "\"method\":\"%s\",\"msg\":\"",
+           "\"method\":\"%s\",\"dirt\":%.1f,\"dirtPx\":%d,\"dirty\":%s,\"refDirt\":%.1f,\"refDirtPx\":%d,\"msg\":\"",
            FIRMWARE_VERSION, (unsigned long)d.n, d.ok ? "true" : "false", d.why, d.diam, d.ok ? gCalA * d.diam + gCalB : 0.0f,
            isfinite(disp) ? disp : 0.0f, d.ok ? gCalA * d.diamEdge + gCalB : 0.0f, d.center, d.k, d.flat, d.peak, d.sat, d.L, d.R,
            (unsigned)gExposureUs, gHaveDark ? "true" : "false", gHaveRef ? "true" : "false", gNCal, gCalA, gCalB,
-           gReq != GREQ_NONE ? "true" : "false", d.e40, d.xl, d.xr, d.nUsed, d.nRej, gMethodEdge ? (gEdgeNorm ? "edge" : "edgeraw") : "area");
+           gReq != GREQ_NONE ? "true" : "false", d.e40, d.xl, d.xr, d.nUsed, d.nRej, gMethodEdge ? (gEdgeNorm ? "edge" : "edgeraw") : "area",
+           100.0f * gDirtIdx, gDirtPx, gDirty ? "true" : "false", 100.0f * gRefDirtIdx, gRefDirtPx);
   j += b; j += msg; j += "\",\"raw\":[";
   for (int i = 0; i < G_NPIX; i++) { j += d.raw[i]; if (i < G_NPIX - 1) j += ','; }
   j += "],\"norm\":[";
@@ -1334,6 +1403,7 @@ void setup() {
       webSocket.sendTXT(num, json);
       String scanJson = "{\"type\":\"scan_enabled\",\"value\":" + String(scanEnabled ? "true" : "false") + "}";
       webSocket.sendTXT(num, scanJson);
+      gaugeSendSensor(num);   // 1.0.10: stato dell'avviso sporco
     }
   });
 

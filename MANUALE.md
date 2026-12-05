@@ -500,6 +500,22 @@ questo, mentre lo stesso banco su 1000 cm ha letto 1000 esatti.
 
 Verifica a vista: **se la lunghezza viva non legge 0 prima di partire, premi Reset Position.**
 
+### Sensor — avviso sensore sporco
+
+La card **Sensor** (riga delle metriche, fra Motor e Length) riporta lo stato del vetro del sensore, calcolato dal
+firmware del master (1.0.10 o successivo) e inviato all'app alla connessione e a ogni cambio:
+
+- **OK** (verde) — nessun calo anomalo.
+- **⚠ Clean the sensor** (rosso) — al momento dell'ultimo `gauge_ref` il riferimento mostra un calo stretto (pochi pixel,
+  oltre il 50% rispetto ai vicini): sporco o granello sul vetro del chip. Il tooltip indica il pixel.
+- **⚠ Light changed** (rosso) — a gola vuota la luce, rispetto al riferimento, ha un calo stretto oltre il 25% da almeno
+  50 letture: sporco arrivato dopo il riferimento, oppure riferimento vecchio.
+- **—** — firmware che non manda lo stato (prima della 1.0.10) o non connesso.
+
+Cosa fare in entrambi i casi: pulire il vetro del chip (alcool isopropilico 99%, lasciare asciugare), chiudere lo sportello
+e, **a gola vuota**, rifare `gauge_ref`. Il gauge_ref azzera l'avviso "Light changed" e ricontrolla il vetro. Ogni cambio di
+stato compare anche nel log ("SENSORE: ...").
+
 ### PPC — impulsi per centimetro
 
 La card **PPC (pulses/cm)** nella riga delle metriche mostra il valore che il dispositivo sta

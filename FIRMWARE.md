@@ -8,7 +8,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
 | `slave/` | **0.6.8** | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.9-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `master_razorgauge/` | **1.0.10-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -50,6 +50,16 @@ Serial). Con `on` il master non manda più `SETHZ`: lo scan resta alla frequenza
 Non è salvato: all'accensione la regolazione è attiva. Il messaggio `speed` ora porta anche `hz` (frequenza
 chiesta), `fixed` e `sethz` (numero di SETHZ inviati dall'accensione), per verificare dai log se la regolazione
 agisce. Serve alla prova sull'oscillazione di 3.2 s della velocità (STATO_PROGETTO, 04/12/2026).
+
+**master_razorgauge 1.0.10-alpha (5/12/2026)** — **avviso "sensore sporco"**, su tutti i pixel 2..125 (agli estremi del
+chip i vicini solo dal lato disponibile). Indice = calo stretto massimo: 1 - s[i] / mediana(vicini a 3..7 px per lato).
+(1) A gola vuota ("nessun cavo") sul profilo normalizzato: oltre 25% per 50 letture di fila -> `dirty`, rientra sotto 15% per
+50 letture (dati 5/12: sporco 54-70%, sportello aperto/chiuso 13%, riferimento vecchio 31%). (2) A ogni `gauge_ref` sul
+riferimento grezzo (rif - buio): oltre 50% -> `refDirty` (chip pulito 17-41%, sporco 56-74%), anche nel messaggio del ref
+("calo stretto max N% px P"). Il gauge_ref azzera lo stato `dirty`. Ai client WebSocket va
+`{"type":"sensor","dirty","px","dip","refDirty","refPx","refDip"}` alla connessione e a ogni cambio; /gauge ha `dirt`,
+`dirtPx`, `dirty`, `refDirt`, `refDirtPx` (buffer 480 -> 600). L'app lo mostra nella card **Sensor**. Compila (84%). Da
+caricare dall'IDE.
 
 **master_razorgauge 1.0.9-alpha (5/12/2026)** — **bordi al 40% sul segnale diviso per il riferimento** (`gNorm` =
 (acc - buio) / (rif - buio)) invece che sul segnale grezzo. Il disegno fisso della luce sul chip (forma del fascio, sporco sul

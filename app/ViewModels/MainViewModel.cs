@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json;
 using DiametroLineaDesktop.Helpers;
 using DiametroLineaDesktop.Models;
 using DiametroLineaDesktop.Services;
@@ -116,6 +117,55 @@ public class MainViewModel : ObservableObject
     public string SpeedStatus      { get => _speedStatus;      set => SetProperty(ref _speedStatus, value); }
     public string PointsCount      { get => _pointsCount;      set => SetProperty(ref _pointsCount, value); }
     public string GotoStatus       { get => _gotoStatus;       set => SetProperty(ref _gotoStatus, value); }
+
+    private string _sensorStatus = "—";
+    private string _sensorDetail = string.Empty;
+    private bool   _sensorWarning;
+
+    /// <summary>
+    /// Optical sensor health, from the firmware's {"type":"sensor"} message (master 1.0.10+). Dirt on the chip window
+    /// shows as a narrow dip of a few pixels; the firmware watches for it with the gorge empty (light changed since the
+    /// reference) and on every gauge_ref (dip already in the reference). On 5/12/2026 a dirty chip made the same pin
+    /// read 1.528–1.59 mm depending on where it sat — hence a warning that cannot be missed.
+    /// </summary>
+    public string SensorStatus     { get => _sensorStatus;     set => SetProperty(ref _sensorStatus, value); }
+    /// <summary>What to do about it, shown under the status (tooltip-length text).</summary>
+    public string SensorDetail     { get => _sensorDetail;     set => SetProperty(ref _sensorDetail, value); }
+    public bool   SensorWarning    { get => _sensorWarning;    set => SetProperty(ref _sensorWarning, value); }
+
+    private void OnSensorMessage(JsonElement root)
+    {
+        bool   dirty    = root.TryGetProperty("dirty",    out var dEl)  && dEl.ValueKind == JsonValueKind.True;
+        bool   refDirty = root.TryGetProperty("refDirty", out var rdEl) && rdEl.ValueKind == JsonValueKind.True;
+        int    px       = root.TryGetProperty("px",       out var pEl)  ? pEl.GetInt32()  : -1;
+        double dip      = root.TryGetProperty("dip",      out var dpEl) ? dpEl.GetDouble() : 0;
+        int    refPx    = root.TryGetProperty("refPx",    out var rpEl) ? rpEl.GetInt32()  : -1;
+        double refDip   = root.TryGetProperty("refDip",   out var rqEl) ? rqEl.GetDouble() : 0;
+
+        bool was = SensorWarning;
+        if (refDirty)
+        {
+            SensorStatus = "⚠ Clean the sensor";
+            SensorDetail = $"Probable dirt on the chip window (pixel {refPx}, dip {refDip:0}% in the reference). " +
+                           "Clean it (isopropyl alcohol, board off), then redo the reference with the gorge empty and the door closed.";
+        }
+        else if (dirty)
+        {
+            SensorStatus = "⚠ Light changed";
+            SensorDetail = $"With the gorge empty the light differs from the reference at pixel {px} (dip {dip:0}%): " +
+                           "dirt on the chip or an old reference. Redo the reference (gorge empty, door closed); " +
+                           "if the warning comes back, clean the chip window.";
+        }
+        else
+        {
+            SensorStatus = "OK";
+            SensorDetail = "Sensor clean: no narrow dips in the reference nor in the empty-gorge light.";
+        }
+        SensorWarning = refDirty || dirty;
+
+        if (SensorWarning) AppendLog($"SENSORE: {SensorStatus} — {SensorDetail}");
+        else if (was)      AppendLog("SENSORE: avviso rientrato, sensore OK");
+    }
     public string LastUpdate       { get => _lastUpdate;       set => SetProperty(ref _lastUpdate, value); }
     public string LogText          { get => _logText;          set => SetProperty(ref _logText, value); }
     public string DisplayZeroText  { get => _displayZeroText;  set => SetProperty(ref _displayZeroText, value); }
@@ -497,6 +547,10 @@ public class MainViewModel : ObservableObject
                             }
                             break;
                         }
+
+                        case "sensor":
+                            OnSensorMessage(root);
+                            break;
 
                         case "goto_progress":
                         {

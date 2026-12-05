@@ -1026,7 +1026,7 @@ Il cavo analogico AO va tenuto corto (≤30–50 cm) e schermato.
   `reset` al master (azzera posizione E punti) ma il nome dice solo "pulisci il grafico" -> Stefano non lo trova come
   "Reset"; rinominare/spiegare. (2) "Clear Scan" compare DUE volte (MainWindow.xaml righe ~392 e ~543, stesso
   `ClearScan_Click`): toglierne una. (3) "Clear Scan" pulisce solo l'app, non il master: chiarire la differenza.
-- [ ] **Avviso "sensore sporco"** (richiesta di Stefano, 5/12/2026): il firmware lo rileva e lo manda all'app (messaggio
+- [~] **Avviso "sensore sporco"** (richiesta di Stefano, 5/12/2026) — FATTO in master 1.0.10-alpha + app (card Sensor), DA CARICARE E VERIFICARE; vedi sezione 5/12 "Avviso sensore sporco": il firmware lo rileva e lo manda all'app (messaggio
   WebSocket, mostrato nell'app). Base dei dati del 5/12: lo sporco sul vetro del chip da' cali STRETTI e fissi (pochi pixel,
   -20...-50% rispetto ai vicini) nel profilo a gola vuota diviso per il riferimento (px 28-29, 44, 51, 88), mentre lo
   sportello da' deformazioni larghe e lente (+/-2-3% al centro). Proposta da definire: (1) a gola vuota ("nessun cavo"),
@@ -2126,3 +2126,19 @@ Luce uguale nei tre scan (flat ~11.6%, stesso riferimento, centro +0.21...+0.23)
   8.1-10.8 um. => CORREZIONE: la ripetibilita' fra passaggi viene dalla pulizia (metodi equivalenti), ma la scorrevolezza
   cm-cm la migliora anche la 1.0.9 (circa meta' dei salti > 20 um). Un solo scan per metodo: la differenza nei salti e'
   netta, quella del rumore medio piccola.
+
+**Avviso sensore sporco (5/12, master 1.0.10-alpha + app)** — Soglie dai dati di `prove_2026-12-05/`
+(`strumenti/sporco.py` sul profilo normalizzato a vuoto, `strumenti/sporco_grezzo.py` sul riferimento grezzo), su TUTTI i
+pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vicini solo dal lato interno):
+| caso | indice calo stretto |
+| normalizzato a vuoto, chip sporco (rumore1) | 54-70% |
+| normalizzato, dopo aperture dello sportello | ~13% |
+| normalizzato, riferimento vecchio | ~31% |
+| riferimento grezzo, chip pulito | 17-41% (grana del fascio) |
+| riferimento grezzo, chip sporco | 56-74% |
+- Scelte: normalizzato on 25% / off 15%, persistenza 50 letture; riferimento grezzo 50%. Il caso "riferimento vecchio" (31%)
+  fa scattare "Light changed": voluto, il rimedio (gauge_ref) e' lo stesso.
+- Riferimento attuale (prima del caricamento): calo massimo 36.5% al px 65 -> sotto soglia, atteso "OK".
+- App: card **Sensor** (OK / ⚠ Clean the sensor / ⚠ Light changed), tooltip col pixel, riga nel log. MANUALE aggiornato.
+- DA FARE: caricare 1.0.10 dall'IDE (Erase All Flash = Disabled), poi gauge_ref a gola vuota e sportello chiuso, controllare
+  /gauge (`dirt`, `refDirt`) e la card.
