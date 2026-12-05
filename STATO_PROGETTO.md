@@ -1976,3 +1976,21 @@ a 200 cm), zero a occhio sul segno.
   fra serie). Lo scan continuo fa la mediana di misure in posizioni diverse dentro il cm -> media la prima componente, non la
   seconda.
 - Prossimo: due scan CONTINUI consecutivi dei primi 2 m della stessa linea col logger, confronto cm per cm come B/C.
+
+**Rullo a molla e recupero del PVC (5/12)** — la linea passa fra ruota encoder e rullo a molla e arriva al laser 28 mm dopo
+(`COME_MISURIAMO.md`). Stefano: alzare il rullo a linea ferma non prova lo schiacciamento (il punto sotto il laser e' gia'
+passato dal rullo) -> prova col tempo: goto di 1 cm e 2 min di letture a linea ferma, 4 punti (`recupero/`, `passi.py ... 1 0 120`,
+`strumenti/recupero_analisi.py`).
+| cm | dopo 2 min | centro |
+| 61 | +6 um | fermo |
+| 62 | +7 um | fermo |
+| 63 | **-25 um** (-11 um/min) | +0.034 mm |
+| 64 | -14 um | fermo |
+- FATTO: nessun recupero sistematico (se il PVC recuperasse salirebbero tutti) -> schiacciamento del rullo non visto.
+- FATTO: a linea ferma la lettura DERIVA fino a 25 um in 2 min, nei due versi. I 4 um "da ferma" valevano per 2 s. Stessa
+  grandezza dello spostamento di livello B/C.
+- Da separare: linea che si assesta dopo la fermata (torsione/tensione) oppure deriva del sensore (come il 3/12). Prova
+  proposta: spina d'acciaio 1.57 nella gola 5-10 min (l'acciaio non si assesta).
+- IPOTESI non provata (calcolo dai dati del 3/12: ingrandimento 1.081 col chip 2.5 mm sotto la linea -> sorgente ~33 mm):
+  l'altezza della linea nella gola cambia la larghezza dell'ombra ~0.35%/0.1 mm (~8 um su 2.2 mm); il "centro" registrato
+  e' solo laterale, l'altezza non si vede.
