@@ -1994,3 +1994,10 @@ passato dal rullo) -> prova col tempo: goto di 1 cm e 2 min di letture a linea f
 - IPOTESI non provata (calcolo dai dati del 3/12: ingrandimento 1.081 col chip 2.5 mm sotto la linea -> sorgente ~33 mm):
   l'altezza della linea nella gola cambia la larghezza dell'ombra ~0.35%/0.1 mm (~8 um su 2.2 mm); il "centro" registrato
   e' solo laterale, l'altezza non si vede.
+
+**Spina 1.57 ferma 10 min (5/12)** (`spina_10min/`, logger + `strumenti/deriva.py`): 2765 letture, mediana per minuto
+1.4751-1.4762 (**+/-0.6 um**), dev.std dentro il minuto 3.3-4.0 um, centro +0.1726 -> +0.1748, bordi xl/xr fermi entro 0.01 px,
+k 0.965-0.966, picco 2028-2032.
+- FATTO: il sensore NON deriva in 10 min. La deriva fino a 25 um a linea ferma (e lo spostamento B/C) viene dalla LINEA
+  (assestamento/movimento nella gola a motore fermo), non dal sensore. La strada e' meccanica (guida, tensione, gola).
+- APERTO: assoluto 1.476 contro 1.548-1.562 della spina 1.57 il 3-4/12 (-80 um), se e' la stessa spina (da confermare).
