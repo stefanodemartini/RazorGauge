@@ -2055,3 +2055,15 @@ Stefano: la linea e' tonda (ovalita' esclusa).
 - IPOTESI (da verificare): sporco sul vetro del chip intorno ai px 44-57 (a vuoto stamattina cali fissi ai px 28-29, 44, 51,
   88, assenti nel riferimento -> arrivati dopo l'ultimo gauge_ref). Alternativa: la spina spostata di lato sale sul fondo
   tondo R1.5 e cambia altezza. Prossimo: pulire il vetro del chip, gauge_ref nuovo a sportello chiuso, rifare la prova.
+
+**PULIZIA DEL CHIP + gauge_ref nuovo (5/12)** — Stefano ha pulito il vetro del chip. A vuoto, contro il vecchio riferimento:
+sd 10.2% (prima 15%), spariti i cali ai px 44 e 51. `gauge_ref`: 97 us, picco 2090, minimo 1211 (58%); dopo, gola vuota
+flat **1.2%**. Spina 1.57 tolta e rimessa 7 volte a caso, sportello aperto (`spina_inserimenti/`):
+| centro | e40 |
+| -0.180 | 1.5607 | -0.078 | 1.5752 | +0.079 | 1.5606 | +0.236 | 1.5675 | +0.273 | 1.5633 | +0.287 | 1.5663 | +0.316 | 1.5602 |
+- FATTO: escursione fra posizioni **15 um** (dev.std 5.4), prima 47-72 um; nella zona +0.24...+0.32 ora 1.560-1.568, prima
+  1.528-1.549. => lo SPORCO SUL VETRO DEL CHIP era la causa principale della dipendenza dalla posizione.
+- FATTO (offline, `bordi_normalizzati.py`): bordi 40% sul segnale DIVISO per il riferimento fresco -> escursione **8.7 um**,
+  dev.std **3.1 um** (prima della pulizia, col riferimento vecchio, non aiutava).
+- Proposte: (1) pulizia del chip + gauge_ref come operazione regolare; (2) firmware: gEdgesLocal sul segnale normalizzato
+  col riferimento; (3) poi due passaggi della stessa linea, confronto cm per cm.
