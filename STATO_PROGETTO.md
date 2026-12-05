@@ -2170,3 +2170,7 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
   messa a mano arriva a px 10, non e' una scansione). Sul riferimento attuale: zona 36% px 64 -> OK. Lo sporco del
   mattino (px 44, 51, 88) resta in zona. FIRMWARE_DATE 2026-10-10 -> 2026-12-05. Compila 84%, DA CARICARE.
 - Estremo px 0-4 scuro: resta da capire cosa sia (ispezione a vista), ma non e' urgente.
+- 1.0.11 caricata (Stefano): fw 1.0.11-alpha, dirty false (5.5% px 83), card OK. Ma refDirt 0 / px -1: il controllo del
+  riferimento girava solo a gauge_ref, non sul riferimento ricaricato all'accensione -> **1.0.12-alpha** lo fa anche al boot.
+  Compila 84%, DA CARICARE. Nota: flat a vuoto 2.06% dopo il riavvio contro 0.17% subito dopo il gauge_ref (sportello
+  toccato? non verificato).

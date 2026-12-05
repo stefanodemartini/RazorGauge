@@ -16,7 +16,7 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.11-alpha"
+#define FIRMWARE_VERSION "1.0.12-alpha"
 #define FIRMWARE_DATE "2026-12-05"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
@@ -622,6 +622,13 @@ static void gSaveCal() {
   gPrefs.putBytes("calT", gCalTrue, sizeof(gCalTrue));
 }
 
+// 1.0.10: controllo (2) sul riferimento grezzo (rif - buio). 1.0.11: anche all'accensione, sul riferimento salvato.
+static void gRefDirtCheck() {
+  float s[G_NPIX]; for (int i = 0; i < G_NPIX; i++) s[i] = gRef[i] - gDark[i];
+  int px; float d = gNarrowDip(s, px);
+  gRefDirty = d > G_DIRT_REF; gRefDirtIdx = d; gRefDirtPx = px;
+}
+
 static void gLoadAll() {
   uint16_t tmp[G_NPIX];
   gExposureUs = gPrefs.getUInt("exp", 20);
@@ -634,6 +641,7 @@ static void gLoadAll() {
     for (int i = 0; i < G_NPIX; i++) gRef[i] = tmp[i];
     gHaveRef = true;
   }
+  if (gHaveDark && gHaveRef) gRefDirtCheck();
   gCalA = gPrefs.getFloat("calA", 1.0f);
   gCalB = gPrefs.getFloat("calB", 0.0f);
   gNCal = gPrefs.getInt("nCal", 0);
@@ -690,9 +698,7 @@ static void gServeRequest(int req) {
     portENTER_CRITICAL(&gMux); gBufCount = 0; gBufIdx = 0; portEXIT_CRITICAL(&gMux);
     // 1.0.10: controllo (2) sul riferimento grezzo; il controllo (1) riparte da zero col riferimento nuovo
     {
-      float s[G_NPIX]; for (int i = 0; i < G_NPIX; i++) s[i] = gRef[i] - gDark[i];
-      int px; float d = gNarrowDip(s, px);
-      gRefDirty = d > G_DIRT_REF; gRefDirtIdx = d; gRefDirtPx = px;
+      gRefDirtCheck();
       gDirty = false; gDirtRun = 0; gCleanRun = 0;
       gDirtNotify = true;
       if (gRefDirty && !*warn) warn =" — ATTENZIONE: probabile sporco sul chip (vedi avviso), pulire e rifare gauge_ref";
