@@ -2154,3 +2154,7 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
   ~1250-1400 dal px 6; il px 9 e' tornato normale (1327: il calo al px 9 era sporco, tolto). Flat 0.8%, dirty false.
   FATTO: l'estremo px 0-2 resta poco illuminato dopo la pulizia. Causa (sporco rimasto proprio sul bordo o luce
   che non arriva all'estremo) NON verificata.
+- Seconda pulizia + gauge_ref: refDirty 70.5% al px 2. Riferimento grezzo px 0-5 = 583/357/372/407/665/1022 mV (prima
+  467/364/552/930/1162/1100): il calo si e' ALLARGATO (px 1-4) invece di sparire. FATTO: la forma cambia a ogni pulizia ->
+  e' qualcosa che la pulizia sposta (sporco/alone spostato verso il bordo), non un ostacolo fisso nel percorso ottico
+  (deduzione, non verificata a vista). Lato opposto (px 112-127) regolare. Flat 0.18%, dirty false.
