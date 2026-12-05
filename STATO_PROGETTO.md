@@ -2236,3 +2236,9 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
   non sono legati al blocco dello scan D. Da capire a parte.
 - DECISIONE da prendere: soglia del riferimento G_DIRT_REF 0.50 -> 0.30 (36% ha rovinato la misura, pulito = 20%).
 - Stefano: si' alla soglia 30% -> **master 1.0.13-alpha** (G_DIRT_REF 0.30, FIRMWARE_DATE 2026-12-06). Compila 84%, DA CARICARE.
+- 1.0.13 caricata (6/12 notte). Card "Light changed": dirty true, **calo nuovo al px 61**, grezzo 1194 mV contro 1660 del
+  riferimento (-28%), un pixel solo; dirt 29.3%; flat 5.7%. refDirt 19.9% px 107 (riferimento OK).
+  `vuoto_dopo_scanE.json`. FATTO: comparso dopo il gauge_ref della 4a pulizia, quindi durante lo scan E (nel log non ci
+  sono letture a vuoto per datarlo meglio). E' il secondo granello in due scan (px 43 dopo lo scan D, px 61 dopo lo scan E),
+  entrambi nella zona dei bordi. IPOTESI (da verificare): la linea che passa lascia residui sul vetro del chip. L'avviso ha
+  funzionato come previsto.
