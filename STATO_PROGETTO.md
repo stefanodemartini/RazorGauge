@@ -2212,3 +2212,8 @@ sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su bl
   ~40 s, con `motor OFFLINE` e `cm` a salti (3479 -> 3500 -> 3606, n 32); /gauge in timeout o risposte in 6-8 s.
   Ping OK. Registratore fermato: /gauge resta lento (6-8 s), quindi il carico del registratore non basta a spiegarlo.
   Quadro come il guasto UART master-slave di ottobre (vedi memoria project_uart_fault). Causa NON verificata.
+- Riavvio master+slave: master risponde (0.1 s), slave in STOP, PPC 30.18 e ref/buio salvati presenti. La linea era finita
+  (uscita dalla gola, sportello non aperto). A vuoto: flat 11.2% (prima 2%), profilo inclinato (norm medio 1002/1028/968),
+  e **calo nuovo al px 43**: grezzo 1153 mV contro 1507 del riferimento (-23%), un solo pixel; piccolo anche al px 38 (905).
+  dirt 24.7% px 43, appena sotto la soglia 25% (`vuoto_dopo_scanD_fine_linea.json`). FATTO: il punto al px 43 e' comparso
+  durante lo scan D (al passaggio della linea / della coda). Natura non verificata (probabile granello sul vetro).
