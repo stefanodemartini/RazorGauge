@@ -2035,3 +2035,23 @@ Stefano: la linea e' tonda (ovalita' esclusa).
   non lo mostra. Contro: il 4/12 su 5 inserimenti della spina -36 um/mm (debole, lineare). Prova proposta: spina spostata
   di lato a piccoli passi, e40 contro centro.
 - Stefano: il laser NON attraversa il PVC -> ipotesi trasparenza esclusa (la luce nel fondo dell'ombra non viene dalla linea).
+
+**SPINA SPOSTATA DI LATO (5/12)** — sportello aperto, spina 1.57 spostata a piccoli passi da parete a parete (`spina_laterale/`,
+`strumenti/laterale.py`, `bordi_normalizzati.py`). Valori e40 per posizione (letture quasi ferme):
+| centro | e40 | n |
+| +0.25 | **1.528** | 40 |
+| +0.35 | 1.549 | 66 |
+| +0.375 | 1.564 | 71 |
+| +0.975 | 1.575 | 27 |
+| -0.35 | 1.592 | 5 |
+- FATTO: lo STESSO oggetto rigido legge da 1.528 a 1.59 secondo la posizione laterale, cambi di 20-40 um su 0.1 mm, non
+  lineare. => la variabilita' vista sulla linea (passaggi B/C, deriva a linea ferma) e' della MISURA, non della linea.
+- Ricalcolo offline di gEdgesLocal: coincide col firmware (scarto mediano 0.04 um). Dividere per il riferimento in memoria
+  prima dei bordi NON migliora (escursione 50 um contro 47).
+- Non e' la fase sub-pixel (nessuno schema per fase dei bordi).
+- FATTO: dove legge basso (+0.26: 1.528) i bordi dell'ombra sono SFUMATI (sinistro scende su ~6 px: 1606 1435 1355 1086 876
+  616 391 300 mV; destro 170 340 505 748 1145); dove legge ~giusto (+0.365: 1.563; +0.964: 1.576) i bordi sono NETTI
+  (1542 1198 517 / 122 390 1231). La soglia 40% su un bordo sfumato sottostima.
+- IPOTESI (da verificare): sporco sul vetro del chip intorno ai px 44-57 (a vuoto stamattina cali fissi ai px 28-29, 44, 51,
+  88, assenti nel riferimento -> arrivati dopo l'ultimo gauge_ref). Alternativa: la spina spostata di lato sale sul fondo
+  tondo R1.5 e cambia altezza. Prossimo: pulire il vetro del chip, gauge_ref nuovo a sportello chiuso, rifare la prova.
