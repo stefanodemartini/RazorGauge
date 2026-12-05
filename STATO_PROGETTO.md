@@ -2242,3 +2242,6 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
   sono letture a vuoto per datarlo meglio). E' il secondo granello in due scan (px 43 dopo lo scan D, px 61 dopo lo scan E),
   entrambi nella zona dei bordi. IPOTESI (da verificare): la linea che passa lascia residui sul vetro del chip. L'avviso ha
   funzionato come previsto.
+- Quinta pulizia (6/12): prima del ref il px 61 era gia' tornato (norm 983, dirt 7.4% px 88). Nuovo gauge_ref: px 61 =
+  1657 mV, calo max 18.9% px 107, flat 0.34%, card OK. `ref_dopo_pulizia5.json`. Granello tolto. Da capire se torna a
+  ogni scan (vedi ipotesi residui della linea).
