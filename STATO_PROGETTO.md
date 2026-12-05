@@ -1022,6 +1022,14 @@ Il cavo analogico AO va tenuto corto (≤30–50 cm) e schermato.
 - [x] ~~Leggere dal vecchio ESP32 il PPC attivo e annotarlo~~ → **fatto 19/10/2026. PPC attivo letto: 30.2100 (calibrato).** Verificato su linea graduata al metro, 18 punti da 100 a 1798 cm: un solo errore di scala dello **0.087%** (il salto da −1 a −2 cm è il troncamento `(int)`, non due regimi). **PPC corretto da impostare: 30.1837** (`setppc:30.1837`). Niente slittamento, nessuna dipendenza dal diametro — conferma sperimentale della decisione "contatto tangente → nessuna correzione".
 - [x] **Pixel 0–13 del TSL1401 a 0 fisso** (24/10/2026): morti, esclusi nel master 1.0.1-alpha (`G_PIX_FIRST`) — vedi sezione 25 ottobre
 - [ ] Ordinare un TSL1401 di scorta
+- [ ] **Avviso "sensore sporco"** (richiesta di Stefano, 5/12/2026): il firmware lo rileva e lo manda all'app (messaggio
+  WebSocket, mostrato nell'app). Base dei dati del 5/12: lo sporco sul vetro del chip da' cali STRETTI e fissi (pochi pixel,
+  -20...-50% rispetto ai vicini) nel profilo a gola vuota diviso per il riferimento (px 28-29, 44, 51, 88), mentre lo
+  sportello da' deformazioni larghe e lente (+/-2-3% al centro). Proposta da definire: (1) a gola vuota ("nessun cavo"),
+  cercare nel profilo normalizzato cali locali stretti oltre una soglia -> avviso "pulire il chip + gauge_ref";
+  (2) a ogni gauge_ref, confrontare il nuovo riferimento col precedente e segnalare cali stretti nuovi; (3) flat a vuoto oltre
+  soglia -> avviso "riferimento vecchio, rifare gauge_ref". Soglie da tarare sui dati di `prove_2026-12-05/` (rumore1 =
+  sporco, vuoto dopo pulizia, aperture dello sportello).
 - [x] **Caricato master 1.0.4-alpha** (27/11/2026 13:11, verificato via WiFi: fw 1.0.4-alpha, ppc 30.0200, dark/ref presenti, exp 20 ms, slave in STOP). (Era: compilato 27/11, core 3.3.8.) Innocuo anche prima dell'MCP6001 (solo attesa per pixel 1 -> 5 us). IDE: ESP32 Dev Module, COM8, **Erase All Flash Before Sketch Upload = Disabled** (altrimenti si perdono PPC 30.02, WiFi, dark/ref/esposizione), BOOT premuto su "Connecting...", rifiutare l'aggiornamento del core. Dopo: verificare via WiFi fw 1.0.4-alpha (/gauge) e ppc 30.02 (getparams).
 - [ ] (rimandato, 27/11/2026) Porting dell'encoder del master al driver PCNT nuovo (esp_driver_pcnt) per il core ESP32 4.x; fino ad allora core 3.3.8 e niente aggiornamenti dall'IDE. Dopo il porting rifare prova 10 giri a mano + corsa da 15 m.
 - [ ] Banco `ccd_lcd` col laser: togliere la saturazione (trimmer in serie, laser pulsato dal kit o ND16), poi ombra di un filo sulla finestra — vedi sezione 27 ottobre
