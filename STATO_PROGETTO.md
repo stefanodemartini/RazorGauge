@@ -1935,3 +1935,23 @@ ruota/rullo) + un picco al laser.
   vede ~1 misura su 2 e le perde. Il nastro da 24 mm invece si vede bene anche nei valori per cm.
 - PPC lasciato a 30.18 per ora (fra le due corse). Prossimo: marcatori di nastro (2-3 lungo la linea) e 3 corse di fila
   senza toccare niente -> dispersione vera e PPC medio.
+
+### 5 dicembre 2026 — impulso del laser: stabile al sensore (master 1.0.8-alpha)
+Stefano: profilo dello scan "troppo rumoroso"; vede il laser instabile a occhio nudo.
+- Gola vuota (`prove_2026-12-05/rumore1`, `strumenti/piatto.py`): norm NON piatto, sd 15% (cali fissi px 28-29, 44, 51, 88,
+  stessi valori lettura dopo lettura). Non e' nuovo: a vuoto il 4/12 sd 14%, scan3 24%, sportello 16%, con i cali in posti
+  diversi ogni volta (55-57; 84-86; 19-25).
+- **Scansione dell'impulso** a gola vuota (`impulso/`, `strumenti/impulso.py` + `impulso_analisi.py`), ~30 s per durata,
+  senza gauge_ref, poi ripristinato 97 us. Energia per misura = media (raw-dark) px 16-125:
+  | us | letture | energia mV | sd fra misure | frame scartati | saturi |
+  | 20 | 142 | 348 | 1.1% | 4.9% | 0 |
+  | 40 | 143 | 671 | 0.5% | 0.8% | 0 |
+  | 60 | 144 | 995 | 0.5% | 1.0% | 0 |
+  | 97 | 80 (*) | 1591 | 0.3% | 1.7% | 1 |
+  | 150 | 145 | 2436 | 0.2% | 2.1% | fino a 92 |
+  | 300 | 145 | 2884 | 0.2% | 0 | fino a 124 |
+  (*) la prima corsa a 97 us e' stata sovrascritta dalla seconda (stesso nome file).
+- FATTO: oggi nessuna misura oltre +/-8% dalla mediana a nessuna durata (k max 1.035 a 97 us); il secondo stato del laser
+  del 3/12 (k +24% nel 16% delle misure) oggi non si vede. Energia lineare con la durata (~16.5 mV/us) fino alla saturazione.
+- Deduzione: l'energia di ogni impulso e' stabile entro lo 0.3%, quindi lo sfarfallio visto a occhio (potenza media =
+  energia x frequenza degli impulsi) dovrebbe venire dal RITMO degli impulsi (pose irregolari), non dall'impulso. Non misurato.
