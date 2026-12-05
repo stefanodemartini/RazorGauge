@@ -2174,3 +2174,6 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
   riferimento girava solo a gauge_ref, non sul riferimento ricaricato all'accensione -> **1.0.12-alpha** lo fa anche al boot.
   Compila 84%, DA CARICARE. Nota: flat a vuoto 2.06% dopo il riavvio contro 0.17% subito dopo il gauge_ref (sportello
   toccato? non verificato).
+- Flat 2.1% dopo il riavvio (sportello NON toccato, Stefano): profilo normalizzato medio 997/1003/1003 (px 10-40 / 50-80 /
+  90-120), stabile su 6 letture in 1 minuto; e' scarto pixel-pixel di +/-1-2%, nessuna deformazione larga. Lo 0.17% era la
+  lettura subito dopo il gauge_ref. Nessun problema. Zona bordi: calo max 6% px 83.
