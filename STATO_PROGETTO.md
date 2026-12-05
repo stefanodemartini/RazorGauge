@@ -2193,3 +2193,6 @@ sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su bl
   segno che e' un bordo solo a saltare. A 1.5 mm i bordi stanno a px 56.7 e 79.9, fuori dal calo.
 - IPOTESI (da verificare): il calo ai px 62-64 peggiora la misura del bordo che ci cade sopra. Che cosa sia (sporco non
   tolto dalle pulizie, difetto del chip o del fascio) non e' noto. Che la linea sottile vibri di piu' non e' escluso.
+- Stefano: escludere a priori che sia la linea irregolare (la linea e' regolare). Restano: il calo ai px 62-64 sotto il
+  bordo, oppure vibrazione della linea sottile. Prova proposta: tratto da 0.9 mm fermo, in posizione normale e spostato di
+  lato nella gola.
