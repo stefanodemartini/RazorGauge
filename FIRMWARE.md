@@ -8,7 +8,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
 | `slave/` | **0.6.8** | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.8-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `master_razorgauge/` | **1.0.9-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -38,7 +38,7 @@ L'`arduino-cli` è dentro l'IDE, non serve installarlo:
 ```
 
 `gauge_esp32s3` vuole `--fqbn esp32:esp32:esp32s3`. Occupazione flash all'ultima verifica: master
-85%, slave 26%, master_razorgauge 82%, gauge 23% e 25%.
+85%, slave 26%, master_razorgauge 84%, gauge 23% e 25%.
 
 Il firmware attivo del master è stato compilato per ESP32; per la scheda e la configurazione
 correnti, il target del master è il classico ESP32. Anche lo slave attivo usa il classico ESP32.
@@ -50,6 +50,15 @@ Serial). Con `on` il master non manda più `SETHZ`: lo scan resta alla frequenza
 Non è salvato: all'accensione la regolazione è attiva. Il messaggio `speed` ora porta anche `hz` (frequenza
 chiesta), `fixed` e `sethz` (numero di SETHZ inviati dall'accensione), per verificare dai log se la regolazione
 agisce. Serve alla prova sull'oscillazione di 3.2 s della velocità (STATO_PROGETTO, 04/12/2026).
+
+**master_razorgauge 1.0.9-alpha (5/12/2026)** — **bordi al 40% sul segnale diviso per il riferimento** (`gNorm` =
+(acc - buio) / (rif - buio)) invece che sul segnale grezzo. Il disegno fisso della luce sul chip (forma del fascio, sporco sul
+vetro) spostava i bordi secondo dove cadeva l'ombra: spina 1.57 spostata di lato, prima della pulizia del chip 1.528-1.59.
+Dopo pulizia + gauge_ref, spina tolta e rimessa 7 volte: escursione fra posizioni 15 um col metodo grezzo, 8.7 um col
+normalizzato (calcolo offline sugli stessi dati). **Serve un `gauge_ref` fresco**, fatto a gola vuota con lo sportello nello
+stato in cui si misura: con un riferimento vecchio il normalizzato non migliora. `gauge_method edgeraw` torna al metodo
+1.0.6-1.0.8 (per confronto); `gauge_method edge` = normalizzato (default); il campo `method` di /gauge lo riporta. Buffer
+del JSON /gauge 420 -> 480 caratteri. Compila (84%). Da caricare dall'IDE.
 
 **master_razorgauge 1.0.8-alpha (4/12/2026)** — **lo zero si fa sull'asse della ruota encoder**, non piu' sotto il laser
 (il sensore e' dietro e poco visibile). Reset/resetpos/accensione mettono l'encoder a 0 (`ZERO_ENCODER`); la posizione

@@ -2067,3 +2067,7 @@ flat **1.2%**. Spina 1.57 tolta e rimessa 7 volte a caso, sportello aperto (`spi
   dev.std **3.1 um** (prima della pulizia, col riferimento vecchio, non aiutava).
 - Proposte: (1) pulizia del chip + gauge_ref come operazione regolare; (2) firmware: gEdgesLocal sul segnale normalizzato
   col riferimento; (3) poi due passaggi della stessa linea, confronto cm per cm.
+
+**Master 1.0.9-alpha (5/12, compilato 84%, DA CARICARE)**: bordi al 40% sul segnale diviso per il riferimento (dettagli in
+FIRMWARE.md). Dopo il caricamento: gola vuota a sportello chiuso -> gauge_ref; poi due passaggi della stessa linea (2 m),
+confronto cm per cm; ogni tanto pulizia del vetro del chip + gauge_ref.

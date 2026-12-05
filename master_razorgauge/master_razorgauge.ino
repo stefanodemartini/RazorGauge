@@ -16,7 +16,7 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.8-alpha"
+#define FIRMWARE_VERSION "1.0.9-alpha"
 #define FIRMWARE_DATE "2026-10-10"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
@@ -279,6 +279,12 @@ static const int      G_MAX_CAL = 10;
 #define G_EDGE_FRAC   0.40f                      // soglia dei bordi fra fondo dell'ombra e luce locale
 #define GAUGE_SEQ_SIZE 32                        // ultime misure con numero progressivo (valore per cm)
 static bool gMethodEdge = true;                  // true = bordi 40% (default), false = area + riferimento + calibrazione
+// 1.0.9 (5/12/2026): i bordi al 40% si cercano sul segnale DIVISO per il riferimento (gNorm), non sul segnale grezzo:
+// il disegno fisso della luce sul chip (forma del fascio, sporco sul vetro) spostava i bordi secondo dove cadeva l'ombra.
+// Prova con la spina 1.57 tolta e rimessa 7 volte dopo pulizia del chip + gauge_ref: escursione fra posizioni 15 um
+// grezzo -> 8.7 um normalizzato (dev.std 5.4 -> 3.1). Richiede un gauge_ref FRESCO (sportello nello stato di misura).
+// "gauge_method edgeraw" = metodo 1.0.6-1.0.8 (bordi sul segnale grezzo), per confronto.
+static bool gEdgeNorm = true;
 
 static uint16_t gRaw[G_NPIX];
 static float    gDark[G_NPIX], gRef[G_NPIX], gAcc[G_NPIX], gNorm[G_NPIX];
@@ -504,7 +510,8 @@ static bool gaugeMeasureRaw(int nAvg, float& diamMm, float& centerMm) {
   // 1.0.7: prima i bordi (metodo usato); i controlli seguenti riguardano solo il metodo dell'area e in modo "edge"
   // non invalidano piu' la misura (scan 7, cm 583: un "energia laser anomala" aveva dato un cm a 0).
   {
-    float sig[G_NPIX]; for (int i = 0; i < G_NPIX; i++) sig[i] = gAcc[i] - gDark[i];
+    // 1.0.9: gNorm qui e' ancora (acc - buio) / (rif - buio), non ancora diviso per k (lo fa il metodo dell'area piu' sotto)
+    float sig[G_NPIX]; for (int i = 0; i < G_NPIX; i++) sig[i] = gEdgeNorm ? gNorm[i] : gAcc[i] - gDark[i];
     float exl, exr;
     if (!gEdgesLocal(sig, exl, exr)) return gFail("bordi non trovati");
     gDiagTmp.e40 = (exr - exl) * G_PIXEL_MM; gDiagTmp.xl = exl; gDiagTmp.xr = exr;
@@ -797,11 +804,13 @@ void gaugePollRequest() {
 // Gestione comandi gauge_*: true se il comando era suo.
 bool gaugeHandleCommand(const String& cmd) {
   if (!cmd.startsWith("gauge_")) return false;
-  if (cmd == "gauge_method edge" || cmd == "gauge_method area") {
-    gMethodEdge = cmd.endsWith("edge");
+  if (cmd == "gauge_method edge" || cmd == "gauge_method edgeraw" || cmd == "gauge_method area") {
+    gMethodEdge = !cmd.endsWith("area");
+    gEdgeNorm = cmd.endsWith("edge");
     portENTER_CRITICAL(&gMux); gBufCount = 0; portEXIT_CRITICAL(&gMux);
-    gaugeReply(gCmdClient, gMethodEdge ? "gauge_method: bordi 40% luce locale, senza riferimento ne' calibrazione"
-                                       : "gauge_method: area + riferimento + calibrazione (metodo fino alla 1.0.5)");
+    gaugeReply(gCmdClient, !gMethodEdge ? "gauge_method: area + riferimento + calibrazione (metodo fino alla 1.0.5)"
+                           : gEdgeNorm ? "gauge_method: bordi 40% sul segnale diviso per il riferimento (1.0.9), senza calibrazione"
+                                       : "gauge_method: bordi 40% sul segnale grezzo (1.0.6-1.0.8), senza calibrazione");
     return true;
   }
   if (cmd == "gauge_dark")        gaugePost(GREQ_DARK, 0);
@@ -836,7 +845,7 @@ bool gaugeHandleCommand(const String& cmd) {
              isfinite(disp) ? disp : 0.0f, gDiag.k, gDiag.flat, gDiag.peak, gDiag.sat);
     gaugeReply(gCmdClient, b);
   }
-  else gaugeReply(gCmdClient, "gauge: comandi gauge_dark | gauge_ref | gauge_method edge|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_stat [n] | gauge_status | gauge_profile");
+  else gaugeReply(gCmdClient, "gauge: comandi gauge_dark | gauge_ref | gauge_method edge|edgeraw|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_stat [n] | gauge_status | gauge_profile");
   return true;
 }
 
@@ -849,7 +858,7 @@ static void gaugeHttpJson() {
   portEXIT_CRITICAL(&gMux);
   float disp = gaugeReadDisplay();
   String j; j.reserve(4200);
-  char b[420];
+  char b[480];
   String msg = String(gLastMsg); msg.replace("\\", "/"); msg.replace("\"", "'");
   snprintf(b, sizeof(b),
            "{\"fw\":\"%s\",\"n\":%lu,\"ok\":%s,\"why\":\"%s\",\"diam\":%.4f,\"cal\":%.4f,\"disp\":%.4f,\"edge\":%.4f,\"center\":%.4f,"
@@ -859,7 +868,7 @@ static void gaugeHttpJson() {
            FIRMWARE_VERSION, (unsigned long)d.n, d.ok ? "true" : "false", d.why, d.diam, d.ok ? gCalA * d.diam + gCalB : 0.0f,
            isfinite(disp) ? disp : 0.0f, d.ok ? gCalA * d.diamEdge + gCalB : 0.0f, d.center, d.k, d.flat, d.peak, d.sat, d.L, d.R,
            (unsigned)gExposureUs, gHaveDark ? "true" : "false", gHaveRef ? "true" : "false", gNCal, gCalA, gCalB,
-           gReq != GREQ_NONE ? "true" : "false", d.e40, d.xl, d.xr, d.nUsed, d.nRej, gMethodEdge ? "edge" : "area");
+           gReq != GREQ_NONE ? "true" : "false", d.e40, d.xl, d.xr, d.nUsed, d.nRej, gMethodEdge ? (gEdgeNorm ? "edge" : "edgeraw") : "area");
   j += b; j += msg; j += "\",\"raw\":[";
   for (int i = 0; i < G_NPIX; i++) { j += d.raw[i]; if (i < G_NPIX - 1) j += ','; }
   j += "],\"norm\":[";
@@ -1517,7 +1526,7 @@ void handleCommand(String cmd) {
     Serial.println("  resetwifi           - Reset WiFi");
     Serial.println("  scan_on / scan_off  - Abilita/disabilita ricezione punti");
     Serial.println("  motor scan|stop|fast_s|fast_o|status");
-    Serial.println("  gauge_dark | gauge_ref | gauge_method edge|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_status | gauge_profile");
+    Serial.println("  gauge_dark | gauge_ref | gauge_method edge|edgeraw|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_status | gauge_profile");
     Serial.println("  scan_hz_fixed on|off");
     return;
   }
