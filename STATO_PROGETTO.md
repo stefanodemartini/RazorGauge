@@ -2208,3 +2208,7 @@ sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su bl
 - Il calo e' sotto la soglia dell'avviso (35.9% < 50%) ma rovina la misura: la soglia del riferimento va rivista nella
   zona dei bordi. Il calo e' rimasto dopo 3 pulizie: natura non nota (sporco non raggiunto, difetto del chip/finestra,
   fascio).
+- Dopo la ripartenza (5/12 ~23:12): dati regolari fino a cm 3479, poi il master rallenta. Via WebSocket un messaggio ogni
+  ~40 s, con `motor OFFLINE` e `cm` a salti (3479 -> 3500 -> 3606, n 32); /gauge in timeout o risposte in 6-8 s.
+  Ping OK. Registratore fermato: /gauge resta lento (6-8 s), quindi il carico del registratore non basta a spiegarlo.
+  Quadro come il guasto UART master-slave di ottobre (vedi memoria project_uart_fault). Causa NON verificata.
