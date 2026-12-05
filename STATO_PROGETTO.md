@@ -2121,3 +2121,8 @@ Luce uguale nei tre scan (flat ~11.6%, stesso riferimento, centro +0.21...+0.23)
 - FATTO: il metodo vecchio ripete come il nuovo. Il miglioramento visto sul grafico viene dalla PULIZIA DEL CHIP + riferimento
   fresco, non dalla 1.0.9 (che si tiene: non peggiora, aiuta con sporco fisso). Rimesso `gauge_method edge`.
 - Nota: nell'app il reset del master e' "Clear Chart" (Clear Scan pulisce solo l'app) -> vedi Da fare.
+- Stefano: lo scan C (metodo vecchio) sembra un po' piu' rumoroso. Verifica sugli STESSI cm di linea (`strumenti/rumore_comune.py`):
+  salto mediano 6 um (edge, A/B) contro 7 um (edgeraw, C); salti > 20 um 17-28 contro **34-35**; rumore cm-cm 7.4-7.9 contro
+  8.1-10.8 um. => CORREZIONE: la ripetibilita' fra passaggi viene dalla pulizia (metodi equivalenti), ma la scorrevolezza
+  cm-cm la migliora anche la 1.0.9 (circa meta' dei salti > 20 um). Un solo scan per metodo: la differenza nei salti e'
+  netta, quella del rumore medio piccola.
