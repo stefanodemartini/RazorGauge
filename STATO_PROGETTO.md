@@ -2249,3 +2249,8 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
   px 61 dopo lo scan E, sempre a linea passata), non verificato. Idea da valutare: pulitore in feltro all'ingresso, prima
   dell'encoder, perche' la polvere si fermi prima del sensore. Verifica: card a fine scan, prima di aprire lo sportello, con e
   senza linea passata nel feltro.
+- Stefano: feltro nella gola a sinistra (guardando dal fronte) = gola d'INGRESSO, lato ruota, sotto la piastrina girevole
+  (vedi 03/11 terminologia). E' prima della ruota encoder e del laser: posto giusto. Luce della gola sotto la piastrina
+  chiusa 3.6 x 4.6 mm (dalle note del 31/10, non rimisurata): con feltro da ~1 mm sul fondo resta spazio per linee fino a
+  ~2 mm. Attenzione: il fondo sale verso la ruota; un feltro spesso alza la linea all'ingresso sulla ruota (effetto non
+  verificato) e l'attrito aumenta la tensione sulla ruota (scorrimento linea-ruota gia' +/-0.1%).
