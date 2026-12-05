@@ -2149,3 +2149,8 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
   e' comparso fra la prova delle aperture e il primo scan continuo (caricamento della linea) e c'era gia' durante gli scan
   buoni. Non tocca la misura (ombra al centro, px ~50-75). Le soglie erano state tarate senza gli estremi: questo e' il
   primo caso visto agli estremi. Causa (sporco o luce spostata all'estremo) NON verificata.
+- Dopo pulizia di Stefano + gauge_ref (gola vuota, sportello chiuso): **refDirty = true, 58.5% al px 2** -> card "Clean the
+  sensor" (primo intervento reale dell'avviso sul riferimento). Riferimento grezzo px 0-3 = 467/364/552/930 mV contro
+  ~1250-1400 dal px 6; il px 9 e' tornato normale (1327: il calo al px 9 era sporco, tolto). Flat 0.8%, dirty false.
+  FATTO: l'estremo px 0-2 resta poco illuminato dopo la pulizia. Causa (sporco rimasto proprio sul bordo o luce
+  che non arriva all'estremo) NON verificata.
