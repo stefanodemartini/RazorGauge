@@ -2164,3 +2164,9 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
   riferimento e il primo scan continuo (caricamento linea). Non sappiamo se e' sul vetro (dove il bastoncino non arriva)
   o sopra il chip (residuo di linea/coating sulla fessura, guida). Prossimo: ispezione a vista con torcia dell'estremo del
   chip e di cosa gli sta sopra.
+- Stefano: "inutile dare un warning se non inficia la qualita' della misura". -> **master 1.0.11-alpha**: il controllo guarda
+  solo px 32..110. Dove cadono i bordi (xl/xr dei file di oggi, percentili 0.5-99.5): continuo A/B/C xl 42.7-57.2, xr
+  75.6-92.5; spina laterale 42.9-91.3; pressione 48.9-98.3 (estremi isolati a px 14-22 = poche letture anomale; la spina
+  messa a mano arriva a px 10, non e' una scansione). Sul riferimento attuale: zona 36% px 64 -> OK. Lo sporco del
+  mattino (px 44, 51, 88) resta in zona. FIRMWARE_DATE 2026-10-10 -> 2026-12-05. Compila 84%, DA CARICARE.
+- Estremo px 0-4 scuro: resta da capire cosa sia (ispezione a vista), ma non e' urgente.

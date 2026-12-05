@@ -16,8 +16,8 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.10-alpha"
-#define FIRMWARE_DATE "2026-10-10"
+#define FIRMWARE_VERSION "1.0.11-alpha"
+#define FIRMWARE_DATE "2026-12-05"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
 // -----------------------------
@@ -295,6 +295,10 @@ static bool gEdgeNorm = true;
 // Soglie dai dati del 5/12 (scheda_sensore/prove_2026-12-05, strumenti/sporco.py e sporco_grezzo.py): normalizzato sporco
 // 54-70%, pulito dopo 3 aperture dello sportello 13%, riferimento vecchio 31%; grezzo sporco 56-74%, riferimenti puliti 17-41%.
 // Stato inviato all'app: {"type":"sensor",...} a ogni cambio e a ogni nuova connessione.
+// 1.0.11: il controllo guarda SOLO la zona dove cadono i bordi dell'ombra (G_DIRT_FIRST..G_DIRT_LAST): fuori non tocca la
+// misura (Stefano: inutile avvisare). Bordi negli scan continui del 5/12 fra px 42.7 e 99.8 (0.5-99.5 percentile, anche spina
+// spostata di lato) + margine 10 px. Estremo px 0-4 scuro dopo il caricamento della linea (5/12) = fuori zona, ignorato.
+static const int   G_DIRT_FIRST = 32, G_DIRT_LAST = 110;
 static const float G_DIRT_ON = 0.25f, G_DIRT_OFF = 0.15f, G_DIRT_REF = 0.50f;
 static const int   G_DIRT_PERSIST = 50;          // misure consecutive (~5 s) prima di cambiare stato
 static float gDirtIdx = 0.0f;  static int gDirtPx = -1;       // ultimo indice a gola vuota
@@ -446,7 +450,7 @@ static float gMedianRange(const float* s, int a, int b) {   // mediana di s[a..b
 // 1.0.10: calo stretto massimo (frazione) di un pixel rispetto ai vicini; px = pixel peggiore. Vedi G_DIRT_*.
 static float gNarrowDip(const float* s, int& px) {
   float worst = 0.0f; px = -1;
-  for (int i = G_PIX_FIRST; i <= G_PIX_LAST; i++) {
+  for (int i = G_DIRT_FIRST; i <= G_DIRT_LAST; i++) {   // 1.0.11: solo la zona dei bordi
     float t[10]; int n = 0;
     if (i - 7 >= G_PIX_FIRST && i + 7 <= G_PIX_LAST) { for (int k = 3; k <= 7; k++) { t[n++] = s[i - k]; t[n++] = s[i + k]; } }
     else if (i - 7 < G_PIX_FIRST)                    { for (int k = 3; k <= 12; k++) t[n++] = s[i + k]; }

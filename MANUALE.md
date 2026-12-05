@@ -503,7 +503,8 @@ Verifica a vista: **se la lunghezza viva non legge 0 prima di partire, premi Res
 ### Sensor — avviso sensore sporco
 
 La card **Sensor** (riga delle metriche, fra Motor e Length) riporta lo stato del vetro del sensore, calcolato dal
-firmware del master (1.0.10 o successivo) e inviato all'app alla connessione e a ogni cambio:
+firmware del master (1.0.10 o successivo) e inviato all'app alla connessione e a ogni cambio. Dalla 1.0.11 guarda solo i pixel dove cadono i bordi
+dell'ombra (32..110): sporco fuori da quella zona non tocca la misura e non fa scattare l'avviso:
 
 - **OK** (verde) — nessun calo anomalo.
 - **⚠ Clean the sensor** (rosso) — al momento dell'ultimo `gauge_ref` il riferimento mostra un calo stretto (pochi pixel,
