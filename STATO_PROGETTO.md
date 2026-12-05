@@ -2109,3 +2109,15 @@ Riferimento 4/12 (scan 7/8, master 1.0.7): livello -7.6 um, dev.std differenza 1
 - Rispetto al 4/12: 15 -> 13.4 um, livello -7.6 -> +0.4 um.
 - Il "rumore" del profilo e' ~8 um cm-cm: in parte linea vera (corr 0.994), ~9-10 um di misura per scan. Leve per scendere:
   piu' misure per cm (scan piu' lento / piu' frame), meccanica della guida; pulizia del chip + gauge_ref come routine.
+
+**Scan C col metodo vecchio (5/12)** — `gauge_method edgeraw` (bordi sul segnale grezzo, metodo 1.0.6-1.0.8), stesso
+riferimento, stessa linea; `continuo_C_edgeraw/` (logger partito a scan gia' avviato, cm 20-372). Lo zero di C era spostato
+di ~55-59 cm (reset arrivato con la linea gia' avanti) -> allineamento largo (`strumenti/allinea.py`):
+| coppia | spostamento | diff. media | dev.std diff per cm | corr |
+| A-B (edge, edge) | +1 | +0.5 um | 13.5 um | 0.994 |
+| A-C (edge, edgeraw) | +54 | -0.2 um | 14.7 um | 0.991 |
+| B-C (edge, edgeraw) | +59 | +6 um | 13.6 um | 0.993 |
+Luce uguale nei tre scan (flat ~11.6%, stesso riferimento, centro +0.21...+0.23).
+- FATTO: il metodo vecchio ripete come il nuovo. Il miglioramento visto sul grafico viene dalla PULIZIA DEL CHIP + riferimento
+  fresco, non dalla 1.0.9 (che si tiene: non peggiora, aiuta con sporco fisso). Rimesso `gauge_method edge`.
+- Nota: nell'app il reset del master e' "Clear Chart" (Clear Scan pulisce solo l'app) -> vedi Da fare.
