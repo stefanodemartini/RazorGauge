@@ -1955,3 +1955,24 @@ Stefano: profilo dello scan "troppo rumoroso"; vede il laser instabile a occhio 
   del 3/12 (k +24% nel 16% delle misure) oggi non si vede. Energia lineare con la durata (~16.5 mV/us) fino alla saturazione.
 - Deduzione: l'energia di ogni impulso e' stabile entro lo 0.3%, quindi lo sfarfallio visto a occhio (potenza media =
   energia x frequenza degli impulsi) dovrebbe venire dal RITMO degli impulsi (pose irregolari), non dall'impulso. Non misurato.
+
+### 5 dicembre 2026 — scan a passi (stop and go): il rumore nasce fra una misura e l'altra, non dal moto
+Idea di Stefano: avanzare 1 cm, misurare a linea FERMA, ripetere. `strumenti/passi.py` (goto N, 1 s di assestamento, ~10
+letture /gauge in 2 s, monitor di stop), `passi_analisi.py`, `passi_confronto.py`. Linea da ~2.2 mm in testa (scende a ~1.96
+a 200 cm), zero a occhio sul segno.
+- `passi_A`: abortito al 2o passo, la linea si era sganciata dalla ruota (Stefano). Nello stesso momento l'app ha acceso lo
+  scan per 1.2 s (conseguenza dello sgancio, non chiarito). Goto di 1 cm: ~2 s quando la linea e' agganciata.
+- `passi_B` (cm 1-200, 199 passi validi, ~18 min): misura ripetuta a linea ferma dev.std mediana **4.4 um**; da passo a passo
+  **20 um** (dev.std salti/sqrt2), 19 salti > 50 um; diametro contro centro nella gola corr -0.08 sui 200 cm (+0.57 nei primi
+  26: caso). Cm 9: 2.329 con 33 um di dispersione a linea ferma (oggetto sulla linea?).
+- `passi_C` (ripasso cm 1-60, linea riportata a mano al segno, Reset Posizione): contro B nessuno spostamento -3..+3 cm fa
+  combaciare (dev.std differenza 31-37 um ovunque); correlazione dei profili +0.10; medie di 5 cm: differenza dev.std 18 um,
+  di 10 cm 16 um; **C piu' basso di B di 22-25 um** in media. Differenza di diametro contro differenza di centro corr +0.44
+  (+88 um/mm).
+- FATTO: a linea ferma la misura ripete entro 4 um, ma ogni volta che la linea si riposiziona cambia di ~20 um (casuale,
+  in parte legata a dove si appoggia nella gola) e il livello si e' spostato di ~25 um fra due passaggi a mezz'ora di
+  distanza. Il rumore da cm a cm NON e' la linea (non si ripete) e NON nasce dal movimento durante la misura.
+- IPOTESI (non verificate): appoggio/rotazione della linea nella gola (ovalita'); deriva del fascio come il 3/12 (fino a 70 um
+  fra serie). Lo scan continuo fa la mediana di misure in posizioni diverse dentro il cm -> media la prima componente, non la
+  seconda.
+- Prossimo: due scan CONTINUI consecutivi dei primi 2 m della stessa linea col logger, confronto cm per cm come B/C.
