@@ -2245,3 +2245,7 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
 - Quinta pulizia (6/12): prima del ref il px 61 era gia' tornato (norm 983, dirt 7.4% px 88). Nuovo gauge_ref: px 61 =
   1657 mV, calo max 18.9% px 107, flat 0.34%, card OK. `ref_dopo_pulizia5.json`. Granello tolto. Da capire se torna a
   ogni scan (vedi ipotesi residui della linea).
+- Stefano (6/12): i granelli possono essere polvere che la linea porta con se'. Coerente coi dati (px 43 dopo lo scan D,
+  px 61 dopo lo scan E, sempre a linea passata), non verificato. Idea da valutare: pulitore in feltro all'ingresso, prima
+  dell'encoder, perche' la polvere si fermi prima del sensore. Verifica: card a fine scan, prima di aprire lo sportello, con e
+  senza linea passata nel feltro.
