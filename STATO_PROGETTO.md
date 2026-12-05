@@ -2158,3 +2158,9 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
   467/364/552/930/1162/1100): il calo si e' ALLARGATO (px 1-4) invece di sparire. FATTO: la forma cambia a ogni pulizia ->
   e' qualcosa che la pulizia sposta (sporco/alone spostato verso il bordo), non un ostacolo fisso nel percorso ottico
   (deduzione, non verificata a vista). Lato opposto (px 112-127) regolare. Flat 0.18%, dirty false.
+- Terza pulizia (dal centro verso l'esterno) + gauge_ref: refDirt 71.1% px 2, px 0-5 = 472/324/367/407/751/1056 mV, quasi
+  uguale alla seconda (583/357/372/407/665/1022). FATTO: questa pulizia non ha cambiato l'estremo. Il riferimento di
+  stamattina dopo la prima pulizia aveva px 0-3 regolari (~1110-1230 mV) -> qualcosa e' cambiato all'estremo fra quel
+  riferimento e il primo scan continuo (caricamento linea). Non sappiamo se e' sul vetro (dove il bastoncino non arriva)
+  o sopra il chip (residuo di linea/coating sulla fessura, guida). Prossimo: ispezione a vista con torcia dell'estremo del
+  chip e di cosa gli sta sopra.
