@@ -2142,3 +2142,10 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
 - App: card **Sensor** (OK / ⚠ Clean the sensor / ⚠ Light changed), tooltip col pixel, riga nel log. MANUALE aggiornato.
 - DA FARE: caricare 1.0.10 dall'IDE (Erase All Flash = Disabled), poi gauge_ref a gola vuota e sportello chiuso, controllare
   /gauge (`dirt`, `refDirt`) e la card.
+- Primo avvio 1.0.10 (5/12 sera, gola vuota, riferimento delle scansioni continue): **dirty = true, calo 56.6% al px 2**
+  (`vuoto_1010_primo_avvio.json`). Profilo normalizzato px 0-3 = 441/331/427/676 (su 1000), px 9 = 638; il riferimento in
+  quei pixel era regolare. Rifatto l'indice sui file di oggi (sporco.py, con gli estremi): vuoto dopo 3 aperture 13% (px 2
+  normale) -> continuo_A 59% px 2, continuo_B 69% px 2, continuo_C 55% px 2 + 34% px 9. FATTO: il calo all'estremo del chip
+  e' comparso fra la prova delle aperture e il primo scan continuo (caricamento della linea) e c'era gia' durante gli scan
+  buoni. Non tocca la misura (ombra al centro, px ~50-75). Le soglie erano state tarate senza gli estremi: questo e' il
+  primo caso visto agli estremi. Causa (sporco o luce spostata all'estremo) NON verificata.
