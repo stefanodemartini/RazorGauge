@@ -2222,7 +2222,7 @@ sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su bl
   1489/1526/1675 mV, px 43 = 1555, nessun calo; calo stretto max 19.9% al px 107; flat 0.19%. FATTO: il calo ai px 62-64
   che rovinava il bordo era SPORCO, tolto da questa pulizia (le tre di prima non l'avevano raggiunto). `ref_dopo_pulizia4.json`.
 - Soglia del riferimento: un calo del 36% in zona ha rovinato la misura, il riferimento pulito di ora e' 20% -> proposta
-  G_DIRT_REF 0.50 -> 0.30, da decidere dopo uno scan di verifica del tratto 0.9 mm.
+  G_DIRT_REF 0.50 -> 0.30: DECISO (Stefano), master 1.0.13-alpha.
 
 **Scan E, chip pulito (5/12 notte, master 1.0.12, riferimento dopo la 4a pulizia, `continuo_E_pulito/`)** — linea nuova con
 la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). Bordi nel tratto sottile: xl 60.8, xr 76.3 px
@@ -2235,3 +2235,4 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
 - Nota: i messaggi `motor OFFLINE` alternati a `SCAN` ci sono in TUTTI gli scan di oggi (A 56, B 62, C 46, D 559, E 382):
   non sono legati al blocco dello scan D. Da capire a parte.
 - DECISIONE da prendere: soglia del riferimento G_DIRT_REF 0.50 -> 0.30 (36% ha rovinato la misura, pulito = 20%).
+- Stefano: si' alla soglia 30% -> **master 1.0.13-alpha** (G_DIRT_REF 0.30, FIRMWARE_DATE 2026-12-06). Compila 84%, DA CARICARE.

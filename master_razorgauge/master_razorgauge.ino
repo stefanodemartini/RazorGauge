@@ -16,8 +16,8 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.12-alpha"
-#define FIRMWARE_DATE "2026-12-05"
+#define FIRMWARE_VERSION "1.0.13-alpha"
+#define FIRMWARE_DATE "2026-12-06"
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
 // -----------------------------
@@ -299,7 +299,9 @@ static bool gEdgeNorm = true;
 // misura (Stefano: inutile avvisare). Bordi negli scan continui del 5/12 fra px 42.7 e 99.8 (0.5-99.5 percentile, anche spina
 // spostata di lato) + margine 10 px. Estremo px 0-4 scuro dopo il caricamento della linea (5/12) = fuori zona, ignorato.
 static const int   G_DIRT_FIRST = 32, G_DIRT_LAST = 110;
-static const float G_DIRT_ON = 0.25f, G_DIRT_OFF = 0.15f, G_DIRT_REF = 0.50f;
+// 1.0.13: G_DIRT_REF 0.50 -> 0.30. Scan D del 5/12: sporco ai px 62-64 = 36% sul riferimento (sotto il 50%, nessun avviso)
+// ma il bordo che ci cadeva sopra era 10-30 volte piu' rumoroso (tratto 0.9 mm: 13-20 um invece di 6-7). Pulito: 20%.
+static const float G_DIRT_ON = 0.25f, G_DIRT_OFF = 0.15f, G_DIRT_REF = 0.30f;
 static const int   G_DIRT_PERSIST = 50;          // misure consecutive (~5 s) prima di cambiare stato
 static float gDirtIdx = 0.0f;  static int gDirtPx = -1;       // ultimo indice a gola vuota
 static int   gDirtRun = 0, gCleanRun = 0;

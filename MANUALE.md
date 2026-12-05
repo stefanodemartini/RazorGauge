@@ -508,7 +508,7 @@ dell'ombra (32..110): sporco fuori da quella zona non tocca la misura e non fa s
 
 - **OK** (verde) — nessun calo anomalo.
 - **⚠ Clean the sensor** (rosso) — al momento dell'ultimo `gauge_ref` il riferimento mostra un calo stretto (pochi pixel,
-  oltre il 50% rispetto ai vicini): sporco o granello sul vetro del chip. Il tooltip indica il pixel.
+  oltre il 30% rispetto ai vicini, dalla 1.0.13; prima 50%): sporco o granello sul vetro del chip. Il tooltip indica il pixel.
 - **⚠ Light changed** (rosso) — a gola vuota la luce, rispetto al riferimento, ha un calo stretto oltre il 25% da almeno
   50 letture: sporco arrivato dopo il riferimento, oppure riferimento vecchio.
 - **—** — firmware che non manda lo stato (prima della 1.0.10) o non connesso.
