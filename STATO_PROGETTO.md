@@ -2217,3 +2217,9 @@ sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su bl
   e **calo nuovo al px 43**: grezzo 1153 mV contro 1507 del riferimento (-23%), un solo pixel; piccolo anche al px 38 (905).
   dirt 24.7% px 43, appena sotto la soglia 25% (`vuoto_dopo_scanD_fine_linea.json`). FATTO: il punto al px 43 e' comparso
   durante lo scan D (al passaggio della linea / della coda). Natura non verificata (probabile granello sul vetro).
+- **Quarta pulizia (al centro) + gauge_ref**: prima del ref, col vecchio riferimento, norm px 62/63/64 = 1059/1390/1587 (il
+  punto prima scuro ora e' PIU' chiaro del vecchio riferimento) e px 43 = 1018 (tornato). Nuovo riferimento: px 62-64 =
+  1489/1526/1675 mV, px 43 = 1555, nessun calo; calo stretto max 19.9% al px 107; flat 0.19%. FATTO: il calo ai px 62-64
+  che rovinava il bordo era SPORCO, tolto da questa pulizia (le tre di prima non l'avevano raggiunto). `ref_dopo_pulizia4.json`.
+- Soglia del riferimento: un calo del 36% in zona ha rovinato la misura, il riferimento pulito di ora e' 20% -> proposta
+  G_DIRT_REF 0.50 -> 0.30, da decidere dopo uno scan di verifica del tratto 0.9 mm.
