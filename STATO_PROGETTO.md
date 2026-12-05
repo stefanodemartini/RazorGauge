@@ -1962,42 +1962,44 @@ letture /gauge in 2 s, monitor di stop), `passi_analisi.py`, `passi_confronto.py
 a 200 cm), zero a occhio sul segno.
 - `passi_A`: abortito al 2o passo, la linea si era sganciata dalla ruota (Stefano). Nello stesso momento l'app ha acceso lo
   scan per 1.2 s (conseguenza dello sgancio, non chiarito). Goto di 1 cm: ~2 s quando la linea e' agganciata.
-- `passi_B` (cm 1-200, 199 passi validi, ~18 min): misura ripetuta a linea ferma dev.std mediana **4.4 um**; da passo a passo
-  **20 um** (dev.std salti/sqrt2), 19 salti > 50 um; diametro contro centro nella gola corr -0.08 sui 200 cm (+0.57 nei primi
-  26: caso). Cm 9: 2.329 con 33 um di dispersione a linea ferma (oggetto sulla linea?).
+**ERRORE CORRETTO (5/12 pomeriggio):** le prime analisi di oggi usavano il campo `diam` di /gauge, che in modo "edge" e' il
+vecchio metodo dell'AREA non calibrato. Il valore del firmware (cm, export) e' `e40` (`master_razorgauge.ino` riga 696:
+`v = gMethodEdge ? e40 : calA*d+calB`). Rifatto tutto con e40 = (xr-xl)*0.0635 (gli script ora usano e40). Numeri sotto = e40.
+- `passi_B` (cm 1-200, 199 passi validi, ~18 min): misura ripetuta a linea ferma dev.std mediana **2.1 um**; da passo a passo
+  **17.6 um** (dev.std salti/sqrt2), 16 salti > 50 um; diametro contro centro nella gola corr -0.15.
 - `passi_C` (ripasso cm 1-60, linea riportata a mano al segno, Reset Posizione): contro B nessuno spostamento -3..+3 cm fa
-  combaciare (dev.std differenza 31-37 um ovunque); correlazione dei profili +0.10; medie di 5 cm: differenza dev.std 18 um,
-  di 10 cm 16 um; **C piu' basso di B di 22-25 um** in media. Differenza di diametro contro differenza di centro corr +0.44
-  (+88 um/mm).
-- FATTO: a linea ferma la misura ripete entro 4 um, ma ogni volta che la linea si riposiziona cambia di ~20 um (casuale,
-  in parte legata a dove si appoggia nella gola) e il livello si e' spostato di ~25 um fra due passaggi a mezz'ora di
-  distanza. Il rumore da cm a cm NON e' la linea (non si ripete) e NON nasce dal movimento durante la misura.
-- IPOTESI (non verificate): appoggio/rotazione della linea nella gola (ovalita'); deriva del fascio come il 3/12 (fino a 70 um
-  fra serie). Lo scan continuo fa la mediana di misure in posizioni diverse dentro il cm -> media la prima componente, non la
-  seconda.
+  combaciare bene (dev.std differenza 25-28 um); correlazione profili +0.21; differenza media C-B **-5 um**; medie di 5 cm:
+  dev.std differenza 15 um (corr +0.25), di 10 cm 11 um (corr +0.36). Differenza di diametro contro differenza di centro
+  corr -0.28.
+- FATTO: a linea ferma la misura ripete entro ~2 um, ma rimisurando lo stesso cm in un altro passaggio cambia di ~18 um
+  (casuale); il livello medio dei due passaggi coincide entro 5 um. Il rumore da cm a cm non si ripete fra i passaggi
+  (non e' la linea) e non nasce dal movimento durante la misura.
+- IPOTESI (non verificate): appoggio/rotazione della linea nella gola (ovalita'). Lo scan continuo fa la mediana di misure in
+  posizioni diverse dentro il cm -> dovrebbe mediarla.
 - Prossimo: due scan CONTINUI consecutivi dei primi 2 m della stessa linea col logger, confronto cm per cm come B/C.
 
 **Rullo a molla e recupero del PVC (5/12)** — la linea passa fra ruota encoder e rullo a molla e arriva al laser 28 mm dopo
 (`COME_MISURIAMO.md`). Stefano: alzare il rullo a linea ferma non prova lo schiacciamento (il punto sotto il laser e' gia'
 passato dal rullo) -> prova col tempo: goto di 1 cm e 2 min di letture a linea ferma, 4 punti (`recupero/`, `passi.py ... 1 0 120`,
 `strumenti/recupero_analisi.py`).
-| cm | dopo 2 min | centro |
-| 61 | +6 um | fermo |
-| 62 | +7 um | fermo |
-| 63 | **-25 um** (-11 um/min) | +0.034 mm |
-| 64 | -14 um | fermo |
+| cm | primi 5 s | dopo 90-120 s | centro |
+| 61 | 2.1789 | 2.1957 (+17 um) | fermo |
+| 62 | 2.1834 | 2.1835 (0) | fermo |
+| 63 | 2.2405 | 2.1948 (**-46 um**) | +0.034 mm |
+| 64 | 2.1544 | 2.1485 (-6 um) | fermo |
+(valori e40; la prima versione di questa tabella era sul campo `diam` = area, sbagliato)
 - FATTO: nessun recupero sistematico (se il PVC recuperasse salirebbero tutti) -> schiacciamento del rullo non visto.
-- FATTO: a linea ferma la lettura DERIVA fino a 25 um in 2 min, nei due versi. I 4 um "da ferma" valevano per 2 s. Stessa
-  grandezza dello spostamento di livello B/C.
+- FATTO: a linea ferma la lettura puo' DERIVARE di decine di um in 2 min, nei due versi (2 punti su 4). I ~2 um "da ferma"
+  valevano per 2 s.
 - Da separare: linea che si assesta dopo la fermata (torsione/tensione) oppure deriva del sensore (come il 3/12). Prova
   proposta: spina d'acciaio 1.57 nella gola 5-10 min (l'acciaio non si assesta).
 - IPOTESI non provata (calcolo dai dati del 3/12: ingrandimento 1.081 col chip 2.5 mm sotto la linea -> sorgente ~33 mm):
   l'altezza della linea nella gola cambia la larghezza dell'ombra ~0.35%/0.1 mm (~8 um su 2.2 mm); il "centro" registrato
   e' solo laterale, l'altezza non si vede.
 
-**Spina 1.57 ferma 10 min (5/12)** (`spina_10min/`, logger + `strumenti/deriva.py`): 2765 letture, mediana per minuto
-1.4751-1.4762 (**+/-0.6 um**), dev.std dentro il minuto 3.3-4.0 um, centro +0.1726 -> +0.1748, bordi xl/xr fermi entro 0.01 px,
-k 0.965-0.966, picco 2028-2032.
-- FATTO: il sensore NON deriva in 10 min. La deriva fino a 25 um a linea ferma (e lo spostamento B/C) viene dalla LINEA
-  (assestamento/movimento nella gola a motore fermo), non dal sensore. La strada e' meccanica (guida, tensione, gola).
-- APERTO: assoluto 1.476 contro 1.548-1.562 della spina 1.57 il 3-4/12 (-80 um), se e' la stessa spina (da confermare).
+**Spina 1.57 ferma 10 min (5/12)** (`spina_10min/`, logger + `strumenti/deriva.py`, valore e40): 2765 letture, mediana per
+minuto **1.5752-1.5757** (+0.5 um in 10 min), dev.std dentro i 2 min 0.8-0.9 um, centro +0.1726 -> +0.1748, bordi xl/xr fermi
+entro 0.01 px, k 0.965-0.966, picco 2028-2032. Assoluto: **+5 um** dal micrometro (1.57, risoluzione 0.01) -> scala a posto
+(la "-80 um" scritta prima era il campo `diam` = area, errore di lettura).
+- FATTO: il sensore NON deriva in 10 min. La deriva a linea ferma viene dalla LINEA (assestamento/movimento nella gola a
+  motore fermo), non dal sensore. La strada e' meccanica (guida, tensione, gola).

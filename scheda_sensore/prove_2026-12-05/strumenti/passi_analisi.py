@@ -3,13 +3,14 @@
 scan in movimento (ws.txt del logger), stessi cm.
 Uso: python passi_analisi.py passi.jsonl [ws.txt_scan]"""
 import json, sys, statistics as st
+def e40(r): return (r["xr"] - r["xl"]) * 0.0635   # valore del firmware in modo edge (riga 696)
 
 S = [json.loads(l) for l in open(sys.argv[1], encoding="utf-8")]
 rows = []
 for s in S:
     g = [r for r in s["g"] if r.get("ok")]
     if len(g) < 3: continue
-    d = [r["diam"] for r in g]; c = [r["center"] for r in g]
+    d = [e40(r) for r in g]; c = [r["center"] for r in g]
     rows.append((s["target"], s["enc_cm"], st.median(d), st.pstdev(d), st.median(c), max(d) - min(d),
                  sum(r["rej"] for r in g), sum(r["used"] for r in g)))
 print(f"passi validi {len(rows)} su {len(S)}")

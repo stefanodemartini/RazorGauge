@@ -3,13 +3,14 @@ Se la differenza A-B e' piccola rispetto al rumore da passo a passo, quel rumore
 Mostra anche se la differenza va con la differenza di posizione nella gola (center).
 Uso: python passi_confronto.py A/passi.jsonl B/passi.jsonl"""
 import json, sys, statistics as st
+def e40(r): return (r["xr"] - r["xl"]) * 0.0635   # valore del firmware in modo edge (riga 696)
 
 def load(fn):
     D = {}
     for l in open(fn, encoding="utf-8"):
         s = json.loads(l); g = [r for r in s["g"] if r.get("ok")]
         if len(g) >= 3:
-            D[round(s["target"])] = (st.median(r["diam"] for r in g), st.median(r["center"] for r in g), s["enc_cm"])
+            D[round(s["target"])] = (st.median(e40(r) for r in g), st.median(r["center"] for r in g), s["enc_cm"])
     return D
 
 A, B = load(sys.argv[1]), load(sys.argv[2])
