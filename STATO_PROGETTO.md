@@ -2179,3 +2179,17 @@ pixel 2..125 (Stefano: lo sporco puo' cadere ovunque; agli estremi del chip i vi
   lettura subito dopo il gauge_ref. Nessun problema. Zona bordi: calo max 6% px 83.
 - **1.0.12-alpha caricata e verificata** (5/12 sera): al boot refDirt 35.9% px 64 (= atteso 36% px 64, sotto 50%),
   refDirty false; a vuoto dirt 2.5%, dirty false; card Sensor OK. Avviso sensore sporco: FATTO.
+
+**Scan D, linea diversa e lunga (5/12 sera, master 1.0.12, `continuo_D_1012/`)** — Stefano: "a 1.50 poco rumore, a 0.90
+sale tantissimo". Dati (rumore cm-cm = dev.std seconda differenza / sqrt6, su blocchi di 100 cm):
+| diametro | rumore cm-cm | salti > 50 um ogni 100 cm |
+| ~1.5 mm | 5.5-8 um | 0 |
+| ~1.06 mm | 9-10 um | 3-4 |
+| ~0.90 mm | 15-21 um | 8-21 |
+- FATTO: il riferimento ha un calo stretto ai px 62-64 (rif-buio 1387/1082/1041 mV contro ~1600 intorno, -35%; c'era gia'
+  dopo ogni pulizia di oggi: 36.5% px 65, 35.9% px 64), sotto la soglia del 50% -> nessun avviso.
+- FATTO: nel tratto 0.9 mm il bordo SINISTRO cade sul calo (xl mediana 61.9 px, xr 76.3); i salti di xl sono maggiori di
+  quelli di xr (p90 75 contro 50 um), e le variazioni di e40 sono correlate a quelle del centro (-0.43; a 1.5 mm 0.01),
+  segno che e' un bordo solo a saltare. A 1.5 mm i bordi stanno a px 56.7 e 79.9, fuori dal calo.
+- IPOTESI (da verificare): il calo ai px 62-64 peggiora la misura del bordo che ci cade sopra. Che cosa sia (sporco non
+  tolto dalle pulizie, difetto del chip o del fascio) non e' noto. Che la linea sottile vibri di piu' non e' escluso.
