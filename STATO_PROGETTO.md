@@ -2003,3 +2003,13 @@ entro 0.01 px, k 0.965-0.966, picco 2028-2032. Assoluto: **+5 um** dal micrometr
 (la "-80 um" scritta prima era il campo `diam` = area, errore di lettura).
 - FATTO: il sensore NON deriva in 10 min. La deriva a linea ferma viene dalla LINEA (assestamento/movimento nella gola a
   motore fermo), non dal sensore. La strada e' meccanica (guida, tensione, gola).
+
+**Quote della gola dal modello (5/12, domanda di Stefano)** — `strumenti/quote_gola.py` su `integrazione_profiler/
+FlylineProfiler_RazorGauge_assieme.glb` + `_pezzo_unico.stl` (5/11), asse linea X 22.22, fondo linea di progetto Y 66.91:
+cima ruota encoder (Z 49.55) Y 66.83 (-0.08); guida J lato ruota (Z 31-37) Y 66.61 (**-0.30**); sotto il laser (Z 14-24) nessun
+fondo (slitta a Y 58.11, -8.8); guida J lato rullo (Z 3-13) Y 66.61 (-0.30); cima rullo inferiore (Z -6.45) Y 66.91 (0).
+- FATTO (modello): la linea e' tesa fra ruota e rullo inferiore (56 mm) e in mezzo non tocca niente: J solo laterali, fondo
+  0.3 mm sotto, sopra il chip fondo assente. L'altezza al laser la decidono tensione e memoria/torsione della linea.
+- IPOTESI: altezza variabile al laser (0.2-0.3 mm possibili) x ingrandimento del fascio divergente (~8 um/0.1 mm su 2.2 mm)
+  -> spiegherebbe i ~18 um fra passaggi e la deriva a linea ferma. Da verificare: pezzo sul banco = modello del 5/11?;
+  prova a linea ferma spingendo la linea giu'/su di poco sotto il laser.
