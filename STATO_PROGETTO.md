@@ -2081,3 +2081,19 @@ riferimento di un'ora prima (riavvio/sportello); dopo il gauge_ref nuovo (97 us,
   meccanica da cercare (laser nella sede, carrello L2, castello).
 - Procedura proposta: gauge_ref a gola vuota e sportello chiuso, poi una sola apertura per caricare la linea (~1%).
   Prova: due scan continui degli stessi 2 m, logger acceso (e40 normalizzato dal firmware + grezzo ricalcolato offline).
+
+**DUE SCAN CONTINUI, master 1.0.9 (5/12)** — gauge_ref a gola vuota e sportello chiuso (flat 0.26%), una sola apertura per
+caricare la linea, zero sulla ruota; scan A e B dall'app, 427 cm ciascuno, linea riportata a mano al segno fra i due, senza
+rifare il riferimento (`continuo_A/`, `continuo_B/`, `strumenti/continuo_confronto.py`). Allineamento B[c] = A[c+1].
+| metodo | diff. media B-A | dev.std diff. per cm | per singolo scan | medie 5 cm | medie 10 cm | corr profili | rumore cm-cm |
+| FW 1.0.9 (normalizzato, tutti i frame) | +0.4 um | **13.4 um** | ~9.5 | 7.7 | **5.6** | 0.994 | 7.9 / 7.6 |
+| NORM offline (letture /gauge) | +1.7 | 15.2 | ~10.8 | 8.6 | 6.0 | 0.992 | 9.2 |
+| RAW offline (metodo 1.0.6-1.0.8) | +1.0 | 14.3 | ~10.1 | 8.2 | 5.7 | 0.993 | 8.7 |
+Riferimento 4/12 (scan 7/8, master 1.0.7): livello -7.6 um, dev.std differenza 15 um.
+- FATTO: lo scan CONTINUO ripete entro ~13 um per cm (~9.5 um per singolo scan) e ~5.6 um su medie di 10 cm, stesso livello
+  (+0.4 um). Lo stop and go dava 25 um: la mediana dentro il cm media la variabilita' dell'appoggio.
+- FATTO: nello scan continuo, a chip pulito e riferimento fresco, normalizzato e grezzo si equivalgono (differenze dentro il
+  rumore). La 1.0.9 si tiene (aiuta con sporco fisso, prova della spina).
+- Rispetto al 4/12: 15 -> 13.4 um, livello -7.6 -> +0.4 um.
+- Il "rumore" del profilo e' ~8 um cm-cm: in parte linea vera (corr 0.994), ~9-10 um di misura per scan. Leve per scendere:
+  piu' misure per cm (scan piu' lento / piu' frame), meccanica della guida; pulizia del chip + gauge_ref come routine.
