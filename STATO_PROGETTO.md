@@ -2013,3 +2013,14 @@ fondo (slitta a Y 58.11, -8.8); guida J lato rullo (Z 3-13) Y 66.61 (-0.30); cim
 - IPOTESI: altezza variabile al laser (0.2-0.3 mm possibili) x ingrandimento del fascio divergente (~8 um/0.1 mm su 2.2 mm)
   -> spiegherebbe i ~18 um fra passaggi e la deriva a linea ferma. Da verificare: pezzo sul banco = modello del 5/11?;
   prova a linea ferma spingendo la linea giu'/su di poco sotto il laser.
+
+**Prova pressione sulle guide (5/12)** — sportello aperto, linea ferma, logger (`pressione/`). Stefano: 3 pressioni per lato
+con uno stecchino (prima lato rullo), poi sollevata in mezzo. Valori e40 per secondo:
+- 0-38 s senza toccare (linea appena ricaricata): **2.175 -> 2.140 (-35 um in 25 s)**, poi fermo; centro +0.205 -> +0.30.
+- 40-110 s pressioni: la linea si sposta soprattutto DI LATO (centro +0.5...+1.2 mm), e40 2.15-2.20 senza schema
+  premo/lascio -> la prova "solo altezza" non e' riuscita (lo stecchino sposta in tutte le direzioni).
+- 112-129 s a riposo dopo: **2.167-2.190**, centro +0.51...+0.60 -> 30-50 um sopra il valore prima dei tocchi, e anche a
+  riposo e40 varia di 23 um in 15 s col centro quasi fermo.
+- FATTO: lo stato in cui la linea si ferma nella gola cambia la lettura di decine di um anche SENZA spostamento laterale.
+  Due spiegazioni compatibili: altezza sotto il laser (linea in aria, fascio divergente) oppure rotazione di una linea
+  ovale. Prova proposta per separarle: rotazione a mano della linea ferma, 8 posizioni su mezzo giro.
