@@ -2275,3 +2275,11 @@ all'acqua l'effetto della densita' prevale su quello del diametro. Il risultato 
 (ricavato dalla conversione a massa costante, non misurato) e core 12 lb stimato. Nota: velocita' 0.16-0.25 contro il
 "0.50ips" del nome. Se la linea vera affonda piu' veloce dove e' spessa, il compound vero e' >= densita' del core
 (rho_eff quasi costante, linea quasi omogenea: a 1.03 omogeneo 0.45 in/s a 0.85 mm, 0.74 a 1.5 mm). Niente modificato.
+- Stefano: nel tratto piu' grosso la linea vera va a ~0.5 in/s. Origine del compound 0.9963 (backup
+  `backup_prima_del_compound_2026-11-19.zip`): il file originale era omogeneo 1.0249, core 17 lb 0.72 mm, stessa geometria
+  del #8, 31.96 g. FATTO: 0.9963 e' il compound che conserva 31.96 g col core 17 lb (1.06); la running line (21 m da 0.85
+  mm) e' per il 72% core, quindi conservare la massa dell'intera linea abbassa il compound. Poi il core e' passato al 12 lb
+  (0.60 mm, 1.026 stimato) col compound invariato: massa 31.37 g (-1.8%). Col core 12 lb, compound che da' 0.50 in/s al
+  corpo da 1.50 mm = **1.0128**: punta 0.36, running line 0.34 in/s, massa 31.72 g. Sensibilita' al core (stesso 0.50 al
+  corpo): core 0.90 -> running line galleggia; 1.10 -> 0.61; 1.20 -> 0.88. Il core vero della linea (12 o 17 lb) va
+  confermato.
