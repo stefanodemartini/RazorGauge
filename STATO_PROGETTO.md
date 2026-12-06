@@ -2254,3 +2254,10 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
   chiusa 3.6 x 4.6 mm (dalle note del 31/10, non rimisurata): con feltro da ~1 mm sul fondo resta spazio per linee fino a
   ~2 mm. Attenzione: il fondo sale verso la ruota; un feltro spesso alza la linea all'ingresso sulla ruota (effetto non
   verificato) e l'attrito aumenta la tensione sulla ruota (scorrimento linea-ruota gia' +/-0.1%).
+- 6/12, card di nuovo "Light changed". /gauge: linea FERMA in gola (e40 0.9545, xl 64.8, xr 79.8 px), dirty true,
+  dirt 26.4% al **px 80**, refDirt 18.9% px 107 (riferimento OK). FATTO: col firmware il dirt si aggiorna solo a gola
+  vuota (nessuna ombra sotto 0.3), quindi il 26.4% e' l'ultimo valore a vuoto, poco sopra la soglia 25%; non si puo'
+  ricontrollare finche' c'e' la linea. IPOTESI (non verificata): falso allarme durante il caricamento della linea (linea
+  di lato o fuori fuoco: calo stretto meno profondo di 0.3 = "gola vuota" per il firmware, per > 50 letture), oppure terzo
+  granello (px 43, 61, ora 80). Verifica: a gola vuota e sportello chiuso, se il dirt scende sotto il 15% l'avviso
+  rientra da solo dopo 50 letture (= transitorio); se resta il calo al px 80 = granello.
