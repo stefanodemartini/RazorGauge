@@ -2283,3 +2283,9 @@ all'acqua l'effetto della densita' prevale su quello del diametro. Il risultato 
   corpo da 1.50 mm = **1.0128**: punta 0.36, running line 0.34 in/s, massa 31.72 g. Sensibilita' al core (stesso 0.50 al
   corpo): core 0.90 -> running line galleggia; 1.10 -> 0.61; 1.20 -> 0.88. Il core vero della linea (12 o 17 lb) va
   confermato.
+- Stefano (7/12): asole, core non tagliabile; nella prova in acqua del #8 la running line era PIU' LENTA del corpo.
+  Col corpo a 0.5 in/s: core 12 lb -> running line 0.34, core 17 lb -> 0.54 (piu' veloce del corpo) => coerente col
+  12 lb (dato qualitativo, densita' del 12 lb sempre stimata). Nota: il file usa acqua a 13 C, non 20 (i conti sopra a
+  20 C). Creato `Bellaria Special Opt.2 0.50ips #8 - compound da prova in acqua.flp` (originale intatto): compound
+  **1.0158**, stessa geometria, `flyline report`: corpo 0.500, punta 0.338, running line 0.326 in/s, massa 490.4 gr
+  (originale 493.2 gr col core 17 lb).
