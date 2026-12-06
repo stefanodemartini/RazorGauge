@@ -2265,3 +2265,13 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
   dirt "a vuoto" e' 28.3% al px 70, cioe' sotto l'ombra della linea, rimasto sotto le 50 letture: e' la lettura del
   caricamento, che il firmware conta come gola vuota. Coerente con l'ipotesi del transitorio di caricamento per il px 80.
   Procedura: accendere a gola vuota, card OK, poi caricare; il controllo che conta e' a gola vuota a fine scan.
+
+**6/12 sera — Bellaria Special Opt.2 0.50ips #7/#8: "dove e' piu' spessa affonda meno"** (Stefano: in realta' non e'
+cosi'). File: compound 0.9963 (acqua 0.9982), core Polyester 12 lb 0.60 mm, densita' 1.026 STIMATA (nessun dato del
+fornitore per il 12 lb). Modello core + coating, ricalcolato a mano (#8): rho_eff 1.0010 nel corpo da 1.50 mm, 1.0109 nella
+running line da 0.85 mm -> 0.158 in/s nel corpo, 0.245 in/s nella running line, punta 0.238. FATTO: col modello, se il
+core e' piu' denso del compound le parti sottili (piu' core in proporzione) sono piu' dense; col compound quasi uguale
+all'acqua l'effetto della densita' prevale su quello del diametro. Il risultato discende dagli ingressi: compound 0.996
+(ricavato dalla conversione a massa costante, non misurato) e core 12 lb stimato. Nota: velocita' 0.16-0.25 contro il
+"0.50ips" del nome. Se la linea vera affonda piu' veloce dove e' spessa, il compound vero e' >= densita' del core
+(rho_eff quasi costante, linea quasi omogenea: a 1.03 omogeneo 0.45 in/s a 0.85 mm, 0.74 a 1.5 mm). Niente modificato.
