@@ -2261,3 +2261,7 @@ la stessa running line dello scan D (tratto sottile ~0.98 mm invece di ~0.90). B
   di lato o fuori fuoco: calo stretto meno profondo di 0.3 = "gola vuota" per il firmware, per > 50 letture), oppure terzo
   granello (px 43, 61, ora 80). Verifica: a gola vuota e sportello chiuso, se il dirt scende sotto il 15% l'avviso
   rientra da solo dopo 50 letture (= transitorio); se resta il calo al px 80 = granello.
+- Riacceso (gola vuota -> card OK, poi coda caricata): /gauge n 790, linea in gola (e40 0.943), dirty false. L'ultimo
+  dirt "a vuoto" e' 28.3% al px 70, cioe' sotto l'ombra della linea, rimasto sotto le 50 letture: e' la lettura del
+  caricamento, che il firmware conta come gola vuota. Coerente con l'ipotesi del transitorio di caricamento per il px 80.
+  Procedura: accendere a gola vuota, card OK, poi caricare; il controllo che conta e' a gola vuota a fine scan.
