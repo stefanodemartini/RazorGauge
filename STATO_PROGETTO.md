@@ -2385,3 +2385,6 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
 - Ago 0.85 da fermo (`ago085_1.json`, 30 s): e40 **0.8352**, dev.std 0.4 um (52 letture), bordi xl 60.8 / xr 74.0 px (fuori
   dai cali 64-66 e 71-72 del riferimento). Flat 14.5% (sportello aperto? non verificato). Scarto dal nominale -15 um; il
   4/12 lo stesso ago dava 0.828-0.862 su 3 inserimenti (media 0.841). Dentro l'escursione fra inserimenti gia' vista.
+- Stefano: lo 0.85 dell'ago e' MISURATO col micrometro (risoluzione 0.01). Scarto laser - micrometro **-15 um (+/-5)** su
+  un inserimento. Confronti: spina 1.57 1.5755 (+5.5) il 5/12; fly line 10 punti +4.7 medio (dev.std 20.7). Un solo
+  inserimento: non basta a dire se a 0.85 c'e' uno scarto sistematico (il 4/12 fra inserimenti 34 um).
