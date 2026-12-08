@@ -2445,3 +2445,7 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   146, sd 12.8): diametro equivalente 0.48 (soglia -1.5 sd), 0.40 (-2 sd), 0.32 (-2.5 sd). FATTO: la foto e' sfocata, il
   bordo del core non e' netto: core in linea **~0.40-0.48 mm**. Se e' lo stesso core da 0.57 libero, compressione ~15-30%
   sul diametro (non verificato: quale linea/core e' la foto, da chiedere).
+- Stefano (controlli): la linea della foto ha il core da **0.45** (libero). Core in linea dalla foto 0.40-0.48 -> compressione
+  da nulla a ~11% sul diametro (0.48 > 0.45 = cerchio disegnato largo, dentro l'incertezza della sfocatura). FATTO: per
+  questo core la compressione nel compound e' piccola; usare il diametro libero misurato e' un'approssimazione ragionevole
+  (fino a ~20% di sezione in meno se 0.40). Non vale automaticamente per il core 0.57 del Bellaria.
