@@ -2409,3 +2409,6 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   metro (pesata o stimata a densita' 1.03 -> 0.164 g/m); poi catalogo e compound del Bellaria #8 da ricalcolare.
 - Stefano: il core da 0.45 NON e' quello del Bellaria (il Bellaria ha un core piu' spesso). Catalogo invariato. Prossimo:
   core del Bellaria, micrometro poi laser (registrazione `core_registrazione/core_bellaria.csv`).
+- **Core del Bellaria** (`core_registrazione/core_bellaria.csv`, registrazione interrotta da Stefano): primo tratto fermo
+  22:39:29-22:39:41 e40 **0.570** (sd 2.0 um), bordi 53.8 / 62.9 px, luce nel punto piu' scuro 13.5% (core 0.45: 16-24%,
+  ago: 9%). Rotazioni e micrometro non fatti / non ancora riportati.
