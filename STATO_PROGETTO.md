@@ -2323,3 +2323,12 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
      inclinato). Da valutare dopo la 1.
   3) chip che guarda in basso (laser sotto): la polvere non ci si posa, ma e' una riprogettazione di mensola/slitta/laser.
   Procedura intanto: a fine scan, gola vuota e sportello chiuso, guardare la card prima di aprire (data il granello allo scan).
+- Stefano (8/12): con luce UV visti **granelli di polvere microscopici sul vetro del chip**. FATTO (a vista): polvere sul
+  sensore. Domanda: un flusso d'aria aiuta? Proposta:
+  a) per PULIRE: pompetta a pera (quella per sensori fotografici) prima del bastoncino; il bastoncino ha gia' spostato lo
+     sporco invece di toglierlo (5/12, calo allargato ai px 1-4). Bomboletta d'aria solo dritta (getto di propellente liquido).
+  b) per PREVENIRE: velo d'aria radente sul vetro (ventolina piccola, ugello a 1-2 mm dal chip, aria filtrata). Rischi: fa
+     vibrare la linea (8.8 mm sopra) -> piu' rumore, gia' visto quanto conta il bordo nel tratto sottile; una ventola senza
+     filtro porta polvere. Prova: linea ferma, aria accesa/spenta, sd di xl/xr come nella prova del 5/12.
+  IPOTESI (non verificata): la linea in PVC si carica strofinando (ruota, guide) e attira polvere; l'aria da sola stacca male
+  i granelli carichi, aiuta uno ionizzatore. Prima resta il feltro all'ingresso (meno invasivo).
