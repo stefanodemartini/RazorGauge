@@ -2289,3 +2289,16 @@ all'acqua l'effetto della densita' prevale su quello del diametro. Il risultato 
   20 C). Creato `Bellaria Special Opt.2 0.50ips #8 - compound da prova in acqua.flp` (originale intatto): compound
   **1.0158**, stessa geometria, `flyline report`: corpo 0.500, punta 0.338, running line 0.326 in/s, massa 490.4 gr
   (originale 493.2 gr col core 17 lb).
+
+**8/12 — card di nuovo "Light changed" (master 1.0.13-alpha, 192.168.1.239)** — /gauge n 1833-2083: linea IN GOLA e in
+movimento (e40 1.14-1.22, xl 58.4-62.6, xr 77.0-80.4 px), dirty true, **dirt 64.8% al px 63**, refDirt 18.9% px 107
+(riferimento OK). Il dirt resta fermo a 64.8/63 in tutte le letture: col firmware si aggiorna solo quando nessun pixel scende
+sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'ombra fosse piena.
+- FATTO: terzo caso su tre in cui il pixel dell'avviso cade dove sta la linea: 6/12 px 80 (xr 79.8), 6/12 px 70 (sotto
+  l'ombra), oggi px 63 (bordo sinistro, xl 58-63). Un calo del 65% al px 63 vuol dire norm ~0.35: sopra 0.3, quindi per il
+  firmware "gola vuota", ma e' gia' l'ombra di una linea non ancora a fuoco/di lato.
+- IPOTESI (forte, non verificata a gola vuota oggi): falso allarme del caricamento, non granello. Verifica: togliere la linea,
+  sportello chiuso, ~5 s (50 letture): se dirt < 15% la card torna OK da sola.
+- Proposta firmware (da decidere): contare come gola vuota solo se il minimo normalizzato e' > ~0.7 (un granello vero da' un
+  calo stretto del 25-70% su 1-3 px, un'ombra di linea scende molto di piu' su 10+ px), oppure azzerare gDirtRun quando c'e'
+  ombra, cosi' le letture del caricamento non si sommano.
