@@ -2433,3 +2433,9 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   pieno), indipendente da quanto e' pressato. Se il compound riempie gli spazi della treccia, la linea = fibre + compound e
   il diametro del core non serve; se restano vuoti d'aria, l'aria alleggerisce e serve sapere quanta. Non verificato quale
   dei due: sezione della linea alla lente, o il confronto peso calcolato / peso vero di un pezzo di linea.
+- Stefano: **il compound di sicuro non entra fra le fibre** -> dentro la linea il core resta treccia (fibre + aria), con un
+  diametro "in linea" d_ci non noto: fra il volume delle sole fibre (massa/1.38, tutto pressato) e il diametro libero (0.57).
+  L'aria del core alleggerisce: il modello deve usare massa del core + volume d_ci. Proposta per ricavare d_ci e la densita'
+  del compound insieme: due pezzi della STESSA linea a diametro diverso (corpo e running line), volume dalla scansione laser,
+  peso alla bilancia 0.001, massa del core pesata: m_i = m_core*L_i + rho_c*(V_i - A_ci*L_i) -> due equazioni, due incognite
+  (rho_c, A_ci). Da fare dopo la pesata del core.
