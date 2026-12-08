@@ -2415,3 +2415,7 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
 - Core del Bellaria, dettaglio della registrazione: tratto fermo **22:39:20-22:40:35** (75 s) e40 **0.570** (0.564-0.578),
   centro -0.37 mm, nelle guide (confermato da Stefano). Alle 22:41:05 il core e' uscito dalle guide (centro -2.47 mm, ombra
   verso px 25, fuori zona): letture dopo non usate. Rotazioni e micrometro ancora da fare.
+- Stefano: **core del Bellaria = 0.57 mm** (va bene il valore del laser). Nella cartella `Projects/Razorblade/Bellaria
+  Special/` i .flp hanno core "Polyester 17 lb — 0.72 mm" (Opt.2 C 0.60ips, Opt.2 1.00ips, Opt.2 1.00ips_C, Opt.2 Floating,
+  #7 0.50 ips) o generico senza diametro (Opt.4, Floating*). Il catalogo ha 12 lb stimato 0.60 / 0.29 g/m. Niente cambiato:
+  da decidere a quale voce del catalogo corrisponde il core e quali file aggiornare.
