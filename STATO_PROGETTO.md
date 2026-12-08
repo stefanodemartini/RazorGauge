@@ -2307,3 +2307,9 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
   (grezzo 1552/1376 contro 2130/1828 mV), flat 17.1% (0.34% subito dopo il gauge_ref del 6/12), scarto pixel-pixel
   +/-10-15% su tutto il chip. FATTO: dopo la pulizia la luce non e' piu' quella del riferimento. Non si puo' dire se il px 63
   fosse caricamento o granello: in mezzo c'e' stata la pulizia. Rimedio da procedura: gauge_ref a gola vuota, sportello chiuso.
+- gauge_ref dopo la sesta pulizia (8/12, da /diag; `ref_dopo_pulizia6.json`): esposizione 97 us, picco 2038 mV, flat 0.27%,
+  dirt 0.4%, dirty false -> **card OK**. Ma refDirt **27.2% al px 97** (grezzo px 95-98 = 1554/1369/1599/1974 mV), sotto la
+  soglia 30% e piu' alto dei riferimenti puliti del 5-6/12 (19-20% al px 107). FATTO: il calo ai px 96-97 visto a gola vuota
+  e' entrato nel riferimento, quindi e' fisso (probabile granello), non un cambio di luce. Coi bordi visti finora (xr 75-92 px,
+  fino a 98 solo con la spina spostata) non tocca le linee centrate fino a ~1.5 mm; lo scan D ha mostrato che un calo del 36%
+  sotto un bordo rovina la misura. Da pulire alla prossima occasione (punto al px 97, lato destro del chip).
