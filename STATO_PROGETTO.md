@@ -2380,3 +2380,8 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   **e40**, e la media/dev.std a finestra aperta e' su e40. FATTO (codice): anche `gauge_stat` del firmware fa media e
   dev.std di `calA*diamEdge+calB` (fronti 50% con la calibrazione degli aghi), NON di e40 -> da correggere nel firmware;
   intanto avviso nel tooltip e nel MANUALE.
+
+**Verifica fili sottili per misurare il core (8/12 sera, master 1.0.14, riferimento dall'app con calo 24.6% px 66)**
+- Ago 0.85 da fermo (`ago085_1.json`, 30 s): e40 **0.8352**, dev.std 0.4 um (52 letture), bordi xl 60.8 / xr 74.0 px (fuori
+  dai cali 64-66 e 71-72 del riferimento). Flat 14.5% (sportello aperto? non verificato). Scarto dal nominale -15 um; il
+  4/12 lo stesso ago dava 0.828-0.862 su 3 inserimenti (media 0.841). Dentro l'escursione fra inserimenti gia' vista.
