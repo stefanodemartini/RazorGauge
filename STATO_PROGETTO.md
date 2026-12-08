@@ -10,7 +10,25 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 20 novembre 2026 (punto di ripresa core + coating).
+Aggiornato: 8 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 8/12/2026 sera (dettagli in fondo al file, sezioni dell'8/12)
+
+**Stato macchina:** master **1.0.14-alpha** caricato (heartbeat WebSocket: risolto il loop lento di ~10 s / `motor OFFLINE`;
+in /gauge loopMax, wsClients, wsDrops, heap). Riferimento fatto dall'app: card OK, ma calo 24.6% ai px 64-66 (centro):
+pulire il centro del chip + Reference prima di misurare tratti sottili. App sul Desktop 8/12 22:14: **finestra Sensor**
+(clic sulla card Sensor = /diag nell'app, e40, comandi con conferma, Save snapshot); card Expected/Δ tolta.
+
+**Da fare domani:**
+1. **Pesare i core** (bilancia 0.001 g, ~1 m, 2-3 pesate): core 0.45 e core 0.57 (Bellaria). -> massa al metro e densita'
+   apparente con il diametro LIBERO (deciso: il core non si comprime nel compound; il compound non entra nella treccia).
+2. Risposta del fornitore sull'identita' dei core (ipotesi di Stefano: 12 lb = 0.45, 17 lb = 0.57). Catalogo e file del
+   Bellaria INVARIATI fino ad allora. Conflitto noto: 17 lb del fornitore 0.72 mm / 0.43 g/m non compatibile con 0.57 mm.
+3. Poi: catalogo, eventuale ricalcolo del compound del Bellaria; opzionale metodo dei due pezzi di linea (corpo + running
+   line: volume dalla scansione + peso) per la densita' del compound.
+4. Firmware: `gauge_stat` usa ancora i fronti 50% con la calibrazione degli aghi, non e40 -> da correggere.
+5. Polvere sul sensore: provare il feltro all'ingresso; a fine scan guardare la card a gola vuota prima di aprire.
+
 
 Verifica hardware completa del 19 ottobre: vedi VERIFICA.md.
 
