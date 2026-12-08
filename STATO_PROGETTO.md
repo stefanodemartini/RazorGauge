@@ -2439,3 +2439,9 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   del compound insieme: due pezzi della STESSA linea a diametro diverso (corpo e running line), volume dalla scansione laser,
   peso alla bilancia 0.001, massa del core pesata: m_i = m_core*L_i + rho_c*(V_i - A_ci*L_i) -> due equazioni, due incognite
   (rho_c, A_ci). Da fare dopo la pesata del core.
+- **Sezione di una linea** (foto di Stefano, `sezione_linea/sezione_2.18mm.png`; cerchio esterno = 2.18 mm, cerchio interno
+  disegnato da Stefano sul core compresso). Cerchi rossi ricostruiti dai pixel: esterno r 176.1 px (scala 6.2 um/px),
+  interno r 39.0 px -> **core 0.48 mm** (rapporto 0.221). Macchia scura del core misurata a soglia di luminosita' (sfondo
+  146, sd 12.8): diametro equivalente 0.48 (soglia -1.5 sd), 0.40 (-2 sd), 0.32 (-2.5 sd). FATTO: la foto e' sfocata, il
+  bordo del core non e' netto: core in linea **~0.40-0.48 mm**. Se e' lo stesso core da 0.57 libero, compressione ~15-30%
+  sul diametro (non verificato: quale linea/core e' la foto, da chiedere).
