@@ -2419,3 +2419,7 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   Special/` i .flp hanno core "Polyester 17 lb — 0.72 mm" (Opt.2 C 0.60ips, Opt.2 1.00ips, Opt.2 1.00ips_C, Opt.2 Floating,
   #7 0.50 ips) o generico senza diametro (Opt.4, Floating*). Il catalogo ha 12 lb stimato 0.60 / 0.29 g/m. Niente cambiato:
   da decidere a quale voce del catalogo corrisponde il core e quali file aggiornare.
+- Stefano (8/12): ha chiesto al fornitore di identificare i core. IPOTESI di Stefano (non confermata): 12 lb = core da 0.45,
+  17 lb = core da 0.57. FATTO: nel Bellaria il core misura 0.57. Conflitto: 17 lb del fornitore 0.72 mm / 0.43 g/m
+  (densita' 1.06); con 0.57 mm e 0.43 g/m la densita' sarebbe 1.69 (> poliestere pieno 1.38). DECISIONE: **catalogo
+  invariato finche' il fornitore non risponde** (diametri e pesi insieme); file del Bellaria non toccati.
