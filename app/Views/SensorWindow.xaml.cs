@@ -51,7 +51,7 @@ public partial class SensorWindow : Window
         public long N;
         public bool Ok, Busy, HasRef, HasDark, Dirty;
         public string Why = "", Msg = "";
-        public double Cal, Disp, Edge, Center, K, Flat, Peak, Xl, Xr;
+        public double Cal, E40, Disp, Edge, Center, K, Flat, Peak, Xl, Xr;
         public int Sat, L = -1, R = -1, Exp, NCal;
         public double CalA, CalB;
         public double Dirt, RefDirt;
@@ -78,7 +78,7 @@ public partial class SensorWindow : Window
         {
             Fw = S("fw"), N = (long)D("n"), Ok = B("ok"), Busy = B("busy"), HasRef = B("ref"), HasDark = B("dark"),
             Dirty = B("dirty"), Why = S("why"), Msg = S("msg"),
-            Cal = D("cal"), Disp = D("disp"), Edge = D("edge"), Center = D("center"), K = D("k"), Flat = D("flat"),
+            Cal = D("cal"), E40 = D("e40"), Disp = D("disp"), Edge = D("edge"), Center = D("center"), K = D("k"), Flat = D("flat"),
             Peak = D("peak"), Xl = D("xl"), Xr = D("xr"), Sat = I("sat"), L = I("L", -1), R = I("R", -1), Exp = I("exp"),
             NCal = I("ncal"), CalA = D("calA"), CalB = D("calB"),
             Dirt = D("dirt"), DirtPx = I("dirtPx", -1), RefDirt = D("refDirt"), RefDirtPx = I("refDirtPx", -1),
@@ -121,18 +121,18 @@ public partial class SensorWindow : Window
 
         if (g.Ok && g.N != _lastN)
         {
-            _hist.Add(g.Cal);
+            _hist.Add(g.E40);
             if (_hist.Count > 100) _hist.RemoveAt(0);
         }
         _lastN = g.N;
 
-        CalText.Text  = g.Ok ? $"{g.Cal:0.0000} mm" : "—";
+        CalText.Text  = g.Ok ? $"{g.E40:0.0000} mm" : "—";
         DispText.Text = g.Disp > 0 ? $"{g.Disp:0.0000} mm" : "—";
         if (_hist.Count > 1)
         {
             double m = _hist.Average();
             double sd = Math.Sqrt(_hist.Sum(x => (x - m) * (x - m)) / (_hist.Count - 1));
-            RepText.Text = $"±{sd * 1000:0.0} µm (n {_hist.Count})";
+            RepText.Text = $"{m:0.0000} ± {sd * 1000:0.0} µm (n {_hist.Count})";
         }
         else RepText.Text = "—";
         EdgeText.Text = g.Ok ? $"{g.Edge:0.0000} mm" : "—";

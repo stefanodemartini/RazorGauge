@@ -2376,3 +2376,7 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   e minore ai px 71-72 (1106/1077, ~-18%). E' al centro della zona dei bordi: i bordi del tratto sottile (0.9-1.0 mm, xl
   60.8-63.9 negli scan D/E) ci cadono vicino. Nello scan D un calo del 36% ai px 62-64 aveva rovinato quel bordo; l'effetto
   di un 25% non e' misurato. Da pulire al centro prima di misurare tratti sottili.
+- Finestra Sensor corretta (8/12): la prima card mostrava `cal` (area x calibrazione degli aghi, non usata dal 1.0.6) -> ora
+  **e40**, e la media/dev.std a finestra aperta e' su e40. FATTO (codice): anche `gauge_stat` del firmware fa media e
+  dev.std di `calA*diamEdge+calB` (fronti 50% con la calibrazione degli aghi), NON di e40 -> da correggere nel firmware;
+  intanto avviso nel tooltip e nel MANUALE.

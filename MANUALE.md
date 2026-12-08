@@ -505,13 +505,16 @@ HTTP, **solo mentre la finestra è aperta**.
 - **Grafico dei 128 pixel**: segnale (blu), riferimento (grigio), buio (grigio scuro), normalizzato (rosso, scala a
   destra 0–1.1), finestra dell'ombra (verde). Tacche ai px 32 e 110 = zona controllata per lo sporco. Linee tratteggiate:
   **rossa** = pixel peggiore a gola vuota ("Light changed"), **arancio** = pixel peggiore nel riferimento.
-- **Card**: diametro calibrato, display, ripetibilità (ultime 100 letture valide a finestra aperta), fronti 50%, centro e
+- **Card**: **diametro e40** (la misura: bordi al 40%, nessuna calibrazione), display, **media ± dev.std di e40** (ultime 100
+  letture valide a finestra aperta), fronti 50% con la vecchia calibrazione degli aghi (solo confronto), centro e
   bordi dell'ombra (px), stato, energia k / uniformità, picco / saturi / esposizione, calo a gola vuota, calo nel
   riferimento, e (firmware 1.0.14+) **giro più lungo del master** (ms, ultimi 10 s / dall'accensione: normale sotto 100,
   secondi = dati a rilento) e **client WebSocket / disconnessi · memoria libera** (kB, ora e minimo).
 - **Comandi**: Reference…, Dark…, Calibrate with pin…, Reset calibration… chiedono conferma (sovrascrivono quanto salvato
   nel master). **Reference e Dark sono rifiutati se c'è una linea in gola o il motore è in SCAN/GOTO.** Calibrate with pin
   vuole la spina in gola. Statistics N, Status, Reset repeatability senza conferma.
+  ⚠ **Statistics N** (`gauge_stat`) nel firmware usa i fronti al 50% con la vecchia calibrazione degli aghi, **non e40**:
+  per la media e la dispersione della misura usare la card e40.
 - **Save snapshot…**: salva la lettura completa di `/gauge` (raw, normalizzato, riferimento, buio, indici) in JSON — è il
   file che si allega alle prove in `scheda_sensore/prove_*`.
 - In alto a destra: indirizzo e tempo di risposta del master (arancio oltre 2 s, rosso se non risponde).

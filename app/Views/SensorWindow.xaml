@@ -118,16 +118,16 @@
         <!-- Cards -->
         <UniformGrid Grid.Row="3" Columns="6">
             <Border Style="{StaticResource Card}"><StackPanel>
-                <TextBlock Style="{StaticResource CardLabel}" Text="Calibrated diameter"/>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Diameter e40 (the measure)" ToolTip="Edges at 40%, (xr - xl) × 0.0635 mm: the value the scan uses (method edge). No calibration applied."/>
                 <TextBlock x:Name="CalText" Style="{StaticResource CardValue}" Text="—" Foreground="{StaticResource Accent}"/></StackPanel></Border>
             <Border Style="{StaticResource Card}"><StackPanel>
                 <TextBlock Style="{StaticResource CardLabel}" Text="Display (median 7)"/>
                 <TextBlock x:Name="DispText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
-            <Border Style="{StaticResource Card}" ToolTip="Standard deviation of the last 100 valid readings taken while this window is open"><StackPanel>
-                <TextBlock Style="{StaticResource CardLabel}" Text="Repeatability (last 100)"/>
+            <Border Style="{StaticResource Card}" ToolTip="Mean and standard deviation of e40 over the last 100 valid readings taken while this window is open (one every 0.7 s)"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="e40 mean ± sd (last 100)"/>
                 <TextBlock x:Name="RepText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
             <Border Style="{StaticResource Card}"><StackPanel>
-                <TextBlock Style="{StaticResource CardLabel}" Text="Edges 50% (check)"/>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Edges 50%, old needle cal." ToolTip="Not the measure: edges at 50% with the needle calibration (calA, calB), kept for comparison"/>
                 <TextBlock x:Name="EdgeText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
             <Border Style="{StaticResource Card}"><StackPanel>
                 <TextBlock Style="{StaticResource CardLabel}" Text="Shadow centre / edges px"/>
@@ -169,7 +169,7 @@
                     ToolTip="gauge_calreset: deletes all calibration points"/>
             <TextBox x:Name="StatBox" Style="{StaticResource Input}" Width="50" Text="200" ToolTip="Number of readings"/>
             <Button Style="{StaticResource Btn}" Content="Statistics N" Click="Stat_Click"
-                    ToolTip="gauge_stat N: mean, std dev, min/max over N consecutive readings"/>
+                    ToolTip="gauge_stat N: mean, std dev, min/max over N consecutive readings. NOTE: the firmware's statistics use the 50% edges with the old needle calibration, not e40 — for e40 use the mean ± sd card."/>
             <Button Style="{StaticResource Btn}" Content="Status" Click="Status_Click"/>
             <Button Style="{StaticResource Btn}" Content="Reset repeatability" Click="ResetRep_Click"/>
             <Button Style="{StaticResource Btn}" Content="Save snapshot…" Click="Save_Click"
