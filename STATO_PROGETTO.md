@@ -2407,3 +2407,5 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   STIMATO 0.60 mm / 0.29 g/m (densita' 1.03, nessun dato del fornitore). Con 0.45 mm e 0.29 g/m la densita' sarebbe 1.82
   (piu' del poliestere pieno, 1.38): non possono essere veri tutti e due. Da decidere con Stefano: e' il 12 lb? massa al
   metro (pesata o stimata a densita' 1.03 -> 0.164 g/m); poi catalogo e compound del Bellaria #8 da ricalcolare.
+- Stefano: il core da 0.45 NON e' quello del Bellaria (il Bellaria ha un core piu' spesso). Catalogo invariato. Prossimo:
+  core del Bellaria, micrometro poi laser (registrazione `core_registrazione/core_bellaria.csv`).
