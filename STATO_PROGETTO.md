@@ -2402,3 +2402,8 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   il core lascia passare luce in ogni orientamento. Variazione 0.37-0.50 con la rotazione: compatibile con treccia ovale,
   ma la parte traslucida puo' contribuire (non separabile da questi dati). Attenzione: con centro ~0 il bordo destro cade
   ai px 64-66, sul calo del riferimento (24.6%). Manca il confronto col micrometro sullo stesso core.
+- Stefano: **micrometro sul core = 0.45 mm**. Il laser (mediana 0.44, fermo 0.443) concorda: per questo core la traslucenza
+  non sposta la misura in modo visibile. FATTO: il core misura 0.45, non 0.60. Il catalogo dell'app ha "Polyester 12 lb"
+  STIMATO 0.60 mm / 0.29 g/m (densita' 1.03, nessun dato del fornitore). Con 0.45 mm e 0.29 g/m la densita' sarebbe 1.82
+  (piu' del poliestere pieno, 1.38): non possono essere veri tutti e due. Da decidere con Stefano: e' il 12 lb? massa al
+  metro (pesata o stimata a densita' 1.03 -> 0.164 g/m); poi catalogo e compound del Bellaria #8 da ricalcolare.
