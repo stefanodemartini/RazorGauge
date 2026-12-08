@@ -2332,3 +2332,18 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
      filtro porta polvere. Prova: linea ferma, aria accesa/spenta, sd di xl/xr come nella prova del 5/12.
   IPOTESI (non verificata): la linea in PVC si carica strofinando (ruota, guide) e attira polvere; l'aria da sola stacca male
   i granelli carichi, aiuta uno ionizzatore. Prima resta il feltro all'ingresso (meno invasivo).
+
+**8/12 — dati a rilento (stesso quadro del 5/12), master 1.0.13-alpha 192.168.1.239**
+- Misure: ping 5-115 ms, 0 persi. HTTP: /gauge 10 s (timeout), anche una pagina INESISTENTE (/status, 404) risponde in 8-10 s
+  -> e' il loop() del master a girare lento, non la rete. Poi /gauge 20.6 s; un handshake WebSocket non e' arrivato in 60 s.
+- WebSocket ascoltato 75 s (motore fermo): i messaggi arrivano A COPPIE ogni ~10.0 s (motor OFFLINE/STOP alternati + speed).
+  Lo speed viene trasmesso a ogni passata del loop se e' passato 1 s -> il loop fa UNA passata ogni ~10 s.
+- FATTO (codice): libreria WebSockets 2.7.2, `WebSockets::write` aspetta fino a WEBSOCKETS_TCP_TIMEOUT = 5000 ms se il client
+  non riceve, poi rinuncia SENZA disconnetterlo. Nel firmware nessun `enableHeartbeat`. 2 broadcast per passata x 5 s = 10 s.
+- FATTO: `motor OFFLINE` e' una CONSEGUENZA: lo slave viene letto una volta ogni 10 s, MOTOR_STALE_MS e' 4 s -> OFFLINE.
+  Non serve la UART per spiegarlo (vale anche per i `motor OFFLINE` di tutti gli scan del 5/12).
+- IPOTESI (forte, da verificare): un client WebSocket "fantasma" (connessione morta che il master crede viva: app che si e'
+  riconnessa dopo un buco del WiFi, telefono/tablet in standby) blocca ogni broadcast per 5 s. Su questo PC: app RazorGauge
+  (1 WS, risponde) + Chrome sulla pagina /diag (porta 80). Il fantasma non si vede da qui.
+- Correzione proposta (1.0.14): `webSocket.enableHeartbeat(...)` per staccare i client che non rispondono al ping; in /gauge
+  numero di client WS, heap libero, durata massima del loop, per vedere il problema invece di dedurlo.
