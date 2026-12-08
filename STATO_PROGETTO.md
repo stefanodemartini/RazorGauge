@@ -2352,3 +2352,12 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
   DA CARICARE (IDE, Erase All Flash = Disabled: ref/buio/PPC restano). Verifica dopo il caricamento: loopMax < ~100 ms, speed
   ogni 1 s sul WebSocket, wsClients = client veri (app + eventuale /diag non conta: e' HTTP). Se torna lento: wsDrops sale
   (heartbeat al lavoro) o no (la causa e' un'altra), heap/heapMin dicono se manca memoria.
+- **1.0.14 caricata** (8/12): uptime 49-83 s, loopMax 4-9 ms (loopMaxAll 1002 = avvio), wsClients 1, wsDrops 0, heap 201 kB
+  (min 196 kB). Loop normale. Card "Light changed": dirt 39.6% al px 101, flat 19.3%, peak 2400 mV (rif 2038), luce totale
+  0.98 del riferimento (`vuoto_1014_dopo_caricamento.json`).
+- FATTO: la grana fine della luce (scarto da mediana mobile +/-6 px, px 10-117) e' STABILE fra letture (corr 1.00 su 4 letture
+  in 35 s, quindi non e' rumore) ma NON somiglia al riferimento di oggi (corr -0.06; con spostamenti -6..+6 px max 0.36).
+  Prima del ref la luce dopo la pulizia aveva corr 1.00 col ref nuovo e 0.5 col ref del 6/12. Non e' un granello (sarebbe un
+  calo isolato, il resto uguale): e' cambiata la figura del fascio sul chip, dopo il gauge_ref. Il px 97 (granello del ref)
+  ora e' PIU' chiaro del riferimento (norm 1555). Causa non nota: chiesto a Stefano cosa e' stato toccato dopo il ref
+  (pulizia con aria? slitta? sportello?). Il caricamento del firmware non tocca l'acquisizione.
