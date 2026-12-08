@@ -2395,3 +2395,10 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   la luce del fascio parallelo) -> la misura ottica vede solo la parte che blocca la luce e legge meno del diametro
   "meccanico"; oppure treccia schiacciata (vista di taglio); oppure il core e' davvero ~0.45. Prove: ruotare il core
   (45/90 gradi) e confrontare col micrometro sullo stesso punto.
+- **Core mosso, ruotato e tirato** (22:27:54-22:29:10, 243 letture, `core_registrazione/core_mosso.csv`: e40, bordi, centro,
+  minimo normalizzato nell'ombra): e40 da 0.307 a 0.521, p5 0.370, mediana **0.440**, p95 0.500. Tratto fermo iniziale
+  0.4426 (sd 1.3 um). Per blocchi di 3 s le mediane vanno da 0.365 a 0.502. Luce nel punto piu' scuro dell'ombra sempre
+  16-24% (mai sotto 0.15; ago 0.85: 0.09) in tutte le posizioni. FATTO: nessuna posizione arriva a 0.60 (core 12 lb del file);
+  il core lascia passare luce in ogni orientamento. Variazione 0.37-0.50 con la rotazione: compatibile con treccia ovale,
+  ma la parte traslucida puo' contribuire (non separabile da questi dati). Attenzione: con centro ~0 il bordo destro cade
+  ai px 64-66, sul calo del riferimento (24.6%). Manca il confronto col micrometro sullo stesso core.
