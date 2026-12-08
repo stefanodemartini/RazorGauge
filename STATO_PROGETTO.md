@@ -2454,3 +2454,6 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   **0.525 mm**; usando i bordi interni degli anelli 0.50-0.56. Stima **core in linea ~0.52 (0.50-0.56)** contro 0.57 libero:
   compressione ~2-12% sul diametro, come per il core 0.45. Nella running line da 0.90 il core e' ~33% della sezione
   (0.52) invece di 40% (0.57).
+- Stefano: **ragionevolmente il core non si comprime** -> nel modello si usa il diametro LIBERO misurato. Motivo: core 0.45
+  in linea 0.40-0.48 (comprende 0.45); Bellaria 0.50-0.56 contro 0.57, scarto dentro l'incertezza delle foto (cerchi a mano,
+  sfocatura). Compressione eventuale <= ~10% sul diametro, non distinguibile da zero con queste foto.
