@@ -2302,3 +2302,8 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
 - Proposta firmware (da decidere): contare come gola vuota solo se il minimo normalizzato e' > ~0.7 (un granello vero da' un
   calo stretto del 25-70% su 1-3 px, un'ombra di linea scende molto di piu' su 10+ px), oppure azzerare gDirtRun quando c'e'
   ombra, cosi' le letture del caricamento non si sommano.
+- Sesta pulizia, gola vuota (8/12, prima del gauge_ref; `scheda_sensore/prove_2026-12-08/vuoto_dopo_pulizia6.json`): px 63
+  normale (norm 1007, grezzo 1785 contro 1777 del riferimento). Card ancora "Light changed": dirt 30.6% al **px 96-97**
+  (grezzo 1552/1376 contro 2130/1828 mV), flat 17.1% (0.34% subito dopo il gauge_ref del 6/12), scarto pixel-pixel
+  +/-10-15% su tutto il chip. FATTO: dopo la pulizia la luce non e' piu' quella del riferimento. Non si puo' dire se il px 63
+  fosse caricamento o granello: in mezzo c'e' stata la pulizia. Rimedio da procedura: gauge_ref a gola vuota, sportello chiuso.
