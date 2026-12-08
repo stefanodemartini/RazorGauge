@@ -2449,3 +2449,8 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   da nulla a ~11% sul diametro (0.48 > 0.45 = cerchio disegnato largo, dentro l'incertezza della sfocatura). FATTO: per
   questo core la compressione nel compound e' piccola; usare il diametro libero misurato e' un'approssimazione ragionevole
   (fino a ~20% di sezione in meno se 0.40). Non vale automaticamente per il core 0.57 del Bellaria.
+- **Sezione del Bellaria** (foto di Stefano, `sezione_linea/sezione_bellaria_0.90mm.png`, esterno 0.90 mm): foto piccola
+  (linea ~85 px, 10.5 um/px), cerchi rossi spessi ~5 px. Centri degli anelli: esterno r 42.8, interno r 25.0 px -> core
+  **0.525 mm**; usando i bordi interni degli anelli 0.50-0.56. Stima **core in linea ~0.52 (0.50-0.56)** contro 0.57 libero:
+  compressione ~2-12% sul diametro, come per il core 0.45. Nella running line da 0.90 il core e' ~33% della sezione
+  (0.52) invece di 40% (0.57).
