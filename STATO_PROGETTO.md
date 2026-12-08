@@ -2347,3 +2347,8 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
   (1 WS, risponde) + Chrome sulla pagina /diag (porta 80). Il fantasma non si vede da qui.
 - Correzione proposta (1.0.14): `webSocket.enableHeartbeat(...)` per staccare i client che non rispondono al ping; in /gauge
   numero di client WS, heap libero, durata massima del loop, per vedere il problema invece di dedurlo.
+- Stefano: si' -> **master 1.0.14-alpha** (FIRMWARE_DATE 2026-12-08): `webSocket.enableHeartbeat(5000, 3000, 2)`, conteggio
+  delle disconnessioni, e in /gauge `wsClients`, `wsDrops`, `heap`, `heapMin`, `loopMax`, `loopMaxAll`, `uptime`. Compila 84%,
+  DA CARICARE (IDE, Erase All Flash = Disabled: ref/buio/PPC restano). Verifica dopo il caricamento: loopMax < ~100 ms, speed
+  ogni 1 s sul WebSocket, wsClients = client veri (app + eventuale /diag non conta: e' HTTP). Se torna lento: wsDrops sale
+  (heartbeat al lavoro) o no (la causa e' un'altra), heap/heapMin dicono se manca memoria.

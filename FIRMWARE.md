@@ -8,7 +8,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
 | `slave/` | **0.6.8** | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.13-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `master_razorgauge/` | **1.0.14-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -50,6 +50,13 @@ Serial). Con `on` il master non manda più `SETHZ`: lo scan resta alla frequenza
 Non è salvato: all'accensione la regolazione è attiva. Il messaggio `speed` ora porta anche `hz` (frequenza
 chiesta), `fixed` e `sethz` (numero di SETHZ inviati dall'accensione), per verificare dai log se la regolazione
 agisce. Serve alla prova sull'oscillazione di 3.2 s della velocità (STATO_PROGETTO, 04/12/2026).
+
+**master_razorgauge 1.0.14-alpha (8/12/2026)** — **heartbeat WebSocket** (ping ogni 5 s, pong entro 3 s, 2 mancati ->
+client staccato). Prima un client morto bloccava ogni broadcast per 5 s (WebSockets 2.7.2, WEBSOCKETS_TCP_TIMEOUT, nessuna
+disconnessione): loop una passata ogni ~10 s, /gauge in 10-20 s, slave letto di rado -> `motor OFFLINE`. In /gauge nuovi campi:
+`wsClients` (client collegati), `wsDrops` (disconnessioni dall'accensione), `heap`/`heapMin` (byte liberi, ora / minimo),
+`loopMax` (ms, passata piu' lunga negli ultimi 10 s; normale < 100), `loopMaxAll` (dall'accensione), `uptime` (s). Passate
+> 2 s scritte anche sulla seriale (`[LOOP]`). Compila 84%. Da caricare.
 
 **master_razorgauge 1.0.13-alpha (5/12/2026)** — soglia dell'avviso sul riferimento **50% -> 30%** (zona dei bordi px 32-110).
 Scan D: lo sporco ai px 62-64 calava del 36%, sotto la vecchia soglia, ma il bordo che ci cadeva sopra era 10-30 volte piu'

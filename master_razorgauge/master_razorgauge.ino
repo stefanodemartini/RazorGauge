@@ -16,8 +16,13 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.13-alpha"
-#define FIRMWARE_DATE "2026-12-06"
+#define FIRMWARE_VERSION "1.0.14-alpha"
+#define FIRMWARE_DATE "2026-12-08"
+// 1.0.14 (8/12/2026): DATI A RILENTO. Il loop() faceva una passata ogni ~10 s: WebSockets 2.7.2 aspetta fino a 5 s
+// (WEBSOCKETS_TCP_TIMEOUT) per ogni broadcast verso un client che non riceve e NON lo stacca; senza heartbeat un client
+// morto (riconnessione dopo un buco del WiFi, telefono in standby) resta in lista per sempre. Conseguenze: /gauge in 10-20 s,
+// slave letto ogni 10 s -> "motor OFFLINE". Ora: heartbeat (ping 5 s, pong entro 3 s, 2 mancati -> disconnesso) e in
+// /gauge: wsClients, wsDrops, heap/heapMin, loopMax (ms, passata piu' lunga degli ultimi 10 s), loopMaxAll, uptime.
 #define FIRMWARE_FEATURES "WiFi Manager + EMA + 0.01mm + UART Motor + Scan timer + Autostop + RicezioneON/OFF + GOTOPOS + Caliper timeout + Atomic encoder + Watchdog fixes + Scan state sync on connect + GOTOPOS chart overlay + encoder init fix + non-blocking caliper buffer + GOTOPOS overshoot safety guard + mirrored profile chart + hardware PCNT encoder (ISR-immune) + RazorGauge optical shadow gauge (replaces caliper) + web UI removed (WPF app via WebSocket) + goto_status completed broadcast fix + USE_RAZORBOARD pin switch + RazorGauge 0.6: ADC in mV calibrati + oversampling + posa del buio = posa laser + scarico veloce + indici di qualita + gauge_stat + pagina /diag + GOTOPOS corretto con PPC calibrato + G_PIX_FIRST=2 per la scheda RazorSensor (TSL1401CL nuovo) + ENCODER_REVERSE (verso encoder con la ruota CNC) + 1.0.4: attesa per pixel 1 -> 5 us (slew del buffer MCP6001)"
 
 // -----------------------------
@@ -137,6 +142,9 @@ struct DataPoint {
 DataPoint* firstDataPoint = nullptr;
 DataPoint* lastDataPoint = nullptr;
 int totalDataPoints = 0;
+
+// 1.0.14: diagnostica del loop e dei client WebSocket (vedi /gauge)
+static uint32_t gLoopMaxMs = 0, gLoopMaxWinMs = 0, gLoopMaxAllMs = 0, gLoopWinStart = 0, gWsDrops = 0;
 
 // ── PCNT hardware encoder ──────────────────────────────────────────────────
 // The ESP32 PCNT peripheral counts quadrature pulses in hardware, completely
@@ -938,18 +946,22 @@ static void gaugeHttpJson() {
   portEXIT_CRITICAL(&gMux);
   float disp = gaugeReadDisplay();
   String j; j.reserve(4200);
-  char b[600];
+  char b[900];   // 1.0.14: 600 -> 900 (campi di diagnostica in piu')
   String msg = String(gLastMsg); msg.replace("\\", "/"); msg.replace("\"", "'");
   snprintf(b, sizeof(b),
            "{\"fw\":\"%s\",\"n\":%lu,\"ok\":%s,\"why\":\"%s\",\"diam\":%.4f,\"cal\":%.4f,\"disp\":%.4f,\"edge\":%.4f,\"center\":%.4f,"
            "\"k\":%.4f,\"flat\":%.3f,\"peak\":%.0f,\"sat\":%d,\"L\":%d,\"R\":%d,\"exp\":%u,\"dark\":%s,\"ref\":%s,\"ncal\":%d,"
            "\"calA\":%.6f,\"calB\":%.5f,\"busy\":%s,\"e40\":%.4f,\"xl\":%.3f,\"xr\":%.3f,\"used\":%d,\"rej\":%d,"
-           "\"method\":\"%s\",\"dirt\":%.1f,\"dirtPx\":%d,\"dirty\":%s,\"refDirt\":%.1f,\"refDirtPx\":%d,\"msg\":\"",
+           "\"method\":\"%s\",\"dirt\":%.1f,\"dirtPx\":%d,\"dirty\":%s,\"refDirt\":%.1f,\"refDirtPx\":%d,"
+           "\"wsClients\":%d,\"wsDrops\":%lu,\"heap\":%lu,\"heapMin\":%lu,\"loopMax\":%lu,\"loopMaxAll\":%lu,\"uptime\":%lu,\"msg\":\"",
            FIRMWARE_VERSION, (unsigned long)d.n, d.ok ? "true" : "false", d.why, d.diam, d.ok ? gCalA * d.diam + gCalB : 0.0f,
            isfinite(disp) ? disp : 0.0f, d.ok ? gCalA * d.diamEdge + gCalB : 0.0f, d.center, d.k, d.flat, d.peak, d.sat, d.L, d.R,
            (unsigned)gExposureUs, gHaveDark ? "true" : "false", gHaveRef ? "true" : "false", gNCal, gCalA, gCalB,
            gReq != GREQ_NONE ? "true" : "false", d.e40, d.xl, d.xr, d.nUsed, d.nRej, gMethodEdge ? (gEdgeNorm ? "edge" : "edgeraw") : "area",
-           100.0f * gDirtIdx, gDirtPx, gDirty ? "true" : "false", 100.0f * gRefDirtIdx, gRefDirtPx);
+           100.0f * gDirtIdx, gDirtPx, gDirty ? "true" : "false", 100.0f * gRefDirtIdx, gRefDirtPx,
+           webSocket.connectedClients(false), (unsigned long)gWsDrops, (unsigned long)ESP.getFreeHeap(),
+           (unsigned long)ESP.getMinFreeHeap(), (unsigned long)max(gLoopMaxMs, gLoopMaxWinMs), (unsigned long)gLoopMaxAllMs,
+           (unsigned long)(millis() / 1000));
   j += b; j += msg; j += "\",\"raw\":[";
   for (int i = 0; i < G_NPIX; i++) { j += d.raw[i]; if (i < G_NPIX - 1) j += ','; }
   j += "],\"norm\":[";
@@ -1399,6 +1411,7 @@ void setup() {
   server.begin();
 
   webSocket.begin();
+  webSocket.enableHeartbeat(5000, 3000, 2);   // 1.0.14: stacca i client che non rispondono al ping (vedi FIRMWARE_DATE)
   webSocket.onEvent([](uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
     if (type == WStype_TEXT) {
       String cmd = String((char*)payload);
@@ -1410,6 +1423,8 @@ void setup() {
         handleCommand(cmd);
       }
       gCmdClient = -1;
+    } else if (type == WStype_DISCONNECTED) {
+      gWsDrops++;   // 1.0.14: contato anche quando e' l'heartbeat a staccare un client morto
     } else if (type == WStype_CONNECTED) {
       String json = "{\"type\":\"params\",\"displayZero\":" + String(displayZeroValue, 2) + ",\"offset\":" + String(caliperZeroOffset, 2) + ",\"ppc\":" + String(getActivePpc(), 4) + ",\"ppcCalibrated\":" + String((calibratedPpc >= 5.0f && calibratedPpc <= 500.0f) ? "true" : "false") + "}";
       webSocket.sendTXT(num, json);
@@ -1461,6 +1476,19 @@ void sendParamsToClients() {
 
 // -----------------------------
 void loop() {
+  // 1.0.14: durata della passata precedente (massimo su finestre di 10 s, esposto in /gauge come loopMax)
+  {
+    static uint32_t last = 0;
+    uint32_t now = millis();
+    if (last) {
+      uint32_t dt = now - last;
+      if (dt > gLoopMaxWinMs) gLoopMaxWinMs = dt;
+      if (dt > gLoopMaxAllMs) gLoopMaxAllMs = dt;
+      if (dt > 2000) { Serial.print("[LOOP] passata lenta ms "); Serial.println(dt); }
+    }
+    if (now - gLoopWinStart >= 10000) { gLoopMaxMs = gLoopMaxWinMs; gLoopMaxWinMs = 0; gLoopWinStart = now; }
+    last = now;
+  }
   server.handleClient();
   webSocket.loop();
 
