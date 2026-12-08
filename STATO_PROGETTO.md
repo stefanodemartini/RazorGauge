@@ -2428,3 +2428,8 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   fornitore 17/20/25 lb) 0.57 -> 0.245-0.276 g/m, 0.45 -> 0.153-0.172 g/m. FATTO: se il core 0.57 e' il 17 lb, lo 0.43 g/m
   del fornitore e' sopra il massimo fisico -> sbagliato almeno uno fra diametro, massa e identificazione. Proposta: pesare
   i core noi (bilancia 0.001 g: 1 m basta; bilancia 0.01 g: servono 5-10 m).
+- Stefano: nel compound il core e' probabilmente PRESSATO (diametro minore di quello misurato libero). Conseguenza per il
+  modello: conta quanta fibra c'e' (massa al metro) e cosa c'e' fra le fibre. Volume delle fibre = massa / 1.38 (poliestere
+  pieno), indipendente da quanto e' pressato. Se il compound riempie gli spazi della treccia, la linea = fibre + compound e
+  il diametro del core non serve; se restano vuoti d'aria, l'aria alleggerisce e serve sapere quanta. Non verificato quale
+  dei due: sezione della linea alla lente, o il confronto peso calcolato / peso vero di un pezzo di linea.
