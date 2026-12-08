@@ -2368,3 +2368,11 @@ ogni 0.7 s solo a finestra aperta (nessun carico in piu' sul WebSocket), comandi
 peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Reference/Dark rifiutati con linea in gola
 (ok true) o motore SCAN/GOTO; Save snapshot JSON. /diag resta nel firmware. MANUALE aggiornato. Pubblicata sul Desktop
 8/12 21:57, NON ancora provata col master.
+- **gauge_ref dalla finestra Sensor dell'app** (8/12 sera, master 1.0.14, `ref_da_app_1014.json`): esposizione 82 us (prima
+  97), picco 2019 mV, flat 0.38%, dirt 0.8%, card OK. Il granello del px 97 non c'e' piu' (rif-buio 1745). /gauge in 22 ms,
+  loopMax 9 ms, wsClients 1 (l'app), wsDrops 1 (un client staccato dall'heartbeat: la vecchia app chiusa, probabile),
+  heapMin 183 kB.
+- FATTO: refDirt **24.6% al px 66**, sotto la soglia 30%: rif-buio px 64-66 = 1022/1096/983 mV contro ~1300-1370 intorno,
+  e minore ai px 71-72 (1106/1077, ~-18%). E' al centro della zona dei bordi: i bordi del tratto sottile (0.9-1.0 mm, xl
+  60.8-63.9 negli scan D/E) ci cadono vicino. Nello scan D un calo del 36% ai px 62-64 aveva rovinato quel bordo; l'effetto
+  di un 25% non e' misurato. Da pulire al centro prima di misurare tratti sottili.
