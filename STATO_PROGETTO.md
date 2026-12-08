@@ -2388,3 +2388,10 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
 - Stefano: lo 0.85 dell'ago e' MISURATO col micrometro (risoluzione 0.01). Scarto laser - micrometro **-15 um (+/-5)** su
   un inserimento. Confronti: spina 1.57 1.5755 (+5.5) il 5/12; fly line 10 punti +4.7 medio (dev.std 20.7). Un solo
   inserimento: non basta a dire se a 0.85 c'e' uno scarto sistematico (il 4/12 fra inserimenti 34 um).
+- **Core, primo inserimento** (fermo, `core_1.json`, 30 s): e40 **0.4253**, dev.std 0.5 um, bordi xl 60.7 / xr 67.4 px.
+  FATTO: l'ombra NON e' piena: dentro l'ombra passa il 22-39% della luce (norm 0.22-0.39; ago 0.85: 0.09). Larghezza dal
+  singolo frame a soglie diverse: 40% 0.399, 50% 0.424, 70% 0.475 mm; area equivalente opaca 0.451 mm. Valori del file:
+  core 12 lb 0.60, 17 lb 0.72. IPOTESI (non verificate): core traslucido (fibre di poliestere trasparenti che deviano poco
+  la luce del fascio parallelo) -> la misura ottica vede solo la parte che blocca la luce e legge meno del diametro
+  "meccanico"; oppure treccia schiacciata (vista di taglio); oppure il core e' davvero ~0.45. Prove: ruotare il core
+  (45/90 gradi) e confrontare col micrometro sullo stesso punto.
