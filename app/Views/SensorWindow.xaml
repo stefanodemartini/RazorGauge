@@ -1,0 +1,186 @@
+<Window
+    x:Class="DiametroLineaDesktop.Views.SensorWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Sensor — RazorGauge diagnostics"
+    Width="1000" Height="760" MinWidth="760" MinHeight="560"
+    WindowStartupLocation="CenterOwner"
+    Background="#12151C"
+    FontFamily="Segoe UI">
+
+    <!-- The master's /diag page brought into the app (8/12/2026). Data and commands go over HTTP (/gauge,
+         /gauge/cmd), as the page does: polled only while this window is open, so a closed window costs the
+         master nothing. -->
+    <Window.Resources>
+        <SolidColorBrush x:Key="PanelBg"     Color="#1C2030"/>
+        <SolidColorBrush x:Key="CardBg"      Color="#232837"/>
+        <SolidColorBrush x:Key="BorderCol"   Color="#2E3548"/>
+        <SolidColorBrush x:Key="Accent"      Color="#2D7DD2"/>
+        <SolidColorBrush x:Key="Danger"      Color="#E85454"/>
+        <SolidColorBrush x:Key="Success"     Color="#28C996"/>
+        <SolidColorBrush x:Key="Warning"     Color="#F5A623"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#E2E8F4"/>
+        <SolidColorBrush x:Key="TextMuted"   Color="#7A8499"/>
+
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#2C3245"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.6"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.3"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BtnWarn" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Background" Value="#5A3A12"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderCol}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+        </Style>
+        <Style x:Key="CardLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+        </Style>
+        <Style x:Key="CardValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="0,0,4,6"/>
+            <Setter Property="Padding" Value="4,4"/>
+            <Setter Property="Background" Value="#1A1E2A"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderCol}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="200"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock x:Name="LinkText" DockPanel.Dock="Right" FontSize="11" Foreground="{StaticResource TextMuted}"
+                       VerticalAlignment="Center"/>
+            <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}">
+                <Run Text="Sensor"/>
+                <Run x:Name="FwRun" Text="" FontSize="11" FontWeight="Normal" Foreground="{StaticResource TextMuted}"/>
+            </TextBlock>
+        </DockPanel>
+
+        <!-- Profile chart: 128 pixels -->
+        <Border Grid.Row="1" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderCol}"
+                BorderThickness="1" CornerRadius="6">
+            <Canvas x:Name="Chart" ClipToBounds="True" SizeChanged="Chart_SizeChanged"/>
+        </Border>
+
+        <!-- Legend -->
+        <WrapPanel Grid.Row="2" Margin="2,6,0,6">
+            <TextBlock FontSize="11" Margin="0,0,14,0" Foreground="#4C8DF6" Text="■ signal mV"/>
+            <TextBlock FontSize="11" Margin="0,0,14,0" Foreground="#9AA3B5" Text="■ reference mV"/>
+            <TextBlock FontSize="11" Margin="0,0,14,0" Foreground="#5B6478" Text="■ dark mV"/>
+            <TextBlock FontSize="11" Margin="0,0,14,0" Foreground="#E85454" Text="■ normalized (0–1.1, right scale)"/>
+            <TextBlock FontSize="11" Margin="0,0,14,0" Foreground="#28C996" Text="■ shadow window"/>
+            <TextBlock FontSize="11" Margin="0,0,14,0" Foreground="#E85454" Text="┆ worst dip, empty gorge"/>
+            <TextBlock FontSize="11" Margin="0,0,14,0" Foreground="#F5A623" Text="┆ worst dip in the reference"/>
+        </WrapPanel>
+
+        <!-- Cards -->
+        <UniformGrid Grid.Row="3" Columns="6">
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Calibrated diameter"/>
+                <TextBlock x:Name="CalText" Style="{StaticResource CardValue}" Text="—" Foreground="{StaticResource Accent}"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Display (median 7)"/>
+                <TextBlock x:Name="DispText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" ToolTip="Standard deviation of the last 100 valid readings taken while this window is open"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Repeatability (last 100)"/>
+                <TextBlock x:Name="RepText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Edges 50% (check)"/>
+                <TextBlock x:Name="EdgeText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Shadow centre / edges px"/>
+                <TextBlock x:Name="CtrText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="State"/>
+                <TextBlock x:Name="StateText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+
+            <Border Style="{StaticResource Card}" ToolTip="k = pulse energy vs the reference (1 = as at gauge_ref); flatness = rms of the light outside the shadow"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Energy k / flatness"/>
+                <TextBlock x:Name="KfText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Peak / saturated / exposure"/>
+                <TextBlock x:Name="PkText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" ToolTip="Narrowest-dip index with the gorge empty, compared with the reference (warning above 25% for 50 readings, back to OK below 15%). Only updated with the gorge empty."><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Dip, empty gorge"/>
+                <TextBlock x:Name="DirtText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" ToolTip="Narrowest dip in the raw reference, checked at every gauge_ref and at boot (warning above 30%)"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Dip in the reference"/>
+                <TextBlock x:Name="RefDirtText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" ToolTip="Longest pass of the master's main loop: last 10 s / since boot (firmware 1.0.14+). Normal: well under 100 ms. Seconds here = data arriving slowly."><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="Master loop max (ms)"/>
+                <TextBlock x:Name="LoopText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" ToolTip="WebSocket clients connected / dropped since boot (heartbeat), free heap now / minimum (firmware 1.0.14+)"><StackPanel>
+                <TextBlock Style="{StaticResource CardLabel}" Text="WS clients / drops · heap kB"/>
+                <TextBlock x:Name="NetText" Style="{StaticResource CardValue}" Text="—"/></StackPanel></Border>
+        </UniformGrid>
+
+        <!-- Commands -->
+        <WrapPanel Grid.Row="4" Margin="0,4,0,0">
+            <Button Style="{StaticResource BtnWarn}" Content="Reference…" Click="Ref_Click"
+                    ToolTip="gauge_ref: new reference with the gorge EMPTY and the door CLOSED. Overwrites the saved one."/>
+            <Button Style="{StaticResource BtnWarn}" Content="Dark…" Click="Dark_Click"
+                    ToolTip="gauge_dark: dark frame (laser off), gorge empty. Overwrites the saved one; redo the reference after it."/>
+            <TextBox x:Name="PinBox" Style="{StaticResource Input}" Width="60" ToolTip="Pin diameter in mm"/>
+            <Button Style="{StaticResource BtnWarn}" Content="Calibrate with pin…" Click="Cal_Click"
+                    ToolTip="gauge_cal &lt;mm&gt;: adds a calibration point with a pin of known diameter in the gorge"/>
+            <Button Style="{StaticResource BtnWarn}" Content="Reset calibration…" Click="CalReset_Click"
+                    ToolTip="gauge_calreset: deletes all calibration points"/>
+            <TextBox x:Name="StatBox" Style="{StaticResource Input}" Width="50" Text="200" ToolTip="Number of readings"/>
+            <Button Style="{StaticResource Btn}" Content="Statistics N" Click="Stat_Click"
+                    ToolTip="gauge_stat N: mean, std dev, min/max over N consecutive readings"/>
+            <Button Style="{StaticResource Btn}" Content="Status" Click="Status_Click"/>
+            <Button Style="{StaticResource Btn}" Content="Reset repeatability" Click="ResetRep_Click"/>
+            <Button Style="{StaticResource Btn}" Content="Save snapshot…" Click="Save_Click"
+                    ToolTip="Saves the full /gauge reading (raw, normalized, reference, dark and all indices) as JSON"/>
+        </WrapPanel>
+
+        <!-- Master message -->
+        <Border Grid.Row="5" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderCol}"
+                BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,2,0,0">
+            <TextBlock x:Name="MsgText" FontSize="12" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"
+                       MinHeight="32" FontFamily="Consolas"/>
+        </Border>
+    </Grid>
+</Window>

@@ -6807,6 +6807,26 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
     }
 
+    private SensorWindow? _sensorWindow;
+
+    /// <summary>Opens (or brings back) the Sensor window: the master's /diag page inside the app.</summary>
+    private void SensorCard_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_sensorWindow is { IsLoaded: true })
+        {
+            if (_sensorWindow.WindowState == WindowState.Minimized) _sensorWindow.WindowState = WindowState.Normal;
+            _sensorWindow.Activate();
+            return;
+        }
+        _sensorWindow = new SensorWindow(
+            () => $"http://{_vm.Settings.Backend.Host}:{_vm.Settings.Backend.HttpPort}",
+            () => _vm.MotorState.StartsWith("SCAN", StringComparison.OrdinalIgnoreCase)
+               || _vm.MotorState.StartsWith("GOTO", StringComparison.OrdinalIgnoreCase))
+        { Owner = Window.GetWindow(this) };
+        _sensorWindow.Closed += (_, _) => _sensorWindow = null;
+        _sensorWindow.Show();
+    }
+
     private PrototypeWindow? _prototypeWindow;
 
     /// <summary>Opens (or brings back) the separate prototype-assembly window.</summary>

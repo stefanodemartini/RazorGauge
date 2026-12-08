@@ -466,27 +466,6 @@ Receiving ON at 312.0 cm — the scan starts from here. Reset Position first for
 
 **Per una corsa da zero: Reset Position subito prima di RX ON**, non prima di posizionare la linea.
 
-### Expected / Δ — verifica su una lunghezza nota
-
-La card **Expected / Δ** (striscia metriche, accanto a Length) serve a controllare la misura su una
-linea di cui si conosce già la lunghezza: si digita la lunghezza nota in cm e accanto compare la
-**differenza**, in centimetri e in percentuale.
-
-Verde entro lo 0.1%, arancio oltre. Vuota finché il campo è vuoto: non confronta contro zero.
-
-Esiste perché su 2700 cm la differenza fatta a mente è proprio il tipo di conto che il controllo
-dovrebbe smascherare, non introdurre.
-
-**Procedura:**
-1. **Reset Position** — azzera la lunghezza senza toccare i dati
-2. verifica che Length legga **0** prima di partire
-3. digita la lunghezza nota in **Expected**
-4. fai passare la linea; a fine corsa leggi Δ
-
-> ⚠️ **"Lunghezza nota" dev'essere misurata, non nominale.** Il nominale di una linea commerciale ha
-> le sue tolleranze: confrontando contro quello, uno scarto può essere della linea e non dello
-> strumento. Per validare la misura serve una lunghezza verificata con metro o fettuccia.
-
 ### Reset Position
 
 Il pulsante **Reset Position** (toolbar strumenti) azzera la lunghezza a 0 **senza toccare i dati
@@ -516,6 +495,26 @@ dell'ombra (32..110): sporco fuori da quella zona non tocca la misura e non fa s
 Cosa fare in entrambi i casi: pulire il vetro del chip (alcool isopropilico 99%, lasciare asciugare), chiudere lo sportello
 e, **a gola vuota**, rifare `gauge_ref`. Il gauge_ref azzera l'avviso "Light changed" e ricontrolla il vetro. Ogni cambio di
 stato compare anche nel log ("SENSORE: ...").
+
+### Finestra Sensor (la pagina /diag nell'app)
+
+**Clic sulla card Sensor** → si apre la finestra **Sensor**: è la pagina `http://<ip-del-master>/diag` portata nell'app
+(la pagina resta nel firmware, utile da telefono). Legge `/gauge` ogni 0.7 s e manda i comandi su `/gauge/cmd`, via
+HTTP, **solo mentre la finestra è aperta**.
+
+- **Grafico dei 128 pixel**: segnale (blu), riferimento (grigio), buio (grigio scuro), normalizzato (rosso, scala a
+  destra 0–1.1), finestra dell'ombra (verde). Tacche ai px 32 e 110 = zona controllata per lo sporco. Linee tratteggiate:
+  **rossa** = pixel peggiore a gola vuota ("Light changed"), **arancio** = pixel peggiore nel riferimento.
+- **Card**: diametro calibrato, display, ripetibilità (ultime 100 letture valide a finestra aperta), fronti 50%, centro e
+  bordi dell'ombra (px), stato, energia k / uniformità, picco / saturi / esposizione, calo a gola vuota, calo nel
+  riferimento, e (firmware 1.0.14+) **giro più lungo del master** (ms, ultimi 10 s / dall'accensione: normale sotto 100,
+  secondi = dati a rilento) e **client WebSocket / disconnessi · memoria libera** (kB, ora e minimo).
+- **Comandi**: Reference…, Dark…, Calibrate with pin…, Reset calibration… chiedono conferma (sovrascrivono quanto salvato
+  nel master). **Reference e Dark sono rifiutati se c'è una linea in gola o il motore è in SCAN/GOTO.** Calibrate with pin
+  vuole la spina in gola. Statistics N, Status, Reset repeatability senza conferma.
+- **Save snapshot…**: salva la lettura completa di `/gauge` (raw, normalizzato, riferimento, buio, indici) in JSON — è il
+  file che si allega alle prove in `scheda_sensore/prove_*`.
+- In alto a destra: indirizzo e tempo di risposta del master (arancio oltre 2 s, rosso se non risponde).
 
 ### PPC — impulsi per centimetro
 

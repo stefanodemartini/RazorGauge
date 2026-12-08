@@ -583,10 +583,13 @@
                     </Border>
 
                     <!-- Sensor health (firmware 1.0.10+): red when the chip window looks dirty or the reference is
-                         stale. The hover text says what to do. -->
-                    <Border Style="{StaticResource MetricCard}" MinWidth="130" ToolTip="{Binding SensorDetail}">
+                         stale. The hover text says what to do; a click opens the Sensor window (the master's /diag). -->
+                    <Border Style="{StaticResource MetricCard}" MinWidth="130" ToolTip="{Binding SensorDetail}"
+                            Cursor="Hand" MouseLeftButtonUp="SensorCard_Click">
                         <StackPanel>
-                            <TextBlock Text="Sensor" FontSize="10" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock FontSize="10" Foreground="{StaticResource TextMuted}">
+                                <Run Text="Sensor"/><Run Text="  · click for details" FontSize="9"/>
+                            </TextBlock>
                             <TextBlock Text="{Binding SensorStatus}" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -607,38 +610,6 @@
                             <TextBlock Text="Length" FontSize="10" Foreground="{StaticResource TextMuted}"/>
                             <TextBlock Text="{Binding CurrentLength}" FontSize="19" FontWeight="Bold"
                                        Foreground="{StaticResource TextPrimary}" Margin="0,3,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Checking a run against a line whose length is already known: type the known
-                         figure, read the difference. Highlighted past 0.1% so a run that is off is
-                         noticed rather than read. -->
-                    <Border Style="{StaticResource MetricCard}" MinWidth="190">
-                        <StackPanel>
-                            <TextBlock Text="Expected / &#916;" FontSize="10" Foreground="{StaticResource TextMuted}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                <TextBox Width="58" FontSize="13"
-                                         Text="{Binding ExpectedLengthText, UpdateSourceTrigger=PropertyChanged}"
-                                         Background="#1A1E2A"
-                                         Foreground="{StaticResource TextPrimary}"
-                                         BorderBrush="{StaticResource BorderBrush2}"
-                                         BorderThickness="1" Padding="4,1"
-                                         VerticalAlignment="Center"
-                                         ToolTip="Known length in cm — leave empty when not checking"/>
-                                <TextBlock Text="{Binding LengthDeltaText}" FontSize="12" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" Margin="8,0,0,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{StaticResource Success}"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding LengthDeltaIsOff}" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource Warning}"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
                         </StackPanel>
                     </Border>
 

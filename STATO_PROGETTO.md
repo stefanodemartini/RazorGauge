@@ -2361,3 +2361,10 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
   calo isolato, il resto uguale): e' cambiata la figura del fascio sul chip, dopo il gauge_ref. Il px 97 (granello del ref)
   ora e' PIU' chiaro del riferimento (norm 1555). Causa non nota: chiesto a Stefano cosa e' stato toccato dopo il ref
   (pulizia con aria? slitta? sportello?). Il caricamento del firmware non tocca l'acquisizione.
+
+**8/12 — app: finestra Sensor, tolta la card Expected / Δ** (richiesta di Stefano). Scelte di Stefano: finestra separata
+aperta dal clic sulla card Sensor; tutti i comandi di /diag, con conferma. `app/Views/SensorWindow.xaml(.cs)`: HTTP /gauge
+ogni 0.7 s solo a finestra aperta (nessun carico in piu' sul WebSocket), comandi su /gauge/cmd; marcatori del pixel
+peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Reference/Dark rifiutati con linea in gola
+(ok true) o motore SCAN/GOTO; Save snapshot JSON. /diag resta nel firmware. MANUALE aggiornato. Pubblicata sul Desktop
+8/12 21:57, NON ancora provata col master.
