@@ -2313,3 +2313,13 @@ sotto G_SHADOW_MIN 0.3 (= "nessun cavo"), quindi e' un valore preso PRIMA che l'
   e' entrato nel riferimento, quindi e' fisso (probabile granello), non un cambio di luce. Coi bordi visti finora (xr 75-92 px,
   fino a 98 solo con la spina spostata) non tocca le linee centrate fino a ~1.5 mm; lo scan D ha mostrato che un calo del 36%
   sotto un bordo rovina la misura. Da pulire alla prossima occasione (punto al px 97, lato destro del chip).
+- Stefano (8/12, durante uno scan): proteggere il sensore / rendere lo sporco meno frequente. Dati: granelli nuovi dopo lo
+  scan D (px 43), E (px 61), e ora px 96-97; il chip guarda in ALTO, 8.8 mm sotto la linea, niente in mezzo (quote del 5/12):
+  quello che cade dalla linea finisce sul vetro. Opzioni proposte, in ordine:
+  1) feltro nella gola d'ingresso (gia' proposto il 6/12): toglie la polvere prima del sensore. Prova: card a gola vuota a
+     fine scan, PRIMA di aprire lo sportello, con e senza feltro.
+  2) vetrino sopra il chip, estraibile: NON elimina il problema (col fascio collimato un granello sul vetrino fa ombra come
+     sul chip), lo rende solo piu' facile da pulire; con un laser un vetrino piano puo' dare frange (antiriflesso, leggermente
+     inclinato). Da valutare dopo la 1.
+  3) chip che guarda in basso (laser sotto): la polvere non ci si posa, ma e' una riprogettazione di mensola/slitta/laser.
+  Procedura intanto: a fine scan, gola vuota e sportello chiuso, guardare la card prima di aprire (data il granello allo scan).
