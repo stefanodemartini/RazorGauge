@@ -2423,3 +2423,8 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
   17 lb = core da 0.57. FATTO: nel Bellaria il core misura 0.57. Conflitto: 17 lb del fornitore 0.72 mm / 0.43 g/m
   (densita' 1.06); con 0.57 mm e 0.43 g/m la densita' sarebbe 1.69 (> poliestere pieno 1.38). DECISIONE: **catalogo
   invariato finche' il fornitore non risponde** (diametri e pesi insieme); file del Bellaria non toccati.
+- Stefano: dubbi anche sulle MASSE del fornitore. Limite fisico (poliestere pieno 1.38 g/cm3, area pi*d^2/4): core 0.57 mm
+  al massimo 0.352 g/m, core 0.45 al massimo 0.219 g/m. Con densita' apparente 0.96-1.08 (quella che danno le coppie del
+  fornitore 17/20/25 lb) 0.57 -> 0.245-0.276 g/m, 0.45 -> 0.153-0.172 g/m. FATTO: se il core 0.57 e' il 17 lb, lo 0.43 g/m
+  del fornitore e' sopra il massimo fisico -> sbagliato almeno uno fra diametro, massa e identificazione. Proposta: pesare
+  i core noi (bilancia 0.001 g: 1 m basta; bilancia 0.01 g: servono 5-10 m).
