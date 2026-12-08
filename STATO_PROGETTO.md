@@ -2412,3 +2412,6 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
 - **Core del Bellaria** (`core_registrazione/core_bellaria.csv`, registrazione interrotta da Stefano): primo tratto fermo
   22:39:29-22:39:41 e40 **0.570** (sd 2.0 um), bordi 53.8 / 62.9 px, luce nel punto piu' scuro 13.5% (core 0.45: 16-24%,
   ago: 9%). Rotazioni e micrometro non fatti / non ancora riportati.
+- Core del Bellaria, dettaglio della registrazione: tratto fermo **22:39:20-22:40:35** (75 s) e40 **0.570** (0.564-0.578),
+  centro -0.37 mm, nelle guide (confermato da Stefano). Alle 22:41:05 il core e' uscito dalle guide (centro -2.47 mm, ombra
+  verso px 25, fuori zona): letture dopo non usate. Rotazioni e micrometro ancora da fare.
