@@ -1040,10 +1040,9 @@ Il cavo analogico AO va tenuto corto (≤30–50 cm) e schermato.
 - [x] ~~Leggere dal vecchio ESP32 il PPC attivo e annotarlo~~ → **fatto 19/10/2026. PPC attivo letto: 30.2100 (calibrato).** Verificato su linea graduata al metro, 18 punti da 100 a 1798 cm: un solo errore di scala dello **0.087%** (il salto da −1 a −2 cm è il troncamento `(int)`, non due regimi). **PPC corretto da impostare: 30.1837** (`setppc:30.1837`). Niente slittamento, nessuna dipendenza dal diametro — conferma sperimentale della decisione "contatto tangente → nessuna correzione".
 - [x] **Pixel 0–13 del TSL1401 a 0 fisso** (24/10/2026): morti, esclusi nel master 1.0.1-alpha (`G_PIX_FIRST`) — vedi sezione 25 ottobre
 - [ ] Ordinare un TSL1401 di scorta
-- [ ] **App, pulsanti di reset (Stefano, 5/12/2026)**: (1) "Clear Chart" (`Reset_Click`, MainWindow.xaml ~442) manda
-  `reset` al master (azzera posizione E punti) ma il nome dice solo "pulisci il grafico" -> Stefano non lo trova come
-  "Reset"; rinominare/spiegare. (2) "Clear Scan" compare DUE volte (MainWindow.xaml righe ~392 e ~543, stesso
-  `ClearScan_Click`): toglierne una. (3) "Clear Scan" pulisce solo l'app, non il master: chiarire la differenza.
+- [x] **App, pulsanti di reset (Stefano, 5/12/2026)** — FATTO 9/12/2026: "Clear Chart" rinominato **Reset All** (manda `reset`:
+  posizione + dati del master, piu' la scansione dell'app) e ora chiede conferma; tolto il doppione di "Clear Scan" nel gruppo
+  RX (resta quello accanto a Hide Scan, visibile anche in Design Mode); tooltip: Clear Scan = solo app. Tabella in MANUALE.md.
 - [x] **Avviso "sensore sporco"** (richiesta di Stefano, 5/12/2026) — FATTO in master 1.0.10-alpha + app (card Sensor), DA CARICARE E VERIFICARE; vedi sezione 5/12 "Avviso sensore sporco": il firmware lo rileva e lo manda all'app (messaggio
   WebSocket, mostrato nell'app). Base dei dati del 5/12: lo sporco sul vetro del chip da' cali STRETTI e fissi (pochi pixel,
   -20...-50% rispetto ai vicini) nel profilo a gola vuota diviso per il riferimento (px 28-29, 44, 51, 88), mentre lo
@@ -2138,7 +2137,7 @@ di ~55-59 cm (reset arrivato con la linea gia' avanti) -> allineamento largo (`s
 Luce uguale nei tre scan (flat ~11.6%, stesso riferimento, centro +0.21...+0.23).
 - FATTO: il metodo vecchio ripete come il nuovo. Il miglioramento visto sul grafico viene dalla PULIZIA DEL CHIP + riferimento
   fresco, non dalla 1.0.9 (che si tiene: non peggiora, aiuta con sporco fisso). Rimesso `gauge_method edge`.
-- Nota: nell'app il reset del master e' "Clear Chart" (Clear Scan pulisce solo l'app) -> vedi Da fare.
+- Nota: nell'app il reset del master e' "Reset All" (ex "Clear Chart", rinominato 9/12; Clear Scan pulisce solo l'app).
 - Stefano: lo scan C (metodo vecchio) sembra un po' piu' rumoroso. Verifica sugli STESSI cm di linea (`strumenti/rumore_comune.py`):
   salto mediano 6 um (edge, A/B) contro 7 um (edgeraw, C); salti > 20 um 17-28 contro **34-35**; rumore cm-cm 7.4-7.9 contro
   8.1-10.8 um. => CORREZIONE: la ripetibilita' fra passaggi viene dalla pulizia (metodi equivalenti), ma la scorrevolezza

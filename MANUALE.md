@@ -148,8 +148,17 @@ raggiunto**, anche se il firmware 1.0.3 segnala `completed:false`.
 - **Export CSV**: esporta i punti (cm, mm) in formato CSV
 - **Export PNG**: salva il grafico come immagine
 
-### Clear Scan
-Cancella solo i dati di scan acquisiti (non il design). Utile per rieseguire uno scan.
+### Clear Scan, Reset Position, Reset All
+Tre pulsanti diversi (9/12/2026):
+
+| Pulsante | Master | App | Conferma |
+|---|---|---|---|
+| **Clear Scan** | niente (posizione e dati del master restano) | cancella la scansione, il design resta | sì |
+| **Reset Position** | `resetpos`: posizione a 0, dati intatti | niente | no |
+| **Reset All** | `reset`: posizione a 0 **e** dati del master cancellati | cancella la scansione, il design resta | sì |
+
+Clear Scan c'è una volta sola, accanto a Hide Scan (visibile anche in Design Mode).
+Reset All era "Clear Chart" e cancellava senza chiedere.
 
 ---
 
@@ -469,8 +478,8 @@ Receiving ON at 312.0 cm — the scan starts from here. Reset Position first for
 ### Reset Position
 
 Il pulsante **Reset Position** (toolbar strumenti) azzera la lunghezza a 0 **senza toccare i dati
-della scansione** — manda `resetpos` al dispositivo. È diverso da **Clear Chart**, che azzera la
-posizione *e* cancella tutto.
+della scansione** — manda `resetpos` al dispositivo. È diverso da **Reset All**, che azzera la
+posizione *e* cancella i dati (app e master).
 
 **Premilo subito prima di ogni corsa misurata.** La posizione è il riferimento a cui la corsa viene
 rapportata: partendo da una posizione rimasta da prima la misura risulta corta esattamente di

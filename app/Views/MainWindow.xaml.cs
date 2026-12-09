@@ -6043,8 +6043,19 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         UiStatus = "Position zeroed — scan data kept";
     }
 
+    // "Reset All": the device's destructive "reset" (position to 0 AND its stored points cleared)
+    // plus the app's scan. Was "Clear Chart" with no confirmation — the most destructive of the
+    // three buttons and the only one that never asked.
     private async void Reset_Click(object sender, RoutedEventArgs e)
     {
+        var answer = MessageBox.Show(
+            "Zero the position and delete the scan data in the app AND on the master" +
+            (_vm.Points.Count > 0 ? $" ({_vm.Points.Count} points)" : "") + "?\n\n" +
+            "Your design (nodes, segments, colours) is kept.\n" +
+            "To zero the position only, use Reset Position.",
+            "Reset All", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
         await Send("reset");
         _vm.ClearAllData();
         MarkDirty();

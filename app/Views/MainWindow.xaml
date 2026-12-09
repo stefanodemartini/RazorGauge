@@ -389,10 +389,6 @@
                                 Style="{StaticResource BtnSecondary}"
                                 Click="ScanOff_Click"
                                 IsEnabled="{Binding ScanReceiving}"/>
-                        <Button Content="Clear Scan"
-                                Style="{StaticResource BtnDanger}"
-                                Click="ClearScan_Click"
-                                ToolTip="Discard the acquired scan data so you can run a fresh scan (design is kept)"/>
                         <Separator Style="{StaticResource ToolSep}"/>
                         <Button Content="FAST &lt;"
                                 Style="{StaticResource BtnSecondary}"
@@ -434,15 +430,15 @@
                                   IsChecked="True"
                                   Click="AutoFitToggle_Click"/>
                     <!-- Position only, data kept: this is the one to press before every measured
-                         run, and "Clear Chart" would throw the scan away doing it. -->
+                         run, and "Reset All" would throw the scan away doing it. -->
                     <Button Content="Reset Position"
                             Style="{StaticResource BtnSecondary}"
                             Click="ResetPosition_Click"
                             ToolTip="Zero the length to 0 without touching the scan — press this immediately before a measured run"/>
-                    <Button Content="Clear Chart"
+                    <Button Content="Reset All"
                             Style="{StaticResource BtnGhost}"
                             Click="Reset_Click"
-                            ToolTip="Reset position AND clear the chart"/>
+                            ToolTip="Zero the position AND delete the scan data, in the app and on the master (asks first; design is kept)"/>
 
                     <Separator Style="{StaticResource ToolSep}"/>
 
@@ -543,7 +539,7 @@
                     <Button Content="Clear Scan"
                             Style="{StaticResource BtnDanger}"
                             Click="ClearScan_Click"
-                            ToolTip="Discard the acquired scan data so you can run a fresh scan (design is kept)"/>
+                            ToolTip="Discard the scan data in the app only — the master and the position are not touched (design is kept)"/>
 
                     <Separator Style="{StaticResource ToolSep}"/>
 
