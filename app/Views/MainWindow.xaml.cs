@@ -606,9 +606,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             if (_vm.Settings.Chart.ShowFilteredSeries)
             {
                 var alpha = (float)Math.Clamp(_vm.Settings.Chart.FilteredOpacity, 0.0, 1.0);
-                // In design mode: bright yellow outline so it reads over the blue fill.
+                // In design mode: magenta outline (9/12/2026, was yellow: unreadable on the white background).
                 var col = _designMode
-                    ? new ScottColor(255, 220, 0).WithAlpha(0.95f)
+                    ? new ScottColor(220, 0, 150).WithAlpha(0.95f)
                     : Colors.Blue.WithAlpha(alpha);
                 int lw = _designMode ? 2 : _vm.Settings.Chart.LineWidth;
 
@@ -1984,10 +1984,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         if (_vm.Settings.Chart.ShowFilteredSeries)
         {
             var alpha = (float)Math.Clamp(_vm.Settings.Chart.FilteredOpacity, 0.0, 1.0);
-            // In design mode use a bright contrasting colour (yellow-green) so the scan outline
-            // reads clearly against the blue design fill.
+            // In design mode magenta (9/12/2026, was yellow-green) so the scan outline
+            // reads against both the white background and the design fill.
             var col = inDesign
-                ? new ScottColor(180, 255, 80).WithAlpha(0.90f)
+                ? new ScottColor(220, 0, 150).WithAlpha(0.95f)
                 : Colors.Blue.WithAlpha(alpha);
             int lw = inDesign ? 2 : _vm.Settings.Chart.LineWidth;
 
