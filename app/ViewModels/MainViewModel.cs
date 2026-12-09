@@ -44,7 +44,7 @@ public class MainViewModel : ObservableObject
     private string _offsetText = "0.00 mm";
     private bool _scanReceiving;
     private bool _isGoToActive;
-    private bool _smoothingEnabled = true;
+    private bool _smoothingEnabled = false;   // 9/12/2026: OFF all'avvio (richiesta di Stefano)
 
     public ObservableCollection<MeasurementPoint> Points { get; } = new();
     public AppSettings Settings => _settings;

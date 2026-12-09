@@ -736,7 +736,7 @@
                     <ToggleButton x:Name="SmoothingToggle"
                                   Content="EMA Smoothing"
                                   Style="{StaticResource ToggleBase}"
-                                  IsChecked="True"
+                                  IsChecked="False"
                                   Height="28"
                                   FontSize="11"
                                   Click="SmoothingToggle_Click"/>

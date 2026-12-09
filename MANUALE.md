@@ -140,7 +140,7 @@ raggiunto**, anche se il firmware 1.0.3 segnala `completed:false`.
 
 ### Smoothing
 
-- **EMA ON/OFF**: abilita/disabilita il filtro Exponential Moving Average
+- **EMA ON/OFF**: abilita/disabilita il filtro Exponential Moving Average (solo visualizzazione: i dati salvati non cambiano). **OFF all'avvio** (dal 9/12/2026); la scelta non viene ricordata tra una sessione e l'altra
 - **Alpha slider**: `0.00` = nessun filtro (raw), `1.00` = massimo livellamento; default `0.10`
 - **Raw series**: mostra/nasconde la curva non filtrata in arancione
 
