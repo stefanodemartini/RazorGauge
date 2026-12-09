@@ -12,6 +12,20 @@
 
 Aggiornato: 9 dicembre 2026 (punto di ripresa sotto).
 
+## PUNTO DI RIPRESA — 9/12/2026 (dettagli nelle sezioni del 9/12 sotto "Modifiche dal lato software")
+
+**Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
+all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
+in Design Mode. Log della luce a macchina ferma: piatta per 45 min, poi deriva continua a +/-1% per pixel (flat 0.2 -> 0.5%
+in 75 min), ~10 volte meno del 6.4% visto prima del Reference.
+
+**Da fare:**
+1. Deriva della luce: scegliere fra (A) log lungo da fermo 2-3 h (`strumenti/deriva_luce.py log <file> 10 180`) e (B) lo
+   stesso logger durante uno scan. Reference a gola vuota e sportello chiuso prima di partire.
+2. Provare Fit from Scan dall'app (pulsante non provato da Claude: InputBox/MessageBox) sullo scan del 9/12 (reimportare
+   dal master); gradino a cm 1703 (~0.05 mm + picco 1.270): chiedere a Stefano cosa c'e' in quel punto della linea.
+3. Restano i punti 1-5 dell'8/12 qui sotto (pesata dei core, fornitore, gauge_stat su e40, feltro).
+
 ## PUNTO DI RIPRESA — 8/12/2026 sera (dettagli in fondo al file, sezioni dell'8/12)
 
 **Stato macchina:** master **1.0.14-alpha** caricato (heartbeat WebSocket: risolto il loop lento di ~10 s / `motor OFFLINE`;
