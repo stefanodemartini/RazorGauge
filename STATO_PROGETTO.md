@@ -10,7 +10,7 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 8 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 9 dicembre 2026 (punto di ripresa sotto).
 
 ## PUNTO DI RIPRESA — 8/12/2026 sera (dettagli in fondo al file, sezioni dell'8/12)
 
@@ -39,6 +39,18 @@ Copia PDF: `RazorGauge_documento_progetto.pdf` in questa cartella.
 
 Software e hardware sono ora nello stesso repository. Le modifiche al progetto vanno annotate qui
 quando cambiano decisioni o stato del banco; il dettaglio puntuale resta nel `git log`.
+
+### 9 dicembre 2026 — Fit from Scan: taper a tratti dritti dalla scansione
+Scan del 9/12 (linea da 20.17 m, export del master): rumore cm-cm 6-9 um (come lo scan E pulito del 5/12), salto mediano
+6 um, 1% oltre 30 um; picco isolato a cm 1703 (1.270) con gradino di ~0.05 mm in 2-3 cm subito dopo (natura non nota).
+- La spezzata continua con nodi liberi descrive la linea al livello del rumore: 4 tratti, rms 8 um (0-1.28 m 0.929->1.071,
+  ->3.66 m 1.545, ->13.24 m 1.415, ->20.17 m 0.878); 6-8 tratti guadagnano < 1 um.
+- Nell'app: **📐 Fit from Scan…** (toolbar Design, `Services/ScanTaperFit.cs`): mediana 5 cm, nodi aggiunti dove l'errore
+  e' massimo e rifiniti a 1 cm, diametri ai minimi quadrati; 0 = automatico (stop sotto il 5% di miglioramento). Scrive i
+  nodi del design (undo), poi modifica a mano come sempre. Verificato fuori dall'app sullo scan del 9/12: stessi nodi del
+  calcolo in Python, 6-30 ms.
+- Stesso giorno: "Clear Chart" -> **Reset All** con conferma, Clear Scan una sola volta; EMA spento all'avvio.
+- Scartato: EMA come filtro del profilo (a una via, ritarda e sposta i taper).
 
 ### 23 novembre 2026 — revisione generale del codice (calcoli)
 

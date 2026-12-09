@@ -5158,6 +5158,59 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     private void UndoLastNode_Click(object sender, RoutedEventArgs e) => UndoChange();
 
+    /// <summary>
+    /// "Fit from Scan": traces the scan's tapers with straight segments (<see cref="ScanTaperFit"/>)
+    /// and makes them the design nodes — an ordinary design from then on, edited by hand like any
+    /// other. Undoable. The scan itself is not touched.
+    /// </summary>
+    private void FitFromScan_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.Points.Count < 10)
+        {
+            MessageBox.Show("No scan to fit: acquire or import a scan first.", "Fit from Scan",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (_inCompMode)
+        {
+            MessageBox.Show("This is the compensated (C) profile. Fit from Scan writes the design nodes: open the design (N) file.",
+                            "Fit from Scan", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var input = Microsoft.VisualBasic.Interaction.InputBox(
+            "Number of straight segments (0 = automatic: adds segments while each one still improves the fit by 5% or more).",
+            "Fit from Scan", "0");
+        if (string.IsNullOrWhiteSpace(input)) return;
+        if (!int.TryParse(input.Trim(), out int segs) || segs < 0 || segs > ScanTaperFit.MaxSegments)
+        {
+            MessageBox.Show($"Enter a whole number from 0 to {ScanTaperFit.MaxSegments}.", "Fit from Scan",
+                            MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var fit = ScanTaperFit.Fit(_vm.Points.Select(p => (p.X, p.FilteredY)), segs);
+        if (fit is null) { UiStatus = "Fit from Scan: not enough valid scan points"; return; }
+
+        if (_segmentNodes.Count > 0)
+        {
+            var answer = MessageBox.Show(
+                $"Replace the current design ({_segmentNodes.Count} nodes) with {fit.Nodes.Count} nodes traced from the scan?\n\n" +
+                "Undo brings the old design back.",
+                "Fit from Scan", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes) return;
+        }
+
+        PushUndo();
+        _segmentNodes.Clear();
+        _segmentNodes.AddRange(fit.Nodes);
+        RefreshSegmentTable();
+        RefreshPlot();
+        TriggerCompRecompute();
+        MarkDirty();
+        UiStatus = $"Fit from Scan: {fit.Segments} segments, rms {fit.RmsMm * 1000:0.0} µm, worst {fit.MaxErrMm * 1000:0} µm — edit the nodes as usual";
+    }
+
     private void ClearSegments_Click(object sender, RoutedEventArgs e)
     {
         PushUndo();   // Clear is undoable too

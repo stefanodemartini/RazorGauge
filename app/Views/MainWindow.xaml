@@ -476,6 +476,10 @@
                                 Style="{StaticResource BtnGhost}"
                                 Click="UndoLastNode_Click"
                                 ToolTip="Undo last node change (Ctrl+Z) — add, move, delete, edit, reverse, clear"/>
+                        <Button Content="📐 Fit from Scan…"
+                                Style="{StaticResource BtnGhost}"
+                                Click="FitFromScan_Click"
+                                ToolTip="Trace the scan's tapers with straight segments and make them the design nodes (editable as usual, undoable)"/>
                         <Button Content="Clear Nodes"
                                 Style="{StaticResource BtnGhost}"
                                 Click="ClearSegments_Click"/>

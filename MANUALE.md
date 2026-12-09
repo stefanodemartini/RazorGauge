@@ -198,7 +198,20 @@ Attivare **Design Mode ON**. Il pannello sinistro mostra i controlli di design; 
 
 #### Undo
 - **Ctrl+Z** — annulla l'ultima modifica ai nodi (max 100 step)
-- Funziona per: aggiunta, rimozione, drag, edit, reverse, clear
+- Funziona per: aggiunta, rimozione, drag, edit, reverse, clear, Fit from Scan
+
+#### Fit from Scan — tracciare i taper dalla scansione (9/12/2026)
+- **📐 Fit from Scan…** (toolbar Design) traccia la scansione con tratti dritti e li mette come nodi del
+  design. Da lì è un design normale: si modifica a mano come sempre (drag, tabella, doppio clic), e
+  **Ctrl+Z** riporta il design di prima. La scansione non viene toccata.
+- Chiede il numero di tratti: **0 = automatico** (aggiunge tratti finché ognuno migliora lo scarto di
+  almeno il 5%), oppure un numero da 1 a 20.
+- Come funziona: mediana su 5 cm (toglie picchi isolati e le letture di ingresso/uscita), poi la
+  spezzata continua più vicina ai punti con i nodi liberi in posizione (risoluzione 1 cm), diametri
+  ai minimi quadrati. Due nodi possono stare a 1 cm: un gradino vero resta un gradino.
+- La barra di stato riporta tratti, scarto rms e scarto peggiore. Riferimento (scan del 9/12, 20 m):
+  automatico = 4 tratti, rms 8 µm, cioè il rumore di misura; più tratti guadagnano meno di 1 µm.
+- Non disponibile sul profilo compensato (file C).
 
 #### Invertire il Profilo
 - **Reverse** — specchia le posizioni X mantenendo i diametri
