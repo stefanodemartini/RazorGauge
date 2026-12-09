@@ -40,6 +40,23 @@ Copia PDF: `RazorGauge_documento_progetto.pdf` in questa cartella.
 Software e hardware sono ora nello stesso repository. Le modifiche al progetto vanno annotate qui
 quando cambiano decisioni o stato del banco; il dettaglio puntuale resta nel `git log`.
 
+### 9 dicembre 2026 — deriva della luce a macchina FERMA dopo il Reference
+Stefano: dopo il Reference la curva normalizzata e' piatta, poi a macchina ferma si deforma. Prima della prova, a gola
+vuota (Reference di eta' ignota, master acceso da 4.5 h, scan di 20 m fatto in mattinata): flat **6.4%**, grana larga
++/-3-5% su tutto il chip, +12...+18% ai px 16 e 121-124, -21% al px 19, nessun calo stretto.
+Prova: Reference alle 13:21 (gola vuota, sportello chiuso), nessuno tocca la macchina, `/gauge` ogni 10 s per 75 min
+(`strumenti/deriva_luce.py`, dati `scheda_sensore/prove_2026-12-09/deriva_ferma.jsonl`, 448 letture, 0 errori).
+- FATTO: per ~45 min la curva resta piatta: flat 0.12-0.23%, nessuna deriva oltre il rumore fra letture (~0.15%).
+- FATTO: da ~14:06 (45-50 min) cambia **con continuita'** (nessun salto fra letture consecutive): flat 0.2 -> 0.5-0.6% a
+  fine prova, variazione **pixel per pixel di +/-1% con segno alterno** (px 45 +1.1, 48 +1.2, 72 +1.1, 102 +1.1; 38 -1.0,
+  54 -1.3, 60 -1.0, 114 -0.9); dev.std della differenza 0.48%. Non e' polvere (la polvere toglie luce, qui sale e scende).
+  Esposizione 97 us fissa, picco 2005 -> 1993 mV, k 1.00-1.01, dirt 0.1 -> 1.1% (sotto soglia).
+- FATTO: in 75 min da fermo la deformazione e' ~10 volte piu' piccola del 6.4% visto prima della prova.
+- IPOTESI (non verificate): la grana del fascio (struttura a ~1 px gia' vista il 3-4/12) si sposta piano, per esempio per
+  temperatura (laser o supporto); il 6.4% di prima viene dal tempo piu' lungo e/o da quello che e' successo prima (scan,
+  sportello, linea). Stima (non misurata): +/-1% sul livello a un bordo sposta il bordo al 40% di pochi um.
+- Prossimo: stesso logger durante uno scan, e un log lungo (2-3 h) da fermo per vedere se la deriva continua a crescere.
+
 ### 9 dicembre 2026 — Fit from Scan: taper a tratti dritti dalla scansione
 Scan del 9/12 (linea da 20.17 m, export del master): rumore cm-cm 6-9 um (come lo scan E pulito del 5/12), salto mediano
 6 um, 1% oltre 30 um; picco isolato a cm 1703 (1.270) con gradino di ~0.05 mm in 2-3 cm subito dopo (natura non nota).
