@@ -94,6 +94,11 @@ Durante uno scan in corso: `/gauge` ogni 1 s per 3 min (`scheda_sensore/prove_20
   Lettura: il sensore non spiega l'onda di 0.25 mm; l'onda dello scan (2.25 <-> 2.50) va dal valore da fermo (2.21-2.25) a
   oltre il calibro. IPOTESI: linea ovale (o schiacciata in macchina) che ruota scorrendo. Da verificare: calibro in due
   direzioni a 90 gradi nello stesso punto; rotazione completa davanti al sensore con logger.
+- Secondo punto della linea, calibro 2.41 (`linea_241.jsonl`, `rotazione_241.jsonl`): sensore 2.388 da fermo (-0.02, come
+  la spina); FATTO: un giro completo a mano davanti al sensore: 2.38-2.42 (0.04 mm), centro +/-0.06 mm. La linea in quel
+  punto e' tonda e il sensore la legge giusta in ogni orientamento. Da fermo NON si riproduce l'onda 2.25<->2.50 dello scan.
+  Il 2.21 del primo punto resta da capire (calibro in un altro punto/direzione?).
+  Prossimo: log /gauge a 2 Hz mentre il tratto grosso passa lentamente -> xl, xr, centro durante l'onda.
 
 ### 9 dicembre 2026 — deriva della luce a macchina FERMA dopo il Reference
 Stefano: dopo il Reference la curva normalizzata e' piatta, poi a macchina ferma si deforma. Prima della prova, a gola
