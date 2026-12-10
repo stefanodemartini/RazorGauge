@@ -14,6 +14,9 @@ Aggiornato: 9 dicembre 2026 (punto di ripresa sotto).
 
 ## PUNTO DI RIPRESA — 9/12/2026 (dettagli nelle sezioni del 9/12 sotto "Modifiche dal lato software")
 
+**10/12 (chat Cowork):** ottica (carrello L2 a fine corsa in basso, effetto < 0.01 mm), filtro non adottato, misure in mm
+al centesimo: vedi "10/12/2026 - NOTE DALLA CHAT" in fondo al file.
+
 **Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
 all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
 in Design Mode. Log della luce a macchina ferma: piatta per 45 min, poi deriva continua a +/-1% per pixel (flat 0.2 -> 0.5%
@@ -2517,3 +2520,17 @@ peggiore a gola vuota e nel riferimento; card loop/heap/client della 1.0.14; Ref
 - Stefano: **ragionevolmente il core non si comprime** -> nel modello si usa il diametro LIBERO misurato. Motivo: core 0.45
   in linea 0.40-0.48 (comprende 0.45); Bellaria 0.50-0.56 contro 0.57, scarto dentro l'incertezza delle foto (cerchi a mano,
   sfocatura). Compressione eventuale <= ~10% sul diametro, non distinguibile da zero con queste foto.
+
+## 10/12/2026 - NOTE DALLA CHAT (sessione Cowork)
+- Stefano: le misure vanno riportate in mm al centesimo (0.01 mm), non in micron.
+- Ottica documentata in un Claude Doc "RazorGauge - ottica: lenti, distanze e laser"
+  (https://claude.ai/artifact/Gj63Avw9JDot8eJo5y6fi3), quote verificate sugli STL di stampa.
+  Carrello di L2 a FINE CORSA IN BASSO (-5 mm, centro Z 19.5; Stefano 10/12): L2 faccia piana Z 20.63, vertice Z 17.31;
+  centro L1 -> carrello 85.55 mm (collimato sarebbe 80.0). Fascio leggermente convergente (fuoco ~1.9 m sotto L2):
+  effetto sull'ombra < 0.01 mm (0.00 mm al centesimo), costante e assorbito dalla calibrazione.
+  Ricollimare (carrello 5.55 mm piu' in alto) e' facoltativo; se si sposta: riferimento e calibrazione da rifare.
+  Fondo della coda di topo ~2.45 mm sopra il chip (cima ruota Y 66.83); asse = 2.45 + D/2.
+- Filtro tra coda di topo e sensore: valutato, NON adottato per ora. Luce ambiente 0.3% (prova 3/12) -> passa-banda inutile;
+  la luce parassita viene dal laser (stessa lunghezza d'onda). Un vetrino di protezione a facce parallele crea frange con
+  luce coerente: solo se lo sporco diventa un problema, vetro sottile AR su due facce inclinato 2-3 gradi, poi riferimento.
+  Diffusore tra coda di topo e chip sconsigliato (bordi meno netti).
