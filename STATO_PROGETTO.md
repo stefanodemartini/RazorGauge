@@ -85,6 +85,15 @@ Durante uno scan in corso: `/gauge` ogni 1 s per 3 min (`scheda_sensore/prove_20
   con la spina) e cambia con la rotazione; moto della linea (laterale/verticale) con la seconda luce inclinata.
   Prova decisiva proposta: Reference fresco, linea ferma in un punto ~2.3-2.4 mm, logger 1 s, (a) girarla su se stessa
   lentamente di 360 gradi, (b) spostarla di lato; calibro nello stesso punto in due orientamenti a 90 gradi.
+- Prove da fermo dopo il Reference (21:01, `ferma_24.jsonl`, `spina_240.jsonl`):
+  FATTO: linea ferma in un punto che il calibro di Stefano da' 2.40: sensore 2.21 costante (+/-0.001), poi maneggiata a
+  mano (rotazione? spostamento laterale di 4 px): 2.21-2.25, poi ferma 2.24 -> 2.25 in 2 min. Fondo dell'ombra 0.03 col
+  Reference fresco (lo 0.10 di prima era il riferimento vecchio, non luce attraverso il rivestimento).
+  FATTO: spina 2.40 -> 2.369 (dev.std 0.0001), spina 1.57 (5/12) -> 1.575: sul cilindro rigido il sensore sbaglia di
+  -0.03 mm a 2.40. Sulla linea: -0.15...-0.19 mm rispetto al calibro.
+  Lettura: il sensore non spiega l'onda di 0.25 mm; l'onda dello scan (2.25 <-> 2.50) va dal valore da fermo (2.21-2.25) a
+  oltre il calibro. IPOTESI: linea ovale (o schiacciata in macchina) che ruota scorrendo. Da verificare: calibro in due
+  direzioni a 90 gradi nello stesso punto; rotazione completa davanti al sensore con logger.
 
 ### 9 dicembre 2026 — deriva della luce a macchina FERMA dopo il Reference
 Stefano: dopo il Reference la curva normalizzata e' piatta, poi a macchina ferma si deforma. Prima della prova, a gola

@@ -1,0 +1,425 @@
+   0.0 min  why=  flat=3.10%  k=0.9876  dirt=6.5
+   0.0 min  why=  flat=3.11%  k=0.9887  dirt=6.5
+   0.0 min  why=  flat=3.12%  k=0.9908  dirt=6.5
+   0.1 min  why=  flat=3.13%  k=0.9836  dirt=6.5
+   0.1 min  why=  flat=3.14%  k=0.9855  dirt=6.5
+   0.1 min  why=  flat=3.19%  k=0.9917  dirt=6.5
+   0.1 min  why=  flat=3.07%  k=0.9905  dirt=6.5
+   0.1 min  why=  flat=3.13%  k=0.9857  dirt=6.5
+   0.1 min  why=  flat=3.11%  k=0.9883  dirt=6.5
+   0.2 min  why=  flat=3.10%  k=0.9884  dirt=6.5
+   0.2 min  why=  flat=3.12%  k=0.9872  dirt=6.5
+   0.2 min  why=  flat=3.11%  k=0.9868  dirt=6.5
+   0.2 min  why=  flat=3.25%  k=0.9830  dirt=6.5
+   0.2 min  why=  flat=3.12%  k=0.9936  dirt=6.5
+   0.2 min  why=  flat=3.07%  k=0.9890  dirt=6.5
+   0.3 min  why=  flat=3.12%  k=0.9857  dirt=6.5
+   0.3 min  why=  flat=3.07%  k=0.9879  dirt=6.5
+   0.3 min  why=  flat=3.17%  k=0.9859  dirt=6.5
+   0.3 min  why=  flat=3.10%  k=0.9848  dirt=6.5
+   0.3 min  why=  flat=3.16%  k=0.9825  dirt=6.5
+   0.3 min  why=  flat=3.09%  k=0.9927  dirt=6.5
+   0.4 min  why=  flat=3.12%  k=0.9842  dirt=6.5
+   0.4 min  why=  flat=3.10%  k=0.9876  dirt=6.5
+   0.4 min  why=  flat=3.11%  k=0.9877  dirt=6.5
+   0.4 min  why=  flat=3.10%  k=0.9880  dirt=6.5
+   0.4 min  why=  flat=3.15%  k=0.9856  dirt=6.5
+   0.4 min  why=  flat=3.16%  k=0.9828  dirt=6.5
+   0.5 min  why=  flat=3.11%  k=0.9879  dirt=6.5
+   0.5 min  why=  flat=3.10%  k=0.9879  dirt=6.5
+   0.5 min  why=  flat=3.15%  k=0.9872  dirt=6.5
+   0.5 min  why=  flat=3.12%  k=0.9839  dirt=6.5
+   0.5 min  why=  flat=3.10%  k=0.9852  dirt=6.5
+   0.5 min  why=  flat=3.08%  k=0.9899  dirt=6.5
+   0.6 min  why=  flat=3.03%  k=0.9840  dirt=6.5
+   0.6 min  why=  flat=3.10%  k=0.9869  dirt=6.5
+   0.6 min  why=  flat=3.08%  k=0.9906  dirt=6.5
+   0.6 min  why=  flat=3.17%  k=0.9797  dirt=6.5
+   0.6 min  why=  flat=3.13%  k=0.9837  dirt=6.5
+   0.6 min  why=  flat=3.10%  k=0.9857  dirt=6.5
+   0.7 min  why=  flat=3.12%  k=0.9834  dirt=6.5
+   0.7 min  why=  flat=3.15%  k=0.9787  dirt=6.5
+   0.7 min  why=  flat=3.17%  k=0.9879  dirt=6.5
+   0.7 min  why=  flat=3.18%  k=0.9904  dirt=6.5
+   0.7 min  why=  flat=3.20%  k=0.9814  dirt=6.5
+   0.7 min  why=  flat=3.16%  k=0.9879  dirt=6.5
+   0.8 min  why=  flat=3.19%  k=0.9862  dirt=6.5
+   0.8 min  why=  flat=3.44%  k=0.9987  dirt=6.5
+   0.8 min  why=  flat=4.17%  k=0.9862  dirt=6.5
+   0.8 min  why=  flat=4.29%  k=0.9846  dirt=6.5
+   0.8 min  why=  flat=4.37%  k=0.9811  dirt=6.5
+   0.8 min  why=  flat=4.29%  k=0.9857  dirt=6.5
+   0.9 min  why=  flat=4.32%  k=0.9878  dirt=6.5
+   0.9 min  why=  flat=4.27%  k=0.9783  dirt=6.5
+   0.9 min  why=  flat=4.29%  k=0.9824  dirt=6.5
+   0.9 min  why=  flat=4.34%  k=0.9884  dirt=6.5
+   0.9 min  why=  flat=4.30%  k=0.9821  dirt=6.5
+   0.9 min  why=  flat=4.41%  k=0.9864  dirt=6.5
+   1.0 min  why=  flat=4.41%  k=0.9887  dirt=6.5
+   1.0 min  why=  flat=4.36%  k=0.9911  dirt=6.5
+   1.0 min  why=  flat=4.42%  k=0.9875  dirt=6.5
+   1.0 min  why=  flat=4.37%  k=0.9864  dirt=6.5
+   1.0 min  why=  flat=4.37%  k=0.9878  dirt=6.5
+   1.0 min  why=  flat=4.37%  k=0.9889  dirt=6.5
+   1.1 min  why=  flat=4.45%  k=0.9822  dirt=6.5
+   1.1 min  why=  flat=4.42%  k=0.9815  dirt=6.5
+   1.1 min  why=  flat=4.43%  k=0.9848  dirt=6.5
+   1.1 min  why=  flat=4.39%  k=0.9851  dirt=6.5
+   1.1 min  why=  flat=4.38%  k=0.9941  dirt=6.5
+   1.1 min  why=  flat=4.41%  k=0.9866  dirt=6.5
+   1.2 min  why=  flat=4.61%  k=0.9829  dirt=6.5
+   1.2 min  why=  flat=4.77%  k=0.9892  dirt=6.5
+   1.2 min  why=  flat=4.74%  k=0.9873  dirt=6.5
+   1.2 min  why=  flat=4.77%  k=0.9867  dirt=6.5
+   1.2 min  why=  flat=4.76%  k=0.9807  dirt=6.5
+   1.2 min  why=  flat=4.82%  k=0.9836  dirt=6.5
+   1.3 min  why=  flat=4.75%  k=0.9866  dirt=6.5
+   1.3 min  why=  flat=4.73%  k=0.9874  dirt=6.5
+   1.3 min  why=  flat=4.73%  k=0.9877  dirt=6.5
+   1.3 min  why=  flat=4.74%  k=0.9829  dirt=6.5
+   1.3 min  why=  flat=4.91%  k=0.9889  dirt=6.5
+   1.3 min  why=  flat=4.92%  k=0.9871  dirt=6.5
+   1.4 min  why=  flat=4.92%  k=0.9861  dirt=6.5
+   1.4 min  why=  flat=4.92%  k=0.9874  dirt=6.5
+   1.4 min  why=  flat=4.91%  k=0.9856  dirt=6.5
+   1.4 min  why=  flat=4.91%  k=0.9820  dirt=6.5
+   1.4 min  why=  flat=4.92%  k=0.9876  dirt=6.5
+   1.4 min  why=  flat=4.92%  k=0.9882  dirt=6.5
+   1.5 min  why=  flat=4.90%  k=0.9861  dirt=6.5
+   1.5 min  why=  flat=4.92%  k=0.9908  dirt=6.5
+   1.5 min  why=  flat=4.90%  k=0.9908  dirt=6.5
+   1.5 min  why=  flat=4.92%  k=0.9882  dirt=6.5
+   1.5 min  why=  flat=4.88%  k=0.9862  dirt=6.5
+   1.5 min  why=  flat=4.89%  k=0.9860  dirt=6.5
+   1.6 min  why=  flat=4.89%  k=0.9916  dirt=6.5
+   1.6 min  why=  flat=4.91%  k=0.9909  dirt=6.5
+   1.6 min  why=  flat=4.86%  k=0.9877  dirt=6.5
+   1.6 min  why=  flat=4.90%  k=0.9873  dirt=6.5
+   1.6 min  why=  flat=4.87%  k=0.9876  dirt=6.5
+   1.6 min  why=  flat=4.84%  k=0.9811  dirt=6.5
+   1.7 min  why=  flat=4.90%  k=0.9869  dirt=6.5
+   1.7 min  why=  flat=4.87%  k=0.9869  dirt=6.5
+   1.7 min  why=  flat=4.87%  k=0.9902  dirt=6.5
+   1.7 min  why=  flat=4.84%  k=0.9869  dirt=6.5
+   1.7 min  why=  flat=4.86%  k=0.9911  dirt=6.5
+   1.7 min  why=  flat=4.85%  k=0.9877  dirt=6.5
+   1.8 min  why=  flat=4.85%  k=0.9865  dirt=6.5
+   1.8 min  why=  flat=4.85%  k=0.9858  dirt=6.5
+   1.8 min  why=  flat=4.86%  k=0.9872  dirt=6.5
+   1.8 min  why=  flat=4.86%  k=0.9818  dirt=6.5
+   1.8 min  why=  flat=4.85%  k=0.9919  dirt=6.5
+   1.8 min  why=  flat=4.85%  k=0.9860  dirt=6.5
+   1.9 min  why=  flat=4.86%  k=0.9871  dirt=6.5
+   1.9 min  why=  flat=4.87%  k=0.9869  dirt=6.5
+   1.9 min  why=  flat=4.85%  k=0.9872  dirt=6.5
+   1.9 min  why=  flat=4.83%  k=0.9843  dirt=6.5
+   1.9 min  why=  flat=4.87%  k=0.9813  dirt=6.5
+   1.9 min  why=  flat=4.86%  k=0.9890  dirt=6.5
+   2.0 min  why=  flat=4.83%  k=0.9839  dirt=6.5
+   2.0 min  why=  flat=4.83%  k=0.9881  dirt=6.5
+   2.0 min  why=  flat=4.80%  k=0.9893  dirt=6.5
+   2.0 min  why=  flat=4.80%  k=0.9863  dirt=6.5
+   2.0 min  why=  flat=4.83%  k=0.9867  dirt=6.5
+   2.0 min  why=  flat=4.81%  k=0.9831  dirt=6.5
+   2.1 min  why=  flat=4.83%  k=0.9858  dirt=6.5
+   2.1 min  why=  flat=4.85%  k=0.9850  dirt=6.5
+   2.1 min  why=  flat=4.83%  k=0.9867  dirt=6.5
+   2.1 min  why=  flat=4.80%  k=0.9850  dirt=6.5
+   2.1 min  why=  flat=4.81%  k=0.9800  dirt=6.5
+   2.1 min  why=  flat=4.82%  k=0.9910  dirt=6.5
+   2.2 min  why=  flat=4.81%  k=0.9871  dirt=6.5
+   2.2 min  why=  flat=4.82%  k=0.9843  dirt=6.5
+   2.2 min  why=  flat=4.80%  k=0.9868  dirt=6.5
+   2.2 min  why=  flat=4.79%  k=0.9849  dirt=6.5
+   2.2 min  why=  flat=4.79%  k=0.9841  dirt=6.5
+   2.2 min  why=  flat=4.75%  k=0.9813  dirt=6.5
+   2.3 min  why=  flat=4.81%  k=0.9851  dirt=6.5
+   2.3 min  why=  flat=4.79%  k=0.9814  dirt=6.5
+   2.3 min  why=  flat=4.82%  k=0.9859  dirt=6.5
+   2.3 min  why=  flat=4.79%  k=0.9859  dirt=6.5
+   2.3 min  why=  flat=4.79%  k=0.9839  dirt=6.5
+   2.3 min  why=  flat=4.77%  k=0.9890  dirt=6.5
+   2.4 min  why=  flat=4.79%  k=0.9873  dirt=6.5
+   2.4 min  why=  flat=4.76%  k=0.9852  dirt=6.5
+   2.4 min  why=  flat=4.81%  k=0.9853  dirt=6.5
+   2.4 min  why=  flat=4.79%  k=0.9887  dirt=6.5
+   2.4 min  why=  flat=4.79%  k=0.9860  dirt=6.5
+   2.4 min  why=  flat=4.76%  k=0.9854  dirt=6.5
+   2.5 min  why=  flat=4.79%  k=0.9912  dirt=6.5
+   2.5 min  why=  flat=4.78%  k=0.9826  dirt=6.5
+   2.5 min  why=  flat=4.76%  k=0.9836  dirt=6.5
+   2.5 min  why=  flat=4.78%  k=0.9860  dirt=6.5
+   2.5 min  why=  flat=4.83%  k=0.9871  dirt=6.5
+   2.5 min  why=  flat=4.84%  k=0.9804  dirt=6.5
+   2.6 min  why=  flat=4.78%  k=0.9824  dirt=6.5
+   2.6 min  why=  flat=4.79%  k=0.9857  dirt=6.5
+   2.6 min  why=  flat=4.82%  k=0.9800  dirt=6.5
+   2.6 min  why=  flat=4.78%  k=0.9896  dirt=6.5
+   2.6 min  why=  flat=4.81%  k=0.9824  dirt=6.5
+   2.6 min  why=  flat=4.80%  k=0.9813  dirt=6.5
+   2.7 min  why=  flat=4.77%  k=0.9873  dirt=6.5
+   2.7 min  why=  flat=4.80%  k=0.9847  dirt=6.5
+   2.7 min  why=  flat=4.79%  k=0.9788  dirt=6.5
+   2.7 min  why=  flat=4.76%  k=0.9784  dirt=6.5
+   2.7 min  why=  flat=4.81%  k=0.9896  dirt=6.5
+   2.7 min  why=  flat=4.75%  k=0.9818  dirt=6.5
+   2.8 min  why=  flat=4.73%  k=0.9860  dirt=6.5
+   2.8 min  why=  flat=4.79%  k=0.9812  dirt=6.5
+   2.8 min  why=  flat=4.79%  k=0.9820  dirt=6.5
+   2.8 min  why=  flat=4.79%  k=0.9830  dirt=6.5
+   2.8 min  why=  flat=4.73%  k=0.9837  dirt=6.5
+   2.8 min  why=  flat=4.73%  k=0.9807  dirt=6.5
+   2.9 min  why=  flat=4.83%  k=0.9882  dirt=6.5
+   2.9 min  why=  flat=4.76%  k=0.9856  dirt=6.5
+   2.9 min  why=  flat=4.75%  k=0.9807  dirt=6.5
+   2.9 min  why=  flat=4.79%  k=0.9864  dirt=6.5
+   2.9 min  why=  flat=4.76%  k=0.9846  dirt=6.5
+   2.9 min  why=  flat=4.80%  k=0.9832  dirt=6.5
+   3.0 min  why=  flat=4.80%  k=0.9821  dirt=6.5
+   3.0 min  why=  flat=4.76%  k=0.9868  dirt=6.5
+   3.0 min  why=  flat=4.73%  k=0.9793  dirt=6.5
+   3.0 min  why=  flat=4.81%  k=0.9806  dirt=6.5
+   3.0 min  why=  flat=4.81%  k=0.9809  dirt=6.5
+   3.0 min  why=  flat=4.78%  k=0.9814  dirt=6.5
+   3.1 min  why=  flat=4.79%  k=0.9829  dirt=6.5
+   3.1 min  why=  flat=4.74%  k=0.9834  dirt=6.5
+   3.1 min  why=  flat=4.78%  k=0.9871  dirt=6.5
+   3.1 min  why=  flat=4.76%  k=0.9868  dirt=6.5
+   3.1 min  why=  flat=4.75%  k=0.9836  dirt=6.5
+   3.1 min  why=  flat=4.77%  k=0.9879  dirt=6.5
+   3.2 min  why=  flat=4.78%  k=0.9881  dirt=6.5
+   3.2 min  why=  flat=4.77%  k=0.9868  dirt=6.5
+   3.2 min  why=  flat=4.81%  k=0.9778  dirt=6.5
+   3.2 min  why=  flat=4.82%  k=0.9854  dirt=6.5
+   3.2 min  why=  flat=4.78%  k=0.9893  dirt=6.5
+   3.2 min  why=  flat=4.80%  k=0.9864  dirt=6.5
+   3.3 min  why=  flat=4.78%  k=0.9798  dirt=6.5
+   3.3 min  why=  flat=4.78%  k=0.9814  dirt=6.5
+   3.3 min  why=  flat=4.76%  k=0.9802  dirt=6.5
+   3.3 min  why=  flat=4.76%  k=0.9836  dirt=6.5
+   3.3 min  why=  flat=4.80%  k=0.9850  dirt=6.5
+   3.3 min  why=  flat=4.75%  k=0.9815  dirt=6.5
+   3.4 min  why=  flat=4.77%  k=0.9820  dirt=6.5
+   3.4 min  why=  flat=4.74%  k=0.9880  dirt=6.5
+   3.4 min  why=  flat=4.79%  k=0.9836  dirt=6.5
+   3.4 min  why=  flat=4.75%  k=0.9842  dirt=6.5
+   3.4 min  why=  flat=4.76%  k=0.9893  dirt=6.5
+   3.4 min  why=  flat=4.76%  k=0.9803  dirt=6.5
+   3.5 min  why=  flat=4.77%  k=0.9848  dirt=6.5
+   3.5 min  why=  flat=4.77%  k=0.9862  dirt=6.5
+   3.5 min  why=  flat=4.75%  k=0.9848  dirt=6.5
+   3.5 min  why=  flat=4.78%  k=0.9820  dirt=6.5
+   3.5 min  why=  flat=4.77%  k=0.9851  dirt=6.5
+   3.5 min  why=  flat=4.74%  k=0.9861  dirt=6.5
+   3.6 min  why=  flat=4.73%  k=0.9892  dirt=6.5
+   3.6 min  why=  flat=4.72%  k=0.9894  dirt=6.5
+   3.6 min  why=  flat=4.74%  k=0.9795  dirt=6.5
+   3.6 min  why=  flat=4.79%  k=0.9855  dirt=6.5
+   3.6 min  why=  flat=4.75%  k=0.9869  dirt=6.5
+   3.6 min  why=  flat=4.73%  k=0.9851  dirt=6.5
+   3.7 min  why=  flat=4.78%  k=0.9887  dirt=6.5
+   3.7 min  why=  flat=4.77%  k=0.9816  dirt=6.5
+   3.7 min  why=  flat=4.77%  k=0.9868  dirt=6.5
+   3.7 min  why=  flat=4.76%  k=0.9850  dirt=6.5
+   3.7 min  why=  flat=4.75%  k=0.9872  dirt=6.5
+   3.7 min  why=  flat=4.75%  k=0.9828  dirt=6.5
+   3.8 min  why=  flat=4.74%  k=0.9854  dirt=6.5
+   3.8 min  why=  flat=4.75%  k=0.9837  dirt=6.5
+   3.8 min  why=  flat=4.79%  k=0.9848  dirt=6.5
+   3.8 min  why=  flat=4.75%  k=0.9924  dirt=6.5
+   3.8 min  why=  flat=4.75%  k=0.9873  dirt=6.5
+   3.8 min  why=  flat=4.76%  k=0.9881  dirt=6.5
+   3.9 min  why=  flat=4.73%  k=0.9889  dirt=6.5
+   3.9 min  why=  flat=4.74%  k=0.9881  dirt=6.5
+   3.9 min  why=  flat=4.80%  k=0.9792  dirt=6.5
+   3.9 min  why=  flat=4.76%  k=0.9859  dirt=6.5
+   3.9 min  why=  flat=4.75%  k=0.9896  dirt=6.5
+   3.9 min  why=  flat=4.81%  k=0.9863  dirt=6.5
+   4.0 min  why=  flat=4.96%  k=0.9829  dirt=6.5
+   4.0 min  why=  flat=4.93%  k=0.9920  dirt=6.5
+   4.0 min  why=  flat=4.94%  k=0.9826  dirt=6.5
+   4.0 min  why=  flat=4.92%  k=0.9821  dirt=6.5
+   4.0 min  why=  flat=4.94%  k=0.9784  dirt=6.5
+   4.0 min  why=  flat=4.90%  k=0.9851  dirt=6.5
+   4.1 min  why=  flat=4.93%  k=0.9837  dirt=6.5
+   4.1 min  why=  flat=4.97%  k=0.9800  dirt=6.5
+   4.1 min  why=  flat=4.94%  k=0.9800  dirt=6.5
+   4.1 min  why=  flat=4.93%  k=0.9856  dirt=6.5
+   4.1 min  why=  flat=4.95%  k=0.9833  dirt=6.5
+   4.1 min  why=  flat=4.92%  k=0.9840  dirt=6.5
+   4.2 min  why=  flat=4.90%  k=0.9925  dirt=6.5
+   4.2 min  why=  flat=4.96%  k=1.0041  dirt=6.5
+   4.2 min  why=  flat=5.03%  k=1.0062  dirt=6.5
+   4.2 min  why=  flat=5.05%  k=1.0044  dirt=6.5
+   4.2 min  why=  flat=4.91%  k=0.9995  dirt=6.5
+   4.2 min  why=  flat=5.12%  k=1.0122  dirt=6.5
+   4.3 min  why=  flat=6.17%  k=1.0053  dirt=6.5
+   4.3 min  why=  flat=4.58%  k=1.0000  dirt=6.5
+   4.3 min  why=nessun cavo  flat=5.90%  k=1.0042  dirt=12.9
+   4.3 min  why=nessun cavo  flat=5.77%  k=1.0063  dirt=12.3
+   4.3 min  why=nessun cavo  flat=5.76%  k=1.0007  dirt=12.3
+   4.3 min  why=nessun cavo  flat=5.69%  k=1.0073  dirt=12.4
+   4.4 min  why=nessun cavo  flat=5.72%  k=1.0039  dirt=12.5
+   4.4 min  why=nessun cavo  flat=5.70%  k=1.0019  dirt=12.4
+   4.4 min  why=nessun cavo  flat=5.71%  k=1.0011  dirt=12.5
+   4.4 min  why=nessun cavo  flat=5.68%  k=1.0036  dirt=12.4
+   4.4 min  why=nessun cavo  flat=5.71%  k=1.0000  dirt=12.4
+   4.4 min  why=nessun cavo  flat=5.68%  k=1.0028  dirt=12.4
+   4.5 min  why=nessun cavo  flat=5.70%  k=1.0043  dirt=12.3
+   4.5 min  why=nessun cavo  flat=5.70%  k=1.0050  dirt=12.3
+   4.5 min  why=nessun cavo  flat=5.73%  k=1.0052  dirt=12.2
+   4.5 min  why=nessun cavo  flat=5.76%  k=1.0060  dirt=12.3
+   4.5 min  why=nessun cavo  flat=5.74%  k=1.0085  dirt=12.2
+   4.5 min  why=nessun cavo  flat=5.72%  k=1.0086  dirt=12.1
+   4.6 min  why=nessun cavo  flat=5.74%  k=1.0092  dirt=12.2
+   4.6 min  why=ombra al bordo del sensore  flat=4.72%  k=1.0107  dirt=12.2
+   4.6 min  why=  flat=7.32%  k=0.9806  dirt=12.2
+   4.6 min  why=nessun cavo  flat=6.73%  k=1.0094  dirt=21.2
+   4.6 min  why=nessun cavo  flat=6.77%  k=1.0124  dirt=21.8
+   4.6 min  why=nessun cavo  flat=6.72%  k=1.0120  dirt=21.1
+   4.7 min  why=nessun cavo  flat=6.75%  k=1.0150  dirt=21.8
+   4.7 min  why=nessun cavo  flat=6.73%  k=1.0087  dirt=21.5
+   4.7 min  why=ombra al bordo del sensore  flat=6.46%  k=1.0086  dirt=20.6
+   4.7 min  why=ombra al bordo del sensore  flat=8.00%  k=0.9881  dirt=20.6
+   4.7 min  why=  flat=65.53%  k=0.6561  dirt=20.6
+   4.7 min  why=nessun cavo  flat=6.55%  k=1.0110  dirt=20.1
+   4.8 min  why=nessun cavo  flat=6.61%  k=1.0024  dirt=20.2
+   4.8 min  why=nessun cavo  flat=6.59%  k=1.0080  dirt=20.4
+   4.8 min  why=nessun cavo  flat=6.56%  k=1.0085  dirt=20.2
+   4.8 min  why=nessun cavo  flat=6.56%  k=1.0156  dirt=20.0
+   4.8 min  why=nessun cavo  flat=6.55%  k=1.0132  dirt=19.9
+   4.8 min  why=nessun cavo  flat=6.58%  k=1.0185  dirt=20.0
+   4.9 min  why=nessun cavo  flat=6.56%  k=1.0139  dirt=20.1
+   4.9 min  why=nessun cavo  flat=6.55%  k=1.0155  dirt=20.0
+   4.9 min  why=nessun cavo  flat=6.56%  k=1.0164  dirt=20.0
+   4.9 min  why=nessun cavo  flat=6.57%  k=1.0082  dirt=20.2
+   4.9 min  why=nessun cavo  flat=6.58%  k=1.0089  dirt=20.1
+   4.9 min  why=nessun cavo  flat=6.56%  k=1.0111  dirt=20.1
+   5.0 min  why=nessun cavo  flat=6.55%  k=1.0123  dirt=20.1
+   5.0 min  why=nessun cavo  flat=6.57%  k=1.0122  dirt=20.4
+   5.0 min  why=nessun cavo  flat=6.58%  k=1.0132  dirt=20.1
+   5.0 min  why=nessun cavo  flat=6.57%  k=1.0123  dirt=20.1
+   5.0 min  why=nessun cavo  flat=6.56%  k=1.0127  dirt=20.0
+   5.0 min  why=nessun cavo  flat=6.58%  k=1.0148  dirt=20.1
+   5.1 min  why=nessun cavo  flat=6.57%  k=1.0134  dirt=20.1
+   5.1 min  why=nessun cavo  flat=6.57%  k=1.0122  dirt=20.1
+   5.1 min  why=nessun cavo  flat=6.56%  k=1.0096  dirt=20.1
+   5.1 min  why=nessun cavo  flat=6.38%  k=1.0050  dirt=18.5
+   5.1 min  why=nessun cavo  flat=6.39%  k=0.9984  dirt=18.7
+   5.1 min  why=nessun cavo  flat=6.42%  k=0.9949  dirt=18.7
+   5.2 min  why=nessun cavo  flat=6.36%  k=1.0069  dirt=18.6
+   5.2 min  why=nessun cavo  flat=6.39%  k=1.0015  dirt=18.6
+   5.2 min  why=ombra al bordo del sensore  flat=6.54%  k=0.9846  dirt=18.6
+   5.2 min  why=ombra al bordo del sensore  flat=5.25%  k=0.9746  dirt=18.6
+   5.2 min  why=ombra al bordo del sensore  flat=6.64%  k=0.9855  dirt=18.6
+   5.2 min  why=  flat=7.30%  k=1.0016  dirt=18.6
+   5.3 min  why=  flat=59.61%  k=0.6728  dirt=18.6
+   5.3 min  why=  flat=8.01%  k=0.9926  dirt=18.6
+   5.3 min  why=  flat=7.49%  k=1.0027  dirt=18.6
+   5.3 min  why=  flat=8.19%  k=0.9981  dirt=18.6
+   5.3 min  why=  flat=7.96%  k=1.0001  dirt=18.6
+   5.3 min  why=  flat=7.97%  k=0.9996  dirt=18.6
+   5.4 min  why=  flat=9.95%  k=0.9587  dirt=18.6
+   5.4 min  why=  flat=7.32%  k=0.9952  dirt=16.2
+   5.4 min  why=nessun cavo  flat=6.00%  k=0.9965  dirt=16.2
+   5.4 min  why=nessun cavo  flat=5.93%  k=1.0096  dirt=16.1
+   5.4 min  why=nessun cavo  flat=6.01%  k=1.0004  dirt=16.3
+   5.4 min  why=  flat=7.16%  k=0.9888  dirt=15.7
+   5.5 min  why=ombra al bordo del sensore  flat=6.32%  k=0.9779  dirt=15.7
+   5.5 min  why=ombra al bordo del sensore  flat=6.52%  k=0.9869  dirt=15.7
+   5.5 min  why=  flat=7.21%  k=0.9951  dirt=15.7
+   5.5 min  why=ombra al bordo del sensore  flat=10.99%  k=0.8930  dirt=15.7
+   5.5 min  why=  flat=7.35%  k=1.0017  dirt=15.7
+   5.5 min  why=  flat=7.22%  k=0.9936  dirt=15.7
+   5.6 min  why=nessun cavo  flat=6.03%  k=1.0109  dirt=14.7
+   5.6 min  why=nessun cavo  flat=6.04%  k=0.9999  dirt=15.0
+   5.6 min  why=nessun cavo  flat=6.02%  k=1.0124  dirt=15.0
+   5.6 min  why=nessun cavo  flat=6.02%  k=1.0153  dirt=15.0
+   5.6 min  why=nessun cavo  flat=6.01%  k=1.0165  dirt=15.0
+   5.6 min  why=nessun cavo  flat=6.02%  k=1.0206  dirt=15.6
+   5.7 min  why=nessun cavo  flat=6.02%  k=1.0152  dirt=15.0
+   5.7 min  why=nessun cavo  flat=6.08%  k=1.0066  dirt=16.2
+   5.7 min  why=nessun cavo  flat=6.03%  k=1.0167  dirt=15.0
+   5.7 min  why=nessun cavo  flat=6.02%  k=1.0205  dirt=14.9
+   5.7 min  why=nessun cavo  flat=6.03%  k=1.0135  dirt=14.8
+   5.7 min  why=nessun cavo  flat=6.01%  k=1.0125  dirt=15.0
+   5.8 min  why=nessun cavo  flat=6.05%  k=1.0124  dirt=15.2
+   5.8 min  why=nessun cavo  flat=6.01%  k=1.0065  dirt=15.3
+   5.8 min  why=nessun cavo  flat=6.00%  k=1.0073  dirt=14.9
+   5.8 min  why=nessun cavo  flat=6.03%  k=1.0080  dirt=14.8
+   5.8 min  why=nessun cavo  flat=6.02%  k=1.0083  dirt=14.9
+   5.8 min  why=nessun cavo  flat=6.05%  k=1.0059  dirt=14.7
+   5.9 min  why=nessun cavo  flat=6.02%  k=1.0072  dirt=15.1
+   5.9 min  why=nessun cavo  flat=6.14%  k=1.0142  dirt=13.1
+   5.9 min  why=nessun cavo  flat=6.13%  k=1.0172  dirt=12.9
+   5.9 min  why=nessun cavo  flat=6.14%  k=1.0145  dirt=13.2
+   5.9 min  why=nessun cavo  flat=6.15%  k=1.0096  dirt=13.4
+   5.9 min  why=nessun cavo  flat=6.15%  k=1.0050  dirt=13.1
+   6.0 min  why=nessun cavo  flat=6.20%  k=0.9890  dirt=13.3
+   6.0 min  why=nessun cavo  flat=6.14%  k=1.0057  dirt=13.2
+   6.0 min  why=nessun cavo  flat=8.96%  k=0.9801  dirt=13.1
+   6.0 min  why=ombra al bordo del sensore  flat=5.04%  k=1.0051  dirt=13.0
+   6.0 min  why=nessun cavo  flat=6.13%  k=1.0110  dirt=13.2
+   6.0 min  why=nessun cavo  flat=6.13%  k=0.9956  dirt=13.3
+   6.1 min  why=nessun cavo  flat=6.21%  k=0.9959  dirt=13.1
+   6.1 min  why=ombra al bordo del sensore  flat=5.31%  k=0.9974  dirt=13.0
+   6.1 min  why=  flat=5.36%  k=1.0023  dirt=13.0
+   6.1 min  why=nessun cavo  flat=4.63%  k=1.0055  dirt=6.3
+   6.1 min  why=nessun cavo  flat=6.94%  k=1.0054  dirt=18.6
+   6.1 min  why=nessun cavo  flat=7.08%  k=0.9951  dirt=19.6
+   6.2 min  why=  flat=7.55%  k=0.9920  dirt=18.6
+   6.2 min  why=  flat=8.07%  k=0.9968  dirt=18.6
+   6.2 min  why=  flat=8.06%  k=0.9972  dirt=18.6
+   6.2 min  why=  flat=7.49%  k=0.9890  dirt=18.6
+   6.2 min  why=  flat=6.89%  k=0.9872  dirt=18.6
+   6.2 min  why=ombra al bordo del sensore  flat=6.65%  k=0.9753  dirt=18.6
+   6.3 min  why=ombra al bordo del sensore  flat=6.44%  k=0.9783  dirt=18.6
+   6.3 min  why=  flat=6.98%  k=0.9916  dirt=18.6
+   6.3 min  why=  flat=7.03%  k=0.9954  dirt=18.6
+   6.3 min  why=  flat=7.02%  k=0.9884  dirt=18.6
+   6.3 min  why=  flat=6.98%  k=0.9636  dirt=18.6
+   6.3 min  why=  flat=6.95%  k=0.9675  dirt=18.6
+   6.4 min  why=  flat=6.96%  k=0.9652  dirt=18.6
+   6.4 min  why=  flat=6.98%  k=0.9619  dirt=18.6
+   6.4 min  why=  flat=6.93%  k=0.9652  dirt=18.6
+   6.4 min  why=  flat=7.00%  k=0.9658  dirt=18.6
+   6.4 min  why=  flat=6.98%  k=0.9674  dirt=18.6
+   6.4 min  why=  flat=6.97%  k=0.9672  dirt=18.6
+   6.5 min  why=  flat=6.97%  k=0.9619  dirt=18.6
+   6.5 min  why=  flat=7.04%  k=0.9630  dirt=18.6
+   6.5 min  why=  flat=6.97%  k=0.9698  dirt=18.6
+   6.5 min  why=  flat=6.98%  k=0.9628  dirt=18.6
+   6.5 min  why=  flat=7.00%  k=0.9608  dirt=18.6
+   6.5 min  why=  flat=6.96%  k=0.9655  dirt=18.6
+   6.6 min  why=  flat=7.06%  k=0.9642  dirt=18.6
+   6.6 min  why=  flat=6.97%  k=0.9610  dirt=18.6
+   6.6 min  why=  flat=7.04%  k=0.9672  dirt=18.6
+   6.6 min  why=  flat=6.96%  k=0.9711  dirt=18.6
+   6.6 min  why=  flat=7.04%  k=0.9629  dirt=18.6
+   6.7 min  why=  flat=7.01%  k=0.9666  dirt=18.6
+   6.7 min  why=  flat=7.00%  k=0.9635  dirt=18.6
+   6.7 min  why=  flat=7.06%  k=0.9614  dirt=18.6
+   6.7 min  why=  flat=6.98%  k=0.9701  dirt=18.6
+   6.7 min  why=  flat=6.98%  k=0.9671  dirt=18.6
+   6.7 min  why=  flat=7.01%  k=0.9631  dirt=18.6
+   6.8 min  why=  flat=6.99%  k=0.9636  dirt=18.6
+   6.8 min  why=  flat=7.04%  k=0.9691  dirt=18.6
+   6.8 min  why=  flat=7.03%  k=0.9627  dirt=18.6
+   6.8 min  why=  flat=6.99%  k=0.9681  dirt=18.6
+   6.8 min  why=  flat=6.99%  k=0.9642  dirt=18.6
+   6.8 min  why=  flat=6.98%  k=0.9663  dirt=18.6
+   6.9 min  why=  flat=6.97%  k=0.9652  dirt=18.6
+   6.9 min  why=  flat=7.01%  k=0.9679  dirt=18.6
+   6.9 min  why=  flat=6.97%  k=0.9674  dirt=18.6
+   6.9 min  why=  flat=7.02%  k=0.9641  dirt=18.6
+   6.9 min  why=  flat=6.99%  k=0.9713  dirt=18.6
+   6.9 min  why=  flat=6.95%  k=0.9687  dirt=18.6
+   7.0 min  why=  flat=6.99%  k=0.9688  dirt=18.6
+   7.0 min  why=  flat=6.95%  k=0.9690  dirt=18.6
+   7.0 min  why=  flat=6.98%  k=0.9684  dirt=18.6
+   7.0 min  why=  flat=6.99%  k=0.9681  dirt=18.6
+   7.0 min  why=  flat=7.00%  k=0.9666  dirt=18.6
+   7.0 min  why=  flat=7.07%  k=0.9607  dirt=18.6
+   7.1 min  why=  flat=7.04%  k=0.9628  dirt=18.6
+   7.1 min  why=  flat=7.03%  k=0.9650  dirt=18.6
+   7.1 min  why=  flat=6.98%  k=0.9690  dirt=18.6
