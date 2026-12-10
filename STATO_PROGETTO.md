@@ -99,6 +99,13 @@ Durante uno scan in corso: `/gauge` ogni 1 s per 3 min (`scheda_sensore/prove_20
   punto e' tonda e il sensore la legge giusta in ogni orientamento. Da fermo NON si riproduce l'onda 2.25<->2.50 dello scan.
   Il 2.21 del primo punto resta da capire (calibro in un altro punto/direzione?).
   Prossimo: log /gauge a 2 Hz mentre il tratto grosso passa lentamente -> xl, xr, centro durante l'onda.
+- Passaggio lento del tratto grosso con log a 2 Hz (`passaggio_grosso.jsonl`): FATTO: in movimento 2.20-2.44, ombra sempre
+  netta (nessun frame scartato, nessun bordo sfumato), si muovono entrambi i bordi; fermata su un punto: 2.205 stabile.
+  FATTO: giro a mano in QUEL punto: prima 2.20 stabile, durante il giro 2.20-2.43, dopo 2.386 stabile. Stesso punto, due
+  orientamenti -> 0.19 mm di differenza; al punto 2.41 il giro dava solo 0.04.
+  Lettura: il sensore legge stabile e netto in ogni orientamento; la larghezza vista dipende dall'orientamento della linea in
+  alcuni punti (ovale ~0.2 mm) e non in altri. IPOTESI: belly ovalizzato (schiacciato sulla bobina?) che ruota scorrendo ->
+  l'onda dello scan. Conferma mancante: calibro nello stesso punto in due direzioni a 90 gradi.
 
 ### 9 dicembre 2026 — deriva della luce a macchina FERMA dopo il Reference
 Stefano: dopo il Reference la curva normalizzata e' piatta, poi a macchina ferma si deforma. Prima della prova, a gola
