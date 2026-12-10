@@ -57,6 +57,24 @@ Copia PDF: `RazorGauge_documento_progetto.pdf` in questa cartella.
 Software e hardware sono ora nello stesso repository. Le modifiche al progetto vanno annotate qui
 quando cambiano decisioni o stato del banco; il dettaglio puntuale resta nel `git log`.
 
+### 10 dicembre 2026 sera — rumore che cresce col diametro (Stefano: sopra 2 mm profilo troppo rumoroso, "non e' la linea")
+Durante uno scan in corso: `/gauge` ogni 1 s per 3 min (`scheda_sensore/prove_2026-12-10/scan_live.jsonl`, 180 letture, tratto
+1.39 -> 0.96 mm) + `strumenti/rumore_vs_diametro.py`. Il tratto sopra 2 mm era gia' passato: NESSUN frame registrato sopra 2 mm.
+- FATTO: fra 0.96 e 1.39 mm il rumore di e40 e' ~0.01 mm, senza crescita col diametro; i due bordi si spostano INSIEME di
+  +/-0.6 px (la linea si sposta di lato), la larghezza no.
+- FATTO: riferimento vecchio (caricato da NVS, master acceso da ~25 min): flat 10.7-11.9% (dopo un Reference fresco 0.2%),
+  refDirt 25.8% al px 83. Errore fisso della luce normalizzata +/-15-25% fra px 90 e 125.
+- FATTO: la simulazione (ombra ideale x quell'errore fisso, spostamento +/-0.6 px, algoritmo gEdgesLocal) da' 0.00-0.01 mm a
+  OGNI diametro fino a 2.8: l'errore fisso dei pixel da solo NON spiega il rumore sopra 2 mm. Il Reference va rifatto comunque.
+- FATTO: l'ombra e' asimmetrica: a sinistra, dentro l'ombra, una rampa di luce (0.3 -> 0.1 in ~7 px); a destra, fuori
+  dall'ombra, un gradino a ~0.70-0.77 per ~6 px prima di tornare a 1. La stessa rampa c'e' con la spina metallica 1.57
+  (5/12, spina_10min): viene dall'ottica, non dalla coda di topo. Fondo dell'ombra 0.10 sulla linea, 0.04-0.05 con la spina.
+- IPOTESI (non verificata): una seconda luce (~25%) che arriva inclinata da sinistra (~8 gradi, riflesso?) fa una seconda
+  ombra spostata di h*tan(theta), con h = altezza dei bordi sul chip = 2.45 + D/2 mm: cresce col diametro.
+- IPOTESI (non verificata): sopra 2 mm la linea tocca la gola o il feltro d'ingresso e salta.
+- Prossimo: a fine scan `/export` (rumore per cm in funzione di D su tutto lo scan); Reference a gola vuota; linea FERMA in un
+  punto > 2 mm con logger 1 s per 2 min, poi la stessa cosa facendola scorrere piano -> frame veri sopra 2 mm.
+
 ### 9 dicembre 2026 — deriva della luce a macchina FERMA dopo il Reference
 Stefano: dopo il Reference la curva normalizzata e' piatta, poi a macchina ferma si deforma. Prima della prova, a gola
 vuota (Reference di eta' ignota, master acceso da 4.5 h, scan di 20 m fatto in mattinata): flat **6.4%**, grana larga
