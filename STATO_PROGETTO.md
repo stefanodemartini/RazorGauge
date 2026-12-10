@@ -74,6 +74,17 @@ Durante uno scan in corso: `/gauge` ogni 1 s per 3 min (`scheda_sensore/prove_20
 - IPOTESI (non verificata): sopra 2 mm la linea tocca la gola o il feltro d'ingresso e salta.
 - Prossimo: a fine scan `/export` (rumore per cm in funzione di D su tutto lo scan); Reference a gola vuota; linea FERMA in un
   punto > 2 mm con logger 1 s per 2 min, poi la stessa cosa facendola scorrere piano -> frame veri sopra 2 mm.
+- Export a fine scan (`prove_2026-12-10/export.csv`, 37.24 m, max 2.50; `strumenti/rumore_export.py`):
+  FATTO: scatto mediano cm-cm 0.01 mm fino a 1.8, 0.01 a 2.0-2.2, 0.02 a 2.2-2.5; scatti > 0.03 mm: 1% -> 7% -> 25%.
+  FATTO: sopra 2 mm non e' rumore casuale ma un'ONDA lenta (autocorrelazione lag 1: 0.75-0.82 contro 0.1-0.4 sotto 1.5),
+  periodo non fisso 13-42 cm, ampieza (dev.std attorno al trend) 0.01 mm a 1.5, 0.02 a 2.1, 0.05 a 2.3; esempio cm 1150-1210:
+  2.25 <-> 2.50 mm. Periodo variabile -> non una ruota.
+  FATTO: la simulazione con l'errore fisso del riferimento attuale e l'ombra spostata su 22 px da' al massimo 0.02 mm a 2.4:
+  non spiega un'onda di 0.25 mm (3-4 px di larghezza).
+  Candidati (IPOTESI): ovalita' della linea che ruota; luce che passa nel rivestimento (fondo 0.10 con la linea, 0.04-0.05
+  con la spina) e cambia con la rotazione; moto della linea (laterale/verticale) con la seconda luce inclinata.
+  Prova decisiva proposta: Reference fresco, linea ferma in un punto ~2.3-2.4 mm, logger 1 s, (a) girarla su se stessa
+  lentamente di 360 gradi, (b) spostarla di lato; calibro nello stesso punto in due orientamenti a 90 gradi.
 
 ### 9 dicembre 2026 — deriva della luce a macchina FERMA dopo il Reference
 Stefano: dopo il Reference la curva normalizzata e' piatta, poi a macchina ferma si deforma. Prima della prova, a gola
