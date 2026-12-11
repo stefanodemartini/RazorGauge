@@ -100,9 +100,12 @@ public class BackendClient
         catch (WebSocketException) { /* remote closed without handshake — normal for ESP32 */ }
         catch (OperationCanceledException) { /* disconnect requested */ }
         catch (IOException) { /* network reset */ }
+        catch (ObjectDisposedException) { /* socket chiuso da una riconnessione (ConnectAsync) mentre il loop aspettava */ }
         finally
         {
-            NotifyDisconnectedOnce();
+            // Solo se questo e' ancora il socket corrente: il loop di un socket vecchio, chiuso da una riconnessione,
+            // non deve segnalare "Disconnected" per la connessione nuova.
+            if (ReferenceEquals(ws, _ws)) NotifyDisconnectedOnce();
         }
     }
 
