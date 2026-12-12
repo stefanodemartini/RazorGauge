@@ -16,8 +16,15 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.14-alpha"
-#define FIRMWARE_DATE "2026-12-08"
+#define FIRMWARE_VERSION "1.0.15-alpha"
+#define FIRMWARE_DATE "2026-12-12"
+// 1.0.15 (12/12/2026): CORREZIONE DELLO SPORCO PER POSIZIONE DEL BORDO. Uno sporco sotto un bordo sposta e40 in modo ripetibile
+// secondo dove cade il bordo (scan D del 5/12: escursione ~0.05 mm) e la divisione per il riferimento non lo toglie. Durante
+// lo scan la linea si sposta di lato di continuo: per ogni bordo si impara una tabella (passo 0.25 px) dello scarto di e40
+// dalla mediana delle 20 misure precedenti, e lo si sottrae. Una media lenta della correzione applicata viene tolta, cosi' il
+// livello medio non cambia. Simulazione (scheda_sensore/prove_2026-12-12/simula_correzione_online.py): scan D 2a meta'
+// 0.024 -> 0.010 mm, scarti > 0.03 mm 20% -> 2%, livello +0.005; scan E pulito 0.011 -> 0.006, livello 0.000.
+// Comandi: gauge_corr on|off|reset|status. Tabella azzerata a ogni gauge_ref. /gauge: e40 (valore usato), e40raw, e40corr, corr.
 // 1.0.14 (8/12/2026): DATI A RILENTO. Il loop() faceva una passata ogni ~10 s: WebSockets 2.7.2 aspetta fino a 5 s
 // (WEBSOCKETS_TCP_TIMEOUT) per ogni broadcast verso un client che non riceve e NON lo stacca; senza heartbeat un client
 // morto (riconnessione dopo un buco del WiFi, telefono in standby) resta in lista per sempre. Conseguenze: /gauge in 10-20 s,
@@ -344,7 +351,10 @@ struct GaugeDiag {
   char     why[28];        // motivo se non valida
   float    diam;           // mm, area (non calibrato)
   float    diamEdge;       // mm, distanza tra i fronti al 50% (solo controllo)
-  float    e40;            // mm, bordi al 40% luce locale senza riferimento (metodo 1.0.6)
+  float    e40;            // mm, bordi al 40% luce locale senza riferimento (metodo 1.0.6); dalla 1.0.15 = valore usato
+  float    e40raw;         // 1.0.15: e40 senza correzione per posizione dei bordi
+  float    e40corr;        // 1.0.15: e40 corretto (calcolato anche con la correzione spenta, per confronto)
+  float    corr;           // 1.0.15: correzione sottratta (mm), gia' al netto della media lenta
   float    xl, xr;         // pixel (frazionari) dei due bordi al 40%
   int      nUsed, nRej;    // frame usati / scartati (impulso anomalo)
   float    center;         // mm, posizione del centro dell'ombra rispetto al centro del sensore
@@ -604,6 +614,47 @@ static bool gaugeMeasureRaw(int nAvg, float& diamMm, float& centerMm) {
   return true;
 }
 
+// ---------------------------------------------------------------- 1.0.15: correzione per posizione dei bordi
+#define G_CORR_NB   512                          // 128 px / 0.25 px
+#define G_CORR_WIN  21                           // misure per la mediana di confronto (20 precedenti + quella nuova)
+static const float G_CORR_BIN = 0.25f, G_CORR_ALPHA = 0.05f, G_CORR_BETA = 0.002f, G_CORR_RCLIP = 0.05f, G_CORR_CMAX = 0.08f;
+static const int   G_CORR_NMIN = 20;             // visite di un passo della tabella prima di usarlo
+static volatile bool gCorrOn = true, gCorrResetReq = false;
+static float    gCorrL[G_CORR_NB], gCorrR[G_CORR_NB];
+static uint16_t gCorrNL[G_CORR_NB], gCorrNR[G_CORR_NB];
+static float    gCorrWin[G_CORR_WIN];
+static int      gCorrWinN = 0, gCorrWinI = 0;
+static float    gCorrMean = 0.0f;
+
+static void gCorrReset() {
+  for (int i = 0; i < G_CORR_NB; i++) { gCorrL[i] = gCorrR[i] = 0.0f; gCorrNL[i] = gCorrNR[i] = 0; }
+  gCorrWinN = 0; gCorrWinI = 0; gCorrMean = 0.0f;
+}
+static inline int gCorrBin(float x) { return constrain((int)(x / G_CORR_BIN), 0, G_CORR_NB - 1); }
+static int gCorrBinsReady() {
+  int n = 0; for (int i = 0; i < G_CORR_NB; i++) n += (gCorrNL[i] >= G_CORR_NMIN) + (gCorrNR[i] >= G_CORR_NMIN);
+  return n;
+}
+// e = e40 grezzo, xl/xr = bordi (px). Ritorna e40 corretto; applied = correzione sottratta. Impara sempre (anche se spenta).
+static float gCorrProcess(float e, float xl, float xr, float& applied) {
+  int bl = gCorrBin(xl), br = gCorrBin(xr);
+  float c = (gCorrNL[bl] >= G_CORR_NMIN ? gCorrL[bl] : 0.0f) + (gCorrNR[br] >= G_CORR_NMIN ? gCorrR[br] : 0.0f);
+  gCorrMean += G_CORR_BETA * (c - gCorrMean);
+  applied = c - gCorrMean;
+  float v = e - applied;
+  if (gCorrWinN == G_CORR_WIN - 1) {             // 20 misure precedenti disponibili
+    float t[G_CORR_WIN]; for (int i = 0; i < gCorrWinN; i++) t[i] = gCorrWin[i];
+    float r = constrain(v - gMedian(t, gCorrWinN), -G_CORR_RCLIP, G_CORR_RCLIP);
+    gCorrL[bl] = constrain(gCorrL[bl] + G_CORR_ALPHA * 0.5f * r, -G_CORR_CMAX, G_CORR_CMAX);
+    gCorrR[br] = constrain(gCorrR[br] + G_CORR_ALPHA * 0.5f * r, -G_CORR_CMAX, G_CORR_CMAX);
+    if (gCorrNL[bl] < 65535) gCorrNL[bl]++;
+    if (gCorrNR[br] < 65535) gCorrNR[br]++;
+  }
+  gCorrWin[gCorrWinI] = v; gCorrWinI = (gCorrWinI + 1) % (G_CORR_WIN - 1);
+  if (gCorrWinN < G_CORR_WIN - 1) gCorrWinN++;
+  return v;
+}
+
 static void gPublishDiag() {
   gDiagTmp.n = gMeasCount;
   portENTER_CRITICAL(&gMux);
@@ -705,6 +756,7 @@ static void gServeRequest(int req) {
     float pk = gPeak(gRef), mn = 1e9f;
     for (int i = G_PIX_FIRST; i <= G_PIX_LAST; i++) mn = min(mn, gRef[i] - gDark[i]);
     gSaveRefs();
+    gCorrReset();                       // 1.0.15: luce nuova -> la tabella di correzione riparte da zero
     portENTER_CRITICAL(&gMux); gBufCount = 0; gBufIdx = 0; portEXIT_CRITICAL(&gMux);
     // 1.0.10: controllo (2) sul riferimento grezzo; il controllo (1) riparte da zero col riferimento nuovo
     {
@@ -773,6 +825,15 @@ static void gaugeTask(void*) {
     if (gHaveDark && gHaveRef) {
       float d = 0, c = 0;
       bool ok = gaugeMeasureRaw(GAUGE_FRAMES_PER_MEAS, d, c);
+      if (gCorrResetReq) { gCorrResetReq = false; gCorrReset(); }   // 1.0.15
+      gDiagTmp.e40raw = gDiagTmp.e40; gDiagTmp.e40corr = gDiagTmp.e40; gDiagTmp.corr = 0.0f;
+      if (ok && gMethodEdge) {
+        float applied;
+        gDiagTmp.e40corr = gCorrProcess(gDiagTmp.e40raw, gDiagTmp.xl, gDiagTmp.xr, applied);
+        if (gCorrOn) { gDiagTmp.e40 = gDiagTmp.e40corr; gDiagTmp.corr = applied; }
+      } else if (!ok) {
+        gCorrWinN = 0; gCorrWinI = 0;            // linea assente: la mediana di confronto riparte (la tabella resta)
+      }
       portENTER_CRITICAL(&gMux);
       if (ok) {
         float v = gMethodEdge ? gDiagTmp.e40 : gCalA * d + gCalB;   // valore finale in mm
@@ -901,6 +962,16 @@ bool gaugeHandleCommand(const String& cmd) {
                                        : "gauge_method: bordi 40% sul segnale grezzo (1.0.6-1.0.8), senza calibrazione");
     return true;
   }
+  if (cmd == "gauge_corr on" || cmd == "gauge_corr off" || cmd == "gauge_corr reset" || cmd == "gauge_corr status") {   // 1.0.15
+    if (cmd.endsWith("on")) gCorrOn = true;
+    else if (cmd.endsWith("off")) gCorrOn = false;
+    else if (cmd.endsWith("reset")) gCorrResetReq = true;
+    char b[200];
+    snprintf(b, sizeof(b), "gauge_corr: correzione per posizione dei bordi %s%s, passi della tabella pronti %d (bordo sx + dx)",
+             gCorrOn ? "ACCESA" : "SPENTA", cmd.endsWith("reset") ? ", tabella azzerata" : "", gCorrBinsReady());
+    gaugeReply(gCmdClient, b);
+    return true;
+  }
   if (cmd == "gauge_dark")        gaugePost(GREQ_DARK, 0);
   else if (cmd == "gauge_ref")    gaugePost(GREQ_REF, 0);
   else if (cmd == "gauge_profile") gaugePost(GREQ_PROFILE, 0);
@@ -933,7 +1004,7 @@ bool gaugeHandleCommand(const String& cmd) {
              isfinite(disp) ? disp : 0.0f, gDiag.k, gDiag.flat, gDiag.peak, gDiag.sat);
     gaugeReply(gCmdClient, b);
   }
-  else gaugeReply(gCmdClient, "gauge: comandi gauge_dark | gauge_ref | gauge_method edge|edgeraw|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_stat [n] | gauge_status | gauge_profile");
+  else gaugeReply(gCmdClient, "gauge: comandi gauge_dark | gauge_ref | gauge_method edge|edgeraw|area | gauge_corr on|off|reset|status | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_stat [n] | gauge_status | gauge_profile");
   return true;
 }
 
@@ -953,12 +1024,14 @@ static void gaugeHttpJson() {
            "\"k\":%.4f,\"flat\":%.3f,\"peak\":%.0f,\"sat\":%d,\"L\":%d,\"R\":%d,\"exp\":%u,\"dark\":%s,\"ref\":%s,\"ncal\":%d,"
            "\"calA\":%.6f,\"calB\":%.5f,\"busy\":%s,\"e40\":%.4f,\"xl\":%.3f,\"xr\":%.3f,\"used\":%d,\"rej\":%d,"
            "\"method\":\"%s\",\"dirt\":%.1f,\"dirtPx\":%d,\"dirty\":%s,\"refDirt\":%.1f,\"refDirtPx\":%d,"
+           "\"e40raw\":%.4f,\"e40corr\":%.4f,\"corr\":%.4f,\"corrOn\":%s,\"corrBins\":%d,"
            "\"wsClients\":%d,\"wsDrops\":%lu,\"heap\":%lu,\"heapMin\":%lu,\"loopMax\":%lu,\"loopMaxAll\":%lu,\"uptime\":%lu,\"msg\":\"",
            FIRMWARE_VERSION, (unsigned long)d.n, d.ok ? "true" : "false", d.why, d.diam, d.ok ? gCalA * d.diam + gCalB : 0.0f,
            isfinite(disp) ? disp : 0.0f, d.ok ? gCalA * d.diamEdge + gCalB : 0.0f, d.center, d.k, d.flat, d.peak, d.sat, d.L, d.R,
            (unsigned)gExposureUs, gHaveDark ? "true" : "false", gHaveRef ? "true" : "false", gNCal, gCalA, gCalB,
            gReq != GREQ_NONE ? "true" : "false", d.e40, d.xl, d.xr, d.nUsed, d.nRej, gMethodEdge ? (gEdgeNorm ? "edge" : "edgeraw") : "area",
            100.0f * gDirtIdx, gDirtPx, gDirty ? "true" : "false", 100.0f * gRefDirtIdx, gRefDirtPx,
+           d.e40raw, d.e40corr, d.corr, gCorrOn ? "true" : "false", gCorrBinsReady(),
            webSocket.connectedClients(false), (unsigned long)gWsDrops, (unsigned long)ESP.getFreeHeap(),
            (unsigned long)ESP.getMinFreeHeap(), (unsigned long)max(gLoopMaxMs, gLoopMaxWinMs), (unsigned long)gLoopMaxAllMs,
            (unsigned long)(millis() / 1000));
@@ -1636,7 +1709,7 @@ void handleCommand(String cmd) {
     Serial.println("  resetwifi           - Reset WiFi");
     Serial.println("  scan_on / scan_off  - Abilita/disabilita ricezione punti");
     Serial.println("  motor scan|stop|fast_s|fast_o|status");
-    Serial.println("  gauge_dark | gauge_ref | gauge_method edge|edgeraw|area | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_status | gauge_profile");
+    Serial.println("  gauge_dark | gauge_ref | gauge_method edge|edgeraw|area | gauge_corr on|off|reset|status | gauge_cal <mm> | gauge_calreset | gauge_exp <us> | gauge_status | gauge_profile");
     Serial.println("  scan_hz_fixed on|off");
     return;
   }

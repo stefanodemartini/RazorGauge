@@ -18,7 +18,13 @@ Aggiornato: 9 dicembre 2026 (punto di ripresa sotto).
 al centesimo: vedi "10/12/2026 - NOTE DALLA CHAT" in fondo al file.
 
 **12/12:** polvere sotto il bordo: correzione software per posizione del bordo provata offline sullo scan D (0.022 -> 0.007 mm),
-vedi sezione "12 dicembre 2026". Da decidere se metterla nel master.
+vedi sezione "12 dicembre 2026". Stefano: si' -> **master 1.0.15-alpha** scritto e compilato (84%), NON caricato.
+Simulazione online (`prove_2026-12-12/simula_correzione_online.py`): scan D 2a meta' 0.02 -> 0.01 mm, scarti > 0.03 mm 20% -> 2%,
+livello medio +0.005 mm; scan E pulito 0.011 -> 0.006, livello 0.000. Scan in corso (12/12): riferimento con macchia LARGA ai
+px 82-93 sotto il bordo destro, il chip pulito non la toglie (IPOTESI: sporco su lente/finestra).
+**Da fare (domani):** (1) a gola vuota: profilo, pulire SOLO lenti/finestra, profilo di nuovo -> la macchia px 82-93 sparisce?;
+(2) Reference; (3) caricare 1.0.15 (`gauge_corr status`); (4) scan con log grezzo /gauge (e40raw ed e40corr insieme) e
+micrometro in qualche punto; (5) confronto e40raw/e40corr, decidere se tenerla accesa.
 
 **Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
 all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
