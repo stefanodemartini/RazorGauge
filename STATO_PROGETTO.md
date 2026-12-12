@@ -78,6 +78,16 @@ frame per frame da `gauge.jsonl`. Script in `scheda_sensore/prove_2026-12-12/`. 
 - Proposta: (1) fit del bordo + tabella per posizione nel master, aggiornata durante lo scan; (2) prima verificarla su uno
   scan nuovo con log grezzo; il feltro all'ingresso resta utile (meno polvere = meno da correggere).
 
+- **Scan in corso (12/12, master 1.0.14, uptime ~1 h)**: `/gauge` per 1 min (`prove_2026-12-12/scan_live/gauge_1s.jsonl`, 56
+  letture, tratto ~1.8 mm). Stefano: chip pulito piu' volte, l'errore non sparisce.
+  FATTO: riferimento con un disegno LARGO ai px 82-93 (rif-buio 720-820 mV ai px 82-87, poi 1650-1710 ai px 90-91, contro
+  ~1000 attorno); il 6/12 (`ref_dopo_pulizia5.json`) gli stessi pixel erano piatti. Non e' il calo stretto (1-3 px) dei granelli
+  sul chip visti prima. Il gauge_ref stesso lo segnala (uniformita' 42%, calo 30% px 87). flat 8.7-10.2% durante lo scan.
+  FATTO: il bordo destro cade proprio li' (xr 81.4-84.6): e40 medio 1.86 con xr 81-82, 1.81 con xr 82-83; correlazione
+  e40-centro -0.62 (0.02 mm per px di spostamento). Nel minuto anche la linea cambia, quindi la stima e' indicativa.
+  IPOTESI (non verificata): macchia di luce larga = ombra sfocata di qualcosa LONTANO dal chip (lente, finestra, gola),
+  per questo pulire il chip non la toglie. Verifica: a gola vuota, profilo grezzo prima/dopo aver pulito la sola lente/finestra.
+
 ### 10 dicembre 2026 sera — rumore che cresce col diametro (Stefano: sopra 2 mm profilo troppo rumoroso, "non e' la linea")
 Durante uno scan in corso: `/gauge` ogni 1 s per 3 min (`scheda_sensore/prove_2026-12-10/scan_live.jsonl`, 180 letture, tratto
 1.39 -> 0.96 mm) + `strumenti/rumore_vs_diametro.py`. Il tratto sopra 2 mm era gia' passato: NESSUN frame registrato sopra 2 mm.
