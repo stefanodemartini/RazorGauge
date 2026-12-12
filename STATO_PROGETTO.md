@@ -17,6 +17,9 @@ Aggiornato: 9 dicembre 2026 (punto di ripresa sotto).
 **10/12 (chat Cowork):** ottica (carrello L2 a fine corsa in basso, effetto < 0.01 mm), filtro non adottato, misure in mm
 al centesimo: vedi "10/12/2026 - NOTE DALLA CHAT" in fondo al file.
 
+**12/12:** polvere sotto il bordo: correzione software per posizione del bordo provata offline sullo scan D (0.022 -> 0.007 mm),
+vedi sezione "12 dicembre 2026". Da decidere se metterla nel master.
+
 **Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
 all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
 in Design Mode. Log della luce a macchina ferma: piatta per 45 min, poi deriva continua a +/-1% per pixel (flat 0.2 -> 0.5%
@@ -56,6 +59,24 @@ Copia PDF: `RazorGauge_documento_progetto.pdf` in questa cartella.
 
 Software e hardware sono ora nello stesso repository. Le modifiche al progetto vanno annotate qui
 quando cambiano decisioni o stato del banco; il dettaglio puntuale resta nel `git log`.
+
+### 12 dicembre 2026 — misura meno sensibile alla polvere: analisi offline (Stefano: "c'e' possibilita'?")
+Dati: scan D del 5/12 (sporco -35% ai px 62-63 GIA' NEL riferimento, bordo sinistro sopra) e scan E (pulito), tratto < 1.0 mm,
+frame per frame da `gauge.jsonl`. Script in `scheda_sensore/prove_2026-12-12/`. Residuo = e40 meno mediana mobile di 21 frame.
+- FATTO: dividere per il riferimento NON cancella un granello sotto il bordo. Scan D: l'errore dipende da dove cade il bordo
+  sinistro: +0.01/+0.02 mm con xl fra 59 e 62, -0.01/-0.03 mm con xl fra 63 e 65 (escursione ~0.05 mm). Scan E: entro 0.01.
+- FATTO: il bordo e' piu' stretto di un pixel (larghezza della rampa 0.4-0.7 px dal fit): la posizione e' scritta in 1-2 pixel.
+  Se quei pixel sono sporchi, togliere i pixel (maschera) PEGGIORA (residuo 0.03 -> 0.04-0.05 mm): non resta informazione.
+- FATTO: bordo trovato con un fit (curva a S di larghezza fissa su 9 px) invece dell'incrocio 40% fra due pixel: pulito
+  0.010 -> 0.006 mm; scan D scarti > 0.03 mm 20% -> 7%, ma il bias per posizione resta.
+- FATTO: tabella di correzione dell'errore in funzione della posizione di ciascun bordo (passo 0.25 px), imparata sulla PRIMA
+  meta' dello scan D e applicata alla SECONDA: residuo 0.022 -> 0.007 mm, scarti > 0.03 mm 16% -> 0.2% (= scan pulito).
+  Sullo scan E pulito: 0.009 -> 0.006 mm. Funziona perche' la linea si sposta di lato di continuo (+/-0.6 px).
+- LIMITI (non verificati): la tabella toglie la variazione con la posizione, non un errore costante se il bordo resta fermo
+  sullo sporco; livello assoluto non controllato col micrometro; un granello nuovo a meta' scan richiede che la tabella si
+  aggiorni da sola (versione online, media lenta). Tratto sottile soltanto (< 1.0 mm).
+- Proposta: (1) fit del bordo + tabella per posizione nel master, aggiornata durante lo scan; (2) prima verificarla su uno
+  scan nuovo con log grezzo; il feltro all'ingresso resta utile (meno polvere = meno da correggere).
 
 ### 10 dicembre 2026 sera — rumore che cresce col diametro (Stefano: sopra 2 mm profilo troppo rumoroso, "non e' la linea")
 Durante uno scan in corso: `/gauge` ogni 1 s per 3 min (`scheda_sensore/prove_2026-12-10/scan_live.jsonl`, 180 letture, tratto
