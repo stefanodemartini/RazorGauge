@@ -36,6 +36,14 @@ in `prove_2026-12-14/gauge_1s_corr.jsonl`): confronto e40raw/e40corr ancora da f
 `prove_2026-12-04/strumenti/scanlog.py` acceso durante lo scan.
 FATTO: heap da 197 KB all'avvio a ~75 KB a fine scan. Durante lo scan cala in modo lineare e a fine scan si ferma: e' la lista
 dei punti dello scan (un DataPoint per cm, allocato con new), non una perdita di memoria della 1.0.15 (le tabelle nuove sono statiche).
+**Scan1 col log grezzo** (`prove_2026-12-14/scan1/`: gauge.jsonl ~5/s, ws.txt, `analisi_corr.py`; 7608 letture valide, cm 0-3652):
+FATTO, residuo dalla mediana mobile di 21 frame: e40raw 0.013 mm, scarti > 0.03 mm 2.6% -> e40corr 0.010 mm, scarti 1.2%;
+livello medio invariato (corr-raw entro 0.004 mm in ogni sesto). Sopra 1.7 mm: scarti 3.1% -> 0.4%; 0.8-1.0 mm: 3.5% -> 2.2%.
+Tabella: 124 passi pronti, |corr| medio 0.007 max 0.050 mm. Micrometro non ancora confrontato.
+FATTO, GUASTO: a t=1569 s (cm ~3500) il master smette di rispondere a /gauge (timeout); da t=1503 lo slave risulta `motor OFFLINE`
+a tratti; il WebSocket continua a mandare cm fino a ~3900 e motor STOP a t=2016. Dopo: ping OK, ma /gauge e nuovi WebSocket
+non rispondono (handshake in timeout). Subito prima: heap 72 KB -> 58-62 KB, heapMin 47.5 KB, loopMax 78 ms (prima 13-17).
+Causa NON nota: non si sa se dipende dalla 1.0.15, dal logger (2 client: app + logger, /gauge ~5/s) o da altro.
 
 **Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
 all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
