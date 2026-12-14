@@ -41,9 +41,11 @@ FATTO, residuo dalla mediana mobile di 21 frame: e40raw 0.013 mm, scarti > 0.03 
 livello medio invariato (corr-raw entro 0.004 mm in ogni sesto). Sopra 1.7 mm: scarti 3.1% -> 0.4%; 0.8-1.0 mm: 3.5% -> 2.2%.
 Tabella: 124 passi pronti, |corr| medio 0.007 max 0.050 mm. Micrometro non ancora confrontato.
 FATTO, GUASTO: a t=1569 s (cm ~3500) il master smette di rispondere a /gauge (timeout); da t=1503 lo slave risulta `motor OFFLINE`
-a tratti; il WebSocket continua a mandare cm fino a ~3900 e motor STOP a t=2016. Dopo: ping OK, ma /gauge e nuovi WebSocket
+a tratti; il WebSocket continua a mandare cm fino al 4106 (fine linea, 41.06 m; scan completo nell'app, Stefano) e motor STOP a t=2016. Dopo: ping OK, ma /gauge e nuovi WebSocket
 non rispondono (handshake in timeout). Subito prima: heap 72 KB -> 58-62 KB, heapMin 47.5 KB, loopMax 78 ms (prima 13-17).
 Causa NON nota: non si sa se dipende dalla 1.0.15, dal logger (2 client: app + logger, /gauge ~5/s) o da altro.
+Dopo spegni/riaccendi: risponde, heap all'avvio 197.7 KB (come la 1.0.14), corrBins 0. A gola vuota col riferimento
+vecchio: flat 10%, sporco 25% al px 52 (`dirty`) -> rifare Reference a sportello chiuso.
 
 **Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
 all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
