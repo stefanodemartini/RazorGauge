@@ -10,7 +10,21 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 9 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 14 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 14/12/2026 (dettagli nel blocco "14/12" qui sotto)
+
+**Stato macchina:** master **1.0.15-alpha** caricato e riavviato (heap 197.7 KB all'avvio, correzione accesa, tabella vuota).
+A gola vuota col riferimento vecchio: flat 10% e sporco 25% al px 52 -> da pulire + Reference prima del prossimo scan.
+**Fatto:** macchia larga px 82-87 sparita; scan1 completo (41.06 m, salvato nell'app) col log grezzo: la correzione abbassa gli
+scarti > 0.03 mm da 2.6% a 1.2% senza spostare il livello (`prove_2026-12-14/scan1/analisi_corr.py`).
+**Problema aperto:** a cm ~3500 il master ha smesso di rispondere a /gauge e ai nuovi WebSocket (lo scan e' arrivato in fondo
+sul WebSocket gia' aperto); servito spegni/riaccendi. Causa NON nota (1.0.15? logger a ~5 letture/s come secondo client?).
+**Da fare:**
+1. Pulire il chip (px 52), sportello chiuso, Reference.
+2. Scan SENZA logger, solo app (al massimo una lettura /gauge ogni tanto per heap/loopMax): si blocca ancora?
+3. Micrometro su 3-4 punti dello scan1 (cm + mm al centesimo) -> confronto con e40raw/e40corr.
+4. Decidere se tenere la correzione accesa; se il blocco si ripete, cercarne la causa nel firmware (memoria a blocchi, loop).
 
 ## PUNTO DI RIPRESA — 9/12/2026 (dettagli nelle sezioni del 9/12 sotto "Modifiche dal lato software")
 
