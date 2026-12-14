@@ -29,7 +29,13 @@ micrometro in qualche punto; (5) confronto e40raw/e40corr, decidere se tenerla a
 **14/12:** riferimento nuovo a gola vuota (master 1.0.14, `scheda_sensore/prove_2026-12-14/gauge_ref_dopo_pulizia_lente.json`):
 FATTO: la macchia larga ai px 82-87 non c'e' piu' (rif-buio 1620-1775 mV contro i 720-820 del 12/12; vicini ~1700).
 Resta un calo stretto a 3 px, il 22% al px 76 (1352 contro ~1700). E' stretto come i granelli visti sul chip, ma non e'
-verificato. Uniformita' 51% (era 42%), flat 0.13-0.25% a gola vuota. 1.0.15 non ancora caricata.
+verificato. Uniformita' 51% (era 42%), flat 0.13-0.25% a gola vuota.
+FATTO: **1.0.15 caricata** (Stefano), Reference rifatto (uniformita' 53%, calo stretto 19% px 93), un primo scan passato
+(corrOn, 96 passi pronti, correzione fino a ±0.06 mm per lettura). Nessun log grezzo di quello scan (solo 13 letture a 1 Hz
+in `prove_2026-12-14/gauge_1s_corr.jsonl`): confronto e40raw/e40corr ancora da fare, col logger
+`prove_2026-12-04/strumenti/scanlog.py` acceso durante lo scan.
+FATTO: heap da 197 KB all'avvio a ~75 KB a fine scan. Durante lo scan cala in modo lineare e a fine scan si ferma: e' la lista
+dei punti dello scan (un DataPoint per cm, allocato con new), non una perdita di memoria della 1.0.15 (le tabelle nuove sono statiche).
 
 **Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
 all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
