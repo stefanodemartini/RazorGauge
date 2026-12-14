@@ -26,6 +26,11 @@ px 82-93 sotto il bordo destro, il chip pulito non la toglie (IPOTESI: sporco su
 (2) Reference; (3) caricare 1.0.15 (`gauge_corr status`); (4) scan con log grezzo /gauge (e40raw ed e40corr insieme) e
 micrometro in qualche punto; (5) confronto e40raw/e40corr, decidere se tenerla accesa.
 
+**14/12:** riferimento nuovo a gola vuota (master 1.0.14, `scheda_sensore/prove_2026-12-14/gauge_ref_dopo_pulizia_lente.json`):
+FATTO: la macchia larga ai px 82-87 non c'e' piu' (rif-buio 1620-1775 mV contro i 720-820 del 12/12; vicini ~1700).
+Resta un calo stretto a 3 px, il 22% al px 76 (1352 contro ~1700). E' stretto come i granelli visti sul chip, ma non e'
+verificato. Uniformita' 51% (era 42%), flat 0.13-0.25% a gola vuota. 1.0.15 non ancora caricata.
+
 **Fatto oggi:** app sul Desktop 9/12 13:13 — Reset All (ex Clear Chart) con conferma, Clear Scan una volta sola, EMA OFF
 all'avvio, **📐 Fit from Scan** (taper a tratti dritti dalla scansione -> nodi del design, modificabili, undo), scan magenta
 in Design Mode. Log della luce a macchina ferma: piatta per 45 min, poi deriva continua a +/-1% per pixel (flat 0.2 -> 0.5%
