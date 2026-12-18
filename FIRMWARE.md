@@ -7,7 +7,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 | cartella | versione | board | stato |
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
-| `slave/` | **0.6.8** | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
+| `slave/` | **0.6.8** (0.6.9 nel repo, da caricare) | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
 | `master_razorgauge/` | **1.0.15-alpha** | ESP32 classico | preliminare — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
@@ -72,6 +72,12 @@ un client morto). 18/12 12:18: Ethernet del PC caduta 4 s -> 132 cm persi. Ora l
 (core 1, priorita' 2, encoder ogni 2 ms, nessuna rete); il loop manda all'app i punti da una coda di 256. Coda piena: il
 messaggio si perde, il punto resta in `/export` (contatore `ptWsLost` in /gauge). Mutex fra task e `reset`/`resetpos`.
 App dal 18/12: alla riconnessione recupera da `/export` i cm mancanti (MANUALE, Connessione). Compila (84%), NON caricata.
+
+**slave 0.6.9 (18/12/2026)** — **SCAN nel verso sbagliato dopo l'avvolgimento veloce al contrario** (Stefano: FAST_O, stop,
+SCAN -> gira al contrario). `startMotion()` salva in `fwd` il verso del movimento; FAST_O chiamava `startMotion(!fwd)` e
+invertiva `fwd`, che SCAN e FAST_S usavano come verso dello scan (lo stesso dopo un GOTOPOS all'indietro). Ora costante
+`SCAN_DIR_FWD`: SCAN e FAST_S sempre in quel verso, FAST_O sempre nell'altro, da comando UART e da pulsante. Compila (83%),
+NON caricata.
 
 **master_razorgauge 1.0.14-alpha (8/12/2026)** — **heartbeat WebSocket** (ping ogni 5 s, pong entro 3 s, 2 mancati ->
 client staccato). Prima un client morto bloccava ogni broadcast per 5 s (WebSockets 2.7.2, WEBSOCKETS_TCP_TIMEOUT, nessuna

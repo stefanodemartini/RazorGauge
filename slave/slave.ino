@@ -6,8 +6,13 @@
 // ===============================
 // FW SLAVE - Controllo Motore Passo-Passo
 // ===============================
-#define FIRMWARE_VERSION "0.6.8"
-#define FIRMWARE_DATE "2026-10-20 22:10:02 +02:00"
+#define FIRMWARE_VERSION "0.6.9"
+#define FIRMWARE_DATE "2026-12-18"
+// 0.6.9 (18/12/2026): dopo un avvolgimento veloce al contrario (FAST_O), fermato, la SCAN ripartiva nel verso opposto.
+// startMotion() salva in 'fwd' il verso del movimento; FAST_O chiamava startMotion(!fwd) e quindi invertiva 'fwd', che
+// SCAN e FAST_S usavano come verso dello scan. Lo stesso dopo un GOTOPOS all'indietro (fwd = 'B'). Ora il verso dello
+// scan e' la costante SCAN_DIR_FWD: SCAN e FAST_S vanno sempre in quel verso, FAST_O sempre nell'altro. 'fwd' resta il
+// verso del movimento in corso (GOTOPOS, STATUS).
 #define FIRMWARE_FEATURES "UART Control + WiFi diagnostics endpoint + UART RX GPIO pull-up test + UART RX counters over protocol + GOTOPOS two-phase (fast approach + 400Hz creep) + encoder forceStop + non-blocking caliper buffer + porting su ESP32 classico (DevKit V1 30p, RazorBoard) + GOTOPOS ripianificato sull'encoder (fase 1 se lontano, fase 2 finché l'encoder non conferma l'arrivo)"
 
 // -----------------------------
@@ -63,7 +68,8 @@ const int32_t  GOTOPOS_CREEP_DIST_ENC = (int32_t)(4.0f * PULSES_PER_CM);
 // State variables
 enum Mode { STOPPED, SCAN, FAST_S, FAST_O, GOTOPOS };
 Mode mode = STOPPED;
-bool fwd = true;
+bool fwd = true;                  // verso del movimento in corso (GOTOPOS, STATUS)
+const bool SCAN_DIR_FWD = true;   // 0.6.9: verso dello scan, fisso (SCAN e FAST_S); FAST_O = verso opposto
 int32_t targetPos = 0;
 bool posActive = false;
 uint32_t currentDynamicSpeed = 0;
@@ -263,7 +269,7 @@ void processCommand(const char* command) {
   
   // Comandi esistenti
   if (strcmp(command, "SCAN") == 0) {
-    startMotion(fwd, SCAN_HZ, SCAN);
+    startMotion(SCAN_DIR_FWD, SCAN_HZ, SCAN);
     sendStatus();
     return;
   }
@@ -275,13 +281,13 @@ void processCommand(const char* command) {
   }
   
   if (strcmp(command, "FAST_S") == 0) {
-    startMotion(fwd, FAST_HZ, FAST_S);
+    startMotion(SCAN_DIR_FWD, FAST_HZ, FAST_S);
     sendStatus();
     return;
   }
   
   if (strcmp(command, "FAST_O") == 0) {
-    startMotion(!fwd, FAST_HZ, FAST_O);
+    startMotion(!SCAN_DIR_FWD, FAST_HZ, FAST_O);
     sendStatus();
     return;
   }
@@ -491,7 +497,7 @@ void handleButtons() {
     if (mode == SCAN) {
       stopMotion();
     } else {
-      startMotion(fwd, SCAN_HZ, SCAN);
+      startMotion(SCAN_DIR_FWD, SCAN_HZ, SCAN);
     }
     lastDebounceScan = now;
     sendStatus();
@@ -503,7 +509,7 @@ void handleButtons() {
     if (mode == FAST_S) {
       stopMotion();
     } else {
-      startMotion(fwd, FAST_HZ, FAST_S);
+      startMotion(SCAN_DIR_FWD, FAST_HZ, FAST_S);
     }
     lastDebounceFastS = now;
     sendStatus();
@@ -515,7 +521,7 @@ void handleButtons() {
     if (mode == FAST_O) {
       stopMotion();
     } else {
-      startMotion(!fwd, FAST_HZ, FAST_O);
+      startMotion(!SCAN_DIR_FWD, FAST_HZ, FAST_O);
     }
     lastDebounceFastO = now;
     sendStatus();

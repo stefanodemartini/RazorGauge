@@ -43,8 +43,12 @@ mancano (solo se e' lo stesso scan, 90% dei diametri in comune uguali entro 0.00
 caricato; app pubblicata in `publish/` (13:39), NON ancora copiata sul Desktop (app aperta durante lo scan).
 Prova da fare: durante uno scan staccare il cavo di rete del PC ~30 s -> nel log dell'app "recuperati dal master N cm",
 /export senza buchi, `ptWsLost` in /gauge.
+**Slave 0.6.9 (18/12):** Stefano: dopo l'avvolgimento veloce al contrario, fermato, lo scan parte nel verso opposto. Causa
+nel codice dello slave: FAST_O invertiva la variabile `fwd` usata poi da SCAN (anche dopo un GOTOPOS all'indietro). Ora verso
+dello scan fisso (`SCAN_DIR_FWD`). Compilato (83%), NON caricato.
 **Da fare:**
 1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
+   Caricare lo slave 0.6.9, prova: FAST_O, STOP, SCAN -> verso dello scan; GOTOPOS indietro, poi SCAN -> verso dello scan.
 2. Scan completo (> 36 m) con la finestra Sensor aperta: heap deve restare costante (~175 KB), loopMax < 100 ms fino in fondo,
    /export a fine scan identico all'app.
 3. Restano i punti del 14/12 qui sotto (pulizia chip px 52 + Reference, micrometro sullo scan1, correzione accesa si'/no).
