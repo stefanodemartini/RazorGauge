@@ -92,6 +92,13 @@ scarto): cambi locali di pochi % lungo il chip. Sporco (dirt) 0.3 -> 5.9%, segue
 riscaldamento dopo l'accensione, del laser o dell'ottica). Il 9/12 la deriva era molto minore (piatta 45 min, poi +/-1% in
 75 min). Effetto sul diametro non misurato: serve una spina (o un pezzo di linea fermo) e e40 nel tempo col riferimento
 che invecchia. Regola provvisoria: Reference subito prima di ogni scan.
+**Prova spina 0.80 mm ferma, 18/12 23:07 - 19/12 00:07** (Reference a gola vuota, poi spina inserita e bloccata, sportello
+chiuso; `scheda_sensore/prove_2026-12-18/spina_deriva.jsonl` + `pinlog.py`, mediana di 5 letture ogni 30 s, 121 righe, 605/605
+letture valide). FATTO: e40 da 0.7901 a 0.7833 (minimo a 9 min) e risale a 0.788 (escursione totale 0.007 mm in 60 min;
+e40raw 0.009 mm); mediana 0.788 = -0.012 mm dal nominale. Bordo sinistro fermo (xl escursione 0.03 px), si muove il destro
+(xr 72.23 -> 72.07 -> 72.18, 0.16 px). Flat (con la spina) 1.0 -> 1.96%. Rumore fra letture consecutive 0.0004 mm.
+Conclusione per questo diametro e questa posizione: la deriva della luce in 1 h sposta il diametro di meno di 0.01 mm.
+NON provato: altre posizioni laterali (durante lo scan la linea si sposta) e altri diametri.
 **18/12 ~16:45 — Reference rifatto (Stefano).** FATTO: gola vuota flat 0.20-0.28%, dirt 0.3-1.3%, dirty false. Riferimento:
 picco 1789 mV (prima 1918-1958), uniformita' 54%, calo stretto max 27% al px 107 (soglia d'avviso 30%; prima 21% al px 56).
 uptime 267 s al controllo: il master era stato riavviato da poco. Tabella di correzione ripartita (corrBins 0).
