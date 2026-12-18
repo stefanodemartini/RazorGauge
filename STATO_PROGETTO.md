@@ -70,6 +70,9 @@ controllo di taratura con le spine, micrometro sullo scan1, chiarire la linea da
 px 78: non dipende dalla 1.0.19. Il profilo a vuoto differisce dal riferimento di +/-10-27% su tutto il chip (non un calo
 stretto): il riferimento non corrisponde piu' alla luce attuale. Causa non nota. Da fare: sportello chiuso, gola vuota,
 Reference, poi flat < 1% e dirty false.
+**18/12 ~16:45 — Reference rifatto (Stefano).** FATTO: gola vuota flat 0.20-0.28%, dirt 0.3-1.3%, dirty false. Riferimento:
+picco 1789 mV (prima 1918-1958), uniformita' 54%, calo stretto max 27% al px 107 (soglia d'avviso 30%; prima 21% al px 56).
+uptime 267 s al controllo: il master era stato riavviato da poco. Tabella di correzione ripartita (corrBins 0).
 **Da fare:**
 1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.18; prova: inserire/togliere la linea piu' volte -> nessun avviso. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
    Caricare lo slave 0.6.9, prova: FAST_O, STOP, SCAN -> verso dello scan; GOTOPOS indietro, poi SCAN -> verso dello scan.
