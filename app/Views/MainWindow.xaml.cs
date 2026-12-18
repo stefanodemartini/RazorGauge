@@ -6021,20 +6021,47 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // 3638 cm too far (SA Med #5, fixed by hand in the file). Ask before starting away from zero.
         // If the position cannot be read the scan starts as before: the check must never block a scan.
         var pos = await ReadDevicePositionCmAsync();
+        bool fromZero = pos is not double p0 || Math.Abs(p0) < 1.0;
+        bool needResetPos = false;
         if (pos is double cmNow && Math.Abs(cmNow) >= 1.0)
         {
             var answer = MessageBox.Show(
                 $"The position is {cmNow:0.0} cm, not 0.\n\n" +
-                "Yes = Reset Position, then start the scan from 0\n" +
+                "Yes = start the scan from 0\n" +
                 "No = start from here (e.g. resuming a scan)\n" +
                 "Cancel = do not start",
                 "Start Scan", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
             if (answer == MessageBoxResult.Cancel) { UiStatus = "Scan not started"; return; }
-            if (answer == MessageBoxResult.Yes)
+            fromZero = needResetPos = answer == MessageBoxResult.Yes;
+        }
+
+        // 18/12/2026 (same day): Yes sent only resetpos, so the previous scan (4075 points) stayed in the app
+        // and on the master and the new run overwrote it cm by cm — point count frozen, chart apparently not
+        // moving. A run from 0 over old points now asks whether to clear them first (= Reset All).
+        if (fromZero && _vm.Points.Count > 0)
+        {
+            var clear = MessageBox.Show(
+                $"The previous scan ({_vm.Points.Count} points) is still loaded" + (_isDirty ? " and NOT SAVED" : "") + ".\n" +
+                "A scan from 0 overwrites it centimetre by centimetre.\n\n" +
+                "Yes = delete it (app and master) and start a new scan\n" +
+                "No = keep it and scan over it\n" +
+                "Cancel = do not start (save the project first)",
+                "Start Scan", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+            if (clear == MessageBoxResult.Cancel) { UiStatus = "Scan not started"; return; }
+            if (clear == MessageBoxResult.Yes)
             {
-                if (!await Send("resetpos")) { UiStatus = "Reset Position not sent — scan not started"; return; }
-                _vm.AppendLog($"Reset Position prima dello scan (era a {cmNow:0.0} cm)");
+                if (!await Send("reset")) { UiStatus = "Reset All not sent — scan not started"; return; }
+                _vm.ClearAllData();
+                MarkDirty();
+                needResetPos = false;   // reset also zeroes the position
+                _vm.AppendLog("Reset All prima dello scan (scan precedente cancellato)");
             }
+        }
+
+        if (needResetPos)
+        {
+            if (!await Send("resetpos")) { UiStatus = "Reset Position not sent — scan not started"; return; }
+            _vm.AppendLog($"Reset Position prima dello scan (era a {pos:0.0} cm)");
         }
 
         if (!await Send("motor scan"))
