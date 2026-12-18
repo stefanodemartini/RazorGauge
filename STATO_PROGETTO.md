@@ -76,6 +76,11 @@ a 4072 cm / 0.402 mm (dump dell'app: 275 punti, il primo X=4072). Il grafico tir
 Points mostrava il totale del master (4075): sembrava fermo. Il tratto scansionato era di ~4 m (Stefano): 3.88 m misurati.
 App corretta (sul Desktop 18/12 17:58, riaperta): partendo da 0 con punti caricati chiede se cancellarli
 (Reset All). FATTO: /export di 4075 punti (47 KB) in 16 s (~3 KB/s) -> lento, da guardare.
+**18/12 ~18:10 — scan pulito in corso** (dopo Reset All): punti = cm+1 (357..389), ptNoLine 0, heap 160 KB, loopMax 6-10 ms.
+FATTO: loopMaxAll 15919 ms dall'avvio = durata di un /export da 4075 punti (il mio o quello dell'app alla riapertura): il
+loop resta fermo per tutto l'invio. **Master 1.0.20** (Stefano: "si', prepara"): /export a blocchi da 4 KB invece di una
+scrittura per riga. Compila, NON caricata (da caricare a fine scan). Prova: /export di uno scan lungo in < 1 s,
+loopMaxAll basso dopo il download.
 **18/12 ~16:45 — Reference rifatto (Stefano).** FATTO: gola vuota flat 0.20-0.28%, dirt 0.3-1.3%, dirty false. Riferimento:
 picco 1789 mV (prima 1918-1958), uniformita' 54%, calo stretto max 27% al px 107 (soglia d'avviso 30%; prima 21% al px 56).
 uptime 267 s al controllo: il master era stato riavviato da poco. Tabella di correzione ripartita (corrBins 0).

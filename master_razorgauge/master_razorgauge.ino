@@ -16,8 +16,12 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.19-alpha"
+#define FIRMWARE_VERSION "1.0.20-alpha"
 #define FIRMWARE_DATE "2026-12-18"
+// 1.0.20 (18/12/2026): /export LENTO E BLOCCANTE. Misurato: 4075 punti (47 KB) in 16 s (~3 KB/s) e loopMaxAll 15919 ms:
+// il loop resta fermo per tutto l'invio (niente messaggi all'app, comandi in ritardo; a 100 m ~40 s). Causa: ogni riga
+// (~12 byte) era un sendContent separato = un chunk HTTP e una scrittura TCP a riga, piu' delay(1) ogni 50 righe.
+// Ora le righe si accumulano in un buffer da 4 KB e partono a blocchi (~12 scritture per 4075 punti). Formato invariato.
 // 1.0.19 (18/12/2026): ZERI NELLO SCAN. File SA Med #5 del 18/12: un punto isolato a 0 mm in mezzo alla linea (0.796 e
 // 0.767 ai lati) e zeri alla fine. gaugeReadSince dava NAN (-> punto salvato a 0) se l'ULTIMO frame prima del cambio di
 // cm non vedeva la linea, anche se nel cm c'erano misure valide. Ora: NAN solo se nel cm non c'e' nessuna misura valida,
@@ -1525,15 +1529,16 @@ void setup() {
     server.sendHeader("Cache-Control", "no-store");
     server.send(200, "text/csv", "");
     server.sendContent("Lunghezza cm,Diametro mm\r\n");
-    char line[64];
-    int n = 0;
+    // 1.0.20: righe accumulate in blocchi da 4 KB (prima un sendContent per riga: 47 KB in 16 s, loop fermo)
+    static char buf[4096];
+    size_t len = 0;
     for (int c = 0; c <= scanMaxCm; c++) {
-      if (scanUm[c] == SCAN_EMPTY) continue;
-      snprintf(line, sizeof(line), "%d,%.3f\r\n", c, scanUm[c] / 1000.0f);
-      server.sendContent(line);
-      if ((++n % 50) == 0) delay(1);
-      else delay(0);
+      int16_t um = scanUm[c];   // letto una volta: il task scanRec puo' scriverlo intanto (int16 = lettura atomica)
+      if (um == SCAN_EMPTY) continue;
+      if (len > sizeof(buf) - 32) { server.sendContent(buf, len); len = 0; }
+      len += snprintf(buf + len, sizeof(buf) - len, "%d,%.3f\r\n", c, um / 1000.0f);
     }
+    if (len) server.sendContent(buf, len);
   });
 
   server.on("/encoder", HTTP_GET, []() {
