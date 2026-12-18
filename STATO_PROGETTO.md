@@ -50,7 +50,7 @@ dello scan fisso (`SCAN_DIR_FWD`). Compilato (83%), NON caricato.
 **Master 1.0.18 (18/12):** "Light changed" con sensore pulito all'inserimento della linea = ombra della linea (0.43 mm,
 minimo 0.26-0.28, soglia 0.30) presa per sporco a gola "vuota"; il controllo ora salta le ombre larghe (>= 5 px sotto 0.6).
 Stefano: linee piu' sottili 0.5 mm -> soglia di misura invariata. Compilato, NON caricato. NOTA: la linea inserita misurava
-0.431 mm, sotto il minimo di 0.5 indicato da Stefano: da chiarire cosa fosse.
+0.431 mm, sotto il minimo di 0.5 indicato da Stefano: da chiarire cosa fosse. CHIUSO (Stefano, sera): era un pezzo di linea da 0.45 mm -> misura 0.431, -0.02 mm.
 **18/12 ~15:30 — 1.0.18 caricata (Stefano).** /gauge con linea inserita: fw 1.0.18-alpha, heap 160.6 KB (min 144.2), loopMax 4 ms,
 ptWsLost 0, e40 1.088 mm, dirty false; riferimento: uniformita' 52%, calo stretto 21% al px 56. Prova inserisci/togli
 la linea sottile (0.5 mm) ancora da fare.
