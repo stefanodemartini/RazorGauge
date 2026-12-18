@@ -16,8 +16,14 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.17-alpha"
+#define FIRMWARE_VERSION "1.0.18-alpha"
 #define FIRMWARE_DATE "2026-12-18"
+// 1.0.18 (18/12/2026): "Light changed" (avviso sporco) a sensore pulito, inserendo la linea. Linea da 0.43 mm: ombra poco
+// profonda, minimo normalizzato 0.26-0.28 contro la soglia G_SHADOW_MIN 0.30; avviso al px 69 con calo 68.5% = dentro
+// l'ombra della linea (bordi 63.7/70.6). Mentre la linea entra l'ombra puo' restare sopra 0.30: il frame vale "gola vuota"
+// e il controllo dello sporco scambia l'ombra per sporco (50 frame -> avviso, che poi resta fino a gola vuota). Ora il
+// controllo salta i frame con un'ombra LARGA: almeno G_LINE_MINPX pixel di fila sotto G_LINE_LEVEL attorno al minimo
+// (sporco = cali di 1-3 px; linea 0.43 mm = ~7 px). Soglia di misura G_SHADOW_MIN invariata (linee >= 0.5 mm, Stefano).
 // 1.0.17 (18/12/2026): PUNTI PERSI DURANTE UNA CADUTA DI RETE. Il punto di ogni cm veniva registrato nel loop(); se il loop
 // resta fermo in una scrittura di rete (WebSockets aspetta fino a 5 s per ogni invio a un client morto, finche' l'heartbeat
 // non lo stacca) i cm passati non venivano salvati. 18/12 12:18: Ethernet del PC caduta 4 s -> loop fermo fino a 40 s,
@@ -335,6 +341,8 @@ static const int   G_DIRT_FIRST = 32, G_DIRT_LAST = 110;
 // ma il bordo che ci cadeva sopra era 10-30 volte piu' rumoroso (tratto 0.9 mm: 13-20 um invece di 6-7). Pulito: 20%.
 static const float G_DIRT_ON = 0.25f, G_DIRT_OFF = 0.15f, G_DIRT_REF = 0.30f;
 static const int   G_DIRT_PERSIST = 50;          // misure consecutive (~5 s) prima di cambiare stato
+static const float G_LINE_LEVEL = 0.6f;          // 1.0.18: un'ombra di almeno G_LINE_MINPX pixel di fila sotto questo livello
+static const int   G_LINE_MINPX = 5;             //         e' una linea (anche se poco profonda), non sporco: niente controllo
 static float gDirtIdx = 0.0f;  static int gDirtPx = -1;       // ultimo indice a gola vuota
 static int   gDirtRun = 0, gCleanRun = 0;
 static volatile bool gDirty = false;    static float gDirtyIdx = 0.0f; static int gDirtyPx = -1;   // stato (1)
@@ -502,6 +510,16 @@ static float gNarrowDip(const float* s, int& px) {
 
 // 1.0.10: controllo (1), chiamato a gola vuota con gNorm = (acc - buio) / (rif - buio).
 static void gDirtUpdate() {
+  {  // 1.0.18: ombra larga = linea che entra/esce, non gola vuota -> il frame non conta ne' per l'avviso ne' per il rientro
+    int imin = G_PIX_FIRST;
+    for (int i = G_PIX_FIRST; i <= G_PIX_LAST; i++) if (gNorm[i] < gNorm[imin]) imin = i;
+    if (gNorm[imin] < G_LINE_LEVEL) {
+      int l = imin, r = imin;
+      while (l > G_PIX_FIRST && gNorm[l - 1] < G_LINE_LEVEL) l--;
+      while (r < G_PIX_LAST && gNorm[r + 1] < G_LINE_LEVEL) r++;
+      if (r - l + 1 >= G_LINE_MINPX) { gDirtRun = 0; gCleanRun = 0; return; }
+    }
+  }
   int px; float d = gNarrowDip(gNorm, px);
   gDirtIdx = d; gDirtPx = px;
   if (d > G_DIRT_ON) {

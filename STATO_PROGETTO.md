@@ -47,8 +47,12 @@ Prova da fare: durante uno scan staccare il cavo di rete del PC ~30 s -> nel log
 nel codice dello slave: FAST_O invertiva la variabile `fwd` usata poi da SCAN (anche dopo un GOTOPOS all'indietro). Ora verso
 dello scan fisso (`SCAN_DIR_FWD`). Compilato (83%), NON caricato.
 **18/12 14:15:** Stefano ha caricato master 1.0.17 e slave 0.6.9; /gauge: fw 1.0.17-alpha, heap 167 KB, loopMax 2 ms, ptWsLost 0. App copiata sul Desktop (RazorGauge.exe 14:14) e riaperta. Versione dello slave non verificata da PC (IP della diagnostica dello slave non noto). Prove del verso e del cavo di rete ancora da fare.
+**Master 1.0.18 (18/12):** "Light changed" con sensore pulito all'inserimento della linea = ombra della linea (0.43 mm,
+minimo 0.26-0.28, soglia 0.30) presa per sporco a gola "vuota"; il controllo ora salta le ombre larghe (>= 5 px sotto 0.6).
+Stefano: linee piu' sottili 0.5 mm -> soglia di misura invariata. Compilato, NON caricato. NOTA: la linea inserita misurava
+0.431 mm, sotto il minimo di 0.5 indicato da Stefano: da chiarire cosa fosse.
 **Da fare:**
-1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
+1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.18; prova: inserire/togliere la linea piu' volte -> nessun avviso. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
    Caricare lo slave 0.6.9, prova: FAST_O, STOP, SCAN -> verso dello scan; GOTOPOS indietro, poi SCAN -> verso dello scan.
 2. Scan completo (> 36 m) con la finestra Sensor aperta: heap deve restare costante (~175 KB), loopMax < 100 ms fino in fondo,
    /export a fine scan identico all'app.

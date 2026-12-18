@@ -73,6 +73,13 @@ un client morto). 18/12 12:18: Ethernet del PC caduta 4 s -> 132 cm persi. Ora l
 messaggio si perde, il punto resta in `/export` (contatore `ptWsLost` in /gauge). Mutex fra task e `reset`/`resetpos`.
 App dal 18/12: alla riconnessione recupera da `/export` i cm mancanti (MANUALE, Connessione). Compila (84%), NON caricata.
 
+**master_razorgauge 1.0.18-alpha (18/12/2026)** — **"Light changed" a sensore pulito inserendo la linea**. Misurato con linea
+da 0.43 mm: minimo dell'ombra normalizzato 0.26-0.28 (soglia "nessun cavo" `G_SHADOW_MIN` 0.30), avviso al px 69 col 68.5% =
+dentro l'ombra (bordi 63.7/70.6). Mentre la linea entra l'ombra puo' stare sopra 0.30: frame preso per gola vuota, ombra
+scambiata per sporco. Ora il controllo dello sporco salta i frame con >= 5 px di fila sotto 0.6 attorno al minimo (sporco =
+1-3 px). Limite: una macchia LARGA nuova (>= 5 px sotto il 60%) non darebbe piu' l'avviso. Soglia di misura invariata (linee
+>= 0.5 mm). Compila (84%), NON caricata.
+
 **slave 0.6.9 (18/12/2026)** — **SCAN nel verso sbagliato dopo l'avvolgimento veloce al contrario** (Stefano: FAST_O, stop,
 SCAN -> gira al contrario). `startMotion()` salva in `fwd` il verso del movimento; FAST_O chiamava `startMotion(!fwd)` e
 invertiva `fwd`, che SCAN e FAST_S usavano come verso dello scan (lo stesso dopo un GOTOPOS all'indietro). Ora costante
