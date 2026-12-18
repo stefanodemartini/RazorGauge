@@ -59,7 +59,7 @@ Reset Posizione (primo punto a 3638 cm). Su richiesta di Stefano, modificato il 
 gli ultimi 4 punti (3578 = 0, 3579 = 1.352, 3580 = 0, 3581 = 0.389: fine linea), punto isolato a 0 a 3567 cm -> 0.782 (media
 dei vicini 0.796/0.767). Risultato: 3578 punti, 0..3577 cm, nessuno zero. Copie .bak di ogni passaggio nella stessa cartella.
 **18/12 pomeriggio — miglioramenti scelti da Stefano dal survey ("ok procedi"):** (1) app: a Start Scan legge /encoder e,
-se la posizione non e' 0, chiede Reset Position (Yes/No/Cancel); pubblicata in `publish/` 16:19, NON ancora sul Desktop.
+se la posizione non e' 0, chiede Reset Position (Yes/No/Cancel); pubblicata e copiata sul Desktop (RazorGauge.exe 16:20), riaperta.
 (2) master 1.0.19: un cm senza misura valida non viene piu' salvato a 0 (prima: bastava che l'ultimo frame del cm non
 vedesse la linea); contatore ptNoLine. (3) versione e IP dello slave in /gauge (slaveFw, slaveIp), slave 0.6.10 manda la
 versione. Firmware compilati, NON caricati. Restano dal survey: comando Sposta a zero/Taglia nell'app, fine linea automatica,
