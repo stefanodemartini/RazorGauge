@@ -63,7 +63,15 @@ lista collegata con un `new` per punto (~39 byte di heap l'uno): con 3563 punti 
 le risposte grandi (/gauge 3.1 KB: intestazioni subito, corpo mai, loop fermo ~8 s a richiesta; handshake WebSocket nuovi
 falliti; slave letto a rilento -> `motor OFFLINE`). Prova: `reset` -> heap 194 KB, loopMax 23 ms, /gauge in 0.02-0.1 s.
 Ora array statico per cm (`SCAN_MAX_CM` 10000 = 100 m, diametro int16 in micron, 20 KB fissi, nessuna allocazione durante
-lo scan, inserimento O(1)). Protocollo con l'app invariato. Compila (84%, globali 82.7 KB), NON ancora caricata.
+lo scan, inserimento O(1)). Protocollo con l'app invariato. Compila (84%, globali 82.7 KB). Caricata il 18/12: heap
+costante ~170 KB oltre 3550 cm.
+
+**master_razorgauge 1.0.17-alpha (18/12/2026)** — **punti persi durante una caduta di rete**. Il punto di ogni cm era
+registrato nel `loop()`, che resta fermo fino a decine di secondi se la rete cade (WebSockets aspetta 5 s per ogni invio a
+un client morto). 18/12 12:18: Ethernet del PC caduta 4 s -> 132 cm persi. Ora la registrazione e' nel task `scanRec`
+(core 1, priorita' 2, encoder ogni 2 ms, nessuna rete); il loop manda all'app i punti da una coda di 256. Coda piena: il
+messaggio si perde, il punto resta in `/export` (contatore `ptWsLost` in /gauge). Mutex fra task e `reset`/`resetpos`.
+App dal 18/12: alla riconnessione recupera da `/export` i cm mancanti (MANUALE, Connessione). Compila (84%), NON caricata.
 
 **master_razorgauge 1.0.14-alpha (8/12/2026)** — **heartbeat WebSocket** (ping ogni 5 s, pong entro 3 s, 2 mancati ->
 client staccato). Prima un client morto bloccava ogni broadcast per 5 s (WebSockets 2.7.2, WEBSOCKETS_TCP_TIMEOUT, nessuna

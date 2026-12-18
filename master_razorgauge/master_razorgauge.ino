@@ -16,8 +16,15 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.16-alpha"
+#define FIRMWARE_VERSION "1.0.17-alpha"
 #define FIRMWARE_DATE "2026-12-18"
+// 1.0.17 (18/12/2026): PUNTI PERSI DURANTE UNA CADUTA DI RETE. Il punto di ogni cm veniva registrato nel loop(); se il loop
+// resta fermo in una scrittura di rete (WebSockets aspetta fino a 5 s per ogni invio a un client morto, finche' l'heartbeat
+// non lo stacca) i cm passati non venivano salvati. 18/12 12:18: Ethernet del PC caduta 4 s -> loop fermo fino a 40 s,
+// 132 cm persi (cm 3042-3174). Ora la registrazione sta in un task a parte (scanRec, core 1, priorita' 2 > loop) che non
+// usa la rete: legge l'encoder ogni 2 ms, salva il punto e lo mette in coda; il loop manda la coda all'app quando puo'.
+// Se la coda (256 punti) e' piena il messaggio all'app si perde ma il punto resta salvato (/export); contatore ptWsLost
+// in /gauge. reset/resetpos/scan_off prendono lo stesso mutex del task.
 // 1.0.16 (18/12/2026): BLOCCO DEL MASTER DOPO ~3500 cm DI SCAN. Ogni punto dello scan era un DataPoint allocato con new
 // (~39 byte di heap a punto con l'overhead): con 3563 punti heap 55 KB, e lo stack di rete non riusciva piu' a mandare
 // risposte grandi. /gauge (3.1 KB): intestazioni subito, corpo mai, loop fermo ~8 s per richiesta (loopMax 8002 ms),
@@ -94,7 +101,7 @@
 #define EEPROM_ADDR_CALIB_PPC 4   // float (4 bytes) — calibrated pulses/cm; 0 = use formula
 
 float lineDiameter = 0.0;
-bool scanEnabled = false;
+volatile bool scanEnabled = false;   // 1.0.17: letto anche dal task scanRec
 bool oldScanState = false;  // Per salvare stato scansione durante GOTOPOS
 
 // FW-14: removed dead #define ALPHA 0.05 (actual EMA uses hardcoded 0.1f)
@@ -139,7 +146,7 @@ uint32_t currentScanHz = SCAN_HZ_INIT;
 // regolazione o dalla meccanica. Non salvato: all'accensione la regolazione e' sempre attiva.
 bool scanHzFixed = false;
 uint32_t sethzSent = 0;            // SETHZ inviati dall'accensione (nel messaggio speed, per i log)
-bool isGoToActive = false;
+volatile bool isGoToActive = false;  // 1.0.17: letto anche dal task scanRec
 float goToTargetCm = 0;
 bool goToFwd = true;                  // direction of current GOTOPOS move (saved for overshoot guard)
 unsigned long lastGoToStatusCheck = 0;
@@ -153,6 +160,12 @@ static unsigned long lastPosSentMs = 0;  // throttle POS:<steps> updates to slav
 static int16_t scanUm[SCAN_MAX_CM];      // 20 KB
 int scanMaxCm = -1;                       // cm piu' alto salvato (-1 = nessun punto)
 int totalDataPoints = 0;
+// 1.0.17: registrazione dei punti nel task scanRec (vedi FIRMWARE_DATE)
+struct ScanPtMsg { int cm; float diam; float raw; int n; int total; };
+static QueueHandle_t scanPtQueue = nullptr;     // punti registrati da mandare all'app (dal loop)
+static SemaphoreHandle_t scanRecMutex = nullptr; // task scanRec <-> comandi che azzerano posizione/dati
+static volatile int scanRecLastCm = -1;         // ultimo cm visto dal task (-1 = ricomincia)
+static volatile uint32_t gPtWsLost = 0;         // messaggi punto non mandati all'app perche' la coda era piena
 
 // 1.0.14: diagnostica del loop e dei client WebSocket (vedi /gauge)
 static uint32_t gLoopMaxMs = 0, gLoopMaxWinMs = 0, gLoopMaxAllMs = 0, gLoopWinStart = 0, gWsDrops = 0;
@@ -1029,7 +1042,7 @@ static void gaugeHttpJson() {
            "\"calA\":%.6f,\"calB\":%.5f,\"busy\":%s,\"e40\":%.4f,\"xl\":%.3f,\"xr\":%.3f,\"used\":%d,\"rej\":%d,"
            "\"method\":\"%s\",\"dirt\":%.1f,\"dirtPx\":%d,\"dirty\":%s,\"refDirt\":%.1f,\"refDirtPx\":%d,"
            "\"e40raw\":%.4f,\"e40corr\":%.4f,\"corr\":%.4f,\"corrOn\":%s,\"corrBins\":%d,"
-           "\"wsClients\":%d,\"wsDrops\":%lu,\"heap\":%lu,\"heapMin\":%lu,\"loopMax\":%lu,\"loopMaxAll\":%lu,\"uptime\":%lu,\"msg\":\"",
+           "\"wsClients\":%d,\"wsDrops\":%lu,\"heap\":%lu,\"heapMin\":%lu,\"loopMax\":%lu,\"loopMaxAll\":%lu,\"uptime\":%lu,\"ptWsLost\":%lu,\"msg\":\"",
            FIRMWARE_VERSION, (unsigned long)d.n, d.ok ? "true" : "false", d.why, d.diam, d.ok ? gCalA * d.diam + gCalB : 0.0f,
            isfinite(disp) ? disp : 0.0f, d.ok ? gCalA * d.diamEdge + gCalB : 0.0f, d.center, d.k, d.flat, d.peak, d.sat, d.L, d.R,
            (unsigned)gExposureUs, gHaveDark ? "true" : "false", gHaveRef ? "true" : "false", gNCal, gCalA, gCalB,
@@ -1038,7 +1051,7 @@ static void gaugeHttpJson() {
            d.e40raw, d.e40corr, d.corr, gCorrOn ? "true" : "false", gCorrBinsReady(),
            webSocket.connectedClients(false), (unsigned long)gWsDrops, (unsigned long)ESP.getFreeHeap(),
            (unsigned long)ESP.getMinFreeHeap(), (unsigned long)max(gLoopMaxMs, gLoopMaxWinMs), (unsigned long)gLoopMaxAllMs,
-           (unsigned long)(millis() / 1000));
+           (unsigned long)(millis() / 1000), (unsigned long)gPtWsLost);
   j += b; j += msg; j += "\",\"raw\":[";
   for (int i = 0; i < G_NPIX; i++) { j += d.raw[i]; if (i < G_NPIX - 1) j += ','; }
   j += "],\"norm\":[";
@@ -1168,6 +1181,37 @@ void clearAllData() {
 
 int getTotalDataPoints() {
   return totalDataPoints;
+}
+
+// 1.0.17: mutex fra il task scanRec e i comandi che cambiano encoder/dati (reset, resetpos)
+void scanRecLock()   { if (scanRecMutex) xSemaphoreTake(scanRecMutex, portMAX_DELAY); }
+void scanRecUnlock() { if (scanRecMutex) xSemaphoreGive(scanRecMutex); }
+
+// 1.0.17: registra un punto per cm a scan attivo, indipendente dal loop() (che puo' restare fermo sulla rete).
+// Stessa logica che stava nel loop fino alla 1.0.16: un punto ogni volta che il cm intero cambia, mediana delle misure del cm.
+static void scanRecTask(void*) {
+  uint32_t cmSeq = 0;
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(2));
+    scanRecLock();
+    long encSnap = getEncoderValue();
+    int currentCm = (int)floorf(encSnap / getActivePpc() - MEAS_OFFSET_CM);
+    if (isGoToActive) {
+      scanRecLastCm = currentCm;     // come prima: durante il GOTOPOS il cm avanza senza registrare
+    } else if (scanEnabled && currentCm >= 0 && currentCm != scanRecLastCm) {
+      scanRecLastCm = currentCm;
+      int nInCm = 0;
+      float displayValue = gaugeReadSince(cmSeq, nInCm);   // mediana delle misure fatte in questo cm; NAN = nessun cavo
+      float compensatedDiameter = displayValue - displayZeroValue - caliperZeroOffset;
+      compensatedDiameter = roundf(compensatedDiameter * 1000.0f) / 1000.0f;  // 0.001 mm (1.0.6)
+      if (!isfinite(compensatedDiameter)) compensatedDiameter = 0.0f;   // NaN/Inf romperebbero il JSON
+      if (!isfinite(displayValue))        displayValue        = 0.0f;
+      addDataPoint(currentCm, currentCm, compensatedDiameter, displayValue);
+      ScanPtMsg pm = { currentCm, compensatedDiameter, displayValue, nInCm, getTotalDataPoints() };
+      if (xQueueSend(scanPtQueue, &pm, 0) != pdTRUE) gPtWsLost++;   // punto salvato comunque; l'app lo recupera da /export
+    }
+    scanRecUnlock();
+  }
 }
 
 
@@ -1384,6 +1428,10 @@ void setup() {
 
   setupPCNT();  // Hardware pulse counter for encoder — replaces software ISR
   gaugeSetup();  // RazorGauge: pin, ADC, NVS, task di acquisizione su core 0
+  // 1.0.17: registrazione dei punti dello scan in un task a parte (core 1, priorita' 2: sopra il loop, che e' a 1)
+  scanPtQueue = xQueueCreate(256, sizeof(ScanPtMsg));
+  scanRecMutex = xSemaphoreCreateMutex();
+  xTaskCreatePinnedToCore(scanRecTask, "scanRec", 4096, nullptr, 2, nullptr, 1);
 
   EEPROM.get(0, caliperZeroOffset);
   if (isnan(caliperZeroOffset)) caliperZeroOffset = 0.0;
@@ -1568,36 +1616,26 @@ void loop() {
 
   int currentCm = (int)floorf(encSnap / getActivePpc() - MEAS_OFFSET_CM);
 
-  // Acquisizione dati solo se scansione abilitata e NON in GOTOPOS
-  if (!isGoToActive && currentCm != lastCm && currentCm >= 0 && scanEnabled) {
-    lastCm = currentCm;
+  // 1.0.17: i punti dello scan li registra il task scanRec (anche se questo loop resta fermo sulla rete);
+  // qui si mandano all'app quelli in coda.
+  {
+    ScanPtMsg pm;
+    int sent = 0;
+    while (sent < 64 && scanPtQueue && xQueueReceive(scanPtQueue, &pm, 0) == pdTRUE) {
+      String json = "{\"cm\":" + String(pm.cm) + ",\"diameter\":" + String(pm.diam, 3) +
+                    ",\"rawDisplay\":" + String(pm.raw, 3) + ",\"n\":" + String(pm.n) +
+                    ",\"totalPoints\":" + String(pm.total) + "}";
+      webSocket.broadcastTXT(json);
+      Serial.print(pm.cm);
+      Serial.print(",");
+      Serial.print(pm.diam, 3);
+      Serial.print(",");
+      Serial.println(pm.raw, 2);
+      sent++;
+    }
+  }
 
-    static uint32_t cmSeq = 0; int nInCm = 0;
-    float displayValue = gaugeReadSince(cmSeq, nInCm);   // mediana delle misure fatte in questo cm; NAN = nessun cavo
-
-    float compensatedDiameter = displayValue - displayZeroValue - caliperZeroOffset;
-    compensatedDiameter = roundf(compensatedDiameter * 1000.0f) / 1000.0f;  // 0.001 mm (1.0.6)
-    // Guard: NaN/Inf in JSON silently breaks JSON.parse in the browser
-    if (!isfinite(compensatedDiameter)) compensatedDiameter = 0.0f;
-    if (!isfinite(displayValue))        displayValue        = 0.0f;
-
-    // Use encoder position directly: PCNT is hardware-accurate (0.28% error),
-    // and using currentCm avoids phantom counts from line oscillation/bounce.
-    int actualCm = currentCm;
-
-    addDataPoint(actualCm, currentCm, compensatedDiameter, displayValue);
-
-    String json = "{\"cm\":" + String(actualCm) + ",\"diameter\":" + String(compensatedDiameter, 3) + 
-                  ",\"rawDisplay\":" + String(displayValue, 3) + ",\"n\":" + String(nInCm) +
-                  ",\"totalPoints\":" + String(getTotalDataPoints()) + "}";
-    webSocket.broadcastTXT(json);
-
-    Serial.print(actualCm);
-    Serial.print(",");
-    Serial.print(compensatedDiameter, 3);
-    Serial.print(",");
-    Serial.println(displayValue, 2);
-  } else if (isGoToActive) {
+  if (isGoToActive) {
     float floatCm = (float)encSnap / getActivePpc() - MEAS_OFFSET_CM;
 
     // Safety-only overshoot guard: if encoder went MORE than 1 cm past target, force stop.
@@ -1726,18 +1764,24 @@ void handleCommand(String cmd) {
 
   if (cmd == "reset") {
     // 1.0.8: encoder a 0 = segno sull'asse della ruota; il laser lo vede a cm 0 dopo MEAS_OFFSET_CM di avanzamento
+    scanRecLock();
     setEncoderValue(ZERO_ENCODER);   // 1.0.8: zero sull'asse della ruota
     lastCm = -1;
+    scanRecLastCm = -1;
     clearAllData();
+    scanRecUnlock();
     Serial.println("Lunghezza azzerata e dati resettati.");
     return;
   }
 
   if (cmd == "resetpos") {
     // Reset only the encoder position (display → 0); does NOT clear measurement data.
+    scanRecLock();
     setEncoderValue(ZERO_ENCODER);   // 1.0.8: zero sull'asse della ruota
     calStartEncoder = getEncoderValue();  // mark baseline for next calibration run
     lastCm = -1;
+    scanRecLastCm = -1;
+    scanRecUnlock();
     actualPositionCm = 0.0f;
     Serial.println("Posizione azzerata.");
     sendParamsToClients();

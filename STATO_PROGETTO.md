@@ -37,8 +37,14 @@ wsDrops 1 -> 11 (riconnessioni dell'app), heap 171 -> 157 KB e poi stabile. Pers
 aspetta fino a 5 s per ogni invio verso il client morto (finche' l'heartbeat non lo stacca); i cm passati in quel tempo non
 vengono salvati. Possibili rimedi (da decidere, non fatti): registrare i punti per cm fuori dal loop (task senza rete) e/o
 ridurre WEBSOCKETS_TCP_TIMEOUT; lato PC verificare il cavo/porta Ethernet.
+**1.0.17 + app (18/12 pomeriggio, Stefano: "si', prepara la 1.0.17"):** registrazione dei cm nel task `scanRec`, non piu'
+nel loop: una caduta di rete non fa piu' perdere punti sul master. App: alla riconnessione unisce da `/export` i cm che le
+mancano (solo se e' lo stesso scan, 90% dei diametri in comune uguali entro 0.002 mm). Firmware compilato (84%), NON
+caricato; app pubblicata in `publish/` (13:39), NON ancora copiata sul Desktop (app aperta durante lo scan).
+Prova da fare: durante uno scan staccare il cavo di rete del PC ~30 s -> nel log dell'app "recuperati dal master N cm",
+/export senza buchi, `ptWsLost` in /gauge.
 **Da fare:**
-1. ~~Caricare la 1.0.16~~ fatto 18/12.
+1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
 2. Scan completo (> 36 m) con la finestra Sensor aperta: heap deve restare costante (~175 KB), loopMax < 100 ms fino in fondo,
    /export a fine scan identico all'app.
 3. Restano i punti del 14/12 qui sotto (pulizia chip px 52 + Reference, micrometro sullo scan1, correzione accesa si'/no).

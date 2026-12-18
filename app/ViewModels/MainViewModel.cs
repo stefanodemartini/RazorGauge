@@ -284,7 +284,7 @@ public class MainViewModel : ObservableObject
     /// Fetches /export from the ESP32 HTTP server and populates Points with the full history.
     /// Call this from the view after subscribing to OnConnected, with CollectionChanged temporarily unhooked.
     ///
-    /// Only runs when Points is empty. This handler fires on EVERY successful connection, including
+    /// Full load only when Points is empty (with points already there: FillGapsFromExportAsync, 18/12/2026). This handler fires on EVERY successful connection, including
     /// an automatic reconnect after a dropped WebSocket — not just the first connect at app startup.
     /// Points already holds data whenever that reconnect happens mid-scan, or a project with its own
     /// ScanPoints was opened before connecting; re-running the fetch would blindly append the device's
@@ -295,7 +295,7 @@ public class MainViewModel : ObservableObject
     {
         if (Points.Count > 0)
         {
-            AppendLog("Storico da /export non ricaricato — punti già presenti in sessione (evita duplicati su riconnessione)");
+            await FillGapsFromExportAsync();
             return;
         }
 
@@ -342,6 +342,75 @@ public class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             AppendLog("Errore caricamento storico: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Reconnect with points already in the session (18/12/2026, master 1.0.17): the master keeps recording every cm
+    /// even while the network is down, but the live messages of that stretch never reached the app. Adds from /export
+    /// only the cm the session is missing, in cm order — and only if this is the same scan: on the cm both sides have,
+    /// at least 90% of the diameters must match within 0.002 mm (live points are the firmware's own values), with at
+    /// least 20 cm in common. Otherwise (a project opened before connecting, another scan on the master) nothing is
+    /// touched, as before.
+    /// </summary>
+    private async Task FillGapsFromExportAsync()
+    {
+        try
+        {
+            var csv = await _backend.FetchExportCsvAsync(_settings.Backend);
+            if (csv is null)
+            {
+                AppendLog("Riconnessione: /export non disponibile, buchi non recuperati");
+                return;
+            }
+
+            var device = new List<(double X, double Y)>();
+            foreach (var rawLine in csv.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var parts = rawLine.Trim('\r', ' ', '"').Split(',');
+                if (parts.Length < 2) continue;
+                if (!TryParseDouble(parts[0], out double x) || !TryParseDouble(parts[1], out double y)) continue;
+                device.Add((x, y));
+            }
+
+            var have = new Dictionary<long, double>();
+            foreach (var p in Points) have[(long)Math.Round(p.X)] = p.FilteredY;
+
+            int common = 0, same = 0;
+            var missing = new List<(double X, double Y)>();
+            foreach (var d in device)
+            {
+                if (have.TryGetValue((long)Math.Round(d.X), out var y))
+                {
+                    common++;
+                    if (Math.Abs(y - d.Y) <= 0.002) same++;
+                }
+                else missing.Add(d);
+            }
+
+            if (common < 20 || same < 0.9 * common)
+            {
+                AppendLog($"Riconnessione: storico del master diverso dai punti in sessione ({same}/{common} uguali) — non unito");
+                return;
+            }
+            if (missing.Count == 0)
+            {
+                AppendLog("Riconnessione: nessun cm mancante rispetto al master");
+                return;
+            }
+
+            foreach (var m in missing)
+            {
+                int i = 0;
+                while (i < Points.Count && Points[i].X < m.X) i++;
+                Points.Insert(i, new MeasurementPoint { X = m.X, RawY = m.Y, FilteredY = m.Y });
+            }
+            PointsCount = Points.Count.ToString();
+            AppendLog($"Riconnessione: recuperati dal master {missing.Count} cm mancanti (da {missing.Min(m => m.X):0} a {missing.Max(m => m.X):0})");
+        }
+        catch (Exception ex)
+        {
+            AppendLog("Riconnessione: errore nel recupero dei buchi: " + ex.Message);
         }
     }
 

@@ -109,6 +109,10 @@ Attivare **Design Mode OFF** con il toggle in alto a destra. Appaiono i pannelli
    - HTTP Port: `80`
 2. Premere **Connect** — il LED status diventa verde
 3. Se **AutoConnect** è attivo nelle impostazioni, la connessione parte automaticamente all'avvio
+4. **Riconnessione durante uno scan** (dal 18/12/2026, con master 1.0.17): il master continua a registrare ogni cm anche
+   se la rete cade. Quando l'app si riconnette legge `/export` e aggiunge solo i cm che le mancano, in ordine. Lo fa
+   solo se è lo stesso scan: sui cm in comune almeno il 90% dei diametri deve coincidere entro 0.002 mm (minimo 20 cm in
+   comune). Altrimenti non tocca nulla. Il log dice quanti cm ha recuperato e da dove a dove.
 
 ### Avviare uno Scan
 1. Premere **SCAN** — invia `motor scan` + `scan_on`
