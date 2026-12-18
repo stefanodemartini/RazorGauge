@@ -64,6 +64,12 @@ se la posizione non e' 0, chiede Reset Position (Yes/No/Cancel); pubblicata e co
 vedesse la linea); contatore ptNoLine. (3) versione e IP dello slave in /gauge (slaveFw, slaveIp), slave 0.6.10 manda la
 versione. Firmware compilati, NON caricati. Restano dal survey: comando Sposta a zero/Taglia nell'app, fine linea automatica,
 controllo di taratura con le spine, micrometro sullo scan1, chiarire la linea da 0.43 mm.
+**18/12 16:30 — caricati master 1.0.19 e slave 0.6.10 (Stefano).** /gauge: fw 1.0.19-alpha, slaveFw 0.6.10, slaveIp
+192.168.1.229 (diag dello slave: firmware 0.6.10), heap 162-164 KB, loopMax 4 ms, ptNoLine 0. FATTO: a gola vuota flat
+12.5% e dirty (34% al px 78), stabile dopo 1 min; gia' alle 16:18 con la 1.0.18 (prima del caricamento) flat 14% e dirty al
+px 78: non dipende dalla 1.0.19. Il profilo a vuoto differisce dal riferimento di +/-10-27% su tutto il chip (non un calo
+stretto): il riferimento non corrisponde piu' alla luce attuale. Causa non nota. Da fare: sportello chiuso, gola vuota,
+Reference, poi flat < 1% e dirty false.
 **Da fare:**
 1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.18; prova: inserire/togliere la linea piu' volte -> nessun avviso. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
    Caricare lo slave 0.6.9, prova: FAST_O, STOP, SCAN -> verso dello scan; GOTOPOS indietro, poi SCAN -> verso dello scan.
