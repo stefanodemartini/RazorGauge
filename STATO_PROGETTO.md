@@ -74,7 +74,7 @@ Reference, poi flat < 1% e dirty false.
 -> avviso -> Yes = solo resetpos: i 4075 punti restavano nel master, e nell'app (svuotata, "Untitled") era rimasto UN punto
 a 4072 cm / 0.402 mm (dump dell'app: 275 punti, il primo X=4072). Il grafico tirava una retta da 387 a 4072 cm, la casella
 Points mostrava il totale del master (4075): sembrava fermo. Il tratto scansionato era di ~4 m (Stefano): 3.88 m misurati.
-App corretta (build OK, da copiare sul Desktop ad app chiusa): partendo da 0 con punti caricati chiede se cancellarli
+App corretta (sul Desktop 18/12 17:58, riaperta): partendo da 0 con punti caricati chiede se cancellarli
 (Reset All). FATTO: /export di 4075 punti (47 KB) in 16 s (~3 KB/s) -> lento, da guardare.
 **18/12 ~16:45 — Reference rifatto (Stefano).** FATTO: gola vuota flat 0.20-0.28%, dirt 0.3-1.3%, dirty false. Riferimento:
 picco 1789 mV (prima 1918-1958), uniformita' 54%, calo stretto max 27% al px 107 (soglia d'avviso 30%; prima 21% al px 56).
