@@ -27,8 +27,18 @@ del 14/12 (blocco a cm ~3500, heap 58-62 KB, `motor OFFLINE`, WebSocket nuovi in
 dal logger. Il dettaglio di quale allocazione fallisce nello stack di rete non e' misurato (heap a blocchi grandi non esposto).
 **1.0.16:** punti in un array statico per cm (100 m, diametro int16 in micron, 20 KB fissi allocati all'avvio), nessuna
 allocazione durante lo scan, protocollo con l'app invariato (vedi FIRMWARE.md).
+**18/12 pomeriggio — 1.0.16 caricata (Stefano), scan in corso, controllo ogni 10 s da PC:** FATTO: heap costante
+169-171 KB da cm 1343 a cm 3018, loopMax 6-11 ms, /gauge in 0.01-0.06 s; superati i 3550 cm senza blocchi (prima: blocco a
+~3500). Il blocco della memoria e' risolto.
+FATTO, problema DIVERSO: alle 12:18:00 il PC ha perso il collegamento via cavo (Ethernet "link lost", ripreso 12:18:04, log
+di Windows; per qualche secondo Windows e' passato al WiFi). Il master e' rimasto fermo fino a 40 s (loopMaxAll 40051 ms),
+wsDrops 1 -> 11 (riconnessioni dell'app), heap 171 -> 157 KB e poi stabile. Persi 132 cm di punti: buchi cm 3042-3129 e
+3131-3174 in /export. Causa dei punti persi: la registrazione per cm sta nel loop(), che resta fermo mentre WebSockets 2.7.2
+aspetta fino a 5 s per ogni invio verso il client morto (finche' l'heartbeat non lo stacca); i cm passati in quel tempo non
+vengono salvati. Possibili rimedi (da decidere, non fatti): registrare i punti per cm fuori dal loop (task senza rete) e/o
+ridurre WEBSOCKETS_TCP_TIMEOUT; lato PC verificare il cavo/porta Ethernet.
 **Da fare:**
-1. Caricare la 1.0.16 (USB, BOOT se serve), controllare `fw` e heap in /gauge.
+1. ~~Caricare la 1.0.16~~ fatto 18/12.
 2. Scan completo (> 36 m) con la finestra Sensor aperta: heap deve restare costante (~175 KB), loopMax < 100 ms fino in fondo,
    /export a fine scan identico all'app.
 3. Restano i punti del 14/12 qui sotto (pulizia chip px 52 + Reference, micrometro sullo scan1, correzione accesa si'/no).
