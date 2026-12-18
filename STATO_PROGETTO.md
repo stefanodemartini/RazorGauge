@@ -12,7 +12,7 @@
 
 Aggiornato: 18 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 18/12/2026: causa del blocco del master trovata, master 1.0.16 da caricare
+## PUNTO DI RIPRESA — 18/12/2026: blocco del master risolto (1.0.16), caricati master 1.0.18 e slave 0.6.9
 
 **Stato macchina:** master 1.0.15 acceso, dati cancellati con `reset` (anche encoder a 0; Stefano: scan gia' salvato
 nell'app). Firmware **1.0.16-alpha** scritto e compilato (84%), NON caricato.
@@ -51,6 +51,13 @@ dello scan fisso (`SCAN_DIR_FWD`). Compilato (83%), NON caricato.
 minimo 0.26-0.28, soglia 0.30) presa per sporco a gola "vuota"; il controllo ora salta le ombre larghe (>= 5 px sotto 0.6).
 Stefano: linee piu' sottili 0.5 mm -> soglia di misura invariata. Compilato, NON caricato. NOTA: la linea inserita misurava
 0.431 mm, sotto il minimo di 0.5 indicato da Stefano: da chiarire cosa fosse.
+**18/12 ~15:30 — 1.0.18 caricata (Stefano).** /gauge con linea inserita: fw 1.0.18-alpha, heap 160.6 KB (min 144.2), loopMax 4 ms,
+ptWsLost 0, e40 1.088 mm, dirty false; riferimento: uniformita' 52%, calo stretto 21% al px 56. Prova inserisci/togli
+la linea sottile (0.5 mm) ancora da fare.
+**18/12 — file `SA Med #5 (Out of standard).flp`** (Projects/Scientific Anglers/Mastery Expert Distance): scan partito senza
+Reset Posizione (primo punto a 3638 cm). Su richiesta di Stefano, modificato il file su disco: X - 3638 (0..3581 cm), tolti
+gli ultimi 4 punti (3578 = 0, 3579 = 1.352, 3580 = 0, 3581 = 0.389: fine linea), punto isolato a 0 a 3567 cm -> 0.782 (media
+dei vicini 0.796/0.767). Risultato: 3578 punti, 0..3577 cm, nessuno zero. Copie .bak di ogni passaggio nella stessa cartella.
 **Da fare:**
 1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.18; prova: inserire/togliere la linea piu' volte -> nessun avviso. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
    Caricare lo slave 0.6.9, prova: FAST_O, STOP, SCAN -> verso dello scan; GOTOPOS indietro, poi SCAN -> verso dello scan.
