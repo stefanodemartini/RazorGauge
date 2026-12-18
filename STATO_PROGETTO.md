@@ -58,6 +58,12 @@ la linea sottile (0.5 mm) ancora da fare.
 Reset Posizione (primo punto a 3638 cm). Su richiesta di Stefano, modificato il file su disco: X - 3638 (0..3581 cm), tolti
 gli ultimi 4 punti (3578 = 0, 3579 = 1.352, 3580 = 0, 3581 = 0.389: fine linea), punto isolato a 0 a 3567 cm -> 0.782 (media
 dei vicini 0.796/0.767). Risultato: 3578 punti, 0..3577 cm, nessuno zero. Copie .bak di ogni passaggio nella stessa cartella.
+**18/12 pomeriggio — miglioramenti scelti da Stefano dal survey ("ok procedi"):** (1) app: a Start Scan legge /encoder e,
+se la posizione non e' 0, chiede Reset Position (Yes/No/Cancel); pubblicata in `publish/` 16:19, NON ancora sul Desktop.
+(2) master 1.0.19: un cm senza misura valida non viene piu' salvato a 0 (prima: bastava che l'ultimo frame del cm non
+vedesse la linea); contatore ptNoLine. (3) versione e IP dello slave in /gauge (slaveFw, slaveIp), slave 0.6.10 manda la
+versione. Firmware compilati, NON caricati. Restano dal survey: comando Sposta a zero/Taglia nell'app, fine linea automatica,
+controllo di taratura con le spine, micrometro sullo scan1, chiarire la linea da 0.43 mm.
 **Da fare:**
 1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.18; prova: inserire/togliere la linea piu' volte -> nessun avviso. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
    Caricare lo slave 0.6.9, prova: FAST_O, STOP, SCAN -> verso dello scan; GOTOPOS indietro, poi SCAN -> verso dello scan.

@@ -16,8 +16,14 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.18-alpha"
+#define FIRMWARE_VERSION "1.0.19-alpha"
 #define FIRMWARE_DATE "2026-12-18"
+// 1.0.19 (18/12/2026): ZERI NELLO SCAN. File SA Med #5 del 18/12: un punto isolato a 0 mm in mezzo alla linea (0.796 e
+// 0.767 ai lati) e zeri alla fine. gaugeReadSince dava NAN (-> punto salvato a 0) se l'ULTIMO frame prima del cambio di
+// cm non vedeva la linea, anche se nel cm c'erano misure valide. Ora: NAN solo se nel cm non c'e' nessuna misura valida,
+// e un cm senza misura valida NON viene salvato (resta vuoto in /export, nessun messaggio all'app; contatore ptNoLine in
+// /gauge). Versione e IP dello slave in /gauge (slaveFw, slaveIp) letti dalla riga UARTDIAG che lo slave manda dopo ogni
+// STATUS?: lo slave 0.6.10 aggiunge FW=<versione>; con uno slave piu' vecchio slaveFw = "<=0.6.9" e l'IP c'e' comunque.
 // 1.0.18 (18/12/2026): "Light changed" (avviso sporco) a sensore pulito, inserendo la linea. Linea da 0.43 mm: ombra poco
 // profonda, minimo normalizzato 0.26-0.28 contro la soglia G_SHADOW_MIN 0.30; avviso al px 69 con calo 68.5% = dentro
 // l'ombra della linea (bordi 63.7/70.6). Mentre la linea entra l'ombra puo' restare sopra 0.30: il frame vale "gola vuota"
@@ -124,7 +130,7 @@ String motorMode = "UNKNOWN";
 String motorDir = "UNKNOWN";
 unsigned long motorLastSeenMs = 0;
 
-static char motorRxLine[48];
+static char motorRxLine[128];   // 1.0.19: 48 -> 128 (riga UARTDIAG dello slave ~80 caratteri)
 static size_t motorRxLen = 0;
 static String motorTxPending;
 static bool motorTxHasPending = false;
@@ -171,6 +177,9 @@ struct ScanPtMsg { int cm; float diam; float raw; int n; int total; };
 static QueueHandle_t scanPtQueue = nullptr;     // punti registrati da mandare all'app (dal loop)
 static SemaphoreHandle_t scanRecMutex = nullptr; // task scanRec <-> comandi che azzerano posizione/dati
 static volatile int scanRecLastCm = -1;         // ultimo cm visto dal task (-1 = ricomincia)
+static volatile uint32_t gPtNoLine = 0;         // 1.0.19: cm dello scan non salvati perche' senza misura valida (linea assente)
+static char gSlaveFw[16] = "";                   // 1.0.19: versione dello slave (da UARTDIAG), "" = non ancora ricevuta
+static char gSlaveIp[20] = "";                   // 1.0.19: IP della diagnostica Wi-Fi dello slave (da UARTDIAG)
 static volatile uint32_t gPtWsLost = 0;         // messaggi punto non mandati all'app perche' la coda era piena
 
 // 1.0.14: diagnostica del loop e dei client WebSocket (vedi /gauge)
@@ -943,7 +952,7 @@ float gaugeReadSince(uint32_t& since, int& nUsed) {
   if (n == 0 && valid && now > 0) tmp[n++] = gSeq[(now - 1) % GAUGE_SEQ_SIZE];
   portEXIT_CRITICAL(&gMux);
   since = now; nUsed = n;
-  if (n == 0 || !valid) return NAN;
+  if (n == 0) return NAN;   // 1.0.19: prima anche se !valid (ultimo frame senza linea) con misure valide nel cm -> punto a 0
   return gMedian(tmp, n);
 }
 
@@ -1060,7 +1069,7 @@ static void gaugeHttpJson() {
            "\"calA\":%.6f,\"calB\":%.5f,\"busy\":%s,\"e40\":%.4f,\"xl\":%.3f,\"xr\":%.3f,\"used\":%d,\"rej\":%d,"
            "\"method\":\"%s\",\"dirt\":%.1f,\"dirtPx\":%d,\"dirty\":%s,\"refDirt\":%.1f,\"refDirtPx\":%d,"
            "\"e40raw\":%.4f,\"e40corr\":%.4f,\"corr\":%.4f,\"corrOn\":%s,\"corrBins\":%d,"
-           "\"wsClients\":%d,\"wsDrops\":%lu,\"heap\":%lu,\"heapMin\":%lu,\"loopMax\":%lu,\"loopMaxAll\":%lu,\"uptime\":%lu,\"ptWsLost\":%lu,\"msg\":\"",
+           "\"wsClients\":%d,\"wsDrops\":%lu,\"heap\":%lu,\"heapMin\":%lu,\"loopMax\":%lu,\"loopMaxAll\":%lu,\"uptime\":%lu,\"ptWsLost\":%lu,\"ptNoLine\":%lu,\"slaveFw\":\"%s\",\"slaveIp\":\"%s\",\"msg\":\"",
            FIRMWARE_VERSION, (unsigned long)d.n, d.ok ? "true" : "false", d.why, d.diam, d.ok ? gCalA * d.diam + gCalB : 0.0f,
            isfinite(disp) ? disp : 0.0f, d.ok ? gCalA * d.diamEdge + gCalB : 0.0f, d.center, d.k, d.flat, d.peak, d.sat, d.L, d.R,
            (unsigned)gExposureUs, gHaveDark ? "true" : "false", gHaveRef ? "true" : "false", gNCal, gCalA, gCalB,
@@ -1069,7 +1078,8 @@ static void gaugeHttpJson() {
            d.e40raw, d.e40corr, d.corr, gCorrOn ? "true" : "false", gCorrBinsReady(),
            webSocket.connectedClients(false), (unsigned long)gWsDrops, (unsigned long)ESP.getFreeHeap(),
            (unsigned long)ESP.getMinFreeHeap(), (unsigned long)max(gLoopMaxMs, gLoopMaxWinMs), (unsigned long)gLoopMaxAllMs,
-           (unsigned long)(millis() / 1000), (unsigned long)gPtWsLost);
+           (unsigned long)(millis() / 1000), (unsigned long)gPtWsLost,
+           (unsigned long)gPtNoLine, gSlaveFw, gSlaveIp);
   j += b; j += msg; j += "\",\"raw\":[";
   for (int i = 0; i < G_NPIX; i++) { j += d.raw[i]; if (i < G_NPIX - 1) j += ','; }
   j += "],\"norm\":[";
@@ -1220,6 +1230,11 @@ static void scanRecTask(void*) {
       scanRecLastCm = currentCm;
       int nInCm = 0;
       float displayValue = gaugeReadSince(cmSeq, nInCm);   // mediana delle misure fatte in questo cm; NAN = nessun cavo
+      if (!isfinite(displayValue)) {   // 1.0.19: nessuna misura valida in questo cm -> cm non salvato (prima: punto a 0)
+        gPtNoLine++;
+        scanRecUnlock();
+        continue;
+      }
       float compensatedDiameter = displayValue - displayZeroValue - caliperZeroOffset;
       compensatedDiameter = roundf(compensatedDiameter * 1000.0f) / 1000.0f;  // 0.001 mm (1.0.6)
       if (!isfinite(compensatedDiameter)) compensatedDiameter = 0.0f;   // NaN/Inf romperebbero il JSON
@@ -1252,7 +1267,19 @@ void motorPumpTx() {
   }
 }
 
+// 1.0.19: UARTDIAG:<rxBytes>:<rxLines>:<rxCmds>:<ultimo comando>:<IP>[:FW=<versione>] (FW dallo slave 0.6.10).
+// L'ultimo comando puo' contenere ':' (GOTOPOS:...): l'IP e' il campo prima di ":FW=" o l'ultimo.
+static void motorHandleDiagLine(const char* line) {
+  char tmp[128]; strncpy(tmp, line, sizeof(tmp) - 1); tmp[sizeof(tmp) - 1] = 0;
+  char* fw = strstr(tmp, ":FW=");
+  if (fw) { *fw = 0; strncpy(gSlaveFw, fw + 4, sizeof(gSlaveFw) - 1); gSlaveFw[sizeof(gSlaveFw) - 1] = 0; }
+  else strcpy(gSlaveFw, "<=0.6.9");
+  char* ip = strrchr(tmp, ':');
+  if (ip) { strncpy(gSlaveIp, ip + 1, sizeof(gSlaveIp) - 1); gSlaveIp[sizeof(gSlaveIp) - 1] = 0; }
+}
+
 void motorHandleStatusLine(const char* line) {
+  if (strncmp(line, "UARTDIAG:", 9) == 0) { motorHandleDiagLine(line); return; }
   if (strncmp(line, "STATUS:", 7) != 0) return;
   
   const char* p = line + 7;
@@ -1338,6 +1365,9 @@ void motorPumpRx() {
 void motorPollIfNeeded() {
   unsigned long now = millis();
   bool stale = (motorLastSeenMs == 0) || (now - motorLastSeenMs > MOTOR_STALE_MS);
+  // 1.0.19: finche' versione/IP dello slave non sono arrivati, un STATUS? ogni 5 s (la risposta porta UARTDIAG)
+  static unsigned long lastDiagPollMs = 0;
+  if (!stale && gSlaveIp[0] == 0 && now - lastDiagPollMs > 5000) { motorQueueTx("STATUS?"); lastDiagPollMs = now; }
   if (stale && (now - lastMotorPollMs > MOTOR_POLL_INTERVAL_MS)) {
     motorQueueTx("STATUS?");
     lastMotorPollMs = now;

@@ -6,8 +6,10 @@
 // ===============================
 // FW SLAVE - Controllo Motore Passo-Passo
 // ===============================
-#define FIRMWARE_VERSION "0.6.9"
+#define FIRMWARE_VERSION "0.6.10"
 #define FIRMWARE_DATE "2026-12-18"
+// 0.6.10 (18/12/2026): la riga UARTDIAG (mandata al master dopo ogni STATUS?) finisce con ":FW=<versione>", cosi' il
+// master 1.0.19 mostra in /gauge la versione dello slave (slaveFw) senza dover conoscere l'IP della diagnostica Wi-Fi.
 // 0.6.9 (18/12/2026): dopo un avvolgimento veloce al contrario (FAST_O), fermato, la SCAN ripartiva nel verso opposto.
 // startMotion() salva in 'fwd' il verso del movimento; FAST_O chiamava startMotion(!fwd) e quindi invertiva 'fwd', che
 // SCAN e FAST_S usavano come verso dello scan. Lo stesso dopo un GOTOPOS all'indietro (fwd = 'B'). Ora il verso dello
@@ -242,7 +244,8 @@ void sendStatus() {
 void appendUartDiagnostics() {
   txPending += "UARTDIAG:" + String(uartRxBytes) + ":" +
                String(uartRxLines) + ":" + String(uartRxCommands) + ":" +
-               uartLastControlCommand + ":" + WiFi.localIP().toString() + "\n";
+               uartLastControlCommand + ":" + WiFi.localIP().toString() +
+               ":FW=" + String(FIRMWARE_VERSION) + "\n";   // 0.6.10
   txPendingFlag = true;
 }
 

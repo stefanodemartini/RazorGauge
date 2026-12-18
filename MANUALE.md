@@ -505,6 +505,11 @@ questo, mentre lo stesso banco su 1000 cm ha letto 1000 esatti.
 
 Verifica a vista: **se la lunghezza viva non legge 0 prima di partire, premi Reset Position.**
 
+**Avviso a Start Scan (dal 18/12/2026).** Premendo Start Scan l'app legge la posizione dal master (`/encoder`). Se non è
+0 (scarto di 1 cm o più) chiede: **Yes** = Reset Position e scan da 0, **No** = scan da lì (per riprendere uno scan),
+**Cancel** = non parte. Se la posizione non si legge, lo scan parte come prima senza domanda. Nato dallo scan del 18/12
+partito per errore a 3638 cm.
+
 ### Sensor — avviso sensore sporco
 
 La card **Sensor** (riga delle metriche, fra Motor e Length) riporta lo stato del vetro del sensore, calcolato dal

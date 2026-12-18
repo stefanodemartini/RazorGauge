@@ -5996,8 +5996,47 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     // Motor / scan commands
+    private static readonly System.Net.Http.HttpClient EncoderHttp = new() { Timeout = TimeSpan.FromSeconds(3) };
+
+    /// <summary>
+    /// Device position in cm read from /encoder, or null if it cannot be read. The live {"cm"} messages
+    /// arrive only while scanning or during a GOTOPOS, so after a FAST rewind MeasuredLengthCm is stale:
+    /// the scan-start check asks the device instead.
+    /// </summary>
+    private async Task<double?> ReadDevicePositionCmAsync()
+    {
+        try
+        {
+            var b = _vm.Settings.Backend;
+            var json = await EncoderHttp.GetStringAsync($"http://{b.Host}:{b.HttpPort}/encoder");
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            return doc.RootElement.TryGetProperty("cm", out var cm) ? cm.GetDouble() : null;
+        }
+        catch { return null; }
+    }
+
     private async void StartScan_Click(object sender, RoutedEventArgs e)
     {
+        // 18/12/2026: a scan was started by mistake without Reset Position and every point came out
+        // 3638 cm too far (SA Med #5, fixed by hand in the file). Ask before starting away from zero.
+        // If the position cannot be read the scan starts as before: the check must never block a scan.
+        var pos = await ReadDevicePositionCmAsync();
+        if (pos is double cmNow && Math.Abs(cmNow) >= 1.0)
+        {
+            var answer = MessageBox.Show(
+                $"The position is {cmNow:0.0} cm, not 0.\n\n" +
+                "Yes = Reset Position, then start the scan from 0\n" +
+                "No = start from here (e.g. resuming a scan)\n" +
+                "Cancel = do not start",
+                "Start Scan", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+            if (answer == MessageBoxResult.Cancel) { UiStatus = "Scan not started"; return; }
+            if (answer == MessageBoxResult.Yes)
+            {
+                if (!await Send("resetpos")) { UiStatus = "Reset Position not sent — scan not started"; return; }
+                _vm.AppendLog($"Reset Position prima dello scan (era a {cmNow:0.0} cm)");
+            }
+        }
+
         if (!await Send("motor scan"))
         {
             UiStatus = "SCAN not sent — check the ESP32 connection";

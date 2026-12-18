@@ -73,6 +73,16 @@ un client morto). 18/12 12:18: Ethernet del PC caduta 4 s -> 132 cm persi. Ora l
 messaggio si perde, il punto resta in `/export` (contatore `ptWsLost` in /gauge). Mutex fra task e `reset`/`resetpos`.
 App dal 18/12: alla riconnessione recupera da `/export` i cm mancanti (MANUALE, Connessione). Compila (84%), NON caricata.
 
+**master_razorgauge 1.0.19-alpha (18/12/2026)** — **zeri nello scan** (file SA Med #5 del 18/12: 0 isolato a cm 3567 fra
+0.796 e 0.767, zeri a fine linea). `gaugeReadSince` dava NAN -> punto a 0 se l'ultimo frame prima del cambio di cm non
+vedeva la linea, anche con misure valide nel cm. Ora NAN solo se nel cm non c'e' nessuna misura valida, e quel cm NON
+viene salvato (vuoto in /export, nessun messaggio all'app; contatore `ptNoLine` in /gauge). Nuovi campi /gauge `slaveFw`,
+`slaveIp` dalla riga UARTDIAG dello slave (slave <= 0.6.9: `slaveFw` "<=0.6.9", IP presente). Buffer UART dallo slave
+48 -> 128 caratteri. Compila (84%), NON caricata.
+
+**slave 0.6.10 (18/12/2026)** — la riga UARTDIAG finisce con `:FW=<versione>` (letta dal master 1.0.19). Compila (83%),
+NON caricato.
+
 **master_razorgauge 1.0.18-alpha (18/12/2026)** — **"Light changed" a sensore pulito inserendo la linea**. Misurato con linea
 da 0.43 mm: minimo dell'ombra normalizzato 0.26-0.28 (soglia "nessun cavo" `G_SHADOW_MIN` 0.30), avviso al px 69 col 68.5% =
 dentro l'ombra (bordi 63.7/70.6). Mentre la linea entra l'ombra puo' stare sopra 0.30: frame preso per gola vuota, ombra
