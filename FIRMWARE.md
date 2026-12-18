@@ -58,6 +58,13 @@ Comandi `gauge_corr on|off|reset|status` (accesa all'avvio). In /gauge: `e40` = 
 `e40corr`, `corr` (mm sottratti), `corrOn`, `corrBins` (passi pronti). Simulazione sugli scan D/E del 5/12:
 `scheda_sensore/prove_2026-12-12/simula_correzione_online.py`. Compila (84%), NON ancora caricata ne' provata sul banco.
 
+**master_razorgauge 1.0.16-alpha (18/12/2026)** — **blocco del master dopo ~3500 cm di scan**. I punti dello scan erano una
+lista collegata con un `new` per punto (~39 byte di heap l'uno): con 3563 punti heap 55 KB e lo stack di rete non mandava piu'
+le risposte grandi (/gauge 3.1 KB: intestazioni subito, corpo mai, loop fermo ~8 s a richiesta; handshake WebSocket nuovi
+falliti; slave letto a rilento -> `motor OFFLINE`). Prova: `reset` -> heap 194 KB, loopMax 23 ms, /gauge in 0.02-0.1 s.
+Ora array statico per cm (`SCAN_MAX_CM` 10000 = 100 m, diametro int16 in micron, 20 KB fissi, nessuna allocazione durante
+lo scan, inserimento O(1)). Protocollo con l'app invariato. Compila (84%, globali 82.7 KB), NON ancora caricata.
+
 **master_razorgauge 1.0.14-alpha (8/12/2026)** — **heartbeat WebSocket** (ping ogni 5 s, pong entro 3 s, 2 mancati ->
 client staccato). Prima un client morto bloccava ogni broadcast per 5 s (WebSockets 2.7.2, WEBSOCKETS_TCP_TIMEOUT, nessuna
 disconnessione): loop una passata ogni ~10 s, /gauge in 10-20 s, slave letto di rado -> `motor OFFLINE`. In /gauge nuovi campi:

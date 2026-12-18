@@ -10,7 +10,28 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 14 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 18 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 18/12/2026: causa del blocco del master trovata, master 1.0.16 da caricare
+
+**Stato macchina:** master 1.0.15 acceso, dati cancellati con `reset` (anche encoder a 0; Stefano: scan gia' salvato
+nell'app). Firmware **1.0.16-alpha** scritto e compilato (84%), NON caricato.
+**FATTO (misurato, 18/12, nessuno scan in corso):** master con 3563 punti in memoria (cm 3569), heap 55 KB (min 50 KB).
+Loop fermo ~8 s ogni ~8.5 s (loopMax 8002 ms; messaggi WebSocket a buchi di 8-10 s). /gauge: intestazioni in 0.15 s, corpo
+di 3106 byte mai arrivato, connessione chiusa dal master a ~8 s; /encoder (150 byte) in 0.01 s. Handshake WebSocket nuovi
+falliti. La finestra Sensor dell'app chiede /gauge ogni 0.7 s e andava sempre in timeout (5 s), richiedendo subito.
+Dopo `reset` (nessun riavvio): heap 194 KB, loopMax 23 ms, /gauge completo in 0.02-0.1 s.
+**Causa:** ogni punto dello scan era un `new DataPoint` (~39 byte di heap l'uno: 139 KB liberati da 3563 punti). Oltre
+~3500 punti lo stack di rete non manda piu' le risposte grandi e il loop resta bloccato nella scrittura. E' lo stesso quadro
+del 14/12 (blocco a cm ~3500, heap 58-62 KB, `motor OFFLINE`, WebSocket nuovi in timeout). Non dipendeva dalla 1.0.15 ne'
+dal logger. Il dettaglio di quale allocazione fallisce nello stack di rete non e' misurato (heap a blocchi grandi non esposto).
+**1.0.16:** punti in un array statico per cm (100 m, diametro int16 in micron, 20 KB fissi allocati all'avvio), nessuna
+allocazione durante lo scan, protocollo con l'app invariato (vedi FIRMWARE.md).
+**Da fare:**
+1. Caricare la 1.0.16 (USB, BOOT se serve), controllare `fw` e heap in /gauge.
+2. Scan completo (> 36 m) con la finestra Sensor aperta: heap deve restare costante (~175 KB), loopMax < 100 ms fino in fondo,
+   /export a fine scan identico all'app.
+3. Restano i punti del 14/12 qui sotto (pulizia chip px 52 + Reference, micrometro sullo scan1, correzione accesa si'/no).
 
 ## PUNTO DI RIPRESA — 14/12/2026 (dettagli nel blocco "14/12" qui sotto)
 

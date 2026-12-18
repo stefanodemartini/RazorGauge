@@ -16,8 +16,16 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.15-alpha"
-#define FIRMWARE_DATE "2026-12-12"
+#define FIRMWARE_VERSION "1.0.16-alpha"
+#define FIRMWARE_DATE "2026-12-18"
+// 1.0.16 (18/12/2026): BLOCCO DEL MASTER DOPO ~3500 cm DI SCAN. Ogni punto dello scan era un DataPoint allocato con new
+// (~39 byte di heap a punto con l'overhead): con 3563 punti heap 55 KB, e lo stack di rete non riusciva piu' a mandare
+// risposte grandi. /gauge (3.1 KB): intestazioni subito, corpo mai, loop fermo ~8 s per richiesta (loopMax 8002 ms),
+// handshake WebSocket nuovi falliti, slave letto a rilento (motor OFFLINE). /encoder (150 byte) rispondeva in 0.01 s.
+// Prova: dopo "reset" (dati cancellati) heap 194 KB, loopMax 23 ms, /gauge in 0.02-0.1 s senza riavvio. Stesso quadro
+// dello scan del 14/12 (blocco a cm ~3500, heap 58-62 KB). Ora: array statico indicizzato per cm, diametro in micron
+// (int16), SCAN_MAX_CM cm = 20 KB fissi allocati all'avvio, nessuna allocazione durante lo scan; inserimento O(1).
+// Protocollo verso l'app invariato (/export, WebSocket, totalPoints).
 // 1.0.15 (12/12/2026): CORREZIONE DELLO SPORCO PER POSIZIONE DEL BORDO. Uno sporco sotto un bordo sposta e40 in modo ripetibile
 // secondo dove cade il bordo (scan D del 5/12: escursione ~0.05 mm) e la divisione per il riferimento non lo toglie. Durante
 // lo scan la linea si sposta di lato di continuo: per ogni bordo si impara una tabella (passo 0.25 px) dello scarto di e40
@@ -138,16 +146,12 @@ unsigned long lastGoToStatusCheck = 0;
 bool goToEncoderReached = false;  // set when encoder reaches target; used to send completed:true
 static unsigned long lastPosSentMs = 0;  // throttle POS:<steps> updates to slave
 
-struct DataPoint {
-  int cm;         // corrected actual position (encoder-diameter compensated), cm
-  int encoderCm;  // raw encoder position (used by GOTOPOS for slave command lookup)
-  float diameter;
-  float rawDisplay;
-  DataPoint* next;
-};
-
-DataPoint* firstDataPoint = nullptr;
-DataPoint* lastDataPoint = nullptr;
+// 1.0.16: punti dello scan in un array statico indicizzato per cm (prima: lista collegata con un new per punto, vedi
+// FIRMWARE_DATE). Diametro in micron; SCAN_EMPTY = cm non misurato. cm e encoderCm coincidevano gia' (actualCm = currentCm).
+#define SCAN_MAX_CM 10000                 // 100 m; oltre, il punto non viene salvato (messaggio su Serial)
+#define SCAN_EMPTY  INT16_MIN
+static int16_t scanUm[SCAN_MAX_CM];      // 20 KB
+int scanMaxCm = -1;                       // cm piu' alto salvato (-1 = nessun punto)
 int totalDataPoints = 0;
 
 // 1.0.14: diagnostica del loop e dei client WebSocket (vedi /gauge)
@@ -1139,52 +1143,23 @@ inline float getActivePpc() {
 
 // -----------------------------
 void addDataPoint(int cm, int encoderCm, float diameter, float rawDisplay) {
-  DataPoint* newPoint = new DataPoint();
-  if (!newPoint) { Serial.println("[OOM] DataPoint alloc failed"); return; }  // FW-11
-  newPoint->cm = cm;
-  newPoint->encoderCm = encoderCm;
-  newPoint->diameter = roundf(diameter * 1000.0f) / 1000.0f;  // 0.001 mm (1.0.6; prima 0.01)
-  newPoint->rawDisplay = rawDisplay;
-  newPoint->next = nullptr;
-
-  if (firstDataPoint == nullptr) {
-    firstDataPoint = newPoint;
-    lastDataPoint = newPoint;
-  } else {
-    DataPoint* current = firstDataPoint;
-    DataPoint* prev = nullptr;
-    while (current != nullptr) {
-      if (current->cm == cm) {
-        current->diameter = newPoint->diameter;  // FW-04: use EMA-smoothed value, not raw
-        current->rawDisplay = rawDisplay;
-        delete newPoint;
-        return;
-      }
-      if (current->cm > cm) {
-        newPoint->next = current;
-        if (prev == nullptr) firstDataPoint = newPoint;
-        else prev->next = newPoint;
-        totalDataPoints++;
-        return;
-      }
-      prev = current;
-      current = current->next;
-    }
-    lastDataPoint->next = newPoint;
-    lastDataPoint = newPoint;
+  (void)encoderCm; (void)rawDisplay;
+  if (cm < 0 || cm >= SCAN_MAX_CM) {
+    static uint32_t lastWarn = 0;
+    if (millis() - lastWarn > 5000) { lastWarn = millis(); Serial.printf("[SCAN] cm %d fuori dal massimo %d: punto non salvato\n", cm, SCAN_MAX_CM); }
+    return;
   }
-  totalDataPoints++;
+  long um = lroundf(diameter * 1000.0f);   // 0.001 mm (1.0.6)
+  if (um > 32767) um = 32767;
+  if (um < -32767) um = -32767;
+  if (scanUm[cm] == SCAN_EMPTY) totalDataPoints++;
+  scanUm[cm] = (int16_t)um;                // stesso cm ripassato: vale l'ultima lettura (come prima)
+  if (cm > scanMaxCm) scanMaxCm = cm;
 }
 
 void clearAllData() {
-  DataPoint* current = firstDataPoint;
-  while (current != nullptr) {
-    DataPoint* next = current->next;
-    delete current;
-    current = next;
-  }
-  firstDataPoint = nullptr;
-  lastDataPoint = nullptr;
+  for (int i = 0; i < SCAN_MAX_CM; i++) scanUm[i] = SCAN_EMPTY;
+  scanMaxCm = -1;
   totalDataPoints = 0;
   filterInitialized = false;
   smoothedDiameter = 0.0;
@@ -1348,17 +1323,15 @@ void goToPosition(float targetCm) {
   // Scan data stores both: cm (actual, corrected) and encoderCm (raw encoder ticks / PULSES_PER_CM).
   // Default fallback: treat targetCm as encoder cm (works when no data or first use).
   float targetEncoderCm = targetCm;
-  if (firstDataPoint != nullptr) {
-    DataPoint* best = firstDataPoint;
-    float bestDiff = abs((float)best->cm - targetCm);
-    for (DataPoint* p = firstDataPoint->next; p != nullptr; p = p->next) {
-      float diff = abs((float)p->cm - targetCm);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        best = p;
-      }
+  if (totalDataPoints > 0) {
+    int best = -1;
+    float bestDiff = 1e9f;
+    for (int c = 0; c <= scanMaxCm; c++) {      // cm salvato piu' vicino al bersaglio (come con la lista: a pari distanza il primo)
+      if (scanUm[c] == SCAN_EMPTY) continue;
+      float diff = fabsf((float)c - targetCm);
+      if (diff < bestDiff) { bestDiff = diff; best = c; }
     }
-    targetEncoderCm = (float)best->encoderCm;
+    targetEncoderCm = (float)best;
     Serial.print("GOTOPOS lookup: actual ");
     Serial.print(targetCm, 1);
     Serial.print(" cm → encoder ");
@@ -1401,6 +1374,7 @@ void goToPosition(float targetCm) {
 void setup() {
   Serial.begin(115200);
   EEPROM.begin(EEPROM_SIZE);
+  clearAllData();   // 1.0.16: array dei punti tutto vuoto (SCAN_EMPTY), non a 0 um
 
   SerialMotor.begin(115200, SERIAL_8N1, MOTOR_UART_RX_PIN, MOTOR_UART_TX_PIN);
   motorQueueTx("STATUS?");
@@ -1457,8 +1431,9 @@ void setup() {
     server.sendContent("Lunghezza cm,Diametro mm\r\n");
     char line[64];
     int n = 0;
-    for (DataPoint* cur = firstDataPoint; cur != nullptr; cur = cur->next) {
-      snprintf(line, sizeof(line), "%d,%.3f\r\n", cur->cm, cur->diameter);
+    for (int c = 0; c <= scanMaxCm; c++) {
+      if (scanUm[c] == SCAN_EMPTY) continue;
+      snprintf(line, sizeof(line), "%d,%.3f\r\n", c, scanUm[c] / 1000.0f);
       server.sendContent(line);
       if ((++n % 50) == 0) delay(1);
       else delay(0);
