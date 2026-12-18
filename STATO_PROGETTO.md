@@ -81,6 +81,17 @@ FATTO: loopMaxAll 15919 ms dall'avvio = durata di un /export da 4075 punti (il m
 loop resta fermo per tutto l'invio. **Master 1.0.20** (Stefano: "si', prepara"): /export a blocchi da 4 KB invece di una
 scrittura per riga. Compila, NON caricata (da caricare a fine scan). Prova: /export di uno scan lungo in < 1 s,
 loopMaxAll basso dopo il download.
+**18/12 sera — 1.0.20 caricata** (fw 1.0.20-alpha, slave 0.6.10; master vuoto dopo il riavvio: velocita' di /export non
+ancora misurata). Riferimento rifatto da Stefano verso le 17:50 (picco 2118, poi 2224 dopo il riavvio): a gola vuota flat
+10.7%, luce TOTALE uguale (mediana 1.016) ma forma diversa (79-134% del riferimento a gruppi di pixel).
+**Prova deriva da fermo (22:33-22:58, gola vuota, sportello chiuso, master acceso da 163 s, Reference appena fatto)**:
+`scheda_sensore/prove_2026-12-18/flat_prova.jsonl` (+ `flatlog.py`, /gauge ogni 30 s). FATTO: flat 0.15% -> 0.81% (5 min)
+-> 1.69% (15 min) -> 2.42% (25 min); velocita' 0.13 -> 0.09 -> 0.07 %/min: rallenta ma non si ferma in 25 min. Picco
+2046 -> ~2015 mV (-1.5%). Non e' uno scorrimento rigido della figura (shift migliore 0.1 px, toglie solo il 20% dello
+scarto): cambi locali di pochi % lungo il chip. Sporco (dirt) 0.3 -> 5.9%, segue la deriva. Causa NON nota (IPOTESI:
+riscaldamento dopo l'accensione, del laser o dell'ottica). Il 9/12 la deriva era molto minore (piatta 45 min, poi +/-1% in
+75 min). Effetto sul diametro non misurato: serve una spina (o un pezzo di linea fermo) e e40 nel tempo col riferimento
+che invecchia. Regola provvisoria: Reference subito prima di ogni scan.
 **18/12 ~16:45 — Reference rifatto (Stefano).** FATTO: gola vuota flat 0.20-0.28%, dirt 0.3-1.3%, dirty false. Riferimento:
 picco 1789 mV (prima 1918-1958), uniformita' 54%, calo stretto max 27% al px 107 (soglia d'avviso 30%; prima 21% al px 56).
 uptime 267 s al controllo: il master era stato riavviato da poco. Tabella di correzione ripartita (corrBins 0).
