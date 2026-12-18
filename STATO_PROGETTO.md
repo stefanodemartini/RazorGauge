@@ -46,6 +46,7 @@ Prova da fare: durante uno scan staccare il cavo di rete del PC ~30 s -> nel log
 **Slave 0.6.9 (18/12):** Stefano: dopo l'avvolgimento veloce al contrario, fermato, lo scan parte nel verso opposto. Causa
 nel codice dello slave: FAST_O invertiva la variabile `fwd` usata poi da SCAN (anche dopo un GOTOPOS all'indietro). Ora verso
 dello scan fisso (`SCAN_DIR_FWD`). Compilato (83%), NON caricato.
+**18/12 14:15:** Stefano ha caricato master 1.0.17 e slave 0.6.9; /gauge: fw 1.0.17-alpha, heap 167 KB, loopMax 2 ms, ptWsLost 0. App copiata sul Desktop (RazorGauge.exe 14:14) e riaperta. Versione dello slave non verificata da PC (IP della diagnostica dello slave non noto). Prove del verso e del cavo di rete ancora da fare.
 **Da fare:**
 1. ~~Caricare la 1.0.16~~ fatto 18/12. Caricare la 1.0.17 e copiare l'app sul Desktop (a app chiusa), poi la prova sopra.
    Caricare lo slave 0.6.9, prova: FAST_O, STOP, SCAN -> verso dello scan; GOTOPOS indietro, poi SCAN -> verso dello scan.
