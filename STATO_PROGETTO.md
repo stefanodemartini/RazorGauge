@@ -112,6 +112,12 @@ dev.std della linea rossa 0.0012 -> 0.0042; rumore fra frame 0.0009-0.0015. A fr
 (quale parte si scalda, laser o ottica, non misurato). Anche il riferimento del 18/12 lasciato 16 h era solo al 4.1%.
 REGOLA: accendere la macchina e aspettare prima del Reference (tempo minimo non misurato: tra 25 min e 17 h; proposta
 di prova: riaccensione e flat ogni 30 s per 2 h, senza Reference intermedi), poi Reference prima dello scan.
+**Controllo 19/12 19:56 (stesso Reference delle 15:27, Stefano non ha toccato nulla, uptime 77170 s)**: FATTO: flat 4.95%,
+dirt 10.2%, picco 2046 mV (alle 15:27-15:57 1982-2006, +2.5%); linea rossa media 1.013, dev.std 0.049 (doppio dei 25 min a
+freddo), e ora anche scarti a gruppi di 10 px fino a +/-5% (non solo grana fine). => la deriva NON finisce col riscaldamento:
+dopo la prima mezz'ora continua a ~1%/h in media. Il riferimento del 18/12 dopo 16 h era al 4.1%: non cresce senza limite,
+oscilla. Causa della parte lenta NON nota (IPOTESI: temperatura della stanza, picco del laser +2.5%). Effetto sul diametro
+oltre il 2% di flat non misurato. REGOLA corretta: Reference subito prima di ogni scan, sempre (riscaldamento in piu').
 **18/12 ~16:45 — Reference rifatto (Stefano).** FATTO: gola vuota flat 0.20-0.28%, dirt 0.3-1.3%, dirty false. Riferimento:
 picco 1789 mV (prima 1918-1958), uniformita' 54%, calo stretto max 27% al px 107 (soglia d'avviso 30%; prima 21% al px 56).
 uptime 267 s al controllo: il master era stato riavviato da poco. Tabella di correzione ripartita (corrBins 0).
