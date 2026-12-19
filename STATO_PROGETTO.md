@@ -99,6 +99,19 @@ e40raw 0.009 mm); mediana 0.788 = -0.012 mm dal nominale. Bordo sinistro fermo (
 (xr 72.23 -> 72.07 -> 72.18, 0.16 px). Flat (con la spina) 1.0 -> 1.96%. Rumore fra letture consecutive 0.0004 mm.
 Conclusione per questo diametro e questa posizione: la deriva della luce in 1 h sposta il diametro di meno di 0.01 mm.
 NON provato: altre posizioni laterali (durante lo scan la linea si sposta) e altri diametri.
+**Natura della linea rossa "normalized" che si sporca (analisi 19/12 su flat_prova.jsonl)**: FATTO: NON e' rumore. Rumore
+fra frame consecutivi invariato (0.0014) per tutta la prova; cresce uno scarto FISSO dal riferimento (dev.std 0.0018 -> 0.024
+in 25 min), a grana fine (pixel vicini in verso opposto), stabile nel tempo (forma a meta' prova correlata 0.9 con quella
+finale), media sempre 1.00. Il fascio laser ha gia' nel riferimento una grana fine di ~6% pixel-pixel (frange/granelli tipici
+del laser): e' quella grana che si ridispone (correlazione 0.47 col gradiente del riferimento = in parte piccolo spostamento).
+**Prova deriva a macchina calda, 19/12 15:27-15:57** (master acceso da ~17 h, uptime 61030 s; Reference fatto da Stefano a
+gola vuota; `scheda_sensore/prove_2026-12-19/flat_caldo.jsonl`, /gauge ogni 30 s, 61/61 letture). FATTO: flat 0.12% ->
+0.13 (5 min) -> 0.33 (15 min) -> 0.42% (30 min), a piccoli scalini (15:33, 15:39, 15:49) invece che in salita continua;
+dev.std della linea rossa 0.0012 -> 0.0042; rumore fra frame 0.0009-0.0015. A freddo (18/12, uptime 163 s): 2.42% in 25 min.
+=> a macchina calda la deriva e' ~6 volte piu' lenta: il riscaldamento dopo l'accensione spiega la gran parte del fenomeno
+(quale parte si scalda, laser o ottica, non misurato). Anche il riferimento del 18/12 lasciato 16 h era solo al 4.1%.
+REGOLA: accendere la macchina e aspettare prima del Reference (tempo minimo non misurato: tra 25 min e 17 h; proposta
+di prova: riaccensione e flat ogni 30 s per 2 h, senza Reference intermedi), poi Reference prima dello scan.
 **18/12 ~16:45 — Reference rifatto (Stefano).** FATTO: gola vuota flat 0.20-0.28%, dirt 0.3-1.3%, dirty false. Riferimento:
 picco 1789 mV (prima 1918-1958), uniformita' 54%, calo stretto max 27% al px 107 (soglia d'avviso 30%; prima 21% al px 56).
 uptime 267 s al controllo: il master era stato riavviato da poco. Tabella di correzione ripartita (corrBins 0).
