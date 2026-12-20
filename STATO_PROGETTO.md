@@ -230,6 +230,13 @@ SOLO CALCOLO, nessuna prova al banco. Motivo: la deriva della linea "normalized"
 - Luce: f100 su Ø20 raccoglie ~1% di un LED lambertiano; LED rosso pulsato ad alta corrente -> pochi mW, fascio piu' largo
   del laser: posa stimata alcune volte quella attuale (decine di us, il limite e' 20000). Pilota Q1 della RazorBoard: corrente
   massima da verificare sullo schema (un LED vuole 100-500 mA impulsati).
+  CONTROLLATO 20/12 (scheda_smd/script/board_def.py + BOM SMD): Q1 = 2N7002 SOT-23 (C8545, "60V 115mA"), interruttore
+  verso massa: JP2 (3.3V o 5V) -> R43 0 ohm -> J5 pin 6 LASER_P -> laser -> J5 pin 7 LASER_N -> drain Q1; gate da GPIO23
+  via R44 100 ohm, R45 100k a massa. Sulla scheda NESSUNA resistenza di limitazione (il modulo laser ha il suo driver).
+  Piste LASER_* classe Supply3V3 0.5 mm. => Q1 regge 115 mA continui (dato di targa); con gate a 3.3 V non e' pienamente
+  acceso (Rds(on) di ohm, soglia fino a 2.5 V nei datasheet tipici del 2N7002: valori del produttore di C8545 NON letti).
+  Per un LED a 100-500 mA: sostituire Q1 con un MOSFET logic-level SOT-23 (es. AO3400, stessa piedinatura G-S-D: DA
+  VERIFICARE sul datasheet), JP2 su 5V (+3V3_M e' il regolatore del DevKit), resistenza in serie al LED nella testa.
 - Il LED si orienta meno critico del laser: la direzione del fascio la decide la posizione del foro rispetto a L2, non
   l'inclinazione della sorgente (sede laser instabile, 28/10).
 - Prova proposta: LED rosso + foro 0.3-0.5 mm al posto del laser, senza L1; a freddo flat ogni 30 s per 1 h (come
