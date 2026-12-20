@@ -218,6 +218,7 @@ Software e hardware sono ora nello stesso repository. Le modifiche al progetto v
 quando cambiano decisioni o stato del banco; il dettaglio puntuale resta nel `git log`.
 
 ### 20 dicembre 2026 — LED al posto del laser: stima (Stefano: "cosa succederebbe?"), NIENTE provato
+**DECISO (Stefano, 20/12): idea ABBANDONATA, "l'effort e' troppo rispetto ai benefici". Si resta col laser. Non riproporre.**
 SOLO CALCOLO, nessuna prova al banco. Motivo: la deriva della linea "normalized" (18-19/12) e' la grana fine del laser
 (frange/speckle, ~6% pixel-pixel) che si ridispone; in piu' il laser ha un secondo stato (+24% energia, fascio diverso).
 - LED = luce poco coerente: niente speckle ne' frange da lenti/finestra -> resta solo una variazione GLOBALE di luce, che la
