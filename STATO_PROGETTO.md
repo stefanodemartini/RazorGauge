@@ -217,6 +217,24 @@ Copia PDF: `RazorGauge_documento_progetto.pdf` in questa cartella.
 Software e hardware sono ora nello stesso repository. Le modifiche al progetto vanno annotate qui
 quando cambiano decisioni o stato del banco; il dettaglio puntuale resta nel `git log`.
 
+### 20 dicembre 2026 — LED al posto del laser: stima (Stefano: "cosa succederebbe?"), NIENTE provato
+SOLO CALCOLO, nessuna prova al banco. Motivo: la deriva della linea "normalized" (18-19/12) e' la grana fine del laser
+(frange/speckle, ~6% pixel-pixel) che si ridispone; in piu' il laser ha un secondo stato (+24% energia, fascio diverso).
+- LED = luce poco coerente: niente speckle ne' frange da lenti/finestra -> resta solo una variazione GLOBALE di luce, che la
+  ri-normalizzazione per frame gia' toglie. IPOTESI: la deriva del flat sparirebbe quasi del tutto (termine "frange che si
+  spostano" stimato 0.002-0.005 mm nella tabella del 25/10).
+- Collimazione: un LED non e' un punto. Togliere L1 e mettere LED + foro (pinhole) nel fuoco di L2 (f100: ~124.5 mm dal chip
+  con L2 a 24.5; il laser oggi e' a 120.2, carrello di L2 -5/+6 -> da verificare sul CAD). Divergenza = foro / 100 mm:
+  foro 0.3 mm -> 3 mrad -> sfumatura del bordo a ~5.5 mm dal chip ~0.02 mm (1/3 di pixel); foro 1 mm -> ~0.06 mm (1 pixel).
+  Il metodo ad AREA non cambia con la sfumatura se la finestra la contiene tutta (margine 8 px).
+- Luce: f100 su Ø20 raccoglie ~1% di un LED lambertiano; LED rosso pulsato ad alta corrente -> pochi mW, fascio piu' largo
+  del laser: posa stimata alcune volte quella attuale (decine di us, il limite e' 20000). Pilota Q1 della RazorBoard: corrente
+  massima da verificare sullo schema (un LED vuole 100-500 mA impulsati).
+- Il LED si orienta meno critico del laser: la direzione del fascio la decide la posizione del foro rispetto a L2, non
+  l'inclinazione della sorgente (sede laser instabile, 28/10).
+- Prova proposta: LED rosso + foro 0.3-0.5 mm al posto del laser, senza L1; a freddo flat ogni 30 s per 1 h (come
+  flat_prova.jsonl) e spina 0.80 ferma 1 h (come spina_deriva.jsonl), confronto diretto col laser.
+
 ### 12 dicembre 2026 — misura meno sensibile alla polvere: analisi offline (Stefano: "c'e' possibilita'?")
 Dati: scan D del 5/12 (sporco -35% ai px 62-63 GIA' NEL riferimento, bordo sinistro sopra) e scan E (pulito), tratto < 1.0 mm,
 frame per frame da `gauge.jsonl`. Script in `scheda_sensore/prove_2026-12-12/`. Residuo = e40 meno mediana mobile di 21 frame.
