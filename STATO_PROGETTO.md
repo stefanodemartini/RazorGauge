@@ -12,6 +12,37 @@
 
 Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 
+## PUNTO DI RIPRESA — 21/12/2026 sera: densita' da pesata, linea esistente vs progetto
+
+**Stato macchina:** master 1.0.21-alpha e slave 0.6.12 caricati (GOTO provato: "funziona", sezione sotto). App nuova
+sul Desktop (vedi sotto).
+**Domanda di Stefano:** "From weight" restituisce la densita' del compound o dell'assieme compound+core?
+**FATTO (codice):** fino a oggi un solo significato: con core noto restituiva il COMPOUND, (m - rho_core*V_core)/(V - V_core);
+senza core m/V. V sempre dai NODI disegnati, mai dalla scansione. Etichetta "rho = m / V" sbagliata col core.
+**Decisioni di Stefano (21/12):** analisi di una linea esistente e progetto sono due cose diverse.
+- Linea esistente (analisi): densita' REALE = dell'ASSIEME (compound + core), m/V; la linea e' un CORPO OMOGENEO (il core
+  non entra nei calcoli: peso, affondamento). Volume DALLA SCANSIONE, i nodi solo come controllo.
+- Progetto: al costruttore si da' il compound, tenendo conto del core scelto (come prima).
+- Interruttore nel file, in inglese.
+**Misura (59 file con scan + nodi, stesso tratto):** volume dai nodi vs scansione: entro +/-0.2% dove i nodi seguono lo
+scan (Nautilus/Phantom real, Buck, Sixth Sense, Soldarini, Verde), -0.6..-2.1% con nodi radi (Celestial, ST27 V.2),
++10..+20% dove i nodi sono un progetto sopra uno scan (Rosa ST27 Original, WF Gialla Original, Coastal Original).
+Con V dai nodi la densita' sarebbe sbagliata della stessa percentuale.
+**App (fatto):** `FlyLineProject.IsExistingLine` (default false = Design, tutti i file vecchi). Barra in alto:
+**Existing line / Design**. Existing line: `LineCore.FromProject` e `CurrentCoreModel` = null (core ignorato anche in CLI e
+prototipi), etichetta "Line rho:" (Design: "Compound rho:"), nessuna riscalatura dei diametri al cambio di densita'
+(la geometria e' quella misurata). Il cambio di modo non riscrive densita': lo stato dice come cambia il peso calcolato.
+Dialogo From weight: Existing line -> V = integrale di pi/4*D^2 sui punti dello scan (FilteredY, senza smoothing), scope
+Whole scan / Head / Custom / tratto from-to; riga "Volume from the nodes (check)" con Delta%, avviso oltre 2% (il peso
+mostrato dopo viene dai nodi e differira' circa della stessa %), avvisi per scan che non copre il tratto e buchi > 3 cm.
+Design -> "Compound density" con il core usato (Diam, rho) e m/V dell'assieme come confronto; senza core "Density (m / V)".
+**Provato con l'harness (file veri, nessun salvataggio):** Nautilus 0.5 real: scan 54.475 cm3, nodi +0.04%; WF Gialla
+Original: nodi +19.85% -> avviso; Phantom Hover (core 0.72/1.056): Existing line peso 61.13 -> 60.54 g (core tolto),
+Design compound 0.97 con m/V 0.99. Immagini dei dialoghi controllate.
+**Da fare (Stefano):** su una linea pesata: Existing line -> From weight con peso intero; controllare Delta% nodi/scan;
+se l'asola e' nel tratto scansionato, escluderla col tratto from-to (l'ombra del tratto doppio falsa il volume).
+Densita' molto sensibile al diametro: 0.01 mm su 1.00 mm = 2% di densita' -> usare scan del lettore attuale.
+
 ## PUNTO DI RIPRESA — 21/12/2026: GOTO POS (posizionamento su un punto + cursore nel grafico)
 
 **Stato macchina:** sulla macchina master 1.0.20 e slave 0.6.10 (nessun caricamento oggi). App nuova sul Desktop

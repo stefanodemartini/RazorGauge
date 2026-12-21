@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Density from Measured Weight"
-    Width="370" SizeToContent="Height"
+    Width="430" SizeToContent="Height"
     WindowStartupLocation="CenterOwner"
     ResizeMode="NoResize"
     Background="#12151C"
@@ -18,6 +18,7 @@
         <SolidColorBrush x:Key="BorderCol"   Color="#2E3548"/>
         <SolidColorBrush x:Key="Success"     Color="#28C996"/>
         <SolidColorBrush x:Key="InputBg"     Color="#232837"/>
+        <SolidColorBrush x:Key="Warn"        Color="#F0A030"/>
 
         <Style TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
@@ -48,11 +49,11 @@
         <StackPanel Margin="20">
 
             <!-- Heading -->
-            <TextBlock Text="Density from Measured Weight"
+            <TextBlock x:Name="HeadingText" Text="Density from Measured Weight"
                        FontSize="14" FontWeight="SemiBold"
                        Foreground="{StaticResource TextPrimary}"
                        Margin="0,0,0,4"/>
-            <TextBlock Text="Enter the weighed mass to back-calculate specific density (ρ = m / V)."
+            <TextBlock x:Name="SubText" Text="Enter the weighed mass to back-calculate specific density (ρ = m / V)."
                        FontSize="11" Foreground="{StaticResource TextMuted}"
                        TextWrapping="Wrap" Margin="0,0,0,18"/>
 
@@ -67,6 +68,15 @@
                          Checked="Scope_Changed"/>
             <RadioButton x:Name="CustomRadio" Content="Custom segment selection"
                          Checked="Scope_Changed"/>
+            <RadioButton x:Name="RangeRadio" Content="Stretch of the scan (from – to)"
+                         Checked="Scope_Changed"/>
+            <StackPanel x:Name="RangePanel" Orientation="Horizontal" Visibility="Collapsed" Margin="20,6,0,0">
+                <TextBlock Text="from" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="RangeFromBox" Width="64" TextChanged="RangeBox_TextChanged"/>
+                <TextBlock Text="to" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                <TextBox x:Name="RangeToBox" Width="64" TextChanged="RangeBox_TextChanged"/>
+                <TextBlock Text=" cm" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+            </StackPanel>
 
             <!-- Segment checklist (shown for Custom scope) -->
             <Border x:Name="SegmentListBorder" Visibility="Collapsed"
@@ -87,7 +97,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Volume of selection:"
+                <TextBlock x:Name="VolumeLabel" Text="Volume of selection:"
                            FontSize="12" Foreground="{StaticResource TextMuted}"
                            VerticalAlignment="Center"/>
                 <TextBlock x:Name="VolumeDisplay" Grid.Column="1"
@@ -96,6 +106,24 @@
                            Foreground="{StaticResource TextPrimary}"
                            VerticalAlignment="Center"/>
             </Grid>
+
+            <!-- Check: nodes vs scan (existing line only) -->
+            <Grid x:Name="CheckRow" Margin="0,0,0,10" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Volume from the nodes (check):"
+                           FontSize="12" Foreground="{StaticResource TextMuted}"
+                           VerticalAlignment="Center"/>
+                <TextBlock x:Name="CheckDisplay" Grid.Column="1"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimary}"
+                           VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock x:Name="WarningText" Visibility="Collapsed"
+                       FontSize="11" Foreground="{StaticResource Warn}"
+                       TextWrapping="Wrap" Margin="0,0,0,10"/>
 
             <!-- Weight input row -->
             <Grid Margin="0,0,0,10">
@@ -115,12 +143,12 @@
             </Grid>
 
             <!-- Density result -->
-            <Grid Margin="0,0,0,22">
+            <Grid Margin="0,0,0,4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Calculated density:"
+                <TextBlock x:Name="ResultLabel" Text="Calculated density:"
                            FontSize="12" Foreground="{StaticResource TextMuted}"
                            VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -133,6 +161,11 @@
                                VerticalAlignment="Bottom" Margin="3,0,0,2"/>
                 </StackPanel>
             </Grid>
+
+            <TextBlock x:Name="ResultNote" Visibility="Collapsed"
+                       FontSize="11" Foreground="{StaticResource TextMuted}"
+                       TextWrapping="Wrap" Margin="0,0,0,0"/>
+            <Rectangle Height="0" Margin="0,0,0,18"/>
 
             <!-- Buttons -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

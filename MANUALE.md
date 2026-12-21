@@ -442,12 +442,33 @@ transizione:
 
 ### Impostare la Densità
 
-**Metodo 1 — Dalla pesatura:**
+**Existing line / Design (dal 21/12/2026)** — interruttore nella barra in alto, salvato nel file
+(`IsExistingLine`; i file vecchi sono Design):
+- **Existing line** = analisi di una coda di topo esistente. La linea è un **corpo omogeneo**: la densità è quella
+  **dell'assieme** (compound + core), il core **non entra** nei calcoli (peso, affondamento) anche se è indicato.
+  Etichetta del campo: **Line ρ**. Cambiando la densità i diametri non vengono riscalati (sono quelli misurati).
+- **Design** = progetto. La densità è quella **del compound** (ciò che estrude il costruttore); il core scelto
+  viene aggiunto in peso e affondamento. Etichetta: **Compound ρ**.
+- Passare da un modo all'altro non cambia il numero della densità: cambia il suo significato, e quindi il peso
+  calcolato (la barra di stato dice di quanto). Dopo il cambio conviene rifare From Weight.
+
+**Metodo 1 — Dalla pesatura (From Weight):**
 1. Pulsante **From Weight** → dialog
-2. Scegliere scope: Intera linea / Solo testa / Segmenti personalizzati
+2. Scegliere cosa si è pesato: Intera linea (in Existing line: **Whole scan**) / Solo testa / Segmenti
+   personalizzati / (solo Existing line) **tratto dello scan from–to cm**, per un pezzo tagliato
 3. Inserire il peso misurato in grammi (accetta `.` o `,` come decimale)
-4. Densità calcolata mostrata in anteprima
-5. OK per applicare
+4. **Existing line**: ρ = m / V con **V dalla scansione** (π/4·D² integrato sui punti misurati, senza smoothing).
+   Sotto c'è il **volume dai nodi come controllo** con la differenza in %: oltre ±2% compare un avviso, perché
+   il peso che l'app mostra poi viene dai nodi e differirà dalla bilancia circa della stessa percentuale (la
+   densità resta giusta). Avvisi anche se lo scan non copre tutto il tratto scelto o ha buchi > 3 cm.
+   Senza scan nel progetto V viene dai nodi.
+5. **Design**: il peso è quello della linea finita (core compreso), il risultato è il **compound** per il core
+   scelto, (m − ρ_core·V_core)/(V − V_core), con V dai nodi; sotto sono indicati il core usato e la densità
+   dell'assieme m/V come confronto. Senza core il risultato è m/V.
+6. Apply per applicare
+
+> Nota: la densità dipende molto dal diametro misurato (volume ∝ D²): 0.01 mm su 1.00 mm sposta la densità del 2%.
+> Se nel tratto scansionato c'è un'asola, escluderla con il tratto from–to: l'ombra del tratto doppio falsa il volume.
 
 **Metodo 2 — Dalla velocità target:**
 1. Pulsante **From Sink Speed** → dialog

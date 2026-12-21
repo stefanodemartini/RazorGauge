@@ -867,6 +867,22 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Existing line (analysis) / Design — what the density means (21/12/2026) -->
+                    <Border Background="#1C2030" CornerRadius="5" Padding="4,2" Margin="0,0,16,0">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Existing line"
+                                         IsChecked="{Binding ElementName=MainWin, Path=IsExistingLine}"
+                                         FontSize="11" Foreground="{StaticResource TextMuted}"
+                                         VerticalAlignment="Center" Margin="0,0,8,0"
+                                         ToolTip="Analysis of an existing line: one homogeneous body, density = whole line incl. core (m / V, volume from the scan). The core is not used in the calculations."/>
+                            <RadioButton Content="Design"
+                                         IsChecked="{Binding ElementName=MainWin, Path=IsExistingLine, Converter={StaticResource InverseBoolConverter}}"
+                                         FontSize="11" Foreground="{StaticResource TextMuted}"
+                                         VerticalAlignment="Center"
+                                         ToolTip="Design: density = compound (what the manufacturer extrudes); the chosen core is added in mass and sink speed."/>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Line format: Shooting Head / Full Line -->
                     <Border Background="#1C2030" CornerRadius="5" Padding="4,2" Margin="0,0,16,0">
                         <StackPanel Orientation="Horizontal">
@@ -900,7 +916,8 @@
                     <StackPanel x:Name="NcDensityPanel"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
-                        <TextBlock Text="Material ρ:"
+                        <TextBlock Text="{Binding ElementName=MainWin, Path=DensityLabel}"
+                                   ToolTip="{Binding ElementName=MainWin, Path=DensityToolTip}"
                                    FontSize="11"
                                    Foreground="{StaticResource TextMuted}"
                                    VerticalAlignment="Center"
@@ -924,7 +941,7 @@
                                 Margin="8,0,0,0"
                                 VerticalAlignment="Center"
                                 Cursor="Hand"
-                                ToolTip="Back-calculate density from a measured weight (ρ = m / V)"/>
+                                ToolTip="Back-calculate density from a measured weight — existing line: whole-line ρ = m / V with V from the scan; design: compound for the chosen core"/>
                         <Button Content="⏬ From sink speed…"
                                 Click="FromSinkSpeed_Click"
                                 FontSize="11"

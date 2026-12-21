@@ -177,8 +177,44 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         RefreshAnalysisPlot();
     }
 
+    private bool _isExistingLine;
+    /// <summary>
+    /// Existing line (analysis) vs Design (21/12/2026). Analysis: one homogeneous body, density =
+    /// the whole line's (m / V, V from the scan), the core is ignored by the physics. Design: the
+    /// density is the compound's and the core is added. Only the physics changes here — no density
+    /// is rewritten, so the status says how the computed mass moved.
+    /// </summary>
+    public bool IsExistingLine
+    {
+        get => _isExistingLine;
+        set
+        {
+            if (_isExistingLine == value) return;
+            double massBefore = ProjectSegments.Sum(s => s.MassG);
+            _isExistingLine = value;
+            OnPropertyChanged(nameof(IsExistingLine));
+            OnPropertyChanged(nameof(DensityLabel));
+            OnPropertyChanged(nameof(DensityToolTip));
+            MarkDirty();
+            RecomputeForCore();
+            RefreshPlot();
+            double massAfter = ProjectSegments.Sum(s => s.MassG);
+            string mode = value ? "Existing line (analysis): homogeneous body, core ignored"
+                                : "Design: density = compound, core added";
+            UiStatus = ProjectSegments.Count > 0 && Math.Abs(massAfter - massBefore) > 0.005
+                ? $"{mode} · mass {massBefore:0.00} → {massAfter:0.00} g — use From weight to set the measured density"
+                : mode;
+        }
+    }
+
+    public string DensityLabel => _isExistingLine ? "Line ρ:" : "Compound ρ:";
+    public string DensityToolTip => _isExistingLine
+        ? "Density of the whole line, core included (homogeneous body) — existing line analysis"
+        : "Density of the compound (what the nozzle extrudes); the core is added on top";
+
     private CoreModel? CurrentCoreModel()
     {
+        if (_isExistingLine) return null;   // analysis: homogeneous body, the core is inside ρ
         double? rho = _coreDensityGCm3 ?? CoreCatalog.Find(_coreType)?.DensityGCm3;
         return _coreDiameterMm is > 0 && rho is > 0 ? new CoreModel(_coreDiameterMm.Value, rho.Value) : null;
     }
@@ -1137,6 +1173,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _coreDiameterMm = null;
         _coreDensityGCm3 = null;
         LineCore.Current = null;
+        _isExistingLine = false;
+        OnPropertyChanged(nameof(IsExistingLine));
+        OnPropertyChanged(nameof(DensityLabel));
+        OnPropertyChanged(nameof(DensityToolTip));
         OnPropertyChanged(nameof(CoreDiameterMm));
         OnPropertyChanged(nameof(CoreSpecText));
         _laserMark = string.Empty;
@@ -1196,6 +1236,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             Version            = 1,
             DensityIsCompound  = true,
             CoreDensityGCm3    = _coreDensityGCm3,
+            IsExistingLine     = _isExistingLine,
             Name               = nameOverride ?? _projectName,
             CreatedAt          = _projectCreatedAt,
             UseSharedDensity   = _useSharedDensity,
@@ -1436,7 +1477,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         ClearProjectState();
         // Core + coating: the physics of everything rebuilt below reads this core.
         _coreDensityGCm3 = project.CoreDensityGCm3;
-        LineCore.Current = LineCore.FromProject(project);
+        _isExistingLine = project.IsExistingLine;
+        OnPropertyChanged(nameof(IsExistingLine));
+        OnPropertyChanged(nameof(DensityLabel));
+        OnPropertyChanged(nameof(DensityToolTip));
+        LineCore.Current = LineCore.FromProject(project);   // null for an existing line
 
         _vm.Points.CollectionChanged -= Points_CollectionChanged;
         foreach (var pt in project.ScanPoints)
@@ -3791,6 +3836,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void MaybeRescaleDiametersForDensityChange(double previousDensity, double newDensity)
     {
         if (_isCompensatedDerivative) return;             // baked C file: its geometry is the answer
+        if (_isExistingLine) return;                      // analysis: the geometry is the measured line
         if (previousDensity <= 0 || newDensity <= 0) return;
         if (DesignNodes.Count == 0) return;
         // Core + coating: each section keeps its mass with the core inside, so the factor depends
@@ -3890,7 +3936,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
 
         var ordered = ProjectSegments.OrderBy(s => s.StartCm).ToList();
-        var dlg = new WeightToDensityDialog(ordered) { Owner = Window.GetWindow(this) };
+        // Existing line: V from the scan (raw measured diameters, no display smoothing).
+        var scan = _vm.Points.Select(p => (p.X, p.FilteredY)).ToList();
+        var dlg = new WeightToDensityDialog(ordered, scan, _isExistingLine) { Owner = Window.GetWindow(this) };
         try
         {
             if (dlg.ShowDialog() != true) return;
@@ -3906,7 +3954,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         ApplySharedDensity();
         TriggerCompRecompute();
         MarkDirty();
-        UiStatus = $"Material density set to {density:0.00} g/cm³ from measured weight";
+        UiStatus = _isExistingLine
+            ? $"Line density (whole body, core included) set to {density:0.00} g/cm³ — V = {dlg.UsedVolumeCm3:0.000} cm³ from the {(dlg.UsedScanVolume ? "scan" : "nodes")}"
+            : LineCore.Current is null
+                ? $"Density set to {density:0.00} g/cm³ from measured weight (no core: m / V)"
+                : $"Compound density set to {density:0.00} g/cm³ from measured weight (core subtracted)";
     }
 
     private void FromSinkSpeed_Click(object sender, RoutedEventArgs e)
@@ -5660,6 +5712,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             Version            = 1,
             DensityIsCompound  = true,
             CoreDensityGCm3    = _coreDensityGCm3,
+            IsExistingLine     = _isExistingLine,
             Name               = name,
             CreatedAt          = DateTime.UtcNow,
             UseSharedDensity   = _useSharedDensity,

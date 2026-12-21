@@ -73,6 +73,14 @@ public class FlyLineProject
     /// </summary>
     public bool DensityIsCompound { get; set; }
 
+    /// <summary>
+    /// True = analysis of an EXISTING line (21/12/2026, Stefano's decision): the line is one
+    /// homogeneous body and its density is the whole line's, core included (ρ = m / V, V from the
+    /// scan). The core is not used by the physics — <see cref="LineCore.FromProject"/> returns null.
+    /// False (default, every older file) = a design: densities are the compound's, core added.
+    /// </summary>
+    public bool IsExistingLine { get; set; }
+
     /// <summary>Whether the core is drawn in the design chart and printed on the PDF. Defaults to
     /// true, which costs nothing on a project that has no core diameter to show.</summary>
     public bool ShowCore { get; set; } = true;

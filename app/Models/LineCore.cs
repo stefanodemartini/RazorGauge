@@ -44,10 +44,13 @@ public static class LineCore
 
     /// <summary>
     /// The core of a project: its diameter, and its density — the file's own if it has one, else
-    /// the catalogue entry its CoreType names. Null if either is missing.
+    /// the catalogue entry its CoreType names. Null if either is missing, and always null for the
+    /// analysis of an existing line (<see cref="FlyLineProject.IsExistingLine"/>): there the line is
+    /// one homogeneous body and its density already includes the core.
     /// </summary>
     public static CoreModel? FromProject(FlyLineProject p)
     {
+        if (p.IsExistingLine) return null;
         double? d = p.CoreDiameterMm ?? CoreCatalog.Find(p.CoreType)?.NominalMm;
         double? rho = p.CoreDensityGCm3 ?? CoreCatalog.Find(p.CoreType)?.DensityGCm3;
         return d is > 0 && rho is > 0 ? new CoreModel(d.Value, rho.Value) : null;
