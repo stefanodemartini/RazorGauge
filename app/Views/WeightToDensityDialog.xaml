@@ -88,9 +88,68 @@
                 </ScrollViewer>
             </Border>
 
+            <RadioButton x:Name="TwoRadio" Content="Head and running line weighed separately (two materials)"
+                         Checked="Scope_Changed" Visibility="Collapsed"/>
+
             <!-- Divider -->
             <Rectangle Height="1" Fill="#2E3548" Margin="0,18,0,14"/>
 
+            <!-- Two materials: each piece its own stretch of the scan and its own weight -->
+            <StackPanel x:Name="TwoPanel" Visibility="Collapsed">
+                <TextBlock FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Each piece: its stretch of the scan (head first, from the tip) and its weight on the scale. The head material is applied from the start of the line to the end of the head stretch, the running line material after it."/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="96"/>
+                        <ColumnDefinition Width="56"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="56"/>
+                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="18"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Column="1" Text="from cm" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="to cm" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="5" Text="weight" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="1" Text="Head" FontSize="12" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="HeadFromBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
+                    <TextBox Grid.Row="1" Grid.Column="3" x:Name="HeadToBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
+                    <TextBox Grid.Row="1" Grid.Column="5" x:Name="HeadWeightBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
+                    <TextBlock Grid.Row="1" Grid.Column="6" Text=" g" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="7" x:Name="HeadInfo" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                    <TextBlock Grid.Row="3" Text="Running line" FontSize="12" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="RunFromBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
+                    <TextBox Grid.Row="3" Grid.Column="3" x:Name="RunToBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
+                    <TextBox Grid.Row="3" Grid.Column="5" x:Name="RunWeightBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
+                    <TextBlock Grid.Row="3" Grid.Column="6" Text=" g" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="4" Grid.ColumnSpan="7" x:Name="RunInfo" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                </Grid>
+                <TextBlock x:Name="TwoWarning" Visibility="Collapsed" FontSize="11" Foreground="{StaticResource Warn}"
+                           TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Head / running line ρ:" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock x:Name="TwoDisplay" Text="—" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Success}"/>
+                        <TextBlock Text=" g/cm³" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Bottom" Margin="3,0,0,2"/>
+                    </StackPanel>
+                </Grid>
+                <Rectangle Height="0" Margin="0,0,0,18"/>
+            </StackPanel>
+
+            <StackPanel x:Name="SinglePanel">
             <!-- Volume row -->
             <Grid Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
@@ -166,6 +225,7 @@
                        FontSize="11" Foreground="{StaticResource TextMuted}"
                        TextWrapping="Wrap" Margin="0,0,0,0"/>
             <Rectangle Height="0" Margin="0,0,0,18"/>
+            </StackPanel>
 
             <!-- Buttons -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

@@ -39,6 +39,16 @@ Design -> "Compound density" con il core usato (Diam, rho) e m/V dell'assieme co
 **Provato con l'harness (file veri, nessun salvataggio):** Nautilus 0.5 real: scan 54.475 cm3, nodi +0.04%; WF Gialla
 Original: nodi +19.85% -> avviso; Phantom Hover (core 0.72/1.056): Existing line peso 61.13 -> 60.54 g (core tolto),
 Design compound 0.97 con m/V 0.99. Immagini dei dialoghi controllate.
+**Testa e running line di densita' diversa (Stefano, 21/12):** con una pesata sola From weight da' la MEDIA (una pesata =
+una equazione, due incognite). Decisione: secondo dato SOLO da pesate separate (testa e running line staccate); solo DUE
+materiali (piu' tratti = linee compensate = progetto, non analisi). App: opzione "Head and running line weighed
+separately (two materials)" (Existing line con scan): tratto from-to + peso per pezzo, rho = m/V dallo scan per ognuno,
+controllo nodi; Apply: running line = M1, testa = zona M2 "Head" dall'inizio linea alla fine del tratto testa, zone
+esistenti sostituite con conferma. In Existing line una zona NON adatta mai i diametri (ApplyZoneDensities forzato a
+"No", domanda non fatta). Se |rho_testa - rho_RL| <= 0.02: un solo materiale (m1+m2)/(V1+V2).
+Harness su Nautilus 0.5 real con pesi inventati: testa 0-1000 cm 20 g, RL 1000-3751 cm 30 g -> rho 1.126 / 0.817, masse
+dell'app 19.98 / 30.03 g, diametri invariati; 18.5 + 38.2 g -> un materiale 1.041, totale 56.72 g; tratti sovrapposti ->
+Apply disattivato.
 **Da fare (Stefano):** su una linea pesata: Existing line -> From weight con peso intero; controllare Delta% nodi/scan;
 se l'asola e' nel tratto scansionato, escluderla col tratto from-to (l'ombra del tratto doppio falsa il volume).
 Densita' molto sensibile al diametro: 0.01 mm su 1.00 mm = 2% di densita' -> usare scan del lettore attuale.

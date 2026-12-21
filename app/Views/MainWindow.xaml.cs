@@ -3463,7 +3463,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             return;
         }
 
-        if (forcePrompt)
+        // Existing line: the geometry is the measured one — a zone is a different material over the
+        // same diameters, never a reason to change them. No question to ask.
+        if (forcePrompt && !_isExistingLine)
         {
             var result = MessageBox.Show(
                 "One or more zones now use a material density different from the base line (M1).\n\n" +
@@ -3523,6 +3525,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// </summary>
     private void ApplyZoneDensities(bool adaptDiameters)
     {
+        if (_isExistingLine) adaptDiameters = false;   // measured geometry: diameters as scanned/drawn
         double baseDensity = Nozzles.Count > 0 ? Nozzles[0].DensityGCm3 : 0;
         if (baseDensity <= 0) return;
 
@@ -3945,6 +3948,12 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
         finally { dlg.Close(); }
 
+        if (dlg.IsTwoMaterials)
+        {
+            ApplyTwoMaterialsFromWeight(dlg);
+            return;
+        }
+
         double density = dlg.ResultDensity;
 
         // Always apply as uniform material density (single ρ along the entire line)
@@ -3959,6 +3968,63 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             : LineCore.Current is null
                 ? $"Density set to {density:0.00} g/cm³ from measured weight (no core: m / V)"
                 : $"Compound density set to {density:0.00} g/cm³ from measured weight (core subtracted)";
+    }
+
+    /// <summary>
+    /// Existing line, head and running line weighed separately (21/12/2026, Stefano: only two
+    /// materials, only from separate weighings). The running line is the base material M1; the head
+    /// is a zone from the start of the line to the end of the weighed head stretch, on its own
+    /// nozzle. The geometry is the measured one, so the zone never adapts diameters (see
+    /// ApplyZoneDensities). Within the merge threshold the two are one material: a single density.
+    /// </summary>
+    private void ApplyTwoMaterialsFromWeight(WeightToDensityDialog dlg)
+    {
+        bool oneMaterial = Math.Abs(dlg.HeadDensity - dlg.RunningDensity) <= WeightToDensityDialog.MergeThreshold;
+        double lineStart = ProjectSegments.Min(s => s.StartCm);
+        double lineEnd   = ProjectSegments.Max(s => s.EndCm);
+
+        if (NozzleZones.Count > 0)
+        {
+            var ok = MessageBox.Show(
+                $"This project already has {NozzleZones.Count} zone(s). They will be replaced by " +
+                (oneMaterial ? "a single material (no zones)." : "the head zone from the weighings.") + "\n\nContinue?",
+                "Head and running line", MessageBoxButton.OKCancel, MessageBoxImage.Question);
+            if (ok != MessageBoxResult.OK) return;
+        }
+
+        NozzleZones.Clear();   // the head nozzle is M2: with every zone cleared no zone uses it
+
+        double rhoBase = oneMaterial ? dlg.CombinedDensity : dlg.RunningDensity;
+        _sharedDensity = rhoBase;
+        OnPropertyChanged(nameof(SharedDensity));
+        SpWeightColumn.IsReadOnly = true;
+        ApplySharedDensity();
+
+        string msg;
+        if (oneMaterial)
+        {
+            MaybeApplyZoneDensityChange(forcePrompt: false);   // clears a previous zone overlay
+            msg = $"Head ρ {dlg.HeadDensity:0.000} and running line ρ {dlg.RunningDensity:0.000} differ by ≤ " +
+                       $"{WeightToDensityDialog.MergeThreshold:0.00}: one material, line ρ {rhoBase:0.00} g/cm³";
+        }
+        else
+        {
+            var head = Nozzles[1];
+            head.DensityGCm3 = Math.Round(dlg.HeadDensity, 4);
+            if (string.IsNullOrEmpty(head.Label) || head.Label == "N/A") head.Label = "Head";
+            double end = Math.Clamp(dlg.HeadEndCm, lineStart, lineEnd);
+            NozzleZones.Add(new NozzleZoneVm(Nozzles) { StartCm = lineStart, EndCm = Math.Round(end, 1), NozzleIndex = 1 });
+            MaybeApplyZoneDensityChange(forcePrompt: false);   // no prompt: an existing line never adapts
+            msg = $"Head ρ {dlg.HeadDensity:0.00} g/cm³ (zone M2 {lineStart:0}–{end:0} cm) · " +
+                       $"running line ρ {dlg.RunningDensity:0.00} g/cm³ (M1) — from separate weighings, V from the scan";
+        }
+        UpdateNozzleBadge();
+        RefreshVisibleNozzles();
+        TriggerCompRecompute();
+        RefreshPlot();
+        MarkDirty();
+        // After the zone recompute's own "Zone densities applied" message.
+        Dispatcher.InvokeAsync(() => UiStatus = msg, System.Windows.Threading.DispatcherPriority.ContextIdle);
     }
 
     private void FromSinkSpeed_Click(object sender, RoutedEventArgs e)

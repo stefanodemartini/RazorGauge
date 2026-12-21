@@ -467,6 +467,20 @@ transizione:
    dell'assieme m/V come confronto. Senza core il risultato è m/V.
 6. Apply per applicare
 
+**Testa e running line pesate separatamente (solo Existing line con scan)** — per le linee con la testa di densità
+diversa dalla running line. Con una sola pesata dell'intera linea si ottiene solo la **media**: una pesata è una
+sola equazione e non può dare due densità. Servono **due pesate separate** (testa e running line staccate, es.
+shooting head + running line). Nel dialogo, opzione *Head and running line weighed separately (two materials)*:
+- per ciascun pezzo il suo tratto dello scan (from–to cm, la testa per prima dalla punta) e il suo peso;
+- per ciascuno: V dallo scan, controllo coi nodi in %, densità ρ = m/V;
+- Apply: la **running line diventa M1** (campo Line ρ) e la **testa una zona M2** ("Head") dall'inizio della linea
+  alla fine del tratto della testa; le zone già presenti vengono sostituite (con conferma);
+- i diametri **non vengono adattati** (in Existing line una zona non adatta mai i diametri: la geometria è quella
+  misurata, e la domanda "Adjust the diameters…" non viene fatta);
+- se le due densità differiscono di ≤ 0.02 g/cm³ l'app le tratta come un solo materiale, ρ = (m₁+m₂)/(V₁+V₂).
+Solo due materiali: le linee con più tratti di densità (linee compensate) sono un lavoro di progetto, non di analisi
+(decisione di Stefano, 21/12/2026).
+
 > Nota: la densità dipende molto dal diametro misurato (volume ∝ D²): 0.01 mm su 1.00 mm sposta la densità del 2%.
 > Se nel tratto scansionato c'è un'asola, escluderla con il tratto from–to: l'ombra del tratto doppio falsa il volume.
 
