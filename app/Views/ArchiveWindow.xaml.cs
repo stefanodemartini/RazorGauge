@@ -93,6 +93,7 @@ public partial class ArchiveWindow : Window
         foreach (var r in rows.Where(r => keep.Contains(r.Line.Id))) LinesGrid.SelectedItems.Add(r);
         _loading = false;
         CountText.Text = rows.Count == _all.Count ? $"{_all.Count} lines" : $"{rows.Count} of {_all.Count} lines";
+        EmptyPanel.Visibility = _all.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowSelection();
     }
 

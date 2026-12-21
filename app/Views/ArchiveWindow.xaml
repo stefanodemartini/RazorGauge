@@ -66,6 +66,19 @@
                 </DataGrid.Columns>
             </DataGrid>
 
+            <!-- Empty archive (first use): say so and offer the import, instead of an empty grid. -->
+            <Border x:Name="EmptyPanel" Grid.Column="0" Visibility="Collapsed" Background="{StaticResource PanelBg}"
+                    BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
+                    <TextBlock Text="The archive is empty" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock FontSize="12" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,16"
+                               Text="Bring in the scans already in your project files (you review the list first; the .flp files are not changed), or save a new scan from the scan view with 🗄 Save to archive."/>
+                    <Button Style="{StaticResource BtnPrimary}" Content="⇪ Import .flp files…" Click="ImportFlp_Click"
+                            HorizontalAlignment="Center" Height="36" Padding="20,0" FontSize="13"/>
+                </StackPanel>
+            </Border>
+
             <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#12151C"/>
 
             <!-- Detail: the photograph of the selected line -->
