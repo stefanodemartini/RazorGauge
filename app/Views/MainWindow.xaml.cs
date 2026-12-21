@@ -177,44 +177,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         RefreshAnalysisPlot();
     }
 
-    private bool _isExistingLine;
-    /// <summary>
-    /// Existing line (analysis) vs Design (21/12/2026). Analysis: one homogeneous body, density =
-    /// the whole line's (m / V, V from the scan), the core is ignored by the physics. Design: the
-    /// density is the compound's and the core is added. Only the physics changes here — no density
-    /// is rewritten, so the status says how the computed mass moved.
-    /// </summary>
-    public bool IsExistingLine
-    {
-        get => _isExistingLine;
-        set
-        {
-            if (_isExistingLine == value) return;
-            double massBefore = ProjectSegments.Sum(s => s.MassG);
-            _isExistingLine = value;
-            OnPropertyChanged(nameof(IsExistingLine));
-            OnPropertyChanged(nameof(DensityLabel));
-            OnPropertyChanged(nameof(DensityToolTip));
-            MarkDirty();
-            RecomputeForCore();
-            RefreshPlot();
-            double massAfter = ProjectSegments.Sum(s => s.MassG);
-            string mode = value ? "Existing line (analysis): homogeneous body, core ignored"
-                                : "Design: density = compound, core added";
-            UiStatus = ProjectSegments.Count > 0 && Math.Abs(massAfter - massBefore) > 0.005
-                ? $"{mode} · mass {massBefore:0.00} → {massAfter:0.00} g — use From weight to set the measured density"
-                : mode;
-        }
-    }
-
-    public string DensityLabel => _isExistingLine ? "Line ρ:" : "Compound ρ:";
-    public string DensityToolTip => _isExistingLine
-        ? "Density of the whole line, core included (homogeneous body) — existing line analysis"
-        : "Density of the compound (what the nozzle extrudes); the core is added on top";
-
     private CoreModel? CurrentCoreModel()
     {
-        if (_isExistingLine) return null;   // analysis: homogeneous body, the core is inside ρ
         double? rho = _coreDensityGCm3 ?? CoreCatalog.Find(_coreType)?.DensityGCm3;
         return _coreDiameterMm is > 0 && rho is > 0 ? new CoreModel(_coreDiameterMm.Value, rho.Value) : null;
     }
@@ -598,6 +562,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         ap.XLabel("Position (cm)");
         ap.YLabel("gr/ft");
         AnalysisPlotControl.Refresh();
+
+        RefreshMeasuredLine();   // existing line panel: its first text
     }
 
     private void Points_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -607,6 +573,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             RefreshPlot();
             if (e.Action == NotifyCollectionChangedAction.Add)
                 MarkDirty();
+            QueueMeasuredRefresh();   // existing line photograph follows the scan (debounced)
         });
     }
 
@@ -803,6 +770,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             plot.Axes.SetLimitsY(limits.Bottom - yRange * 0.12, limits.Top + yRange * 0.18);
         }
         DrawPositionCursor(plot);   // after the fit: the cursor never changes the zoom
+        DrawMeasuredHeadBoundary(plot);
         PlotControl.Refresh();
         RefreshStatusBar();
     }
@@ -1173,10 +1141,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _coreDiameterMm = null;
         _coreDensityGCm3 = null;
         LineCore.Current = null;
-        _isExistingLine = false;
-        OnPropertyChanged(nameof(IsExistingLine));
-        OnPropertyChanged(nameof(DensityLabel));
-        OnPropertyChanged(nameof(DensityToolTip));
+        _measuredLine = null;
+        _measuredResult = null;
+        if (MeasuredSummaryText != null) RefreshMeasuredLine();
         OnPropertyChanged(nameof(CoreDiameterMm));
         OnPropertyChanged(nameof(CoreSpecText));
         _laserMark = string.Empty;
@@ -1236,7 +1203,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             Version            = 1,
             DensityIsCompound  = true,
             CoreDensityGCm3    = _coreDensityGCm3,
-            IsExistingLine     = _isExistingLine,
+            MeasuredLine       = _measuredLine,
             Name               = nameOverride ?? _projectName,
             CreatedAt          = _projectCreatedAt,
             UseSharedDensity   = _useSharedDensity,
@@ -1477,11 +1444,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         ClearProjectState();
         // Core + coating: the physics of everything rebuilt below reads this core.
         _coreDensityGCm3 = project.CoreDensityGCm3;
-        _isExistingLine = project.IsExistingLine;
-        OnPropertyChanged(nameof(IsExistingLine));
-        OnPropertyChanged(nameof(DensityLabel));
-        OnPropertyChanged(nameof(DensityToolTip));
-        LineCore.Current = LineCore.FromProject(project);   // null for an existing line
+        LineCore.Current = LineCore.FromProject(project);
 
         _vm.Points.CollectionChanged -= Points_CollectionChanged;
         foreach (var pt in project.ScanPoints)
@@ -1690,6 +1653,15 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             // The numbers on screen are no longer the ones in the file: save to keep them.
             MarkDirty();
             UiStatus += " — densities converted to compound (core + coating), same total mass. Save to keep.";
+        }
+        // Existing line (scan view): its own measured densities, independent of the design.
+        _measuredLine = project.MeasuredLine;
+        RefreshMeasuredLine();
+        if (ProjectService.LastLoadConvertedExistingLine)
+        {
+            MarkDirty();
+            UiStatus += " — the measured densities saved with the old \"Existing line\" switch are now in the scan view " +
+                        "(Existing Line panel); the head zone was removed from the design. Save to keep.";
         }
         RunPendingRegenerate(path);
     }
@@ -1932,6 +1904,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // Design-only elements
         DesignToolsPanel.Visibility          = designVis;
         DesignProjectExpander.Visibility     = designVis;
+        ExistingLineExpander.Visibility      = scanVis;   // scan = existing line, design = project
         AnalysisChartPanel.Visibility        = designVis;
         MainGrid.RowDefinitions[4].Height    = _designMode ? new GridLength(180) : new GridLength(0);
 
@@ -3463,9 +3436,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             return;
         }
 
-        // Existing line: the geometry is the measured one — a zone is a different material over the
-        // same diameters, never a reason to change them. No question to ask.
-        if (forcePrompt && !_isExistingLine)
+        if (forcePrompt)
         {
             var result = MessageBox.Show(
                 "One or more zones now use a material density different from the base line (M1).\n\n" +
@@ -3525,7 +3496,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// </summary>
     private void ApplyZoneDensities(bool adaptDiameters)
     {
-        if (_isExistingLine) adaptDiameters = false;   // measured geometry: diameters as scanned/drawn
         double baseDensity = Nozzles.Count > 0 ? Nozzles[0].DensityGCm3 : 0;
         if (baseDensity <= 0) return;
 
@@ -3839,7 +3809,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void MaybeRescaleDiametersForDensityChange(double previousDensity, double newDensity)
     {
         if (_isCompensatedDerivative) return;             // baked C file: its geometry is the answer
-        if (_isExistingLine) return;                      // analysis: the geometry is the measured line
         if (previousDensity <= 0 || newDensity <= 0) return;
         if (DesignNodes.Count == 0) return;
         // Core + coating: each section keeps its mass with the core inside, so the factor depends
@@ -3932,31 +3901,22 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     private void FromWeight_Click(object sender, RoutedEventArgs e)
     {
-        // Existing line: the scan alone is enough (V from the scan); nodes are only the check.
-        bool scanOnly = _isExistingLine && _vm.Points.Count(p => p.FilteredY > 0) >= 2;
-        if (ProjectSegments.Count == 0 && !scanOnly)
+        if (ProjectSegments.Count == 0)
         {
-            UiStatus = _isExistingLine
-                ? "No scan and no segments — load a scan or draw the design nodes first"
-                : "No segments yet — add design nodes first (or select Existing line to use the scan)";
+            UiStatus = "No segments yet — add design nodes first";
             return;
         }
 
+        // Design: the result is the compound for the chosen core, V from the nodes. The measured
+        // (existing) line has its own From weight in the scan view — see MainWindow.ExistingLine.
         var ordered = ProjectSegments.OrderBy(s => s.StartCm).ToList();
-        // Existing line: V from the scan (raw measured diameters, no display smoothing).
-        var scan = _vm.Points.Select(p => (p.X, p.FilteredY)).ToList();
-        var dlg = new WeightToDensityDialog(ordered, scan, _isExistingLine) { Owner = Window.GetWindow(this) };
+        var dlg = new WeightToDensityDialog(ordered, Array.Empty<(double, double)>(), existingLine: false)
+            { Owner = Window.GetWindow(this) };
         try
         {
             if (dlg.ShowDialog() != true) return;
         }
         finally { dlg.Close(); }
-
-        if (dlg.IsTwoMaterials)
-        {
-            ApplyTwoMaterialsFromWeight(dlg);
-            return;
-        }
 
         double density = dlg.ResultDensity;
 
@@ -3967,74 +3927,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         ApplySharedDensity();
         TriggerCompRecompute();
         MarkDirty();
-        UiStatus = _isExistingLine
-            ? $"Line density (whole body, core included) set to {density:0.00} g/cm³ — V = {dlg.UsedVolumeCm3:0.000} cm³ from the {(dlg.UsedScanVolume ? "scan" : "nodes")}"
-            : LineCore.Current is null
-                ? $"Density set to {density:0.00} g/cm³ from measured weight (no core: m / V)"
-                : $"Compound density set to {density:0.00} g/cm³ from measured weight (core subtracted)";
-        if (ProjectSegments.Count == 0)
-            UiStatus += " · no design nodes yet: mass and sink speed appear once the nodes are drawn (Fit from Scan…)";
-    }
-
-    /// <summary>
-    /// Existing line, head and running line weighed separately (21/12/2026, Stefano: only two
-    /// materials, only from separate weighings). The running line is the base material M1; the head
-    /// is a zone from the start of the line to the end of the weighed head stretch, on its own
-    /// nozzle. The geometry is the measured one, so the zone never adapts diameters (see
-    /// ApplyZoneDensities). Within the merge threshold the two are one material: a single density.
-    /// </summary>
-    private void ApplyTwoMaterialsFromWeight(WeightToDensityDialog dlg)
-    {
-        bool oneMaterial = Math.Abs(dlg.HeadDensity - dlg.RunningDensity) <= WeightToDensityDialog.MergeThreshold;
-        // Without nodes (existing line, scan only) the line is the scan's extent.
-        var scanXs = _vm.Points.Where(p => p.FilteredY > 0).Select(p => p.X).ToList();
-        double lineStart = ProjectSegments.Count > 0 ? ProjectSegments.Min(s => s.StartCm) : scanXs.Min();
-        double lineEnd   = ProjectSegments.Count > 0 ? ProjectSegments.Max(s => s.EndCm)   : scanXs.Max();
-
-        if (NozzleZones.Count > 0)
-        {
-            var ok = MessageBox.Show(
-                $"This project already has {NozzleZones.Count} zone(s). They will be replaced by " +
-                (oneMaterial ? "a single material (no zones)." : "the head zone from the weighings.") + "\n\nContinue?",
-                "Head and running line", MessageBoxButton.OKCancel, MessageBoxImage.Question);
-            if (ok != MessageBoxResult.OK) return;
-        }
-
-        NozzleZones.Clear();   // the head nozzle is M2: with every zone cleared no zone uses it
-
-        double rhoBase = oneMaterial ? dlg.CombinedDensity : dlg.RunningDensity;
-        _sharedDensity = rhoBase;
-        OnPropertyChanged(nameof(SharedDensity));
-        SpWeightColumn.IsReadOnly = true;
-        ApplySharedDensity();
-
-        string msg;
-        if (oneMaterial)
-        {
-            MaybeApplyZoneDensityChange(forcePrompt: false);   // clears a previous zone overlay
-            msg = $"Head ρ {dlg.HeadDensity:0.000} and running line ρ {dlg.RunningDensity:0.000} differ by ≤ " +
-                       $"{WeightToDensityDialog.MergeThreshold:0.00}: one material, line ρ {rhoBase:0.00} g/cm³";
-        }
-        else
-        {
-            var head = Nozzles[1];
-            head.DensityGCm3 = Math.Round(dlg.HeadDensity, 4);
-            if (string.IsNullOrEmpty(head.Label) || head.Label == "N/A") head.Label = "Head";
-            double end = Math.Clamp(dlg.HeadEndCm, lineStart, lineEnd);
-            NozzleZones.Add(new NozzleZoneVm(Nozzles) { StartCm = lineStart, EndCm = Math.Round(end, 1), NozzleIndex = 1 });
-            MaybeApplyZoneDensityChange(forcePrompt: false);   // no prompt: an existing line never adapts
-            msg = $"Head ρ {dlg.HeadDensity:0.00} g/cm³ (zone M2 {lineStart:0}–{end:0} cm) · " +
-                       $"running line ρ {dlg.RunningDensity:0.00} g/cm³ (M1) — from separate weighings, V from the scan";
-        }
-        UpdateNozzleBadge();
-        RefreshVisibleNozzles();
-        TriggerCompRecompute();
-        RefreshPlot();
-        MarkDirty();
-        if (ProjectSegments.Count == 0)
-            msg += " · no design nodes yet: mass and sink speed appear once the nodes are drawn (Fit from Scan…)";
-        // After the zone recompute's own "Zone densities applied" message.
-        Dispatcher.InvokeAsync(() => UiStatus = msg, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        UiStatus = LineCore.Current is null
+            ? $"Density set to {density:0.00} g/cm³ from measured weight (no core: m / V)"
+            : $"Compound density set to {density:0.00} g/cm³ from measured weight (core subtracted)";
     }
 
     private void FromSinkSpeed_Click(object sender, RoutedEventArgs e)
@@ -4102,6 +3997,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     private void OnWaterChanged()
     {
+        if (_measuredLine is { HasDensity: true }) RefreshMeasuredLine();   // existing line: same water
         // A zone-derived or baked-C segment carries a rigid-body speed solved once, for the water
         // in force at that moment — UpdateSinkingSpeeds only reads it back. Re-solve it for the new
         // water first, or those sections keep showing the old speed.
@@ -5788,7 +5684,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             Version            = 1,
             DensityIsCompound  = true,
             CoreDensityGCm3    = _coreDensityGCm3,
-            IsExistingLine     = _isExistingLine,
             Name               = name,
             CreatedAt          = DateTime.UtcNow,
             UseSharedDensity   = _useSharedDensity,

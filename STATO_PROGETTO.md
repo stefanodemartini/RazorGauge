@@ -14,6 +14,24 @@ Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 
 ## PUNTO DI RIPRESA — 21/12/2026 sera: densita' da pesata, linea esistente vs progetto
 
+**AGGIORNAMENTO (21/12 sera) — SOSTITUISCE l'interruttore Existing line / Design descritto sotto.**
+**Decisione di Stefano:** "scan = linea esistente, design = progetto"; nello stesso file due cose INDIPENDENTI; il ponte
+serve (lo scan di una linea esistente serve spesso a copiarla); fotografia anche in PDF.
+**App:** interruttore tolto (progetto tornato a compound + core come prima, barra Design Project su due righe con
+"Compound rho"). Nuovo `FlyLineProject.MeasuredLine` (`Models/MeasuredLine.cs`: densita' singola o testa/running +
+HeadEndCm + pesate registrate). Vista Scan: pannello **Existing Line** (From weight con V dallo scan, Whole scan /
+tratto / testa+running pesate separate; Head ends at; acqua; Analysis PDF; Clear) con la **fotografia**: densita' e pesate,
+profilo, massa, 30 ft -> AFFTA, baricentro, velocita' teorica a corpo rigido (linea, testa, running) e locale (ogni punto
+cilindro isolato), grafico in in/s; confine testa sul grafico dello scan. Calcolo in `Services/MeasuredLineAnalysis.cs`
+(core escluso), PDF in `Services/ExistingLinePdfExporter.cs`. Design: **"From existing line..."** = ponte: densita'
+misurata -> compound per il core del progetto a MASSA MISURATA conservata (testa+running -> M1 + zona M2 "Head",
+diametri non adattati). File col vecchio interruttore (Di3.flp) convertiti all'apertura (densita' nella vista Scan,
+zona Head tolta dal progetto).
+**Provato con l'harness (copie dei file):** Di3 convertito: testa 1.241 fino a 1200 cm, running 0.781; massa 36.05 g,
+30 ft 253.0 gr AFFTA #9, corpo rigido linea 0.21 ips, testa 2.27, running -1.62 (galleggia), PDF generato e controllato.
+Ponte su Nautilus 0.5 real con core 0.57/1.15 e misura finta 1.10/1.00: compound 1.0928/0.9634, masse del progetto
+19.545/36.707 g contro misurate 19.545/36.706 g; linea misurata invariata.
+
 **Stato macchina:** master 1.0.21-alpha e slave 0.6.12 caricati (GOTO provato: "funziona", sezione sotto). App nuova (RazorGauge.exe 21/12 16:05, From weight anche senza nodi: Existing line/Design + testa e running line pesate separatamente; barra Design Project su due righe)
 sul Desktop (vedi sotto).
 **Domanda di Stefano:** "From weight" restituisce la densita' del compound o dell'assieme compound+core?

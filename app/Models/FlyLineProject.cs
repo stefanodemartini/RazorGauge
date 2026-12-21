@@ -74,11 +74,17 @@ public class FlyLineProject
     public bool DensityIsCompound { get; set; }
 
     /// <summary>
-    /// True = analysis of an EXISTING line (21/12/2026, Stefano's decision): the line is one
-    /// homogeneous body and its density is the whole line's, core included (ρ = m / V, V from the
-    /// scan). The core is not used by the physics — <see cref="LineCore.FromProject"/> returns null.
-    /// False (default, every older file) = a design: densities are the compound's, core added.
+    /// The measured existing line (scan view): its own densities, independent of the design's.
+    /// Null = not measured. See <see cref="MeasuredLineData"/>.
     /// </summary>
+    public MeasuredLineData? MeasuredLine { get; set; }
+
+    /// <summary>
+    /// LEGACY, read only: a few hours on 21/12/2026 the app had an "Existing line / Design" switch
+    /// that turned the design's own density into the line's. A file saved with it on is converted
+    /// at load (ProjectService.Load): its densities move to <see cref="MeasuredLine"/>. Never written.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsExistingLine { get; set; }
 
     /// <summary>Whether the core is drawn in the design chart and printed on the PDF. Defaults to

@@ -1,0 +1,166 @@
+using DiametroLineaDesktop.Models;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+using ScottPlot;
+using ScottColor = ScottPlot.Color;
+
+namespace DiametroLineaDesktop.Services;
+
+/// <summary>
+/// Analysis PDF of an EXISTING line (21/12/2026): the "photograph" of the scan view — measured
+/// profile, densities and what was weighed, theoretical sink speed. Not the manufacturer's sheet
+/// (FlyLinePdfExporter): no compound, no core, no nozzle. English only.
+/// </summary>
+public static class ExistingLinePdfExporter
+{
+    public static void Export(string outputPath, string projectName, MeasuredLineData line, MeasuredLineAnalysis.Result r)
+    {
+        QuestPDF.Settings.License = LicenseType.Community;
+        byte[] profilePng = ProfileChart(r, line);
+        byte[] sinkPng = SinkChart(r);
+        string ips(double v) => double.IsNaN(v) ? "—" : $"{v:0.00} in/s";
+        string water = $"{(r.IsSalt ? "Salt" : "Fresh")} water, {r.TempC:0.#} °C";
+
+        Document.Create(doc => doc.Page(page =>
+        {
+            page.Size(PageSizes.A4.Landscape());
+            page.Margin(18);
+            page.DefaultTextStyle(x => x.FontFamily("Arial").FontSize(8.5f).FontColor("#222222"));
+            page.Content().Column(col =>
+            {
+                col.Spacing(6);
+                col.Item().Row(row =>
+                {
+                    row.RelativeItem().Text(t =>
+                    {
+                        t.Span("EXISTING LINE — MEASURED PROFILE  ").FontSize(14).Bold();
+                        t.Span(string.IsNullOrWhiteSpace(projectName) ? "" : projectName).FontSize(14);
+                    });
+                    row.ConstantItem(220).AlignRight().Text($"RazorGauge · {DateTime.Now:dd/MM/yyyy HH:mm}").FontSize(8).FontColor("#777777");
+                });
+                col.Item().Text("Profile from the scan; density from the scale (whole line, core included — one homogeneous body per material); " +
+                                "sink speeds are theoretical (model), not measured.").FontSize(8).Italic().FontColor("#555555");
+                col.Item().LineHorizontal(0.5f).LineColor("#BBBBBB");
+
+                col.Item().Image(profilePng).FitWidth();
+
+                col.Item().Row(row =>
+                {
+                    row.Spacing(12);
+                    row.RelativeItem().Column(c =>
+                    {
+                        c.Spacing(2);
+                        c.Item().Text("DENSITY").Bold().FontSize(9.5f);
+                        if (line.IsTwoMaterials)
+                        {
+                            c.Item().Text($"Head  {r.StartCm:0}–{line.HeadEndCm:0} cm:  ρ {line.HeadDensityGCm3:0.000} g/cm³");
+                            c.Item().Text($"Running line  {line.HeadEndCm:0}–{r.EndCm:0} cm:  ρ {line.RunningDensityGCm3:0.000} g/cm³");
+                        }
+                        else
+                            c.Item().Text($"Line  {r.StartCm:0}–{r.EndCm:0} cm:  ρ {line.DensityGCm3:0.000} g/cm³");
+                        if (line.Weighings.Count > 0)
+                        {
+                            c.Item().PaddingTop(4).Table(t =>
+                            {
+                                t.ColumnsDefinition(cd =>
+                                {
+                                    cd.RelativeColumn(2.2f); cd.RelativeColumn(2); cd.RelativeColumn(1.4f);
+                                    cd.RelativeColumn(1.6f); cd.RelativeColumn(1.4f); cd.RelativeColumn(1.6f);
+                                });
+                                foreach (var h in new[] { "Weighed", "Stretch (cm)", "Weight (g)", "V scan (cm³)", "ρ (g/cm³)", "Nodes vs scan" })
+                                    t.Cell().BorderBottom(0.5f).BorderColor("#999999").Text(h).Bold().FontSize(7.5f);
+                                foreach (var w in line.Weighings)
+                                {
+                                    t.Cell().Text(w.Piece);
+                                    t.Cell().Text($"{w.FromCm:0}–{w.ToCm:0}");
+                                    t.Cell().Text($"{w.WeightG:0.00}");
+                                    t.Cell().Text($"{w.VolumeCm3:0.000}");
+                                    t.Cell().Text(w.VolumeCm3 > 0 ? $"{w.WeightG / w.VolumeCm3:0.000}" : "—");
+                                    t.Cell().Text(w.NodesVsScanPct is double p ? $"{p:+0.00;-0.00;0.00} %" : "—");
+                                }
+                            });
+                        }
+                        c.Item().PaddingTop(6).Text("LINE").Bold().FontSize(9.5f);
+                        c.Item().Text($"Length {r.LengthCm / 100.0:0.00} m · Ø {r.DiamsMm.Min():0.00}–{r.DiamsMm.Max():0.00} mm · V {r.VolumeCm3:0.000} cm³");
+                        c.Item().Text($"Mass {r.MassG:0.00} g ({r.MassG * LineWeightFamilyCalc.GramsToGrains:0} gr)" +
+                                      (r.HeadEndCm is not null ? $" · head {r.HeadMassG:0.00} g · running line {r.RunningMassG:0.00} g" : ""));
+                        c.Item().Text($"First 30 ft: {r.Grains30Ft:0.0} gr → AFFTA #{r.AfftaLw}" +
+                                      (r.Covers30Ft ? "" : " (scan shorter than 30 ft)"));
+                        c.Item().Text($"Centre of mass {r.ComCm:0} cm from the tip ({100.0 * (r.ComCm - r.StartCm) / r.LengthCm:0.0} %)");
+                        if (line.MeasuredAt is DateTime t0) c.Item().Text($"Measured {t0.ToLocalTime():dd/MM/yyyy HH:mm}").FontColor("#777777");
+                    });
+                    row.RelativeItem().Column(c =>
+                    {
+                        c.Spacing(2);
+                        c.Item().Text($"SINK SPEED (theoretical — {water})").Bold().FontSize(9.5f);
+                        c.Item().Text($"Whole line (rigid body): {ips(r.WholeSinkIns)}");
+                        if (r.HeadEndCm is not null)
+                        {
+                            c.Item().Text($"Head (rigid body): {ips(r.HeadSinkIns)}");
+                            c.Item().Text($"Running line (rigid body): {ips(r.RunningSinkIns)}");
+                        }
+                        c.Item().Text($"Local, each point as an isolated cylinder: {ips(r.LocalMinIns)} – {ips(r.LocalMaxIns)}");
+                        c.Item().Text("Rigid body = the stretch as one body at one equilibrium speed. Local = where the line would sink " +
+                                      "faster or slower, not how it moves. Negative = floats.").FontSize(7.5f).Italic().FontColor("#555555");
+                        c.Item().PaddingTop(4).Image(sinkPng).FitWidth();
+                    });
+                });
+            });
+        })).GeneratePdf(outputPath);
+    }
+
+    private static byte[] ProfileChart(MeasuredLineAnalysis.Result r, MeasuredLineData line)
+    {
+        var plt = new Plot();
+        var top = plt.Add.Scatter(r.Xs, r.DiamsMm.Select(d => d / 2.0).ToArray());
+        var bot = plt.Add.Scatter(r.Xs, r.DiamsMm.Select(d => -d / 2.0).ToArray());
+        foreach (var s in new[] { top, bot }) { s.Color = new ScottColor(0x1F, 0x5F, 0xA8); s.LineWidth = 1.2f; s.MarkerSize = 0; }
+        if (line.HeadEndCm is double he)
+        {
+            var v = plt.Add.VerticalLine(he);
+            v.Color = new ScottColor(0xE0, 0x8A, 0x00); v.LinePattern = LinePattern.Dashed; v.LineWidth = 1.5f;
+            v.Text = line.IsTwoMaterials ? $"head ρ {line.HeadDensityGCm3:0.000} | running ρ {line.RunningDensityGCm3:0.000}" : "head end";
+            v.LabelFontSize = 18; v.LabelBackgroundColor = new ScottColor(0xE0, 0x8A, 0x00);
+        }
+        plt.Title("Measured profile (scan) — radius ± D/2", size: 24);
+        plt.XLabel("Position from the tip (cm)", size: 20);
+        plt.YLabel("mm", size: 20);
+        plt.Axes.Bottom.TickLabelStyle.FontSize = 16;
+        plt.Axes.Left.TickLabelStyle.FontSize = 16;
+        plt.Axes.AutoScale();
+        return plt.GetImage(3200, 640).GetImageBytes(ScottPlot.ImageFormat.Png);
+    }
+
+    private static byte[] SinkChart(MeasuredLineAnalysis.Result r)
+    {
+        var plt = new Plot();
+        var xs = new List<double>(); var ys = new List<double>();
+        for (int i = 0; i < r.Xs.Length; i++)
+            if (!double.IsNaN(r.LocalSinkIns[i])) { xs.Add(r.Xs[i]); ys.Add(r.LocalSinkIns[i]); }
+        var local = plt.Add.Scatter(xs.ToArray(), ys.ToArray());
+        local.Color = new ScottColor(0x2D, 0x7D, 0xD2); local.LineWidth = 1.5f; local.MarkerSize = 0;
+        local.LegendText = "local (isolated cylinder)";
+        void Flat(double a, double b, double v, ScottColor c, string label)
+        {
+            if (double.IsNaN(v)) return;
+            var l = plt.Add.Line(a, v, b, v); l.Color = c; l.LineWidth = 4f; l.LegendText = label;
+        }
+        if (r.HeadEndCm is double he)
+        {
+            Flat(r.StartCm, he, r.HeadSinkIns, new ScottColor(0xC8, 0x20, 0x20), $"head {r.HeadSinkIns:0.00}");
+            Flat(he, r.EndCm, r.RunningSinkIns, new ScottColor(0x20, 0x90, 0x40), $"running line {r.RunningSinkIns:0.00}");
+        }
+        Flat(r.StartCm, r.EndCm, r.WholeSinkIns, new ScottColor(0x40, 0x40, 0x40), $"whole line {r.WholeSinkIns:0.00}");
+        plt.Add.HorizontalLine(0).Color = ScottPlot.Colors.Gray.WithAlpha(0.5f);
+        plt.Title("Theoretical sink speed (in/s)", size: 22);
+        plt.XLabel("Position from the tip (cm)", size: 18);
+        plt.YLabel("in/s", size: 18);
+        plt.Axes.Bottom.TickLabelStyle.FontSize = 15;
+        plt.Axes.Left.TickLabelStyle.FontSize = 15;
+        plt.Legend.FontSize = 16;
+        plt.ShowLegend(Alignment.UpperRight);
+        plt.Axes.AutoScale();
+        return plt.GetImage(1600, 700).GetImageBytes(ScottPlot.ImageFormat.Png);
+    }
+}

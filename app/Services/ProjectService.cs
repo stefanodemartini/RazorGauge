@@ -40,7 +40,45 @@ public static class ProjectService
         // every density is the compound's. Converted here, once, at conserved mass, for the app
         // and the CLI alike; the next save writes the compound values and the flag.
         LastLoadConvertedDensities = LineCore.ConvertLineDensitiesToCompound(project);
+        LastLoadConvertedExistingLine = ConvertLegacyExistingLine(project);
         return project;
+    }
+
+    /// <summary>True when the last <see cref="Load"/> moved the legacy "Existing line" densities.</summary>
+    public static bool LastLoadConvertedExistingLine { get; private set; }
+
+    /// <summary>
+    /// A file saved on 21/12/2026 with the short-lived "Existing line" switch on carries the measured
+    /// line's densities in the DESIGN fields: the line density as the shared density and, for a head
+    /// weighed apart, a zone on a nozzle labelled "Head" from the start of the line. Moves them to
+    /// <see cref="FlyLineProject.MeasuredLine"/> and takes that zone and nozzle out of the design.
+    /// The shared density stays as it was (the design keeps a starting value); the weights were
+    /// never saved, so <see cref="MeasuredLineData.Weighings"/> stays empty.
+    /// </summary>
+    private static bool ConvertLegacyExistingLine(FlyLineProject p)
+    {
+        if (!p.IsExistingLine) return false;
+        p.IsExistingLine = false;
+        if (p.MeasuredLine is { HasDensity: true }) return true;
+
+        var m = new MeasuredLineData { DensityGCm3 = p.SharedDensityGCm3 };
+        var headZone = p.NozzleZones.FirstOrDefault(z =>
+            z.NozzleIndex > 0 && z.NozzleIndex < p.NozzleDefinitions.Count
+            && p.NozzleDefinitions[z.NozzleIndex].Label == "Head"
+            && p.NozzleDefinitions[z.NozzleIndex].DensityGCm3 > 0);
+        if (headZone != null)
+        {
+            var noz = p.NozzleDefinitions[headZone.NozzleIndex];
+            m.HeadDensityGCm3 = noz.DensityGCm3;
+            m.RunningDensityGCm3 = p.SharedDensityGCm3;
+            m.HeadEndCm = headZone.EndCm;
+            m.DensityGCm3 = 0;
+            p.NozzleZones.Remove(headZone);
+            noz.DensityGCm3 = 0;
+            noz.Label = string.Empty;
+        }
+        p.MeasuredLine = m.HasDensity ? m : null;
+        return true;
     }
 
     /// <summary>True when the last <see cref="Load"/> converted line densities to compound.</summary>

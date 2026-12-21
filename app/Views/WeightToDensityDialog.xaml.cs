@@ -59,9 +59,15 @@ public partial class WeightToDensityDialog : Window
     private bool HasScan => _scan.Count >= 2;
     private bool UseScan => _existingLine && HasScan;
 
+    /// <summary>What was weighed (existing line only): each piece's stretch, weight and scan volume.</summary>
+    public List<MeasuredWeighing> Weighings { get; private set; } = new();
+
+    /// <param name="segments">Design segments: in the design, the volume; for an existing line only the
+    /// check (nodes vs scan) — may be empty.</param>
+    /// <param name="headEndGuess">Existing line: the head boundary already known, to prefill.</param>
     public WeightToDensityDialog(IReadOnlyList<ProjectSegment> segments,
                                  IEnumerable<(double X, double D)> scanPoints,
-                                 bool existingLine)
+                                 bool existingLine, double? headEndGuess = null)
     {
         _segments = segments;
         _existingLine = existingLine;
@@ -72,18 +78,17 @@ public partial class WeightToDensityDialog : Window
         CustomRadio.IsEnabled = segments.Count > 0;   // existing line, scan only: no segments to pick
         if (_existingLine)
         {
-            Title = HeadingText.Text = "Line Density from Measured Weight";
-            SubText.Text = HasScan
-                ? "Existing line: one homogeneous body, core included. ρ = m / V, with V from the scan."
-                : "Existing line: one homogeneous body, core included. ρ = m / V — no scan in this project, V from the nodes.";
-            WholeLineRadio.Content = HasScan ? $"Whole scan  ({_scan[0].X:0}–{_scan[^1].X:0} cm)" : "Whole line";
-            RangeRadio.Visibility = HasScan ? Visibility.Visible : Visibility.Collapsed;
+            // Scan view: only the scan exists here — no design segment to pick (they are the
+            // project's, independent of the measured line); the nodes, if any, are only the check.
+            Title = HeadingText.Text = "Existing Line — Density from Measured Weight";
+            SubText.Text = "Existing line: one homogeneous body, core included. ρ = m / V, with V from the scan.";
+            HeadRadio.Visibility = CustomRadio.Visibility = Visibility.Collapsed;
+            WholeLineRadio.Content = HasScan ? $"Whole scan  ({_scan[0].X:0}–{_scan[^1].X:0} cm)" : "Whole scan";
             if (HasScan)
             {
                 RangeFromBox.Text = $"{_scan[0].X:0}"; RangeToBox.Text = $"{_scan[^1].X:0}";
                 TwoRadio.Visibility = Visibility.Visible;
-                // Head/running-line boundary: a guess from the head-flagged segments, if any.
-                string guess = segments.Any(s => s.IsHead) ? $"{segments.Where(s => s.IsHead).Max(s => s.EndCm):0}" : "";
+                string guess = headEndGuess is double g ? $"{g:0.#}" : "";
                 HeadFromBox.Text = $"{_scan[0].X:0}"; HeadToBox.Text = guess;
                 RunFromBox.Text = guess;              RunToBox.Text = $"{_scan[^1].X:0}";
             }
@@ -228,6 +233,16 @@ public partial class WeightToDensityDialog : Window
     private double NodesEndCm   => _segments.Count > 0 ? _segments.Max(s => s.EndCm) : 0;
 
     // ── Result ──────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Design nodes vs scan volume over [a, b] (only where both exist), %; null if no nodes.</summary>
+    private double? NodesVsScanPct(double a, double b)
+    {
+        if (_segments.Count == 0 || !HasScan) return null;
+        double lo = Math.Max(Math.Max(a, _scan[0].X), NodesStartCm), hi = Math.Min(Math.Min(b, _scan[^1].X), NodesEndCm);
+        if (hi <= lo) return null;
+        double vS = ScanVolume(lo, hi, out _, out _);
+        return vS > 0 ? 100.0 * (NodeVolume(lo, hi) - vS) / vS : null;
+    }
 
     /// <summary>One weighed piece: scan volume over [a, b], with coverage, gaps and the nodes check.</summary>
     private double PieceVolume(string name, double a, double b, List<string> warnings, out string info)
@@ -403,6 +418,14 @@ public partial class WeightToDensityDialog : Window
         if (TwoRadio.IsChecked == true)
         {
             if (!TryTwo(new List<string>(), out double rh, out double rr, out double end, out double comb)) return;
+            TryParsePositive(HeadFromBox.Text, out double ha, true); TryParsePositive(HeadToBox.Text, out double hb, false);
+            TryParsePositive(RunFromBox.Text, out double ra, true);  TryParsePositive(RunToBox.Text, out double rb, false);
+            TryParsePositive(HeadWeightBox.Text, out double wh, false); TryParsePositive(RunWeightBox.Text, out double wr, false);
+            Weighings = new()
+            {
+                new() { Piece = "Head", FromCm = ha, ToCm = hb, WeightG = wh, VolumeCm3 = ScanVolume(ha, hb, out _, out _), NodesVsScanPct = NodesVsScanPct(ha, hb) },
+                new() { Piece = "Running line", FromCm = ra, ToCm = rb, WeightG = wr, VolumeCm3 = ScanVolume(ra, rb, out _, out _), NodesVsScanPct = NodesVsScanPct(ra, rb) },
+            };
             IsTwoMaterials = true;
             HeadDensity = rh; RunningDensity = rr; HeadEndCm = end; CombinedDensity = comb;
             ResultDensity = rr;
@@ -422,6 +445,12 @@ public partial class WeightToDensityDialog : Window
         UsedScanVolume   = UseScan;
         IsWholeLineScope = WholeLineRadio.IsChecked == true;
         AffectedIndices  = SelectedSegments().Select(s => s.Index).ToList();
+        if (UseScan)
+            Weighings = ranges.Select(r => new MeasuredWeighing
+            {
+                Piece = IsWholeLineScope ? "Whole line" : "Stretch", FromCm = r.A, ToCm = r.B,
+                WeightG = weightG, VolumeCm3 = ScanVolume(r.A, r.B, out _, out _), NodesVsScanPct = NodesVsScanPct(r.A, r.B),
+            }).ToList();
         DialogResult     = true;
     }
 

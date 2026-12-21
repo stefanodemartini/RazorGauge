@@ -442,51 +442,35 @@ transizione:
 
 ### Impostare la Densità
 
-**Existing line / Design (dal 21/12/2026)** — interruttore nella barra **Design Project** (sopra la tabella dei
-segmenti), subito dopo il titolo; in Existing line il riquadro diventa **arancione**. La barra è su due righe: nella
-seconda ci sono densità (Line ρ / Compound ρ), From weight, From sink speed e acqua. Salvato nel file
-(`IsExistingLine`; i file vecchi sono Design):
-- **Existing line** = analisi di una coda di topo esistente. La linea è un **corpo omogeneo**: la densità è quella
-  **dell'assieme** (compound + core), il core **non entra** nei calcoli (peso, affondamento) anche se è indicato.
-  Etichetta del campo: **Line ρ**. Cambiando la densità i diametri non vengono riscalati (sono quelli misurati).
-- **Design** = progetto. La densità è quella **del compound** (ciò che estrude il costruttore); il core scelto
-  viene aggiunto in peso e affondamento. Etichetta: **Compound ρ**.
-- Passare da un modo all'altro non cambia il numero della densità: cambia il suo significato, e quindi il peso
-  calcolato (la barra di stato dice di quanto). Dopo il cambio conviene rifare From Weight.
+> **Scan = linea esistente, Design = progetto (decisione di Stefano, 21/12/2026).** Qui (Design Mode) ogni densità
+> è quella del **compound** per il core scelto. La densità **reale** di una linea esistente (assieme compound + core)
+> si misura nella **vista Scan**, pannello *Existing Line* (sezione 6b): sono due cose indipendenti nello stesso
+> file, collegate solo dal pulsante *From existing line…* qui sotto.
+> (Per qualche ora, il 21/12, c'era un interruttore "Existing line / Design" in questa barra: tolto. Un file salvato
+> con l'interruttore attivo viene convertito all'apertura: le densità misurate passano nella vista Scan e la zona
+> "Head" creata da From weight viene tolta dal progetto.)
 
-**Metodo 1 — Dalla pesatura (From Weight):**
+La barra *Design Project* è su due righe: nella seconda ci sono **Compound ρ**, From weight, From sink speed,
+From existing line e l'acqua.
+
+**Metodo 1 — Dalla pesatura (⚖ From weight):**
 1. Pulsante **From Weight** → dialog
-2. Scegliere cosa si è pesato: Intera linea (in Existing line: **Whole scan**) / Solo testa / Segmenti
-   personalizzati / (solo Existing line) **tratto dello scan from–to cm**, per un pezzo tagliato
+2. Scegliere cosa si è pesato: Intera linea / Solo testa / Segmenti personalizzati
 3. Inserire il peso misurato in grammi (accetta `.` o `,` come decimale)
-4. **Existing line**: ρ = m / V con **V dalla scansione** (π/4·D² integrato sui punti misurati, senza smoothing).
-   Sotto c'è il **volume dai nodi come controllo** con la differenza in %: oltre ±2% compare un avviso, perché
-   il peso che l'app mostra poi viene dai nodi e differirà dalla bilancia circa della stessa percentuale (la
-   densità resta giusta). Avvisi anche se lo scan non copre tutto il tratto scelto o ha buchi > 3 cm.
-   Senza scan nel progetto V viene dai nodi. **Non servono i nodi**: in Existing line From weight funziona con il
-   solo scan (prima diceva "No segments yet"); peso e velocità di affondamento compaiono quando si disegnano i nodi
-   (es. Fit from Scan…).
-5. **Design**: il peso è quello della linea finita (core compreso), il risultato è il **compound** per il core
-   scelto, (m − ρ_core·V_core)/(V − V_core), con V dai nodi; sotto sono indicati il core usato e la densità
+4. Il peso è quello della linea finita (core compreso), il risultato è il **compound** per il core scelto,
+   (m − ρ_core·V_core)/(V − V_core), con V dai nodi; sotto sono indicati il core usato e la densità
    dell'assieme m/V come confronto. Senza core il risultato è m/V.
-6. Apply per applicare
+5. Apply per applicare
 
-**Testa e running line pesate separatamente (solo Existing line con scan)** — per le linee con la testa di densità
-diversa dalla running line. Con una sola pesata dell'intera linea si ottiene solo la **media**: una pesata è una
-sola equazione e non può dare due densità. Servono **due pesate separate** (testa e running line staccate, es.
-shooting head + running line). Nel dialogo, opzione *Head and running line weighed separately (two materials)*:
-- per ciascun pezzo il suo tratto dello scan (from–to cm, la testa per prima dalla punta) e il suo peso;
-- per ciascuno: V dallo scan, controllo coi nodi in %, densità ρ = m/V;
-- Apply: la **running line diventa M1** (campo Line ρ) e la **testa una zona M2** ("Head") dall'inizio della linea
-  alla fine del tratto della testa; le zone già presenti vengono sostituite (con conferma);
-- i diametri **non vengono adattati** (in Existing line una zona non adatta mai i diametri: la geometria è quella
-  misurata, e la domanda "Adjust the diameters…" non viene fatta);
-- se le due densità differiscono di ≤ 0.02 g/cm³ l'app le tratta come un solo materiale, ρ = (m₁+m₂)/(V₁+V₂).
-Solo due materiali: le linee con più tratti di densità (linee compensate) sono un lavoro di progetto, non di analisi
-(decisione di Stefano, 21/12/2026).
-
-> Nota: la densità dipende molto dal diametro misurato (volume ∝ D²): 0.01 mm su 1.00 mm sposta la densità del 2%.
-> Se nel tratto scansionato c'è un'asola, escluderla con il tratto from–to: l'ombra del tratto doppio falsa il volume.
+**Metodo 1b — ⇐ From existing line… (copiare una linea esistente):** porta nel progetto la densità misurata nella
+vista Scan, trasformata in **compound per il core del progetto, a massa misurata conservata**:
+compound = (m − ρ_core·V_core)/(V − V_core), con m = massa misurata (scan × densità misurata) e V dai nodi, sul tratto
+dove scan e nodi si sovrappongono. Servono lo scan, la densità misurata e i nodi (es. *Fit from Scan…*).
+- Un materiale: diventa la densità condivisa (Compound ρ).
+- Testa + running line: la running line va su **M1**, la testa su una **zona M2 "Head"** dall'inizio della linea alla
+  fine della testa, **senza adattare i diametri** (i nodi copiano la geometria); le zone del progetto vengono sostituite.
+- Prima di applicare mostra i numeri (densità di linea → compound, massa, differenza nodi/scan) e avvisa se un
+  compound esce da 0.88–2.0. La linea misurata non viene toccata.
 
 **Metodo 2 — Dalla velocità target:**
 1. Pulsante **From Sink Speed** → dialog
@@ -760,6 +744,51 @@ dove la linea è grossa conta il compound.
     sua densità; la linea intera, unita, affonda a una sola velocità intermedia. Titolo e grafico non
     vengono mai separati fra due pagine. Anche la CLI: `flyline pdf file.flp --sinkmap`
 - Colore = velocità locale relativa (blu=lento → rosso=veloce)
+
+---
+
+## 6b. Linea esistente — vista Scan (fotografia)
+
+**Scan = linea esistente, Design = progetto** (Stefano, 21/12/2026). Nella vista Scan, sotto il grafico, il pannello
+**Existing Line** fa la "fotografia" della linea esistente: profilo dallo scan, densità dalla bilancia, velocità di
+affondamento teorica. Tutto è salvato nel file a parte (`MeasuredLine`), **indipendente dal progetto** (compound,
+core, ugelli e zone del Design Mode non vengono toccati, e viceversa).
+
+**Densità (⚖ From weight… del pannello)** — la linea è un **corpo omogeneo** per materiale: densità **dell'assieme**
+(compound + core), ρ = m / V con **V dalla scansione** (π/4·D² integrato sui punti misurati, senza smoothing). Il core
+non entra. I nodi del progetto, se ci sono, servono solo come **controllo** (volume dai nodi e differenza in %, avviso
+oltre ±2%). Scelte:
+- **Whole scan** — tutta la linea pesata intera;
+- **Stretch of the scan (from–to)** — un pezzo tagliato, o per escludere un'asola (l'ombra del tratto doppio falsa
+  il volume);
+- **Head and running line weighed separately (two materials)** — per le linee con testa di densità diversa dalla
+  running line. Una sola pesata dà solo la **media** (una equazione, due incognite): servono **due pesate separate**
+  (pezzi staccati). Per ciascun pezzo tratto dello scan (la testa per prima dalla punta) e peso; il confine è la fine
+  del tratto della testa. Se le due densità differiscono di ≤ 0.02 g/cm³ diventano un materiale solo.
+  Massimo due materiali: le linee con più tratti di densità sono linee compensate, cioè progetto.
+Avvisi: scan che non copre il tratto, buchi > 3 cm. Le pesate (tratto, peso, volume, differenza coi nodi) vengono
+registrate e compaiono nella fotografia e nel PDF.
+
+**Head ends at [cm]** — con un materiale solo dice quale parte riportare come testa (vuoto = nessuna testa); con due
+materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il confine è una linea arancione tratteggiata.
+
+**La fotografia** (testo a sinistra, grafico a destra, si aggiorna con l'acqua e quando arrivano nuovi punti):
+- densità e pesate; profilo: lunghezza, Ø min–max, volume;
+- massa totale (g e grani), testa e running line, **primi 30 ft → classe AFFTA** (dalla punta; se lo scan è più corto
+  lo dice), baricentro;
+- **velocità di affondamento teorica** (acqua dolce/salata e temperatura del pannello, le stesse del progetto):
+  - **corpo rigido** (il tratto come un corpo solo a una velocità di equilibrio, come la colonna Sink del progetto):
+    linea intera, e con la testa indicata testa e running line;
+  - **locale**: ogni punto dello scan come cilindro isolato del suo diametro e della sua densità — dice dove la linea
+    affonderebbe più veloce o più lenta, non come si muove;
+  - negativo = galleggia (sale). Sono valori di modello, non misure.
+
+**📄 Analysis PDF…** — scheda A4 orizzontale della linea esistente (in inglese): profilo misurato, densità e tabella
+delle pesate, massa/AFFTA/baricentro, velocità teoriche e grafico. Non è il foglio per il costruttore.
+**✕ Clear** — dimentica densità e pesate della linea misurata (lo scan resta).
+
+> La densità dipende molto dal diametro misurato (volume ∝ D²): 0.01 mm su 1.00 mm sposta la densità del 2%. Usare
+> scan fatti col lettore attuale.
 
 ---
 
