@@ -35,7 +35,7 @@ scan di Phantom Hover.flp; backup Phantom Hover); import di 4 -> Di3 ρ 1.241/0.
 affondamento 0.21/2.27/floating; apri in scheda, cambia acqua, Save -> archivio aggiornato; template -> 5 segmenti rms
 0.02 mm, uid nel progetto; Save to archive da una scheda .flp; export/import .rgline (300 KB, stesso uid); cartella
 Projects: 0 file modificati. DB ~85 KB per linea.
-**App sul Desktop:** RazorGauge.exe 21/12 17:21 (con l'archivio).
+**App sul Desktop:** RazorGauge.exe 21/12 17:48 (con l'archivio; archivio vuoto -> messaggio + Import .flp files).
 **Da fare:** Stefano: aprire Line Archive -> Import .flp files, rivedere la lista (i file nella radice di Projects non
 hanno marca) e importare; provare Save to archive su uno scan nuovo e New project from this line. Poi: libreria pezzi
 del Prototype dall'archivio (oggi legge i .flp), confronto misurato vs progetto per le linee "production check".
