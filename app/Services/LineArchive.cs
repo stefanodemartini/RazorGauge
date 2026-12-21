@@ -209,10 +209,15 @@ public static class LineArchive
     // ── Write ─────────────────────────────────────────────────────────────────
 
     /// <summary>Inserts (Id 0) or updates the line; recomputes the cached values first. Returns the id.</summary>
+    /// <summary>"Razorblade", "razor blade", "RAZORBLADE"... all mean our own lines.</summary>
+    public static bool IsRazorBlade(string? brand) =>
+        string.Equals((brand ?? "").Replace(" ", "").Trim(), "RazorBlade", StringComparison.OrdinalIgnoreCase);
+
     public static long Save(ArchivedLine line)
     {
         if (line.ScanPoints.Count(p => p.FilteredY > 0) < 2)
             throw new InvalidOperationException("A line needs a scan (at least two points) to go in the archive.");
+        if (IsRazorBlade(line.Brand)) line.Brand = "RazorBlade";   // one spelling, or the filter splits it
         line.ModifiedAt = DateTime.UtcNow;
         line.Stats = ComputeStats(line);
         var s = line.Stats;

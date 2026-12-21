@@ -839,7 +839,7 @@ eventualmente disegnati in una scheda d'archivio **non** vanno nell'archivio: un
 
 **Migrazione dei vecchi .flp (lista di revisione):** elenca tutti i .flp con uno scan, precompilati — marca = prima
 cartella ("Razorblade" → RazorBlade), modello = nome del file, taglia da "#n", provenienza RazorBlade *production check*
-se il nome contiene "real", altrimenti *prototype*; gli altri *Competitor*. Si spuntano quelli che sono linee esistenti, si
+se il nome contiene "real", altrimenti *prototype*; gli altri *Competitor*. Scrivendo a mano RazorBlade come marca (file fuori dalla cartella Razorblade) la provenienza passa da *Competitor* a *prototype* (o *production check*); il marchio si salva sempre scritto "RazorBlade", in qualsiasi modo lo si digiti. Si spuntano quelli che sono linee esistenti, si
 correggono i dati (marca e modello obbligatori) e **Import ticked**. Partono non spuntati: già importati, copie di
 backup, e **scan identici** già presenti in un altro file (es. le varianti di progetto disegnate sullo stesso scan). Si
 copiano solo scan, densità misurata, acqua e note: **i .flp non vengono modificati** e restano progetti.

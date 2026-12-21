@@ -165,10 +165,23 @@ public sealed class ImportRow : INotifyPropertyChanged
 
     public string FullPath { get; init; } = "";
     public string RelPath { get; init; } = "";
-    public string Brand { get; set; } = "";
+    private string _brand = "";
+    /// <summary>Typing RazorBlade as the brand (files outside the Razorblade folder) also sets the
+    /// source, which would otherwise stay "Competitor": prototype, production check if "real".</summary>
+    public string Brand
+    {
+        get => _brand;
+        set
+        {
+            _brand = value; On();
+            if (LineArchive.IsRazorBlade(value) && _source == ArchiveSources.Competitor)
+                Source = Model.Contains("real", StringComparison.OrdinalIgnoreCase) ? ArchiveSources.RbProduction : ArchiveSources.RbPrototype;
+        }
+    }
     public string Model { get; set; } = "";
     public string Size { get; set; } = "";
-    public string Source { get; set; } = ArchiveSources.Competitor;
+    private string _source = ArchiveSources.Competitor;
+    public string Source { get => _source; set { _source = value; On(); } }
     public int Points { get; init; }
     public int Nodes { get; init; }
     public string Density { get; init; } = "";
