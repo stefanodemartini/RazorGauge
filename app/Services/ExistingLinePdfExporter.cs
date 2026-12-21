@@ -19,7 +19,7 @@ public static class ExistingLinePdfExporter
         QuestPDF.Settings.License = LicenseType.Community;
         byte[] profilePng = ProfileChart(r, line);
         byte[] sinkPng = SinkChart(r);
-        string ips(double v) => double.IsNaN(v) ? "—" : $"{v:0.00} in/s";
+        string ips(double v) => MeasuredLineAnalysis.SinkText(v);
         string water = $"{(r.IsSalt ? "Salt" : "Fresh")} water, {r.TempC:0.#} °C";
 
         Document.Create(doc => doc.Page(page =>
@@ -42,6 +42,22 @@ public static class ExistingLinePdfExporter
                 col.Item().Text("Profile from the scan; density from the scale (whole line, core included — one homogeneous body per material); " +
                                 "sink speeds are theoretical (model), not measured.").FontSize(8).Italic().FontColor("#555555");
                 col.Item().LineHorizontal(0.5f).LineColor("#BBBBBB");
+
+                // Highlight (Stefano 21/12/2026): density and theoretical sink speed first, large.
+                col.Item().Row(hl =>
+                {
+                    hl.Spacing(10);
+                    hl.RelativeItem().Background("#FFF2DC").Border(1).BorderColor("#E08A00").Padding(8).Column(c =>
+                    {
+                        c.Item().Text("DENSITY (whole line, core included)").FontSize(8).Bold().FontColor("#9A5A00");
+                        c.Item().Text(MeasuredLineAnalysis.DensityText(line)).FontSize(15).Bold().FontColor("#7A4300");
+                    });
+                    hl.RelativeItem().Background("#E3F0FB").Border(1).BorderColor("#2D7DD2").Padding(8).Column(c =>
+                    {
+                        c.Item().Text($"THEORETICAL SINK SPEED — {water}").FontSize(8).Bold().FontColor("#1F5FA8");
+                        c.Item().Text(MeasuredLineAnalysis.SinkSummaryText(r)).FontSize(15).Bold().FontColor("#143F70");
+                    });
+                });
 
                 col.Item().Image(profilePng).FitWidth();
 
@@ -100,9 +116,9 @@ public static class ExistingLinePdfExporter
                             c.Item().Text($"Head (rigid body): {ips(r.HeadSinkIns)}");
                             c.Item().Text($"Running line (rigid body): {ips(r.RunningSinkIns)}");
                         }
-                        c.Item().Text($"Local, each point as an isolated cylinder: {ips(r.LocalMinIns)} – {ips(r.LocalMaxIns)}");
+                        c.Item().Text($"Local, each point as an isolated cylinder: {MeasuredLineAnalysis.LocalRangeText(r)}");
                         c.Item().Text("Rigid body = the stretch as one body at one equilibrium speed. Local = where the line would sink " +
-                                      "faster or slower, not how it moves. Negative = floats.").FontSize(7.5f).Italic().FontColor("#555555");
+                                      "faster or slower, not how it moves. Floating = lighter than the water: it does not sink.").FontSize(7.5f).Italic().FontColor("#555555");
                         c.Item().PaddingTop(4).Image(sinkPng).FitWidth();
                     });
                 });
@@ -135,32 +151,66 @@ public static class ExistingLinePdfExporter
     private static byte[] SinkChart(MeasuredLineAnalysis.Result r)
     {
         var plt = new Plot();
-        var xs = new List<double>(); var ys = new List<double>();
-        for (int i = 0; i < r.Xs.Length; i++)
-            if (!double.IsNaN(r.LocalSinkIns[i])) { xs.Add(r.Xs[i]); ys.Add(r.LocalSinkIns[i]); }
-        var local = plt.Add.Scatter(xs.ToArray(), ys.ToArray());
-        local.Color = new ScottColor(0x2D, 0x7D, 0xD2); local.LineWidth = 1.5f; local.MarkerSize = 0;
-        local.LegendText = "local (isolated cylinder)";
-        void Flat(double a, double b, double v, ScottColor c, string label)
-        {
-            if (double.IsNaN(v)) return;
-            var l = plt.Add.Line(a, v, b, v); l.Color = c; l.LineWidth = 4f; l.LegendText = label;
-        }
-        if (r.HeadEndCm is double he)
-        {
-            Flat(r.StartCm, he, r.HeadSinkIns, new ScottColor(0xC8, 0x20, 0x20), $"head {r.HeadSinkIns:0.00}");
-            Flat(he, r.EndCm, r.RunningSinkIns, new ScottColor(0x20, 0x90, 0x40), $"running line {r.RunningSinkIns:0.00}");
-        }
-        Flat(r.StartCm, r.EndCm, r.WholeSinkIns, new ScottColor(0x40, 0x40, 0x40), $"whole line {r.WholeSinkIns:0.00}");
-        plt.Add.HorizontalLine(0).Color = ScottPlot.Colors.Gray.WithAlpha(0.5f);
+        DrawSinkChart(plt, r, 2f);
         plt.Title("Theoretical sink speed (in/s)", size: 22);
         plt.XLabel("Position from the tip (cm)", size: 18);
         plt.YLabel("in/s", size: 18);
         plt.Axes.Bottom.TickLabelStyle.FontSize = 15;
         plt.Axes.Left.TickLabelStyle.FontSize = 15;
         plt.Legend.FontSize = 16;
+        return plt.GetImage(1600, 700).GetImageBytes(ScottPlot.ImageFormat.Png);
+    }
+
+    /// <summary>
+    /// The theoretical sink speed chart, shared by the scan-view panel and the PDF. A negative speed
+    /// is never drawn as such (Stefano 21/12/2026: always "floating"): the floating stretches of the
+    /// local curve lie on 0 in a separate colour labelled "floating", and a floating rigid-body
+    /// stretch is drawn on 0 with "floating" in its label.
+    /// </summary>
+    public static void DrawSinkChart(Plot plt, MeasuredLineAnalysis.Result r, float scale)
+    {
+        var blue = new ScottColor(0x2D, 0x7D, 0xD2);
+        var floatCol = new ScottColor(0x00, 0xA8, 0xA8);
+        // Local curve in contiguous runs: sinking runs at their speed, floating runs on 0.
+        bool legendSink = false, legendFloat = false;
+        int i = 0;
+        while (i < r.Xs.Length)
+        {
+            if (double.IsNaN(r.LocalSinkIns[i])) { i++; continue; }
+            bool floating = r.LocalSinkIns[i] < 0;
+            var xs = new List<double>(); var ys = new List<double>();
+            while (i < r.Xs.Length && !double.IsNaN(r.LocalSinkIns[i]) && (r.LocalSinkIns[i] < 0) == floating)
+            {
+                xs.Add(r.Xs[i]); ys.Add(floating ? 0 : r.LocalSinkIns[i]); i++;
+            }
+            var sc = plt.Add.Scatter(xs.ToArray(), ys.ToArray());
+            sc.MarkerSize = 0;
+            sc.Color = floating ? floatCol : blue;
+            sc.LineWidth = (floating ? 3f : 1.2f) * scale / 1.6f;
+            if (floating && !legendFloat) { sc.LegendText = "local: floating"; legendFloat = true; }
+            if (!floating && !legendSink) { sc.LegendText = "local (isolated cylinder)"; legendSink = true; }
+        }
+        void Flat(double a, double b, double v, ScottColor c, string name)
+        {
+            if (double.IsNaN(v)) return;
+            var l = plt.Add.Line(a, Math.Max(v, 0), b, Math.Max(v, 0));
+            l.Color = c; l.LineWidth = 2.5f * scale / 1.6f;
+            if (v < 0) l.LinePattern = LinePattern.Dashed;
+            l.LegendText = $"{name} {MeasuredLineAnalysis.SinkText(v)}";
+        }
+        if (r.HeadEndCm is double he)
+        {
+            Flat(r.StartCm, he, r.HeadSinkIns, new ScottColor(0xC8, 0x20, 0x20), "head");
+            Flat(he, r.EndCm, r.RunningSinkIns, new ScottColor(0x20, 0x90, 0x40), "running line");
+            var v = plt.Add.VerticalLine(he);
+            v.Color = new ScottColor(0xE0, 0x8A, 0x00); v.LinePattern = LinePattern.Dashed; v.LineWidth = 1.2f;
+        }
+        Flat(r.StartCm, r.EndCm, r.WholeSinkIns, new ScottColor(0x40, 0x40, 0x40), "whole line");
+        plt.Add.HorizontalLine(0).Color = ScottPlot.Colors.Gray.WithAlpha(0.5f);
         plt.ShowLegend(Alignment.UpperRight);
         plt.Axes.AutoScale();
-        return plt.GetImage(1600, 700).GetImageBytes(ScottPlot.ImageFormat.Png);
+        var lim = plt.Axes.GetLimits();
+        double top = Math.Max(lim.Top, 0.5);
+        plt.Axes.SetLimitsY(-0.08 * top, top * 1.35);   // room for the legend; nothing below 0 to show
     }
 }

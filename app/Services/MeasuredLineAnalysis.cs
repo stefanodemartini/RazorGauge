@@ -12,7 +12,8 @@ namespace DiametroLineaDesktop.Services;
 ///   shows where the line would sink faster or slower, not how it moves;
 /// • rigid-body sink speed: a stretch as one body at one equilibrium speed (same model as the
 ///   design's Sink column, <see cref="SinkingSpeedCalc.RigidBodySinkSpeed"/>);
-/// • speeds are theoretical (drag model, water given), not measured. Negative = rises (floats).
+/// • speeds are theoretical (drag model, water given), not measured. Negative = the body rises:
+///   always shown as "floating" (SinkText), never as a number.
 /// </summary>
 public static class MeasuredLineAnalysis
 {
@@ -38,6 +39,33 @@ public static class MeasuredLineAnalysis
         public double LocalMinIns => LocalSinkIns.Where(v => !double.IsNaN(v)).DefaultIfEmpty(double.NaN).Min();
         public double LocalMaxIns => LocalSinkIns.Where(v => !double.IsNaN(v)).DefaultIfEmpty(double.NaN).Max();
     }
+
+    /// <summary>
+    /// A theoretical sink speed as text. Negative (the body rises) is always "floating" —
+    /// Stefano 21/12/2026: never show a negative sink speed.
+    /// </summary>
+    public static string SinkText(double ins)
+        => double.IsNaN(ins) ? "—" : ins < 0 ? "floating" : $"{ins:0.00} ips";
+
+    /// <summary>Range of the local speeds, with "floating" for the floating end.</summary>
+    public static string LocalRangeText(Result r)
+    {
+        double lo = r.LocalMinIns, hi = r.LocalMaxIns;
+        if (double.IsNaN(lo)) return "—";
+        if (hi < 0) return "floating everywhere";
+        return lo < 0 ? $"floating – {hi:0.00} ips" : $"{lo:0.00} – {hi:0.00} ips";
+    }
+
+    /// <summary>Densities of the measured line on one line, for the highlight.</summary>
+    public static string DensityText(MeasuredLineData m)
+        => m.IsTwoMaterials
+            ? $"Head {m.HeadDensityGCm3:0.000}  ·  Running line {m.RunningDensityGCm3:0.000} g/cm³"
+            : $"{m.DensityGCm3:0.000} g/cm³";
+
+    /// <summary>Rigid-body sink speeds on one line, for the highlight.</summary>
+    public static string SinkSummaryText(Result r)
+        => $"Whole line {SinkText(r.WholeSinkIns)}" +
+           (r.HeadEndCm is not null ? $"  ·  Head {SinkText(r.HeadSinkIns)}  ·  Running line {SinkText(r.RunningSinkIns)}" : "");
 
     /// <summary>Null when there is no scan (fewer than 2 valid points) or no measured density.</summary>
     public static Result? Compute(IEnumerable<(double X, double D)> scanPoints, MeasuredLineData? line,

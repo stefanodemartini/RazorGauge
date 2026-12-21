@@ -31,6 +31,11 @@ zona Head tolta dal progetto).
 30 ft 253.0 gr AFFTA #9, corpo rigido linea 0.21 ips, testa 2.27, running -1.62 (galleggia), PDF generato e controllato.
 Ponte su Nautilus 0.5 real con core 0.57/1.15 e misura finta 1.10/1.00: compound 1.0928/0.9634, masse del progetto
 19.545/36.707 g contro misurate 19.545/36.706 g; linea misurata invariata.
+**Poi (Stefano):** "se ci sono affondamenti negativi scrivi sempre floating; evidenzia densita' e velocita' teorica".
+Fatto: velocita' negative scritte sempre "floating" (testo, PDF, legende; la curva locale che galleggia sta a 0 in verde
+acqua, le linee di corpo rigido che galleggiano tratteggiate a 0); due riquadri in cima al pannello e al PDF: arancione
+DENSITY, blu THEORETICAL SINK SPEED. Di3: "Whole line 0.21 ips · Head 2.27 ips · Running line floating", locale
+"floating – 2.58 ips". Controllati screenshot e PDF.
 
 **Stato macchina:** master 1.0.21-alpha e slave 0.6.12 caricati (GOTO provato: "funziona", sezione sotto). App nuova (RazorGauge.exe 21/12 16:05, From weight anche senza nodi: Existing line/Design + testa e running line pesate separatamente; barra Design Project su due righe)
 sul Desktop (vedi sotto).

@@ -781,7 +781,11 @@ materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il co
     linea intera, e con la testa indicata testa e running line;
   - **locale**: ogni punto dello scan come cilindro isolato del suo diametro e della sua densità — dice dove la linea
     affonderebbe più veloce o più lenta, non come si muove;
-  - negativo = galleggia (sale). Sono valori di modello, non misure.
+  - una velocità negativa (il tratto è più leggero dell'acqua) è sempre scritta **floating**, mai come numero
+    negativo — nel testo, nei riquadri e nel PDF; nel grafico i tratti che galleggiano stanno a 0 (verde acqua per la
+    curva locale, tratteggiate le linee di corpo rigido). Sono valori di modello, non misure.
+- in cima al pannello e al PDF due **riquadri evidenziati**: arancione **DENSITY** (densità dell'assieme, o testa ·
+  running line) e blu **THEORETICAL SINK SPEED** (linea intera · testa · running line, con l'acqua scelta).
 
 **📄 Analysis PDF…** — scheda A4 orizzontale della linea esistente (in inglese): profilo misurato, densità e tabella
 delle pesate, massa/AFFTA/baricentro, velocità teoriche e grafico. Non è il foglio per il costruttore.

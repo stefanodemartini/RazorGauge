@@ -51,6 +51,11 @@ public partial class MainWindow
         MeasuredHeadEndBox.Opacity = two ? 0.6 : 1.0;
 
         MeasuredSummaryText.Text = BuildMeasuredSummary();
+        var res = _measuredResult;
+        MeasuredDensityHighlight.Text = _measuredLine is { HasDensity: true } ? MeasuredLineAnalysis.DensityText(_measuredLine) : "—";
+        MeasuredSinkHighlight.Text = res is null ? "—" : MeasuredLineAnalysis.SinkSummaryText(res);
+        MeasuredSinkHighlightTitle.Text = res is null ? "THEORETICAL SINK SPEED"
+            : $"THEORETICAL SINK SPEED — {(res.IsSalt ? "salt" : "fresh")} water {res.TempC:0.#} °C";
         DrawLocalSinkPlot();
         if (!_designMode) RefreshPlot();   // head boundary on the scan chart
     }
@@ -67,7 +72,7 @@ public partial class MainWindow
         var r = _measuredResult;
         if (r is null) return "Cannot compute the photograph.";
         var m = _measuredLine;
-        string ips(double v) => double.IsNaN(v) ? "—" : $"{v:0.00} ips";
+        string ips(double v) => MeasuredLineAnalysis.SinkText(v);   // negative → "floating"
 
         sb.AppendLine("DENSITY  (whole line, core included — homogeneous body)");
         if (m.IsTwoMaterials)
@@ -89,11 +94,11 @@ public partial class MainWindow
                       (r.Covers30Ft ? "" : "   (scan shorter than 30 ft: whole scan)"));
         sb.AppendLine($"      CoM {r.ComCm:0} cm from the tip ({100.0 * (r.ComCm - r.StartCm) / r.LengthCm:0.0} %)");
         sb.AppendLine();
-        sb.AppendLine($"SINK SPEED (theoretical, {(r.IsSalt ? "salt" : "fresh")} water {r.TempC:0.#} °C; negative = floats)");
+        sb.AppendLine($"SINK SPEED (theoretical, {(r.IsSalt ? "salt" : "fresh")} water {r.TempC:0.#} °C)");
         sb.Append($"  rigid body: whole line {ips(r.WholeSinkIns)}");
         if (r.HeadEndCm is not null) sb.Append($" · head {ips(r.HeadSinkIns)} · running {ips(r.RunningSinkIns)}");
         sb.AppendLine();
-        sb.AppendLine($"  local (each point as an isolated cylinder): {ips(r.LocalMinIns)} – {ips(r.LocalMaxIns)}");
+        sb.AppendLine($"  local (each point as an isolated cylinder): {MeasuredLineAnalysis.LocalRangeText(r)}");
         if (m.MeasuredAt is DateTime t) sb.AppendLine($"\nMeasured {t.ToLocalTime():dd/MM/yyyy HH:mm}");
         return sb.ToString().TrimEnd();
     }
@@ -104,35 +109,10 @@ public partial class MainWindow
         plot.Clear();
         var r = _measuredResult;
         if (r is null) { plot.Title("Theoretical sink speed — no density yet"); LocalSinkPlot.Refresh(); return; }
-
-        var xs = new List<double>(); var ys = new List<double>();
-        for (int i = 0; i < r.Xs.Length; i++)
-            if (!double.IsNaN(r.LocalSinkIns[i])) { xs.Add(r.Xs[i]); ys.Add(r.LocalSinkIns[i]); }
-        var local = plot.Add.Scatter(xs.ToArray(), ys.ToArray());
-        local.Color = new ScottColor(0x2D, 0x7D, 0xD2); local.LineWidth = 1.2f; local.MarkerSize = 0;
-        local.LegendText = "local (isolated cylinder)";
-
-        void Flat(double a, double b, double v, ScottColor c, string label)
-        {
-            if (double.IsNaN(v)) return;
-            var l = plot.Add.Line(a, v, b, v);
-            l.Color = c; l.LineWidth = 2.5f; l.LegendText = label;
-        }
-        var orange = new ScottColor(0xE0, 0x8A, 0x00);
-        if (r.HeadEndCm is double he)
-        {
-            Flat(r.StartCm, he, r.HeadSinkIns, new ScottColor(0xC8, 0x20, 0x20), $"head {r.HeadSinkIns:0.00}");
-            Flat(he, r.EndCm, r.RunningSinkIns, new ScottColor(0x20, 0x90, 0x40), $"running {r.RunningSinkIns:0.00}");
-            var v = plot.Add.VerticalLine(he); v.Color = orange; v.LinePattern = LinePattern.Dashed; v.LineWidth = 1.2f;
-        }
-        Flat(r.StartCm, r.EndCm, r.WholeSinkIns, new ScottColor(0x40, 0x40, 0x40), $"whole line {r.WholeSinkIns:0.00}");
-        var zero = plot.Add.HorizontalLine(0); zero.Color = ScottPlot.Colors.Gray.WithAlpha(0.5f); zero.LineWidth = 1;
-
+        ExistingLinePdfExporter.DrawSinkChart(plot, r, 1.6f);   // same chart as the PDF: floating on 0, never negative
         plot.Title($"Theoretical sink speed (in/s) — {(r.IsSalt ? "salt" : "fresh")} {r.TempC:0.#} °C");
         plot.XLabel("Position (cm)");
         plot.YLabel("in/s");
-        plot.ShowLegend(Alignment.UpperRight);
-        plot.Axes.AutoScale();
         LocalSinkPlot.Refresh();
     }
 

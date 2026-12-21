@@ -885,18 +885,42 @@
                             ToolTip="Forget the measured densities of the existing line (the scan stays)"/>
                 </StackPanel>
             </Expander.Header>
-            <Grid Height="210" Margin="0,4,0,0">
+            <Grid Height="250" Margin="0,4,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="560"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Background="#161922" CornerRadius="6" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
-                        Margin="0,0,6,0">
+                <DockPanel Margin="0,0,6,0">
+                <!-- Highlight (Stefano 21/12/2026): density and theoretical sink speed, large -->
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Background="#3A2A10" BorderBrush="#F0A030" BorderThickness="1" CornerRadius="6"
+                            Padding="10,5" Margin="0,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="DENSITY (whole line, core included)" FontSize="10" FontWeight="SemiBold" Foreground="#F0A030"/>
+                            <TextBlock x:Name="MeasuredDensityHighlight" Text="—" FontSize="15" FontWeight="Bold"
+                                       Foreground="#FFD9A0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Background="#12304F" BorderBrush="#4DA3FF" BorderThickness="1" CornerRadius="6"
+                            Padding="10,5" Margin="4,0,0,0">
+                        <StackPanel>
+                            <TextBlock x:Name="MeasuredSinkHighlightTitle" Text="THEORETICAL SINK SPEED" FontSize="10" FontWeight="SemiBold" Foreground="#4DA3FF"/>
+                            <TextBlock x:Name="MeasuredSinkHighlight" Text="—" FontSize="15" FontWeight="Bold"
+                                       Foreground="#CDE6FF" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <Border Background="#161922" CornerRadius="6" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,6">
                         <TextBlock x:Name="MeasuredSummaryText" FontFamily="Consolas" FontSize="11"
                                    Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
                     </ScrollViewer>
                 </Border>
+                </DockPanel>
                 <Border Grid.Column="1" Background="#161922" CornerRadius="6" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
                     <ScottPlot:WpfPlot x:Name="LocalSinkPlot" Margin="2"/>
                 </Border>
