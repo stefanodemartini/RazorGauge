@@ -840,12 +840,66 @@
                   Margin="12,4,12,0"
                   IsExpanded="True">
             <Expander.Header>
+                <!-- Two rows (21/12/2026): on one row the density buttons and the water fell off the right edge. -->
+                <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Design Project"
                                FontSize="12" FontWeight="SemiBold"
                                Foreground="{StaticResource TextMuted}"
                                VerticalAlignment="Center"
                                Margin="0,0,16,0"/>
+
+                    <!-- Existing line (analysis) / Design — what the density means (21/12/2026).
+                         First after the title and orange in Existing line: it changes what every density means. -->
+                    <Border CornerRadius="5" Padding="6,2" Margin="0,0,16,0" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#1C2030"/>
+                                <Setter Property="BorderBrush" Value="#2E3548"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ElementName=MainWin, Path=IsExistingLine}" Value="True">
+                                        <Setter Property="Background" Value="#3A2A10"/>
+                                        <Setter Property="BorderBrush" Value="#F0A030"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Existing line"
+                                         IsChecked="{Binding ElementName=MainWin, Path=IsExistingLine}"
+                                         FontSize="11" FontWeight="SemiBold"
+                                         VerticalAlignment="Center" Margin="0,0,10,0"
+                                         ToolTip="Analysis of an existing line: one homogeneous body, density = whole line incl. core (m / V, volume from the scan). The core is not used in the calculations.">
+                                <RadioButton.Style>
+                                    <Style TargetType="RadioButton">
+                                        <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter Property="Foreground" Value="#F0A030"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </RadioButton.Style>
+                            </RadioButton>
+                            <RadioButton Content="Design"
+                                         IsChecked="{Binding ElementName=MainWin, Path=IsExistingLine, Converter={StaticResource InverseBoolConverter}}"
+                                         FontSize="11" FontWeight="SemiBold"
+                                         VerticalAlignment="Center"
+                                         ToolTip="Design: density = compound (what the manufacturer extrudes); the chosen core is added in mass and sink speed.">
+                                <RadioButton.Style>
+                                    <Style TargetType="RadioButton">
+                                        <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </RadioButton.Style>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+
 
                     <!-- Line type: Floating / Neutral / Sinking -->
                     <Border Background="#1C2030" CornerRadius="5" Padding="4,2" Margin="0,0,12,0">
@@ -864,22 +918,6 @@
                                          IsChecked="{Binding ElementName=MainWin, Path=IsSinkingType}"
                                          FontSize="11" Foreground="{StaticResource TextMuted}"
                                          VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Existing line (analysis) / Design — what the density means (21/12/2026) -->
-                    <Border Background="#1C2030" CornerRadius="5" Padding="4,2" Margin="0,0,16,0">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Content="Existing line"
-                                         IsChecked="{Binding ElementName=MainWin, Path=IsExistingLine}"
-                                         FontSize="11" Foreground="{StaticResource TextMuted}"
-                                         VerticalAlignment="Center" Margin="0,0,8,0"
-                                         ToolTip="Analysis of an existing line: one homogeneous body, density = whole line incl. core (m / V, volume from the scan). The core is not used in the calculations."/>
-                            <RadioButton Content="Design"
-                                         IsChecked="{Binding ElementName=MainWin, Path=IsExistingLine, Converter={StaticResource InverseBoolConverter}}"
-                                         FontSize="11" Foreground="{StaticResource TextMuted}"
-                                         VerticalAlignment="Center"
-                                         ToolTip="Design: density = compound (what the manufacturer extrudes); the chosen core is added in mass and sink speed."/>
                         </StackPanel>
                     </Border>
 
@@ -912,6 +950,8 @@
                                VerticalAlignment="Center"
                                Margin="0,0,16,0"
                                ToolTipService.ShowDuration="60000"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4,0,0">
                     <!-- Material density — hidden in compensated mode (nozzles own the density) -->
                     <StackPanel x:Name="NcDensityPanel"
                                 Orientation="Horizontal"
@@ -983,6 +1023,7 @@
                                FontSize="11"
                                Foreground="{StaticResource TextMuted}"
                                VerticalAlignment="Center"/>
+                </StackPanel>
                 </StackPanel>
             </Expander.Header>
 

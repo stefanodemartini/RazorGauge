@@ -442,7 +442,9 @@ transizione:
 
 ### Impostare la Densità
 
-**Existing line / Design (dal 21/12/2026)** — interruttore nella barra in alto, salvato nel file
+**Existing line / Design (dal 21/12/2026)** — interruttore nella barra **Design Project** (sopra la tabella dei
+segmenti), subito dopo il titolo; in Existing line il riquadro diventa **arancione**. La barra è su due righe: nella
+seconda ci sono densità (Line ρ / Compound ρ), From weight, From sink speed e acqua. Salvato nel file
 (`IsExistingLine`; i file vecchi sono Design):
 - **Existing line** = analisi di una coda di topo esistente. La linea è un **corpo omogeneo**: la densità è quella
   **dell'assieme** (compound + core), il core **non entra** nei calcoli (peso, affondamento) anche se è indicato.
