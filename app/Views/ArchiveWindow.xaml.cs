@@ -1,0 +1,437 @@
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using DiametroLineaDesktop.Models;
+using DiametroLineaDesktop.Services;
+using Microsoft.Win32;
+using ScottPlot;
+using MessageBox = System.Windows.MessageBox;
+using ScottColor = ScottPlot.Color;
+
+namespace DiametroLineaDesktop.Views;
+
+/// <summary>
+/// The LINE ARCHIVE window (22/12/2026): every scanned existing line, searchable, with the
+/// photograph of the selected one (profile, density, theoretical sink speed) and, when several are
+/// selected, their profiles overlaid. From here a line opens in a scan-view tab, becomes the
+/// template of a new RazorBlade project, or goes to a PDF / an exported file. One window per app.
+/// </summary>
+public partial class ArchiveWindow : Window
+{
+    private static ArchiveWindow? _instance;
+
+    public static void ShowArchive(Window? owner = null)
+    {
+        if (_instance == null)
+        {
+            _instance = new ArchiveWindow();
+            _instance.Closed += (_, _) => _instance = null;
+            _instance.Show();
+        }
+        if (_instance.WindowState == WindowState.Minimized) _instance.WindowState = WindowState.Normal;
+        _instance.Activate();
+    }
+
+    /// <summary>Selects a line in the open archive window (after a save from a tab).</summary>
+    public static void SelectIfOpen(long id) => _instance?.Select(id);
+
+    private List<ArchiveRow> _all = new();
+    private readonly Dictionary<long, ArchivedLine> _full = new();
+    private bool _loading;
+
+    private static readonly ScottColor[] Palette =
+    {
+        new(0x2D, 0x7D, 0xD2), new(0xE0, 0x8A, 0x00), new(0x28, 0xC9, 0x96), new(0xE8, 0x54, 0x54),
+        new(0xA8, 0x6B, 0xE0), new(0xF5, 0xD0, 0x30), new(0x60, 0xC0, 0xE8), new(0xC0, 0xC0, 0xC0),
+    };
+
+    public ArchiveWindow()
+    {
+        InitializeComponent();
+        SourceFilter.Items.Add("All");
+        foreach (var s in ArchiveSources.All) SourceFilter.Items.Add(s);
+        SourceFilter.SelectedIndex = 0;
+        LineArchive.Changed += OnArchiveChanged;
+        Closed += (_, _) => LineArchive.Changed -= OnArchiveChanged;
+        Loaded += (_, _) => Reload();
+        StyleEmptyPlots();
+    }
+
+    private void OnArchiveChanged() => Dispatcher.InvokeAsync(() =>
+    {
+        _full.Clear();
+        Reload();
+    });
+
+    private void Reload()
+    {
+        var keep = SelectedIds();
+        try { _all = LineArchive.ListAll().Select(l => new ArchiveRow(l)).ToList(); }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Cannot open the archive: {ex.Message}";
+            return;
+        }
+        StatusText.Text = $"Archive: {LineArchive.DbPath}";
+        ApplyFilter(keep);
+    }
+
+    private List<long> SelectedIds() => LinesGrid.SelectedItems.OfType<ArchiveRow>().Select(r => r.Line.Id).ToList();
+
+    private void Filter_Changed(object sender, EventArgs e) { if (IsLoaded) ApplyFilter(SelectedIds()); }
+
+    private void ApplyFilter(List<long> keep)
+    {
+        string q = SearchBox.Text.Trim();
+        string src = SourceFilter.SelectedItem as string ?? "All";
+        var rows = _all.Where(r => (src == "All" || r.Line.Source == src) && r.Matches(q)).ToList();
+        _loading = true;
+        LinesGrid.ItemsSource = rows;
+        foreach (var r in rows.Where(r => keep.Contains(r.Line.Id))) LinesGrid.SelectedItems.Add(r);
+        _loading = false;
+        CountText.Text = rows.Count == _all.Count ? $"{_all.Count} lines" : $"{rows.Count} of {_all.Count} lines";
+        ShowSelection();
+    }
+
+    private void Select(long id)
+    {
+        Reload();
+        if (LinesGrid.ItemsSource is not List<ArchiveRow> rows) return;
+        var row = rows.FirstOrDefault(r => r.Line.Id == id);
+        if (row == null) { SearchBox.Text = ""; SourceFilter.SelectedIndex = 0; rows = (List<ArchiveRow>)LinesGrid.ItemsSource; row = rows.FirstOrDefault(r => r.Line.Id == id); }
+        if (row == null) return;
+        LinesGrid.SelectedItem = row;
+        LinesGrid.ScrollIntoView(row);
+    }
+
+    private void LinesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { if (!_loading) ShowSelection(); }
+
+    private void LinesGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject d && FindParent<DataGridRow>(d) != null) Open_Click(sender, e);
+    }
+
+    private static T? FindParent<T>(DependencyObject d) where T : DependencyObject
+    {
+        while (d != null && d is not T) d = System.Windows.Media.VisualTreeHelper.GetParent(d);
+        return d as T;
+    }
+
+    private ArchivedLine? Full(long id)
+    {
+        if (_full.TryGetValue(id, out var l)) return l;
+        l = LineArchive.Get(id);
+        if (l != null) _full[id] = l;
+        return l;
+    }
+
+    /// <summary>The line the action buttons act on: the first selected.</summary>
+    private ArchivedLine? Current
+        => LinesGrid.SelectedItem is ArchiveRow r ? Full(r.Line.Id) : null;
+
+    // ── Detail ────────────────────────────────────────────────────────────────
+
+    private void StyleEmptyPlots()
+    {
+        foreach (var p in new[] { ProfilePlot, SinkPlot })
+        {
+            p.Plot.Clear();
+            p.Refresh();
+        }
+    }
+
+    private void ShowSelection()
+    {
+        var rows = LinesGrid.SelectedItems.OfType<ArchiveRow>().ToList();
+        ActionsPanel.IsEnabled = rows.Count > 0;
+        if (rows.Count == 0)
+        {
+            DetailTitle.Text = "Select a line";
+            DetailSub.Text = "Several selected: their profiles are overlaid.";
+            DensityHighlight.Text = SinkHighlight.Text = "—";
+            DetailText.Text = "";
+            StyleEmptyPlots();
+            return;
+        }
+        var lines = rows.Take(Palette.Length).Select(r => Full(r.Line.Id)).Where(l => l != null).Cast<ArchivedLine>().ToList();
+        if (lines.Count == 0) return;
+        var main = lines[0];
+        var res = LineArchive.Analyse(main);
+
+        DetailTitle.Text = main.DisplayName + (rows.Count > 1 ? $"   (+{rows.Count - 1} overlaid)" : "");
+        DetailSub.Text = string.Join("  ·  ", new[]
+        {
+            main.LineType, main.Source, main.Color, main.Supplier,
+            main.Lot.Length > 0 ? "lot " + main.Lot : "", $"scanned {main.ScannedAt.ToLocalTime():dd/MM/yyyy}",
+        }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        DensityHighlight.Text = main.Measured is { HasDensity: true } m ? MeasuredLineAnalysis.DensityText(m) : "not weighed";
+        SinkHighlightTitle.Text = $"THEORETICAL SINK SPEED — {(main.WaterIsSalt ? "salt" : "fresh")} water {main.WaterTempC:0.#} °C";
+        SinkHighlight.Text = res is null ? "— (needs the density)" : MeasuredLineAnalysis.SinkSummaryText(res);
+
+        DrawProfiles(lines);
+        DrawSink(res);
+        DetailText.Text = DetailFor(main, res);
+    }
+
+    private void DrawProfiles(List<ArchivedLine> lines)
+    {
+        var plot = ProfilePlot.Plot;
+        plot.Clear();
+        for (int i = 0; i < lines.Count; i++)
+        {
+            var scan = LineArchive.ScanOf(lines[i]);
+            if (scan.Count < 2) continue;
+            var sc = plot.Add.Scatter(scan.Select(p => p.X).ToArray(), scan.Select(p => p.D).ToArray());
+            sc.Color = Palette[i];
+            sc.LineWidth = i == 0 ? 1.6f : 1.2f;
+            sc.MarkerSize = 0;
+            sc.LegendText = lines[i].DisplayName;
+        }
+        if (lines[0].Measured?.HeadEndCm is double he)
+        {
+            var v = plot.Add.VerticalLine(he);
+            v.Color = new ScottColor(0xE0, 0x8A, 0x00).WithAlpha(0.8f);
+            v.LinePattern = LinePattern.Dashed;
+        }
+        plot.Title(lines.Count > 1 ? "Profiles (Ø, mm)" : "Profile (Ø, mm)");
+        plot.XLabel("Position from the tip (cm)");
+        plot.YLabel("Ø mm");
+        if (lines.Count > 1) plot.ShowLegend(Alignment.UpperRight); else plot.HideLegend();
+        plot.Axes.AutoScale();
+        ProfilePlot.Refresh();
+    }
+
+    private void DrawSink(MeasuredLineAnalysis.Result? res)
+    {
+        var plot = SinkPlot.Plot;
+        plot.Clear();
+        if (res is null) plot.Title("Theoretical sink speed — needs the density (weigh the line)");
+        else
+        {
+            ExistingLinePdfExporter.DrawSinkChart(plot, res, 1.0f);
+            plot.Title("Theoretical sink speed (in/s)");
+            plot.XLabel("Position (cm)");
+            plot.YLabel("in/s");
+        }
+        SinkPlot.Refresh();
+    }
+
+    private static string DetailFor(ArchivedLine l, MeasuredLineAnalysis.Result? r)
+    {
+        var sb = new StringBuilder();
+        var s = l.Stats;
+        sb.AppendLine($"PROFILE   {s.LengthM:0.00} m · Ø {s.DMinMm:0.00}–{s.DMaxMm:0.00} mm · {s.PointCount} points");
+        if (r != null)
+        {
+            sb.AppendLine($"MASS      {r.MassG:0.00} g ({r.MassG * LineWeightFamilyCalc.GramsToGrains:0} gr)" +
+                          (r.HeadEndCm is not null ? $" · head {r.HeadMassG:0.00} g ({r.HeadMassG * LineWeightFamilyCalc.GramsToGrains:0} gr) · running {r.RunningMassG:0.00} g" : ""));
+            sb.AppendLine($"          first 30 ft {r.Grains30Ft:0.0} gr → AFFTA #{r.AfftaLw}{(r.Covers30Ft ? "" : " (scan shorter than 30 ft)")}" +
+                          $" · CoM {r.ComCm:0} cm");
+            sb.AppendLine($"SINK      local {MeasuredLineAnalysis.LocalRangeText(r)}");
+        }
+        else sb.AppendLine("MASS      not weighed: open the line in the scan view and use ⚖ From weight");
+        foreach (var w in l.Measured?.Weighings ?? new())
+            sb.AppendLine($"          weighed {w.Piece} {w.FromCm:0}–{w.ToCm:0} cm: {w.WeightG:0.00} g");
+
+        var decl = new List<string>();
+        if (l.DeclaredGrains is double g)
+        {
+            string cmp = "";
+            if (r != null)
+            {
+                double measured = r.HeadEndCm is not null ? r.HeadMassG * LineWeightFamilyCalc.GramsToGrains : r.Grains30Ft;
+                cmp = $" (measured {(r.HeadEndCm is not null ? "head" : "30 ft")} {measured:0} gr, {measured - g:+0;-0;0})";
+            }
+            decl.Add($"weight {g:0} gr{cmp}");
+        }
+        if (l.DeclaredHeadM is double hm)
+            decl.Add($"head {hm:0.00} m" + (l.Measured?.HeadEndCm is double he ? $" (measured head end {he / 100.0:0.00} m)" : ""));
+        if (l.DeclaredLengthM is double lm)
+            decl.Add($"length {lm:0.00} m" + (s.LengthM is double ml ? $" (scan {ml:0.00} m)" : ""));
+        if (l.DeclaredSink.Length > 0) decl.Add($"sink {l.DeclaredSink}");
+        if (l.DeclaredNotes.Length > 0) decl.Add(l.DeclaredNotes);
+        if (decl.Count > 0) sb.AppendLine("DECLARED  " + string.Join(" · ", decl));
+        if (l.ProjectPath.Length > 0)
+            sb.AppendLine($"PROJECT   {l.ProjectPath}{(File.Exists(l.ProjectPath) ? "" : "  (file not found)")}");
+        if (l.ImportedFrom.Length > 0) sb.AppendLine($"IMPORTED  from {l.ImportedFrom}");
+        if (l.Notes.Length > 0) sb.AppendLine($"\n{l.Notes}");
+        return sb.ToString().TrimEnd();
+    }
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+
+    private void Open_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current is { } l) ShellWindow.OpenArchiveLine(l.Id);
+    }
+
+    private void NewProject_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current is { } l) ShellWindow.OpenNewProjectFromLine(l.Id);
+    }
+
+    private void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } l) return;
+        var dlg = new ArchiveLineDialog(l, $"Details — {l.DisplayName}") { Owner = this };
+        if (dlg.ShowDialog() != true) { _full.Remove(l.Id); return; }
+        LineArchive.Save(l);
+    }
+
+    private void Pdf_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } l) return;
+        var res = LineArchive.Analyse(l);
+        if (res is null || l.Measured is null)
+        {
+            MessageBox.Show(this, "The line has no density yet: open it in the scan view and weigh it (⚖ From weight).",
+                "Analysis PDF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var dlg = new SaveFileDialog { Filter = "PDF|*.pdf", FileName = $"{Safe(l.DisplayName)}_analysis.pdf" };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            ExistingLinePdfExporter.Export(dlg.FileName, l.DisplayName, l.Measured, res);
+            StatusText.Text = $"PDF saved: {dlg.FileName}";
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Analysis PDF", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void Export_Click(object sender, RoutedEventArgs e)
+    {
+        var ids = SelectedIds();
+        if (ids.Count == 0) return;
+        if (ids.Count == 1)
+        {
+            var l = Full(ids[0])!;
+            var dlg = new SaveFileDialog { Filter = LineArchive.ExportFilter, FileName = Safe(l.DisplayName) + LineArchive.ExportExtension };
+            if (dlg.ShowDialog(this) != true) return;
+            LineArchive.Export(l, dlg.FileName);
+            StatusText.Text = $"Exported: {dlg.FileName}";
+            return;
+        }
+        var fd = new OpenFolderDialog { Title = $"Folder for the {ids.Count} lines" };
+        if (fd.ShowDialog(this) != true) return;
+        foreach (var id in ids)
+        {
+            var l = Full(id)!;
+            LineArchive.Export(l, Path.Combine(fd.FolderName, Safe(l.DisplayName) + $"_{l.Id}" + LineArchive.ExportExtension));
+        }
+        StatusText.Text = $"Exported {ids.Count} lines to {fd.FolderName}";
+    }
+
+    private void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        var rows = LinesGrid.SelectedItems.OfType<ArchiveRow>().ToList();
+        if (rows.Count == 0) return;
+        string what = rows.Count == 1 ? $"\"{rows[0].Line.DisplayName}\"" : $"{rows.Count} lines";
+        if (MessageBox.Show(this, $"Delete {what} from the archive?\n\nThe database is backed up at every start " +
+                                  $"(Archive\\Backups), but this cannot be undone here.",
+                "Delete", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+        foreach (var r in rows) LineArchive.Delete(r.Line.Id);
+    }
+
+    private void ImportFlp_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new ArchiveImportDialog { Owner = this };
+        dlg.ShowDialog();
+    }
+
+    private void ImportLine_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog { Filter = LineArchive.ExportFilter, Multiselect = true };
+        if (dlg.ShowDialog(this) != true) return;
+        int added = 0, replaced = 0, skipped = 0;
+        foreach (var f in dlg.FileNames)
+        {
+            try
+            {
+                var l = LineArchive.ReadExport(f, out long? existing);
+                if (existing is long id)
+                {
+                    var r = MessageBox.Show(this, $"\"{l.DisplayName}\" is already in the archive.\n\nReplace it with the file?",
+                        "Import", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                    if (r == MessageBoxResult.Cancel) break;
+                    if (r == MessageBoxResult.No) { skipped++; continue; }
+                    l.Id = id; replaced++;
+                }
+                else added++;
+                LineArchive.Save(l);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, $"{Path.GetFileName(f)}: {ex.Message}", "Import", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        StatusText.Text = $"Imported: {added} new, {replaced} replaced, {skipped} skipped";
+    }
+
+    private void OpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(LineArchive.Folder);
+        Process.Start(new ProcessStartInfo("explorer.exe", LineArchive.Folder) { UseShellExecute = true });
+    }
+
+    private static string Safe(string name)
+    {
+        foreach (var c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
+        return name;
+    }
+}
+
+/// <summary>One row of the archive list.</summary>
+public sealed class ArchiveRow
+{
+    public ArchivedLine Line { get; }
+    public ArchiveRow(ArchivedLine l) => Line = l;
+
+    public string Brand => Line.Brand;
+    public string Model => Line.Model;
+    public string Size => Line.Size;
+    public string Type => Line.LineType;
+    public string Lot => Line.Lot;
+    public string SourceShort => Line.Source switch
+    {
+        ArchiveSources.RbProduction => "RB prod.",
+        ArchiveSources.RbPrototype => "RB proto",
+        _ => "Competitor",
+    };
+    public double? LengthM => Line.Stats.LengthM;
+    public double? MassG => Line.Stats.MassG;
+    public double? Grains30 => Line.Stats.Grains30Ft;
+    public int? Affta => Line.Stats.Affta;
+    public DateTime Scanned => Line.ScannedAt.ToLocalTime();
+
+    public string DensityText => Line.Stats.DensityGCm3 is double d
+        ? (Line.Stats.RunningDensityGCm3 is double r ? $"{d:0.000} / {r:0.000}" : $"{d:0.000}")
+        : "";
+    public double DensitySort => Line.Stats.DensityGCm3 ?? -1;
+
+    public string SinkText
+    {
+        get
+        {
+            var s = Line.Stats;
+            if (s.SinkWholeIns is not double w) return "";
+            string t = MeasuredLineAnalysis.SinkText(w);
+            if (s.SinkHeadIns is double h && s.SinkRunningIns is double r)
+                t += $"  (H {Short(h)} · R {Short(r)})";
+            return t;
+        }
+    }
+    private static string Short(double v) => v < 0 ? "float" : v.ToString("0.00");
+    public double SinkSort => Line.Stats.SinkWholeIns ?? -99;
+
+    public bool Matches(string q)
+    {
+        if (q.Length == 0) return true;
+        var hay = string.Join(" ", Line.Brand, Line.Model, Line.Size, Line.LineType, Line.Source, Line.Color,
+            Line.Supplier, Line.Lot, Line.Notes, Line.DeclaredSink, Line.DeclaredNotes, Line.ProjectPath);
+        return q.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .All(w => hay.Contains(w, StringComparison.OrdinalIgnoreCase));
+    }
+}

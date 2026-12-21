@@ -1,0 +1,98 @@
+<Window x:Class="DiametroLineaDesktop.Views.ArchiveLineDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Archived line — details"
+        Width="720" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#12151C" FontFamily="Segoe UI" ShowInTaskbar="False">
+    <Window.Resources>
+        <ResourceDictionary Source="ArchiveStyles.xaml"/>
+    </Window.Resources>
+
+    <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" Margin="1">
+        <StackPanel Margin="18,14">
+            <TextBlock x:Name="HeadingText" Text="Save to the line archive" FontSize="15" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimary}"/>
+            <TextBlock x:Name="SubText" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,4"
+                       Text="An existing line: profile from the scan, density from the scale, theoretical sink speed. Brand and model are needed; everything else is optional."/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: what the line is -->
+                <Grid Grid.Column="0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource Section}" Text="LINE"/>
+                    <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="Brand *"/>
+                    <ComboBox  Grid.Row="1" Grid.Column="1" x:Name="BrandBox" IsEditable="True" Margin="0,2"/>
+                    <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Model *"/>
+                    <TextBox   Grid.Row="2" Grid.Column="1" x:Name="ModelBox" Style="{StaticResource DarkBox}" Margin="0,2"/>
+                    <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="Size"/>
+                    <TextBox   Grid.Row="3" Grid.Column="1" x:Name="SizeBox" Style="{StaticResource DarkBox}" Margin="0,2"
+                               ToolTip="As written by the maker: #5, 5/6, WF8F…"/>
+                    <TextBlock Grid.Row="4" Style="{StaticResource Label}" Text="Type"/>
+                    <ComboBox  Grid.Row="4" Grid.Column="1" x:Name="TypeBox" IsEditable="True" Margin="0,2"/>
+                    <TextBlock Grid.Row="5" Style="{StaticResource Label}" Text="Source"/>
+                    <ComboBox  Grid.Row="5" Grid.Column="1" x:Name="SourceBox" Margin="0,2"/>
+                    <TextBlock Grid.Row="6" Style="{StaticResource Label}" Text="Colour"/>
+                    <TextBox   Grid.Row="6" Grid.Column="1" x:Name="ColorBox" Style="{StaticResource DarkBox}" Margin="0,2"/>
+                    <TextBlock Grid.Row="7" Style="{StaticResource Label}" Text="Supplier"/>
+                    <ComboBox  Grid.Row="7" Grid.Column="1" x:Name="SupplierBox" IsEditable="True" Margin="0,2"
+                               ToolTip="Who it was bought from, or who made it"/>
+                    <TextBlock Grid.Row="8" Style="{StaticResource Label}" Text="Lot / serial"/>
+                    <TextBox   Grid.Row="8" Grid.Column="1" x:Name="LotBox" Style="{StaticResource DarkBox}" Margin="0,2"
+                               ToolTip="Reel, lot or serial of the piece measured (production check)"/>
+                    <TextBlock Grid.Row="9" Style="{StaticResource Label}" Text="Scanned"/>
+                    <DatePicker Grid.Row="9" Grid.Column="1" x:Name="ScannedPicker" Margin="0,2" HorizontalAlignment="Left" Width="150"/>
+                </Grid>
+
+                <!-- Right: declared values, project -->
+                <Grid Grid.Column="2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                        <RowDefinition/><RowDefinition/><RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource Section}" Text="DECLARED BY THE MAKER"/>
+                    <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="Weight (gr)"/>
+                    <TextBox   Grid.Row="1" Grid.Column="1" x:Name="DeclGrainsBox" Style="{StaticResource DarkBox}" Margin="0,2" Width="90" HorizontalAlignment="Left"
+                               ToolTip="Declared weight in grains: the head's, or the first 30 ft (AFFTA)"/>
+                    <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Head length (m)"/>
+                    <TextBox   Grid.Row="2" Grid.Column="1" x:Name="DeclHeadBox" Style="{StaticResource DarkBox}" Margin="0,2" Width="90" HorizontalAlignment="Left"/>
+                    <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="Total length (m)"/>
+                    <TextBox   Grid.Row="3" Grid.Column="1" x:Name="DeclLengthBox" Style="{StaticResource DarkBox}" Margin="0,2" Width="90" HorizontalAlignment="Left"/>
+                    <TextBlock Grid.Row="4" Style="{StaticResource Label}" Text="Sink rate"/>
+                    <TextBox   Grid.Row="4" Grid.Column="1" x:Name="DeclSinkBox" Style="{StaticResource DarkBox}" Margin="0,2"
+                               ToolTip="As written by the maker: 1.5–2.5 ips, S3, Hover…"/>
+                    <TextBlock Grid.Row="5" Style="{StaticResource Label}" Text="Other"/>
+                    <TextBox   Grid.Row="5" Grid.Column="1" x:Name="DeclNotesBox" Style="{StaticResource DarkBox}" Margin="0,2"/>
+                    <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Style="{StaticResource Section}" Text="RAZORBLADE PROJECT (production check)"/>
+                    <DockPanel Grid.Row="7" Grid.ColumnSpan="2">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BtnGhost}" Content="✕" Click="ClearProject_Click" ToolTip="No project"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BtnBase}" Content="Browse…" Click="BrowseProject_Click"/>
+                        <TextBox x:Name="ProjectBox" Style="{StaticResource DarkBox}" IsReadOnly="True" Margin="0,2,4,2"
+                                 ToolTip="The .flp design this line was produced from"/>
+                    </DockPanel>
+                </Grid>
+            </Grid>
+
+            <TextBlock Style="{StaticResource Section}" Text="NOTES"/>
+            <TextBox x:Name="NotesBox" Style="{StaticResource DarkBox}" Height="60" TextWrapping="Wrap" AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Auto"/>
+
+            <TextBlock x:Name="ErrorText" Foreground="{StaticResource Warning}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button Style="{StaticResource BtnGhost}" Content="Cancel" IsCancel="True" Width="90"/>
+                <Button x:Name="OkButton" Style="{StaticResource BtnPrimary}" Content="Save" IsDefault="True" Width="120" Click="Ok_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

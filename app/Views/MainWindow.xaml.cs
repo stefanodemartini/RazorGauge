@@ -438,6 +438,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                                     MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
+            RunPendingArchive();
             // Open .flp passed on the command line (double-click via file association)
             var args = Environment.GetCommandLineArgs();
             if (_isPrimaryTab && args.Length > 1 && System.IO.File.Exists(args[1])
@@ -1089,7 +1090,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void UpdateProjectTitle()
     {
         var star = _isDirty ? " *" : string.Empty;
-        TabHeader = $"{_projectName}{star}";
+        TabHeader = $"{(_archiveLine is { Id: > 0 } && _currentProjectPath == null ? "🗄 " : "")}{_projectName}{star}";
         if (ProjectNameText != null)
             ProjectNameText.Text = $"{_projectName}{star}";
     }
@@ -1143,7 +1144,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         LineCore.Current = null;
         _measuredLine = null;
         _measuredResult = null;
+        _archiveLine = null;
+        _templateLineUid = null;
         if (MeasuredSummaryText != null) RefreshMeasuredLine();
+        UpdateArchiveUi();
         OnPropertyChanged(nameof(CoreDiameterMm));
         OnPropertyChanged(nameof(CoreSpecText));
         _laserMark = string.Empty;
@@ -1204,6 +1208,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             DensityIsCompound  = true,
             CoreDensityGCm3    = _coreDensityGCm3,
             MeasuredLine       = _measuredLine,
+            TemplateLineUid    = _templateLineUid,
             Name               = nameOverride ?? _projectName,
             CreatedAt          = _projectCreatedAt,
             UseSharedDensity   = _useSharedDensity,
@@ -1436,10 +1441,12 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         UiStatus = $"Project saved: {Path.GetFileName(path)}";
     }
 
-    private void LoadProjectFromFile(string path)
+    private void LoadProjectFromFile(string path) => LoadProject(ProjectService.Load(path), path);
+
+    /// <summary>Loads a project object into the tab. <paramref name="path"/> null = not from a file (an archived line, a template).</summary>
+    private void LoadProject(FlyLineProject project, string? path)
     {
-        var project = ProjectService.Load(path);
-        bool densitiesConverted = ProjectService.LastLoadConvertedDensities;
+        bool densitiesConverted = path != null && ProjectService.LastLoadConvertedDensities;
 
         ClearProjectState();
         // Core + coating: the physics of everything rebuilt below reads this core.
@@ -1589,13 +1596,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // it at the last save — "Save As" already keeps the two in sync going forward, but a file
         // renamed from outside the app (Explorer, etc.) would otherwise keep showing the stale
         // name, and every family/compensated file generated afterward is named after this field.
-        _projectName        = Path.GetFileNameWithoutExtension(path);
+        _projectName        = path != null ? Path.GetFileNameWithoutExtension(path) : project.Name;
         _projectCreatedAt   = project.CreatedAt;
         _currentProjectPath = path;
         _isDirty            = false;
         _isCompensatedDerivative = project.IsCompensatedDerivative;
         _lastImportedFile   = _importedSeries.Count > 0 ? _importedSeries[^1].Name : "-";
-        RecentFilesService.Add(path);
+        if (path != null) RecentFilesService.Add(path);
+        _templateLineUid = project.TemplateLineUid;
 
         _vm.Points.CollectionChanged += Points_CollectionChanged;
 
@@ -1657,13 +1665,13 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // Existing line (scan view): its own measured densities, independent of the design.
         _measuredLine = project.MeasuredLine;
         RefreshMeasuredLine();
-        if (ProjectService.LastLoadConvertedExistingLine)
+        if (path != null && ProjectService.LastLoadConvertedExistingLine)
         {
             MarkDirty();
             UiStatus += " — the measured densities saved with the old \"Existing line\" switch are now in the scan view " +
                         "(Existing Line panel); the head zone was removed from the design. Save to keep.";
         }
-        RunPendingRegenerate(path);
+        if (path != null) RunPendingRegenerate(path);
     }
 
     private static ScottColor ParseColorHex(string hex, int fallbackIndex)
@@ -1855,6 +1863,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 MessageBox.Show($"Save failed:\n{ex.Message}", "Error",
                                 MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+        else if (_archiveLine != null)
+        {
+            // A line opened from (or saved to) the Line Archive: Save writes back to the archive.
+            SaveToArchive(askDetails: false);
         }
         else
         {

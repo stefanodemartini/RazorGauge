@@ -1,0 +1,129 @@
+<Window x:Class="DiametroLineaDesktop.Views.ArchiveWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+        Title="Line Archive — scanned existing lines"
+        Icon="pack://application:,,,/RazorGauge;component/Assets/icon.ico"
+        Height="900" Width="1500" MinHeight="600" MinWidth="1000"
+        Background="#12151C" FontFamily="Segoe UI"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <ResourceDictionary Source="ArchiveStyles.xaml"/>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock DockPanel.Dock="Left" Text="LINE ARCHIVE" FontSize="16" FontWeight="Bold" Foreground="#E08A00"
+                       VerticalAlignment="Center" Margin="2,0,16,0"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource BtnBase}" Content="⇪ Import .flp files…" Click="ImportFlp_Click"
+                        ToolTip="Review the project files that contain a scan and copy them into the archive (the files are not changed)"/>
+                <Button Style="{StaticResource BtnBase}" Content="Import line…" Click="ImportLine_Click"
+                        ToolTip="Import lines exported from an archive (*.rgline)"/>
+                <Button Style="{StaticResource BtnGhost}" Content="📂 Folder" Click="OpenFolder_Click"
+                        ToolTip="Open the archive folder (database and backups)"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Search" Style="{StaticResource Label}"/>
+                <TextBox x:Name="SearchBox" Style="{StaticResource DarkBox}" Width="260" TextChanged="Filter_Changed"
+                         ToolTip="Brand, model, size, type, colour, supplier, lot, notes…"/>
+                <TextBlock Text="Source" Style="{StaticResource Label}" Margin="14,0,8,0"/>
+                <ComboBox x:Name="SourceFilter" Width="210" SelectionChanged="Filter_Changed"/>
+                <TextBlock x:Name="CountText" Style="{StaticResource Label}" Margin="14,0,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="420"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="640" MinWidth="420"/>
+            </Grid.ColumnDefinitions>
+
+            <DataGrid x:Name="LinesGrid" Grid.Column="0" Style="{StaticResource DarkGrid}" SelectionMode="Extended"
+                      IsReadOnly="True" SelectionChanged="LinesGrid_SelectionChanged" MouseDoubleClick="LinesGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Brand"   Binding="{Binding Brand}"   Width="110"/>
+                    <DataGridTextColumn Header="Model"   Binding="{Binding Model}"   Width="*" MinWidth="140"/>
+                    <DataGridTextColumn Header="Size"    Binding="{Binding Size}"    Width="50"/>
+                    <DataGridTextColumn Header="Type"    Binding="{Binding Type}"    Width="80"/>
+                    <DataGridTextColumn Header="Source"  Binding="{Binding SourceShort}" Width="80"/>
+                    <DataGridTextColumn Header="Lot"     Binding="{Binding Lot}"     Width="60"/>
+                    <DataGridTextColumn Header="m"       Binding="{Binding LengthM, StringFormat=0.00}" Width="50"/>
+                    <DataGridTextColumn Header="ρ g/cm³" Binding="{Binding DensityText}" Width="90" SortMemberPath="DensitySort"/>
+                    <DataGridTextColumn Header="g"       Binding="{Binding MassG, StringFormat=0.00}" Width="50"/>
+                    <DataGridTextColumn Header="30 ft gr" Binding="{Binding Grains30, StringFormat=0}" Width="58"/>
+                    <DataGridTextColumn Header="AFFTA"   Binding="{Binding Affta}"   Width="50"/>
+                    <DataGridTextColumn Header="Sink (ips)" Binding="{Binding SinkText}" Width="150" SortMemberPath="SinkSort"/>
+                    <DataGridTextColumn Header="Scanned" Binding="{Binding Scanned, StringFormat=dd/MM/yy}" Width="66"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#12151C"/>
+
+            <!-- Detail: the photograph of the selected line -->
+            <Border Grid.Column="2" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderBrush2}"
+                    BorderThickness="1" CornerRadius="6">
+                <DockPanel Margin="10">
+                    <TextBlock DockPanel.Dock="Top" x:Name="DetailTitle" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" Text="Select a line"/>
+                    <TextBlock DockPanel.Dock="Top" x:Name="DetailSub" FontSize="11" Foreground="{StaticResource TextMuted}"
+                               TextWrapping="Wrap" Margin="0,2,0,6"/>
+
+                    <WrapPanel DockPanel.Dock="Top" x:Name="ActionsPanel" Margin="0,0,0,8">
+                        <Button Style="{StaticResource BtnPrimary}" Content="Open in scan view" Click="Open_Click" Margin="0,2,4,2"
+                                ToolTip="Open the line in a tab (scan view): weigh it, change the head, export the PDF; Save writes back to the archive"/>
+                        <Button Style="{StaticResource BtnBase}" Content="✎ New project from this line…" Click="NewProject_Click" Margin="0,2,4,2"
+                                ToolTip="A new RazorBlade project (Design Mode) with this line as template: its scan as background, nodes fitted on it, its density as the starting compound"/>
+                        <Button Style="{StaticResource BtnBase}" Content="Details…" Click="Edit_Click" Margin="0,2,4,2"/>
+                        <Button Style="{StaticResource BtnBase}" Content="📄 PDF…" Click="Pdf_Click" Margin="0,2,4,2"/>
+                        <Button Style="{StaticResource BtnBase}" Content="Export…" Click="Export_Click" Margin="0,2,4,2"
+                                ToolTip="Save the line as a single file (*.rgline, JSON)"/>
+                        <Button Style="{StaticResource BtnGhost}" Content="Delete" Click="Delete_Click" Margin="0,2,4,2"/>
+                    </WrapPanel>
+
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#2A2113" BorderBrush="#E08A00" BorderThickness="1.5" CornerRadius="6" Padding="8,5">
+                            <StackPanel>
+                                <TextBlock Text="DENSITY (whole line, core included)" FontSize="10" FontWeight="Bold" Foreground="#E08A00"/>
+                                <TextBlock x:Name="DensityHighlight" Text="—" FontSize="14" FontWeight="Bold" Foreground="#FFC870" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Background="#13243A" BorderBrush="#2D7DD2" BorderThickness="1.5" CornerRadius="6" Padding="8,5">
+                            <StackPanel>
+                                <TextBlock x:Name="SinkHighlightTitle" Text="THEORETICAL SINK SPEED" FontSize="10" FontWeight="Bold" Foreground="#5DA8F0"/>
+                                <TextBlock x:Name="SinkHighlight" Text="—" FontSize="14" FontWeight="Bold" Foreground="#A8D4FF" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ScottPlot:WpfPlot x:Name="ProfilePlot" Grid.Row="0" MinHeight="170"/>
+                        <ScottPlot:WpfPlot x:Name="SinkPlot" Grid.Row="1" MinHeight="150"/>
+                        <ScrollViewer Grid.Row="2" MaxHeight="190" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                            <TextBlock x:Name="DetailText" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextPrimary}"
+                                       TextWrapping="Wrap"/>
+                        </ScrollViewer>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <TextBlock Grid.Row="2" x:Name="StatusText" Foreground="{StaticResource TextMuted}" FontSize="11" Margin="2,6,0,0"/>
+    </Grid>
+</Window>

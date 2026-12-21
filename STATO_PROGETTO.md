@@ -10,7 +10,34 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 22 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 22/12/2026: ARCHIVIO DELLE LINEE (nuova impostazione dell'app)
+
+**Decisione di Stefano:** da una parte l'archivio delle linee scansionate (banca dati: linee di altri produttori o
+RazorBlade per verifica post-produzione; profilo, peso, densita', velocita' di affondamento); dall'altra i progetti
+RazorBlade (.flp, Design invariato) per la produzione; una linea esistente puo' essere template di un progetto.
+Scelte (domande del 22/12): **SQLite + export JSON**, **solo questo PC**, migrazione con **lista di revisione**, dati in
+piu': progetto di riferimento, lotto/matricola, colore/fornitore, valori dichiarati (peso gr, testa m, lunghezza m, sink).
+**Fatto (app):** `Models/ArchivedLine.cs`, `Services/LineArchive.cs` (DB `Documenti\FlyLineProfiler\Archive\LineArchive.db`,
+backup a ogni avvio in Archive\Backups (ultimi 20), colonne ricercabili + profilo blob + pesate JSON, statistiche in
+cache; `RAZORGAUGE_ARCHIVE_DIR` per le prove), finestra **Line Archive** (lista/filtri, fotografia, profili sovrapposti,
+Open in scan view, New project from this line, Details, PDF, Export/Import *.rgline, Delete), **Import .flp files**
+(lista di revisione: marca da cartella, modello/taglia dal nome, provenienza RB da "real", scan identici e backup non
+spuntati; .flp mai modificati), pannello Existing Line: **Save to archive** (la scheda resta legata: Save/Ctrl+S
+aggiorna l'archivio). Progetto da template: scan copiato, nodi Fit from Scan automatico, `TemplateLineUid` nel .flp;
+il compound si fa dopo aver scelto il core con From existing line. MANUALE §6c.
+**Correzione:** radio Fresh/Salt (Existing Line) e Floating/Neutral/Sinking con GroupName fisso condiviso fra schede ->
+due schede con acqua diversa = rimbalzo infinito (stack overflow, trovato dalla prova); ora per pannello / per scheda.
+**Provato (harness, archivio in cartella temporanea, file reali in sola lettura):** lista 76 .flp con scan, 70 spuntati
+(duplicati: ST Rossa/ST Rossa Floating = stesso scan di ST Rossa (special); Phantom ExtraHover V.2 (3 file) = stesso
+scan di Phantom Hover.flp; backup Phantom Hover); import di 4 -> Di3 ρ 1.241/0.781, 36.05 g, 30 ft 253.0 gr AFFTA #9,
+affondamento 0.21/2.27/floating; apri in scheda, cambia acqua, Save -> archivio aggiornato; template -> 5 segmenti rms
+0.02 mm, uid nel progetto; Save to archive da una scheda .flp; export/import .rgline (300 KB, stesso uid); cartella
+Projects: 0 file modificati. DB ~85 KB per linea.
+**Da fare:** Stefano: aprire Line Archive -> Import .flp files, rivedere la lista (i file nella radice di Projects non
+hanno marca) e importare; provare Save to archive su uno scan nuovo e New project from this line. Poi: libreria pezzi
+del Prototype dall'archivio (oggi legge i .flp), confronto misurato vs progetto per le linee "production check".
 
 ## PUNTO DI RIPRESA — 21/12/2026 sera: densita' da pesata, linea esistente vs progetto
 

@@ -57,7 +57,49 @@ public partial class ShellWindow : Window
         Show(view);
         Closing += ShellWindow_Closing;
         PreviewKeyDown += ShellWindow_PreviewKeyDown;
+        Activated += (_, _) => _lastActive = this;
+        Closed += (_, _) => { if (_lastActive == this) _lastActive = null; };
     }
+
+    // ── Opening tabs from outside (Line Archive window) ──────────────────────
+
+    private static ShellWindow? _lastActive;
+
+    private static ShellWindow TargetShell()
+    {
+        var shells = System.Windows.Application.Current.Windows.OfType<ShellWindow>().ToList();
+        var s = (_lastActive != null && shells.Contains(_lastActive) ? _lastActive : null) ?? shells.FirstOrDefault();
+        if (s == null) { s = new ShellWindow(); s.Show(); }
+        return s;
+    }
+
+    private static void OpenInNewTab(MainWindow v)
+    {
+        var s = TargetShell();
+        s.AddTab(v, s._tabs.Count);
+        s._focusRight = false;
+        s.Show(v);
+        if (s.WindowState == WindowState.Minimized) s.WindowState = WindowState.Normal;
+        s.Activate();
+    }
+
+    /// <summary>Opens an archived line in a scan-view tab; if a tab already shows it, that tab comes forward.</summary>
+    public static void OpenArchiveLine(long id)
+    {
+        foreach (var w in System.Windows.Application.Current.Windows.OfType<ShellWindow>())
+        {
+            var t = w._tabs.FirstOrDefault(t => t.View.ArchiveLineId == id && t.View.ProjectPath == null);
+            if (t == null) continue;
+            w.Show(t.View);
+            if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+            w.Activate();
+            return;
+        }
+        OpenInNewTab(new MainWindow { PendingArchiveId = id });
+    }
+
+    /// <summary>A new project tab with an archived line as template.</summary>
+    public static void OpenNewProjectFromLine(long id) => OpenInNewTab(new MainWindow { PendingTemplateId = id });
 
     // ── Tabs ─────────────────────────────────────────────────────────────────
 

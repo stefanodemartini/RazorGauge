@@ -80,6 +80,14 @@ public class FlyLineProject
     public MeasuredLineData? MeasuredLine { get; set; }
 
     /// <summary>
+    /// The archived line (Line Archive, <see cref="ArchivedLine.Uid"/>) this project was started from
+    /// as a template ("New project from this line"). Null = drawn from scratch. A record of origin only:
+    /// the project keeps its own copy of the scan and never changes the archived line.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? TemplateLineUid { get; set; }
+
+    /// <summary>
     /// LEGACY, read only: a few hours on 21/12/2026 the app had an "Existing line / Design" switch
     /// that turned the design's own density into the line's. A file saved with it on is converted
     /// at load (ProjectService.Load): its densities move to <see cref="MeasuredLine"/>. Never written.

@@ -796,6 +796,58 @@ delle pesate, massa/AFFTA/baricentro, velocità teoriche e grafico. Non è il fo
 
 ---
 
+## 6c. Archivio delle linee (🗄 Line Archive)
+
+**Impostazione (Stefano, 22/12/2026):** da una parte l'**archivio delle linee scansionate**, la banca dati delle linee
+esistenti (di altri produttori, o RazorBlade scansionate per la verifica post-produzione) da cui attingere anche per
+progettare; dall'altra i **progetti RazorBlade** (.flp, Design Mode, invariati) che servono alla produzione. Una linea
+dell'archivio può essere il **template** di un nuovo progetto.
+
+**Dove sta:** un database SQLite, `Documenti\FlyLineProfiler\Archive\LineArchive.db`, solo su questo PC. A ogni avvio
+(al primo uso dell'archivio) ne viene fatta una copia in `Archive\Backups` (tenute le ultime 20). Non metterlo in una
+cartella sincronizzata (OneDrive/Dropbox) mentre l'app è aperta. Ogni linea si esporta e si importa anche come file
+singolo `*.rgline` (JSON). La variabile d'ambiente `RAZORGAUGE_ARCHIVE_DIR` sposta la cartella (prove).
+
+**Cosa contiene ogni linea:** marca, modello, taglia, tipo, provenienza (*Competitor* / *RazorBlade – production check* /
+*RazorBlade – prototype*), colore, fornitore, lotto/matricola, progetto RazorBlade di riferimento (.flp), valori
+dichiarati dal produttore (peso in grani, lunghezza testa, lunghezza totale, affondamento, altro), note, data di scan;
+poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, §6b) e l'acqua. Lunghezza, Ø, massa, 30 ft
+→ AFFTA e velocità teoriche sono ricalcolati a ogni salvataggio e mostrati nella lista.
+
+**Finestra Line Archive** (pulsante 🗄 Line Archive nella barra del progetto):
+- lista con ricerca (marca, modello, taglia, tipo, colore, fornitore, lotto, note…) e filtro per provenienza; colonne
+  ordinabili (lunghezza, ρ, massa, 30 ft, AFFTA, affondamento — "floating" se galleggia);
+- a destra la **fotografia** della linea selezionata: riquadri densità e velocità teorica, profilo, grafico
+  dell'affondamento, confronto con i valori dichiarati (es. "weight 330 gr (measured head 335 gr, +5)"); selezionando
+  **più linee** i loro profili si sovrappongono;
+- **Open in scan view** (anche doppio clic) — apre la linea in una scheda (icona 🗄 nel titolo): si pesa (⚖ From
+  weight), si cambia la testa o l'acqua, si fa il PDF; **Save** (o Ctrl+S) riscrive nell'archivio;
+- **✎ New project from this line…** — nuovo progetto in Design Mode con la linea come template: copia dello scan,
+  nodi tracciati in automatico (Fit from Scan), densità misurata disponibile nella vista Scan. Poi: scegliere il core,
+  quindi **⇐ From existing line** (§6, metodo 1b) per avere il compound; Save As… per salvarlo. Il progetto ricorda da
+  quale linea è nato (`TemplateLineUid` nel .flp); la linea in archivio non cambia;
+- **Details…**, **📄 PDF…**, **Export…** (una o più linee in *.rgline), **Delete**;
+- **⇪ Import .flp files…** — migrazione (vedi sotto); **Import line…** — file *.rgline (stessa linea già presente:
+  chiede se sostituirla).
+
+**Salvare uno scan nuovo:** nella vista Scan, pannello Existing Line, **🗄 Save to archive…** chiede i dati della linea e
+la mette in archivio; da quel momento la scheda è legata a quella linea (Save aggiorna l'archivio, **Details…** riapre i
+dati). Senza densità chiede conferma (in archivio va solo il profilo; si pesa e si salva dopo). I nodi di progetto
+eventualmente disegnati in una scheda d'archivio **non** vanno nell'archivio: un progetto si salva come .flp.
+
+**Migrazione dei vecchi .flp (lista di revisione):** elenca tutti i .flp con uno scan, precompilati — marca = prima
+cartella ("Razorblade" → RazorBlade), modello = nome del file, taglia da "#n", provenienza RazorBlade *production check*
+se il nome contiene "real", altrimenti *prototype*; gli altri *Competitor*. Si spuntano quelli che sono linee esistenti, si
+correggono i dati (marca e modello obbligatori) e **Import ticked**. Partono non spuntati: già importati, copie di
+backup, e **scan identici** già presenti in un altro file (es. le varianti di progetto disegnate sullo stesso scan). Si
+copiano solo scan, densità misurata, acqua e note: **i .flp non vengono modificati** e restano progetti.
+
+> Correzione trovata con le prove dell'archivio (22/12): i pulsanti Fresh/Salt del pannello Existing Line e
+> Floating/Neutral/Sinking avevano un nome di gruppo fisso, condiviso fra tutte le schede della stessa finestra: due
+> schede con acqua diversa si rimbalzavano il valore all'infinito (blocco dell'app). Ora ogni scheda ha i suoi.
+
+---
+
 ## 7. Compensazione del Profilo (NC → C)
 
 La compensazione risolve il problema fisico: sezioni di diametri diversi affondano a velocità diverse. Il profilo Compensato (C) modifica i diametri affinché ogni sezione affondi alla stessa velocità target.

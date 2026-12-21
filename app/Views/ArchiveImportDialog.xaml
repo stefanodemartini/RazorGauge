@@ -1,0 +1,61 @@
+<Window x:Class="DiametroLineaDesktop.Views.ArchiveImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import scans from project files"
+        Height="820" Width="1300" MinHeight="500" MinWidth="900"
+        WindowStartupLocation="CenterOwner"
+        Background="#12151C" FontFamily="Segoe UI" ShowInTaskbar="False">
+    <Window.Resources>
+        <ResourceDictionary Source="ArchiveStyles.xaml"/>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="Copy the scans of the project files into the line archive" FontSize="15" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimary}"/>
+            <TextBlock FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0">
+                Every .flp with a scan is listed, filled in from its folder and name: tick the ones that are an existing line,
+                correct brand / model / size / source, then Import. Only the scan, the measured density (if any), the water and
+                the notes are copied; the .flp files are NOT changed and keep working as projects. Already imported and
+                identical scans (a copy of the same scan in another file) start unticked.
+            </TextBlock>
+            <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Left" Style="{StaticResource BtnBase}" Content="Folder…" Click="Folder_Click"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource BtnGhost}" Content="Tick all" Click="TickAll_Click"/>
+                    <Button Style="{StaticResource BtnGhost}" Content="Untick all" Click="UntickAll_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="FolderText" Style="{StaticResource Label}" Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource BtnGhost}" Content="Close" IsCancel="True" Width="90"/>
+                <Button x:Name="ImportButton" Style="{StaticResource BtnPrimary}" Content="Import ticked" Width="150" Click="Import_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="StatusText" Style="{StaticResource Label}" TextWrapping="Wrap"/>
+        </DockPanel>
+
+        <DataGrid x:Name="ImportGrid" Style="{StaticResource DarkGrid}" SelectionMode="Extended" CanUserSortColumns="True">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="✓" Width="30" SortMemberPath="Include">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding Include, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"
+                                      IsEnabled="{Binding CanImport}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="File" Binding="{Binding RelPath}" IsReadOnly="True" Width="2*"/>
+                <DataGridTextColumn Header="Brand" Binding="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+                <DataGridTextColumn Header="Model" Binding="{Binding Model, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                <DataGridTextColumn Header="Size" Binding="{Binding Size, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
+                <DataGridComboBoxColumn x:Name="SourceColumn" Header="Source" SelectedItemBinding="{Binding Source, UpdateSourceTrigger=PropertyChanged}" Width="190"/>
+                <DataGridTextColumn Header="Points" Binding="{Binding Points}" IsReadOnly="True" Width="50"/>
+                <DataGridTextColumn Header="Nodes" Binding="{Binding Nodes}" IsReadOnly="True" Width="48"/>
+                <DataGridTextColumn Header="ρ" Binding="{Binding Density}" IsReadOnly="True" Width="48"/>
+                <DataGridTextColumn Header="Note" Binding="{Binding Note}" IsReadOnly="True" Width="1.4*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

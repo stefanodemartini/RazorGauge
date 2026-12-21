@@ -287,6 +287,11 @@
                             Click="CloseProject_Click"
                             ToolTip="Close project"/>
                     <Separator Style="{StaticResource ToolSep}"/>
+                    <Button Content="🗄 Line Archive"
+                            Style="{StaticResource BtnSecondary}"
+                            Click="OpenArchive_Click"
+                            ToolTip="The archive of the scanned existing lines (other makers' lines, RazorBlade production checks): search, compare, open, use as the template of a new project"/>
+                    <Separator Style="{StaticResource ToolSep}"/>
                     <TextBlock x:Name="ProjectNameText"
                                FontSize="13" FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimary}"
@@ -863,10 +868,10 @@
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
                     <TextBlock Text="Water:" FontSize="11" Foreground="{StaticResource TextMuted}"
                                VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <RadioButton Content="Fresh" GroupName="MeasuredWater"
+                    <RadioButton Content="Fresh"
                                  IsChecked="{Binding ElementName=MainWin, Path=WaterIsSalt, Converter={StaticResource InverseBoolConverter}}"
                                  FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <RadioButton Content="Salt" GroupName="MeasuredWater"
+                    <RadioButton Content="Salt"
                                  IsChecked="{Binding ElementName=MainWin, Path=WaterIsSalt}"
                                  FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <TextBox Width="44" FontSize="11" VerticalAlignment="Center" HorizontalContentAlignment="Center"
@@ -883,6 +888,18 @@
                             Click="MeasuredClear_Click"
                             FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
                             ToolTip="Forget the measured densities of the existing line (the scan stays)"/>
+                    <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
+                    <Button x:Name="SaveToArchiveBtn"
+                            Content="🗄 Save to archive…"
+                            Click="SaveToArchive_Click"
+                            FontSize="11" FontWeight="SemiBold" Padding="8,2" VerticalAlignment="Center" Cursor="Hand"
+                            ToolTip="Put this scan (with its weight, density and sink speed) in the line archive"/>
+                    <Button x:Name="ArchiveDetailsBtn"
+                            Content="Details…"
+                            Click="ArchiveDetails_Click"
+                            Visibility="Collapsed"
+                            FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
+                            ToolTip="Brand, model, source, lot, declared values, RazorBlade project of the archived line"/>
                 </StackPanel>
             </Expander.Header>
             <Grid Height="250" Margin="0,4,0,0">
@@ -945,17 +962,17 @@
                     <!-- Line type: Floating / Neutral / Sinking -->
                     <Border Background="#1C2030" CornerRadius="5" Padding="4,2" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Content="Floating" GroupName="LineType"
+                            <RadioButton Content="Floating"
                                          IsChecked="{Binding ElementName=MainWin, Path=IsFloatingType}"
                                          FontSize="11" Foreground="{StaticResource TextMuted}"
                                          VerticalAlignment="Center" Margin="0,0,8,0"
                                          ToolTip="Lighter than water — does not sink"/>
-                            <RadioButton Content="Neutral" GroupName="LineType"
+                            <RadioButton Content="Neutral"
                                          IsChecked="{Binding ElementName=MainWin, Path=IsNeutralType}"
                                          FontSize="11" Foreground="{StaticResource TextMuted}"
                                          VerticalAlignment="Center" Margin="0,0,8,0"
                                          ToolTip="Sinks, but slower than 0.15 in/s — suspended for any practical purpose"/>
-                            <RadioButton Content="Sinking" GroupName="LineType"
+                            <RadioButton Content="Sinking"
                                          IsChecked="{Binding ElementName=MainWin, Path=IsSinkingType}"
                                          FontSize="11" Foreground="{StaticResource TextMuted}"
                                          VerticalAlignment="Center"/>
@@ -1285,7 +1302,7 @@
                                 <DataGridTemplateColumn Header="" Width="26" IsReadOnly="True">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <RadioButton GroupName="ActiveNozzle"
+                                            <RadioButton GroupName="{Binding NozzleGroupName, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                          IsChecked="{Binding IsActive, Mode=TwoWay}"
                                                          HorizontalAlignment="Center"
                                                          VerticalAlignment="Center"
