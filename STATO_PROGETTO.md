@@ -51,6 +51,11 @@ dell'app 19.98 / 30.03 g, diametri invariati; 18.5 + 38.2 g -> un materiale 1.04
 Apply disattivato.
 **Segnalato da Stefano:** in Existing line From weight diceva "No segments yet" (progetto con lo scan ma senza nodi):
 richiedeva sempre i segmenti. Corretto: in Existing line basta lo scan (provato su "Med returned.flp", 0 nodi).
+Barra Design Project su due righe (From weight/From sink speed/acqua prima tagliati a destra), Existing line / Design
+subito dopo il titolo, arancione in Existing line.
+**Provato da Stefano (21/12, app 16:05):** "ora funziona" (Existing line + From weight).
+**Decisioni chiuse (non riproporre):** analisi = assieme m/V corpo omogeneo, V dallo scan; progetto = compound col core;
+secondo dato per testa/running line SOLO pesate separate; massimo due materiali (linee compensate = progetto).
 **Da fare (Stefano):** su una linea pesata: Existing line -> From weight con peso intero; controllare Delta% nodi/scan;
 se l'asola e' nel tratto scansionato, escluderla col tratto from-to (l'ombra del tratto doppio falsa il volume).
 Densita' molto sensibile al diametro: 0.01 mm su 1.00 mm = 2% di densita' -> usare scan del lettore attuale.
