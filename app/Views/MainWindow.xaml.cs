@@ -3932,9 +3932,13 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     private void FromWeight_Click(object sender, RoutedEventArgs e)
     {
-        if (ProjectSegments.Count == 0)
+        // Existing line: the scan alone is enough (V from the scan); nodes are only the check.
+        bool scanOnly = _isExistingLine && _vm.Points.Count(p => p.FilteredY > 0) >= 2;
+        if (ProjectSegments.Count == 0 && !scanOnly)
         {
-            UiStatus = "No segments yet — add design nodes first";
+            UiStatus = _isExistingLine
+                ? "No scan and no segments — load a scan or draw the design nodes first"
+                : "No segments yet — add design nodes first (or select Existing line to use the scan)";
             return;
         }
 
@@ -3968,6 +3972,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             : LineCore.Current is null
                 ? $"Density set to {density:0.00} g/cm³ from measured weight (no core: m / V)"
                 : $"Compound density set to {density:0.00} g/cm³ from measured weight (core subtracted)";
+        if (ProjectSegments.Count == 0)
+            UiStatus += " · no design nodes yet: mass and sink speed appear once the nodes are drawn (Fit from Scan…)";
     }
 
     /// <summary>
@@ -3980,8 +3986,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void ApplyTwoMaterialsFromWeight(WeightToDensityDialog dlg)
     {
         bool oneMaterial = Math.Abs(dlg.HeadDensity - dlg.RunningDensity) <= WeightToDensityDialog.MergeThreshold;
-        double lineStart = ProjectSegments.Min(s => s.StartCm);
-        double lineEnd   = ProjectSegments.Max(s => s.EndCm);
+        // Without nodes (existing line, scan only) the line is the scan's extent.
+        var scanXs = _vm.Points.Where(p => p.FilteredY > 0).Select(p => p.X).ToList();
+        double lineStart = ProjectSegments.Count > 0 ? ProjectSegments.Min(s => s.StartCm) : scanXs.Min();
+        double lineEnd   = ProjectSegments.Count > 0 ? ProjectSegments.Max(s => s.EndCm)   : scanXs.Max();
 
         if (NozzleZones.Count > 0)
         {
@@ -4023,6 +4031,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         TriggerCompRecompute();
         RefreshPlot();
         MarkDirty();
+        if (ProjectSegments.Count == 0)
+            msg += " · no design nodes yet: mass and sink speed appear once the nodes are drawn (Fit from Scan…)";
         // After the zone recompute's own "Zone densities applied" message.
         Dispatcher.InvokeAsync(() => UiStatus = msg, System.Windows.Threading.DispatcherPriority.ContextIdle);
     }

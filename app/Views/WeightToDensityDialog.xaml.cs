@@ -69,6 +69,7 @@ public partial class WeightToDensityDialog : Window
         InitializeComponent();
 
         HeadRadio.IsEnabled = segments.Any(s => s.IsHead);
+        CustomRadio.IsEnabled = segments.Count > 0;   // existing line, scan only: no segments to pick
         if (_existingLine)
         {
             Title = HeadingText.Text = "Line Density from Measured Weight";

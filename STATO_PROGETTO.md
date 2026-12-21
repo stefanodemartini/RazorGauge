@@ -49,6 +49,8 @@ esistenti sostituite con conferma. In Existing line una zona NON adatta mai i di
 Harness su Nautilus 0.5 real con pesi inventati: testa 0-1000 cm 20 g, RL 1000-3751 cm 30 g -> rho 1.126 / 0.817, masse
 dell'app 19.98 / 30.03 g, diametri invariati; 18.5 + 38.2 g -> un materiale 1.041, totale 56.72 g; tratti sovrapposti ->
 Apply disattivato.
+**Segnalato da Stefano:** in Existing line From weight diceva "No segments yet" (progetto con lo scan ma senza nodi):
+richiedeva sempre i segmenti. Corretto: in Existing line basta lo scan (provato su "Med returned.flp", 0 nodi).
 **Da fare (Stefano):** su una linea pesata: Existing line -> From weight con peso intero; controllare Delta% nodi/scan;
 se l'asola e' nel tratto scansionato, escluderla col tratto from-to (l'ombra del tratto doppio falsa il volume).
 Densita' molto sensibile al diametro: 0.01 mm su 1.00 mm = 2% di densita' -> usare scan del lettore attuale.

@@ -463,7 +463,9 @@ seconda ci sono densità (Line ρ / Compound ρ), From weight, From sink speed e
    Sotto c'è il **volume dai nodi come controllo** con la differenza in %: oltre ±2% compare un avviso, perché
    il peso che l'app mostra poi viene dai nodi e differirà dalla bilancia circa della stessa percentuale (la
    densità resta giusta). Avvisi anche se lo scan non copre tutto il tratto scelto o ha buchi > 3 cm.
-   Senza scan nel progetto V viene dai nodi.
+   Senza scan nel progetto V viene dai nodi. **Non servono i nodi**: in Existing line From weight funziona con il
+   solo scan (prima diceva "No segments yet"); peso e velocità di affondamento compaiono quando si disegnano i nodi
+   (es. Fit from Scan…).
 5. **Design**: il peso è quello della linea finita (core compreso), il risultato è il **compound** per il core
    scelto, (m − ρ_core·V_core)/(V − V_core), con V dai nodi; sotto sono indicati il core usato e la densità
    dell'assieme m/V come confronto. Senza core il risultato è m/V.
