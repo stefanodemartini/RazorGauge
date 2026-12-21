@@ -772,7 +772,7 @@ registrate e compaiono nella fotografia e nel PDF.
 **Head ends at [cm]** — con un materiale solo dice quale parte riportare come testa (vuoto = nessuna testa); con due
 materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il confine è una linea arancione tratteggiata.
 
-**La fotografia** (testo a sinistra, grafico a destra, si aggiorna con l'acqua e quando arrivano nuovi punti):
+**La fotografia** (testo a sinistra; a destra la **Sink Map** — il profilo colorato per velocità locale come nel progetto, grigio = floating — e sotto il grafico delle velocità; si aggiorna con l'acqua e quando arrivano nuovi punti):
 - densità e pesate; profilo: lunghezza, Ø min–max, volume;
 - massa totale (g e grani), testa e running line, **primi 30 ft → classe AFFTA** (dalla punta; se lo scan è più corto
   lo dice), baricentro;

@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
         x:Class="DiametroLineaDesktop.Views.MainWindow"
         x:Name="MainWin"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -902,7 +902,7 @@
                             ToolTip="Brand, model, source, lot, declared values, RazorBlade project of the archived line"/>
                 </StackPanel>
             </Expander.Header>
-            <Grid Height="250" Margin="0,4,0,0">
+            <Grid Height="340" Margin="0,4,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="560"/>
                     <ColumnDefinition Width="*"/>
@@ -938,9 +938,19 @@
                     </ScrollViewer>
                 </Border>
                 </DockPanel>
-                <Border Grid.Column="1" Background="#161922" CornerRadius="6" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
-                    <ScottPlot:WpfPlot x:Name="LocalSinkPlot" Margin="2"/>
-                </Border>
+                <!-- Sink Map (Stefano 21/12/2026: the design's coloured representation) above the speed chart -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="#161922" CornerRadius="6" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" Margin="0,0,0,3">
+                        <ScottPlot:WpfPlot x:Name="MeasuredSinkMapPlot" Margin="2"/>
+                    </Border>
+                    <Border Grid.Row="1" Background="#161922" CornerRadius="6" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1" Margin="0,3,0,0">
+                        <ScottPlot:WpfPlot x:Name="LocalSinkPlot" Margin="2"/>
+                    </Border>
+                </Grid>
             </Grid>
         </Expander>
 

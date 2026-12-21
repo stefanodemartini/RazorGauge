@@ -103,8 +103,25 @@ public partial class MainWindow
         return sb.ToString().TrimEnd();
     }
 
+    /// <summary>The design's coloured Sink Map on the measured profile (grey = floating), above the speed chart.</summary>
+    private void DrawMeasuredSinkMap()
+    {
+        var plot = MeasuredSinkMapPlot.Plot;
+        plot.Clear();
+        var r = _measuredResult;
+        if (r is null) plot.Title("Sink map — no density yet");
+        else
+        {
+            SinkMapRenderer.DrawMeasured(plot, r, 11);
+            plot.Title("Sink map — theoretical local sink speed (blue = slow, red = fast)");
+            plot.YLabel("Ø/2 (mm)");
+        }
+        MeasuredSinkMapPlot.Refresh();
+    }
+
     private void DrawLocalSinkPlot()
     {
+        DrawMeasuredSinkMap();
         var plot = LocalSinkPlot.Plot;
         plot.Clear();
         var r = _measuredResult;
