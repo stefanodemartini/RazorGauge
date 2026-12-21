@@ -35,7 +35,7 @@ scan di Phantom Hover.flp; backup Phantom Hover); import di 4 -> Di3 ρ 1.241/0.
 affondamento 0.21/2.27/floating; apri in scheda, cambia acqua, Save -> archivio aggiornato; template -> 5 segmenti rms
 0.02 mm, uid nel progetto; Save to archive da una scheda .flp; export/import .rgline (300 KB, stesso uid); cartella
 Projects: 0 file modificati. DB ~85 KB per linea.
-**App sul Desktop:** RazorGauge.exe 21/12 20:05 (archivio; Sink Map anche nel pannello Existing Line; archivio vuoto -> Import .flp files; Sink Map a colori come nel progetto nell'archivio e nel PDF di analisi, grigio = floating).
+**App sul Desktop:** RazorGauge.exe 21/12 21:10 (archivio; marca RazorBlade normalizzata; Sink Map anche nel pannello Existing Line; archivio vuoto -> Import .flp files; Sink Map a colori come nel progetto nell'archivio e nel PDF di analisi, grigio = floating).
 **Archivio reale (21/12 sera):** 62 linee importate da Stefano + scansione nuova "Object 1" salvata direttamente. 10 file
 fuori dalla cartella Razorblade (Reverse, Reverse 27, Salmon 55g Bianca/Rossa/Tricolor, ST 55, ST Rossa (special), ST27 - 65,
 STD 27g 60 (Italian Flag) e "2") avevano marca scritta a mano e provenienza rimasta Competitor -> corretti nel DB su richiesta
