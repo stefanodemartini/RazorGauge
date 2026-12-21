@@ -42,8 +42,13 @@ avanti; tutte le posizioni sull'asse della ruota); tasto destro sul grafico "Go 
 resta dopo l'arresto, sparisce con FAST/SCAN. Funziona anche coi firmware attuali (cursore a cm interi, "punto noto"
 rifiutato con messaggio). Provato SENZA macchina: messaggi finti al ViewModel (firmware nuovo e vecchio) e immagine
 del cursore; NON provato sulla macchina.
+**21/12 pomeriggio — caricati master 1.0.21 e slave 0.6.11** (/gauge: fw 1.0.21-alpha, slaveFw 0.6.11). Prova di Stefano:
+"sembra tutto bene"; unico difetto: rallenta avvicinandosi ma si ferma di colpo sul target. **Slave 0.6.12** (frenata
+uniforme: v = sqrt(2 x 600 x passi mancanti), minimo 40 Hz, arresto sul target; simulazione `strumenti/sim_goto_frenata.py`:
+arresto a 40-70 Hz invece di ~400, 1500 cm in ~195 s). Compila, NON caricato.
 **Da fare (prova, Stefano):**
-1. Caricare master 1.0.21 e slave 0.6.11 (vanno insieme).
+1. Caricare lo slave 0.6.12 (master invariato): GOTO lungo (es. 1500) e corto (es. 5 cm) -> frenata continua, nessuno
+   strappo all'arresto, posizione finale nel log. Se la frenata e' troppo lunga/corta: GOTOPOS_DECEL (600).
 2. Linea col punto di partenza sull'asse della ruota, GOTO con partenza "zero", target 1500 -> cursore che avanza,
    arresto: posizione finale nel log (atteso entro +/-0.03 cm), segno dei 1500 SULL'ASSE DELLA RUOTA.
 3. Da li' GOTO "here" a 1600, poi "known point" (es. 1600.00) e GOTO 1650: controllare lo spostamento reale di 50 cm.

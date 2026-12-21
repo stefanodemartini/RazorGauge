@@ -157,8 +157,9 @@ l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.8
   di 0.5 cm lo stato e' "Target superato di X cm — la linea va riportata indietro a mano".
 - **Tasto destro sul grafico -> "Go to here (GOTO)..."**: stesso dialogo col target gia' messo nel punto cliccato
   (non in modalita' disegno nodi, dove il tasto destro toglie un nodo).
-- Il motore parte e si ferma sull'encoder (slave: fase veloce, poi avvicinamento lento, arresto a <= 1 impulso dal
-  bersaglio con lo slave 0.6.11, <= 3 impulsi con lo 0.6.10).
+- Il motore parte e si ferma sull'encoder. Slave 0.6.12: frenata uniforme, la velocita' scende in modo continuo con la
+  distanza che manca (circa gli ultimi 45 cm) e arriva quasi a zero sul bersaglio, dove si ferma senza strappo.
+  (0.6.11: avvicinamento a velocita' fissa e arresto di colpo.)
 - **Cursore nel grafico**: linea verticale magenta nel punto della linea che sta sull'asse della ruota, con etichetta "1234.56 cm (target
   1500.00)"; il target e' una linea arancione tratteggiata. Si muove durante il GOTO (ogni 200 ms col master 1.0.21,
   a cm interi coi firmware precedenti) e resta nel punto d'arrivo dopo l'arresto. Sparisce quando la linea si muove

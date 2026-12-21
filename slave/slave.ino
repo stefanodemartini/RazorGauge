@@ -6,7 +6,17 @@
 // ===============================
 // FW SLAVE - Controllo Motore Passo-Passo
 // ===============================
-#define FIRMWARE_VERSION "0.6.11"
+#define FIRMWARE_VERSION "0.6.12"
+// 0.6.12 (21/12/2026): GOTOPOS CON FRENATA UNIFORME. Stefano (prova del 21/12 con 0.6.11): rallenta avvicinandosi ma
+// si arresta di colpo sul target. Prima: fase 1 veloce fino a 4 cm dal target, poi avanzamento a 400 Hz costanti e
+// forceStop a 400 Hz. Ora un solo movimento continuo (runForward) con la velocita' ricalcolata dalla distanza che
+// manca, misurata dall'encoder: v = sqrt(2 * GOTOPOS_DECEL * passi_mancanti) (decelerazione costante, velocita' zero
+// sul target), limitata fra GOTOPOS_MIN_HZ e GOTOPOS_MAX_HZ. Passi mancanti = impulsi mancanti x passi/impulso misurati
+// nel goto stesso (la stima fissa 25 era per difetto con la ruota CNC), meno i passi fatti dall'ultimo CAMBIO
+// dell'encoder (non dall'ultima POS: l'encoder conta a impulsi interi, ~27 passi, e la frazione gia' percorsa faceva
+// credere che mancasse un impulso in piu' -> arresto a ~156 Hz nella simulazione; col cambio dell'encoder 40-70 Hz).
+// Arresto quando l'encoder raggiunge il target (soglia 0), a GOTOPOS_MIN_HZ: nessuno strappo. Sicurezze: stop se
+// mancano le POS dal master per 500 ms o se l'encoder non avanza per 3 s (linea che slitta, encoder guasto).
 #define FIRMWARE_DATE "2026-12-21"
 // 0.6.11 (21/12/2026): GOTOPOS piu' preciso. Arresto quando all'encoder manca <= 1 impulso (era 3 = ~1 mm: nelle prove
 // del 25-27/11 il goto si fermava a 1499.90-1499.97 su 1500). Col master 1.0.21 la posizione arriva ogni 50 ms: in creep
@@ -48,18 +58,17 @@ const uint32_t SCAN_HZ = 1500;       // Initial estimate for 2.0 cm/s; closed-lo
 const uint32_t FAST_HZ = 12000;
 const uint32_t GOTOPOS_MAX_HZ = (uint32_t)(FAST_HZ * 0.55f);  // 6600 Hz — 45% slower than FAST (era 0.70 = 8400, ridotta su richiesta di Stefano 25/11)
 const uint32_t ACCEL = 1500;
-const uint32_t GOTOPOS_ACCEL       = 800;    // gentle accel/decel for phase-1 long approach
-const uint32_t GOTOPOS_CREEP_HZ    = 400;    // phase-2 creep speed ≈ 0.5 cm/s (precise final approach)
-const uint32_t GOTOPOS_CREEP_ACCEL = 5000;   // fast decel/accel inside creep zone
+const uint32_t GOTOPOS_ACCEL       = 800;    // accelerazione alla partenza e per seguire il profilo (passi/s^2)
+// 0.6.12: decelerazione del profilo di frenata (passi/s^2). Da 6600 Hz: ~36 000 passi (~45 cm) e ~11 s di frenata.
+// Piu' bassa = frenata piu' lunga e dolce. Deve restare < GOTOPOS_ACCEL, che serve al motore per seguire il profilo.
+const uint32_t GOTOPOS_DECEL       = 600;
+const uint32_t GOTOPOS_MIN_HZ      = 40;     // 0.6.12: velocita' minima negli ultimi passi e all'arresto (~0.05 cm/s)
+const unsigned long GOTOPOS_POS_TIMEOUT_MS = 500;   // 0.6.12: nessuna POS dal master -> stop
+const unsigned long GOTOPOS_STALL_MS       = 3000;  // 0.6.12: encoder fermo a motore in moto -> stop
 const uint32_t FAST_STOP_DECEL = 24000;
 const uint32_t MIN_SPEED_HZ = 300;
 const uint32_t STEPS_PER_ENC = 25;           // stepper steps per encoder pulse
-const int32_t  GOTOPOS_STOP_ENC_STEPS = 1;   // 0.6.11: era 3 (~1 mm); 1 impulso = 1/PPC cm (~0.03 cm)
-// Fase 2: se lo stepper finisce i passi ma l'encoder non è arrivato (STEPS_PER_ENC è una stima:
-// con la ruota CNC un impulso vale più di 25 passi e il goto si fermava ~1 cm prima), si ripianifica
-// il tratto mancante (veloce se mancano più di 8 cm, altrimenti creep). Limite ai tentativi (fase 1 e 2
-// insieme) e stop se l'encoder non si è mosso dall'ultima ripianificazione.
-const uint8_t  GOTOPOS_MAX_CREEP_RETRIES = 10;
+const int32_t  GOTOPOS_STOP_ENC_STEPS = 0;   // 0.6.12: arresto quando l'encoder raggiunge il target (0.6.11: 1, 0.6.10: 3)
 
 // ── Encoder calibration (deve corrispondere al master) ────────────────────
 // Set ENCODER_PPR and WHEEL_CIRC_MM to match your hardware.
@@ -68,9 +77,6 @@ const uint8_t  GOTOPOS_MAX_CREEP_RETRIES = 10;
 #define ENCODER_PPR_S    600   // encoder datasheet value (same unit as master)
 #define WHEEL_CIRC_MM_S  200   // wheel circumference mm (same as master)
 const float PULSES_PER_CM = (ENCODER_PPR_S * 10.0f) / WHEEL_CIRC_MM_S;  // 30.0 pulses/cm
-
-// Derived: creep zone = 4 cm before target
-const int32_t  GOTOPOS_CREEP_DIST_ENC = (int32_t)(4.0f * PULSES_PER_CM);
 
 // -----------------------------
 // State variables
@@ -86,10 +92,15 @@ uint32_t currentDynamicSpeed = 0;
 int32_t encoderFedPos = 0;
 bool encoderPosReceived = false;
 bool rxDiagnosticMode = false;
-// GOTOPOS two-phase state: false = phase-1 fast approach, true = phase-2 creep
-bool gotoPhase2 = false;
-uint8_t gotoCreepRetries = 0;                 // ripianificazioni della fase 2 nel goto corrente
-int32_t gotoLastReplanPos = INT32_MIN;        // encoder all'ultima ripianificazione (stallo se non cambia)
+// 0.6.12: stato del goto a frenata uniforme
+int32_t  gotoStartStep = 0;          // passi del motore alla partenza
+int32_t  gotoStartEnc = 0;           // encoder alla partenza
+int32_t  gotoStepAtPos = 0;          // passi del motore all'ultima POS
+int32_t  gotoStepAtEdge = 0;         // passi stimati all'ultimo cambio dell'encoder (meta' fra le due POS)
+unsigned long gotoLastPosMs = 0;     // ultima POS ricevuta
+unsigned long gotoLastEncMoveMs = 0; // ultimo cambio dell'encoder
+uint32_t gotoCmdHz = 0;              // ultima velocita' comandata
+unsigned long gotoLastUpdMs = 0;
 
 // -----------------------------
 // FastAccelStepper objects
@@ -202,7 +213,6 @@ void stopMotion() {
   posActive = false;
   currentDynamicSpeed = 0;
   encoderPosReceived = false;
-  gotoPhase2 = false;
   Serial.println("Motore STOP");
 }
 
@@ -213,6 +223,55 @@ int32_t getDistanceToGo() {
 
 // No manual speed ramp needed — FastAccelStepper's move() handles it automatically.
 
+// 0.6.12: passi del motore per impulso dell'encoder, misurati nel goto in corso (25 finche' non e' avanzato abbastanza).
+float gotoStepsPerEnc() {
+  int32_t pulses = abs(encoderFedPos - gotoStartEnc);
+  int32_t steps  = abs(gotoStepAtEdge - gotoStartStep);
+  if (pulses < 60) return (float)STEPS_PER_ENC;
+  float r = (float)steps / (float)pulses;
+  return constrain(r, 15.0f, 40.0f);
+}
+
+// 0.6.12: velocita' (Hz) per fermarsi sul target con decelerazione costante GOTOPOS_DECEL.
+uint32_t gotoProfileHz() {
+  if (!encoderPosReceived) return GOTOPOS_MIN_HZ;
+  int32_t remPulses = fwd ? (targetPos - encoderFedPos) : (encoderFedPos - targetPos);
+  if (remPulses <= 0) return GOTOPOS_MIN_HZ;
+  float spe = gotoStepsPerEnc();
+  float sinceEdge = (float)abs(stepper->getCurrentPosition() - gotoStepAtEdge);
+  if (sinceEdge > spe) sinceEdge = spe;   // senza nuovo impulso non si puo' essere avanzati di piu' di un impulso
+  float remSteps = remPulses * spe - sinceEdge;
+  if (remSteps < 0) remSteps = 0;
+  float v = sqrtf(2.0f * GOTOPOS_DECEL * remSteps);
+  if (v < GOTOPOS_MIN_HZ) v = GOTOPOS_MIN_HZ;
+  if (v > GOTOPOS_MAX_HZ) v = GOTOPOS_MAX_HZ;
+  return (uint32_t)v;
+}
+
+// 0.6.12: ogni 10 ms aggiorna la velocita' secondo il profilo; stop se mancano le POS o l'encoder non avanza.
+void gotoUpdate() {
+  unsigned long now = millis();
+  if (now - gotoLastPosMs > GOTOPOS_POS_TIMEOUT_MS) {
+    Serial.println("GOTOPOS interrotto: nessuna posizione dal master");
+    stopMotion(); sendStatus(); return;
+  }
+  if (now - gotoLastEncMoveMs > GOTOPOS_STALL_MS) {
+    Serial.println("GOTOPOS interrotto: encoder fermo (linea che slitta?)");
+    stopMotion(); sendStatus(); return;
+  }
+  if (now - gotoLastUpdMs < 10) return;
+  gotoLastUpdMs = now;
+  uint32_t v = gotoProfileHz();
+  // aggiorna solo se cambia di almeno 1% (o 5 Hz): meno lavoro per il generatore di passi
+  uint32_t diff = v > gotoCmdHz ? v - gotoCmdHz : gotoCmdHz - v;
+  if (diff * 100 >= gotoCmdHz || diff >= 5) {
+    gotoCmdHz = v;
+    currentDynamicSpeed = v;
+    stepper->setSpeedInHz(v);
+    stepper->applySpeedAcceleration();
+  }
+}
+
 void checkPositionReached() {
   if (mode != GOTOPOS || !posActive || !encoderPosReceived) return;
 
@@ -222,10 +281,9 @@ void checkPositionReached() {
 
   if (overshot || distanceToGo <= GOTOPOS_STOP_ENC_STEPS) {
     if (overshot) Serial.println("⚠ Overshoot rilevato — stop forzato");
-    // forceStop() cuts power immediately — no deceleration ramp.
-    // Safe here because we are already at MIN_SPEED_HZ (300 Hz ≈ 0.5 cm/s).
+    // forceStop(): 0.6.12 a questo punto il profilo ha gia' portato il motore a GOTOPOS_MIN_HZ (40 Hz), niente strappo.
     stepper->forceStop();
-    stepper->setAcceleration(ACCEL);  // restore normal accel (FAST_STOP_DECEL was set during slow-zone transition)
+    stepper->setAcceleration(ACCEL);
     mode = STOPPED;
     posActive = false;
     currentDynamicSpeed = 0;
@@ -310,7 +368,17 @@ void processCommand(const char* command) {
   // POS:<steps> — encoder position fed by master every ~100ms during GOTOPOS.
   // This is the sole authoritative position source; step counter is not used.
   if (strncmp(command, "POS:", 4) == 0) {
-    encoderFedPos = (int32_t)atol(command + 4);
+    int32_t newPos = (int32_t)atol(command + 4);
+    if (mode == GOTOPOS && posActive) {
+      int32_t nowStep = stepper->getCurrentPosition();
+      if (newPos != encoderFedPos) {
+        gotoLastEncMoveMs = millis();
+        gotoStepAtEdge = gotoStepAtPos + (nowStep - gotoStepAtPos) / 2;   // il cambio e' avvenuto fra le due POS
+      }
+      gotoStepAtPos = nowStep;
+      gotoLastPosMs = millis();
+    }
+    encoderFedPos = newPos;
     encoderPosReceived = true;
     if (mode == GOTOPOS && posActive) {
       checkPositionReached();
@@ -366,28 +434,18 @@ void processCommand(const char* command) {
 
     mode = GOTOPOS;
     posActive = true;
-    currentDynamicSpeed = GOTOPOS_MAX_HZ;
-    gotoCreepRetries = 0;
-    gotoLastReplanPos = INT32_MIN;
-
-    if (initialDist > GOTOPOS_CREEP_DIST_ENC) {
-      // Phase 1: fast trapezoidal approach — stop naturally at the creep-zone entry,
-      // i.e. GOTOPOS_CREEP_DIST_ENC encoder pulses (4 cm) short of the final target.
-      gotoPhase2 = false;
-      int32_t phase1Steps = (initialDist - GOTOPOS_CREEP_DIST_ENC) * (int32_t)STEPS_PER_ENC;
-      stepper->setSpeedInHz(GOTOPOS_MAX_HZ);
-      stepper->setAcceleration(GOTOPOS_ACCEL);
-      stepper->move(fwd ? phase1Steps : -phase1Steps);
-      Serial.println("→ GOTOPOS fase 1 (approccio veloce)");
-    } else {
-      // Short move or already within 4 cm: go straight to creep speed.
-      gotoPhase2 = true;
-      int32_t phase2Steps = initialDist * (int32_t)STEPS_PER_ENC;
-      stepper->setSpeedInHz(GOTOPOS_CREEP_HZ);
-      stepper->setAcceleration(GOTOPOS_CREEP_ACCEL);
-      stepper->move(fwd ? phase2Steps : -phase2Steps);
-      Serial.println("→ GOTOPOS fase 2 diretta (distanza breve)");
-    }
+    // 0.6.12: un solo movimento continuo; la velocita' la decide gotoUpdate() dalla distanza che manca
+    gotoStartStep = gotoStepAtPos = gotoStepAtEdge = stepper->getCurrentPosition();
+    gotoStartEnc = encoderFedPos;
+    gotoLastPosMs = gotoLastEncMoveMs = gotoLastUpdMs = millis();
+    gotoCmdHz = gotoProfileHz();
+    currentDynamicSpeed = gotoCmdHz;
+    stepper->setAcceleration(GOTOPOS_ACCEL);
+    stepper->setSpeedInHz(gotoCmdHz);
+    if (fwd) stepper->runForward(); else stepper->runBackward();
+    Serial.print("-> GOTOPOS a frenata uniforme, partenza a ");
+    Serial.print(gotoCmdHz);
+    Serial.println(" Hz");
 
     sendStatus();
     return;
@@ -471,7 +529,6 @@ void setupDiagnosticsServer() {
       posActive = false;
       currentDynamicSpeed = 0;
       encoderPosReceived = false;
-      gotoPhase2 = false;
     }
 
     SerialMaster.end();
@@ -612,75 +669,8 @@ void loop() {
   // Gestione movimento GOTOPOS
   if (mode == GOTOPOS && posActive) {
     checkPositionReached();
+    if (mode == GOTOPOS) gotoUpdate();   // 0.6.12: velocita' dal profilo di frenata + sicurezze
 
-    if (mode == GOTOPOS && !stepper->isRunning()) {
-      int32_t dist1 = encoderPosReceived ? getDistanceToGo() : 0;
-      if (!gotoPhase2 && dist1 > 2 * GOTOPOS_CREEP_DIST_ENC &&
-          gotoCreepRetries < GOTOPOS_MAX_CREEP_RETRIES && encoderFedPos != gotoLastReplanPos) {
-        // Phase 1 finished but still far (STEPS_PER_ENC underestimates the real ratio):
-        // another fast approach to the creep-zone entry instead of creeping the whole gap.
-        gotoCreepRetries++;
-        gotoLastReplanPos = encoderFedPos;
-        int32_t steps = (dist1 - GOTOPOS_CREEP_DIST_ENC) * (int32_t)STEPS_PER_ENC;
-        stepper->setSpeedInHz(GOTOPOS_MAX_HZ);
-        stepper->setAcceleration(GOTOPOS_ACCEL);
-        stepper->move(fwd ? steps : -steps);
-        Serial.print("→ GOTOPOS fase 1 ripianificata #");
-        Serial.print(gotoCreepRetries);
-        Serial.print(", mancano ");
-        Serial.print(dist1);
-        Serial.println(" impulsi");
-      } else if (!gotoPhase2) {
-        // Phase 1 finished — motor stopped at creep-zone entry.
-        // Start phase 2: slow precise creep to the final target.
-        gotoPhase2 = true;
-        int32_t dist2 = dist1;
-        Serial.print("→ GOTOPOS fase 2 (creep), dist rimanente=");
-        Serial.println(dist2);
-        if (dist2 <= GOTOPOS_STOP_ENC_STEPS) {
-          // Already close enough (encoder confirms arrival during phase 1).
-          stopMotion();
-          sendStatus();
-          Serial.println("✓ GOTOPOS completato (alla fine della fase 1)");
-        } else {
-          int32_t phase2Steps = dist2 * (int32_t)STEPS_PER_ENC;
-          stepper->setSpeedInHz(GOTOPOS_CREEP_HZ);
-          stepper->setAcceleration(GOTOPOS_CREEP_ACCEL);
-          stepper->move(fwd ? phase2Steps : -phase2Steps);
-        }
-      } else {
-        // Phase 2 steps finished. Done only if the encoder confirms (checkPositionReached
-        // would already have stopped us within GOTOPOS_STOP_ENC_STEPS); otherwise re-plan.
-        int32_t signedDist = targetPos - encoderFedPos;
-        bool overshot = fwd ? (signedDist < 0) : (signedDist > 0);
-        int32_t dist = abs(signedDist);
-        if (encoderPosReceived && !overshot && dist > GOTOPOS_STOP_ENC_STEPS &&
-            gotoCreepRetries < GOTOPOS_MAX_CREEP_RETRIES && encoderFedPos != gotoLastReplanPos) {
-          gotoCreepRetries++;
-          gotoLastReplanPos = encoderFedPos;
-          int32_t steps = dist * (int32_t)STEPS_PER_ENC;
-          stepper->setSpeedInHz(GOTOPOS_CREEP_HZ);
-          stepper->setAcceleration(GOTOPOS_CREEP_ACCEL);
-          stepper->move(fwd ? steps : -steps);
-          Serial.print("→ GOTOPOS fase 2 ripianificata #");
-          Serial.print(gotoCreepRetries);
-          Serial.print(", mancano ");
-          Serial.print(dist);
-          Serial.println(" impulsi");
-        } else {
-          if (encoderPosReceived && !overshot && dist > GOTOPOS_STOP_ENC_STEPS) {
-            Serial.print("⚠ GOTOPOS interrotto: encoder fermo o troppi tentativi, mancano ");
-            Serial.print(dist);
-            Serial.println(" impulsi");
-          } else {
-            Serial.println("✓ GOTOPOS completato (fase 2)");
-          }
-          stopMotion();
-          sendStatus();
-        }
-      }
-    }
-    
     // Monitoraggio posizione per debug (ogni 500ms)
     unsigned long now = millis();
     if (now - lastPosCheck > 500) {
