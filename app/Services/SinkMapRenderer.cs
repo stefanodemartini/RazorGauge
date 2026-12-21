@@ -66,6 +66,118 @@ public static class SinkMapRenderer
         return slices;
     }
 
+    /// <summary>Colour of a floating stretch on a measured line's map (never on the blue→red ramp).</summary>
+    public static readonly ScottColor FloatingColor = new(0xB8, 0xBE, 0xC8);
+
+    /// <summary>
+    /// The Sink Map of an EXISTING line (Stefano 21/12/2026: "the design's coloured representation"
+    /// for the archived lines): the measured profile, radius ± D/2, coloured by the local sink speed of
+    /// each stretch with the design's ramp (blue = slowest, red = fastest on this line) and its in/s
+    /// bar. Same model as the design map: every stretch an isolated cylinder of its diameter and the
+    /// measured density (<see cref="MeasuredLineAnalysis.Result.LocalSinkIns"/>). A stretch lighter
+    /// than the water is grey and the bar says "floating" — never a negative speed on the ramp.
+    /// The scan is averaged in <paramref name="binCm"/> stretches (thousands of points → a few hundred).
+    /// </summary>
+    public static void DrawMeasured(ScottPlot.Plot plot, MeasuredLineAnalysis.Result r, float fontSize = 12, double binCm = 5.0)
+    {
+        // Bins: [x0, x1) with Ø at the edges and the mean local speed (in/s) of the points inside.
+        var bins = new List<(double X0, double X1, double D0, double D1, double V)>();
+        int n = r.Xs.Length;
+        int i = 0;
+        double DAt(int k) => r.DiamsMm[Math.Min(k, n - 1)];
+        while (i < n - 1)
+        {
+            int j = i;
+            double sum = 0; int cnt = 0;
+            while (j < n - 1 && r.Xs[j] < r.Xs[i] + binCm)
+            {
+                if (!double.IsNaN(r.LocalSinkIns[j])) { sum += r.LocalSinkIns[j]; cnt++; }
+                j++;
+            }
+            if (j == i) j = i + 1;
+            bins.Add((r.Xs[i], r.Xs[j], DAt(i), DAt(j), cnt > 0 ? sum / cnt : double.NaN));
+            i = j;
+        }
+        if (bins.Count == 0) return;
+
+        var sinking = bins.Where(b => !double.IsNaN(b.V) && b.V >= 0).Select(b => b.V).ToList();
+        bool anyFloating = bins.Any(b => b.V < 0);
+        double minV = sinking.Count > 0 ? sinking.Min() : 0, maxV = sinking.Count > 0 ? sinking.Max() : 0;
+        double range = maxV - minV;
+        bool uniform = range < 0.0005;
+        double T(double v) => uniform ? 0.0 : (v - minV) / range;
+
+        foreach (var (x0, x1, d0, d1, v) in bins)
+        {
+            if (double.IsNaN(v)) continue;
+            var c = v < 0 ? FloatingColor : SpeedColor(T(v));
+            var poly = plot.Add.Polygon(new ScottPlot.Coordinates[]
+            {
+                new(x0, d0 / 2.0), new(x1, d1 / 2.0), new(x1, -d1 / 2.0), new(x0, -d0 / 2.0),
+            });
+            poly.FillColor = c;
+            poly.LineColor = c;   // closes the anti-alias seams between stretches
+            poly.LineWidth = 0.6f;
+        }
+
+        // Outline: the measured profile itself.
+        var outline = new ScottColor(60, 60, 60);
+        var top = plot.Add.Scatter(r.Xs, r.DiamsMm.Select(d => d / 2.0).ToArray());
+        var bot = plot.Add.Scatter(r.Xs, r.DiamsMm.Select(d => -d / 2.0).ToArray());
+        foreach (var s in new[] { top, bot }) { s.Color = outline; s.LineWidth = 0.8f; s.MarkerSize = 0; }
+
+        if (r.HeadEndCm is double he)
+        {
+            var vl = plot.Add.VerticalLine(he);
+            vl.Color = new ScottColor(0xE0, 0x8A, 0x00); vl.LinePattern = ScottPlot.LinePattern.Dashed; vl.LineWidth = 1.2f;
+        }
+
+        // Colour bar under the profile, as wide as the line; a grey "floating" cell after it if any.
+        double lineX0 = r.Xs[0], lineX1 = r.Xs[^1];
+        double maxD = r.DiamsMm.Max();
+        double barTop = -maxD / 2.0 - maxD * 0.45, barH = maxD * 0.22;
+        double barX1 = anyFloating ? lineX0 + (lineX1 - lineX0) * 0.85 : lineX1;
+        if (sinking.Count > 0)
+        {
+            const int steps = 120;
+            for (int k = 0; k < steps; k++)
+            {
+                double a = lineX0 + (barX1 - lineX0) * k / steps, b = lineX0 + (barX1 - lineX0) * (k + 1) / steps;
+                var cell = plot.Add.Rectangle(a, b, barTop - barH, barTop);
+                var c = SpeedColor(uniform ? 0 : (k + 0.5) / steps);
+                cell.FillColor = c; cell.LineColor = c; cell.LineWidth = 0.6f;
+            }
+            var frame = plot.Add.Rectangle(lineX0, barX1, barTop - barH, barTop);
+            frame.FillColor = ScottPlot.Colors.Transparent; frame.LineColor = outline; frame.LineWidth = 1f;
+        }
+        void Tick(double x, string text, ScottPlot.Alignment align)
+        {
+            var t = plot.Add.Text(text, x, barTop - barH - maxD * 0.06);
+            t.LabelFontSize = fontSize; t.LabelBold = true; t.LabelFontColor = new ScottColor(40, 40, 40);
+            t.LabelAlignment = align;
+        }
+        if (sinking.Count > 0)
+        {
+            if (uniform) Tick((lineX0 + barX1) / 2, $"{maxV:0.00} in/s — uniform", ScottPlot.Alignment.UpperCenter);
+            else
+            {
+                Tick(lineX0, $"{minV:0.00} in/s", ScottPlot.Alignment.UpperLeft);
+                Tick((lineX0 + barX1) / 2, $"{(minV + maxV) / 2:0.00} in/s", ScottPlot.Alignment.UpperCenter);
+                Tick(barX1, $"{maxV:0.00} in/s", ScottPlot.Alignment.UpperRight);
+            }
+        }
+        if (anyFloating)
+        {
+            double fx0 = sinking.Count > 0 ? lineX0 + (lineX1 - lineX0) * 0.88 : lineX0;
+            var cell = plot.Add.Rectangle(fx0, lineX1, barTop - barH, barTop);
+            cell.FillColor = FloatingColor; cell.LineColor = outline; cell.LineWidth = 1f;
+            Tick((fx0 + lineX1) / 2, "floating", ScottPlot.Alignment.UpperCenter);
+        }
+
+        double pad = (lineX1 - lineX0) * 0.02;
+        plot.Axes.SetLimits(lineX0 - pad, lineX1 + pad, barTop - barH - maxD * 0.45, maxD / 2.0 + maxD * 0.25);
+    }
+
     /// <summary>Renders the map, or null when no section has a density to compute a speed from.</summary>
     public static Result? Render(IEnumerable<ProjectSegment> segments, bool isSalt, double tempC, SheetLanguage language)
     {

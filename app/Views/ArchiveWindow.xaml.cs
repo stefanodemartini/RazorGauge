@@ -209,13 +209,14 @@ public partial class ArchiveWindow : Window
     {
         var plot = SinkPlot.Plot;
         plot.Clear();
-        if (res is null) plot.Title("Theoretical sink speed — needs the density (weigh the line)");
+        if (res is null) plot.Title("Sink map — needs the density (weigh the line)");
         else
         {
-            ExistingLinePdfExporter.DrawSinkChart(plot, res, 1.0f);
-            plot.Title("Theoretical sink speed (in/s)");
-            plot.XLabel("Position (cm)");
-            plot.YLabel("in/s");
+            // The design's coloured Sink Map (Stefano 21/12/2026), on the measured profile.
+            SinkMapRenderer.DrawMeasured(plot, res, 11);
+            plot.Title("Sink map — theoretical local sink speed (blue = slow, red = fast)");
+            plot.XLabel("Position from the tip (cm)");
+            plot.YLabel("Ø/2 (mm)");
         }
         SinkPlot.Refresh();
     }

@@ -128,10 +128,9 @@ public static class ExistingLinePdfExporter
 
     private static byte[] ProfileChart(MeasuredLineAnalysis.Result r, MeasuredLineData line)
     {
+        // The measured profile coloured as the design's Sink Map (Stefano 21/12/2026).
         var plt = new Plot();
-        var top = plt.Add.Scatter(r.Xs, r.DiamsMm.Select(d => d / 2.0).ToArray());
-        var bot = plt.Add.Scatter(r.Xs, r.DiamsMm.Select(d => -d / 2.0).ToArray());
-        foreach (var s in new[] { top, bot }) { s.Color = new ScottColor(0x1F, 0x5F, 0xA8); s.LineWidth = 1.2f; s.MarkerSize = 0; }
+        SinkMapRenderer.DrawMeasured(plt, r, 20);
         if (line.HeadEndCm is double he)
         {
             var v = plt.Add.VerticalLine(he);
@@ -139,7 +138,7 @@ public static class ExistingLinePdfExporter
             v.Text = line.IsTwoMaterials ? $"head ρ {line.HeadDensityGCm3:0.000} | running ρ {line.RunningDensityGCm3:0.000}" : "head end";
             v.LabelFontSize = 18; v.LabelBackgroundColor = new ScottColor(0xE0, 0x8A, 0x00);
         }
-        plt.Title("Measured profile (scan) — radius ± D/2", size: 24);
+        plt.Title("Measured profile (scan), radius ± D/2, coloured by the theoretical local sink speed (blue = slow, red = fast)", size: 24);
         plt.XLabel("Position from the tip (cm)", size: 20);
         plt.YLabel("mm", size: 20);
         plt.Axes.Bottom.TickLabelStyle.FontSize = 16;

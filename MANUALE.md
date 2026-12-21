@@ -788,7 +788,8 @@ materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il co
   running line) e blu **THEORETICAL SINK SPEED** (linea intera · testa · running line, con l'acqua scelta).
 
 **📄 Analysis PDF…** — scheda A4 orizzontale della linea esistente (in inglese): profilo misurato, densità e tabella
-delle pesate, massa/AFFTA/baricentro, velocità teoriche e grafico. Non è il foglio per il costruttore.
+delle pesate, massa/AFFTA/baricentro, velocità teoriche e grafico. Il profilo è disegnato come la Sink Map del progetto
+(colorato per velocità locale, grigio = floating). Non è il foglio per il costruttore.
 **✕ Clear** — dimentica densità e pesate della linea misurata (lo scan resta).
 
 > La densità dipende molto dal diametro misurato (volume ∝ D²): 0.01 mm su 1.00 mm sposta la densità del 2%. Usare
@@ -817,8 +818,9 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
 **Finestra Line Archive** (pulsante 🗄 Line Archive nella barra del progetto):
 - lista con ricerca (marca, modello, taglia, tipo, colore, fornitore, lotto, note…) e filtro per provenienza; colonne
   ordinabili (lunghezza, ρ, massa, 30 ft, AFFTA, affondamento — "floating" se galleggia);
-- a destra la **fotografia** della linea selezionata: riquadri densità e velocità teorica, profilo, grafico
-  dell'affondamento, confronto con i valori dichiarati (es. "weight 330 gr (measured head 335 gr, +5)"); selezionando
+- a destra la **fotografia** della linea selezionata: riquadri densità e velocità teorica, profilo, **Sink Map**
+  (il profilo ± Ø/2 colorato per velocità locale come nel progetto: blu = più lenta, rosso = più veloce su quella
+  linea, barra in in/s; i tratti che galleggiano in grigio con la scritta *floating*), confronto con i valori dichiarati (es. "weight 330 gr (measured head 335 gr, +5)"); selezionando
   **più linee** i loro profili si sovrappongono;
 - **Open in scan view** (anche doppio clic) — apre la linea in una scheda (icona 🗄 nel titolo): si pesa (⚖ From
   weight), si cambia la testa o l'acqua, si fa il PDF; **Save** (o Ctrl+S) riscrive nell'archivio;
