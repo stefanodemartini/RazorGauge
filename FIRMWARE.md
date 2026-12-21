@@ -7,8 +7,8 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 | cartella | versione | board | stato |
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
-| `slave/` | **0.6.10** (caricato da Stefano 18/12) | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.20-alpha** (caricata 18/12) | ESP32 classico | in uso sulla macchina — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `slave/` | **0.6.11** (scritto 21/12, NON caricato; sulla macchina 0.6.10) | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
+| `master_razorgauge/` | **1.0.21-alpha** (scritta 21/12, NON caricata; sulla macchina 1.0.20) | ESP32 classico | in uso sulla macchina — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -72,6 +72,18 @@ un client morto). 18/12 12:18: Ethernet del PC caduta 4 s -> 132 cm persi. Ora l
 (core 1, priorita' 2, encoder ogni 2 ms, nessuna rete); il loop manda all'app i punti da una coda di 256. Coda piena: il
 messaggio si perde, il punto resta in `/export` (contatore `ptWsLost` in /gauge). Mutex fra task e `reset`/`resetpos`.
 App dal 18/12: alla riconnessione recupera da `/export` i cm mancanti (MANUALE, Connessione). Compila (84%), NON caricata.
+
+**master_razorgauge 1.0.21-alpha (21/12/2026)** — **GOTO POS**. (1) Il bersaglio non viene piu' cercato fra i cm
+salvati dello scan (dalla 1.0.16 l'indice del cm e' gia' la posizione dell'encoder): prima un bersaglio oltre la fine
+dello scan si fermava all'ultimo cm salvato, e punti vecchi in memoria davano un bersaglio sbagliato. (2) Durante il goto
+`{"type":"goto_pos","cm":x.xx,"target":y}` ogni 200 ms per il cursore dell'app; `final_cm` con 2 decimali; gia' sul
+bersaglio -> `goto_status completed:true` subito (prima nessuna risposta). (3) `POS:` allo slave ogni 50 ms (era 100).
+(4) Comando `setpos <cm>`: la posizione attuale (sotto il laser) diventa `<cm>`, dati invariati, rifiutato durante goto
+e scan; risposta `{"type":"setpos","ok":...}`. Compila (84%), NON caricata.
+
+**slave 0.6.11 (21/12/2026)** — goto: arresto a <= 1 impulso dal bersaglio (era 3 = ~1 mm; le prove del 25-27/11 si
+fermavano a 1499.90-1499.97 su 1500). Compila (83%), NON caricato. Da caricare insieme al master 1.0.21 (con POS ogni
+100 ms il ritardo e' ~1.6 impulsi in creep).
 
 **master_razorgauge 1.0.20-alpha (18/12/2026)** — **/export lento e bloccante**: 4075 punti (47 KB) in 16 s, loop del
 master fermo per tutto l'invio (loopMaxAll 15919 ms). Ogni riga era un `sendContent` separato (un chunk HTTP e una

@@ -59,6 +59,29 @@ public class MainViewModel : ObservableObject
 
     private double? _gotoTargetCm;   // target of the running GOTOPOS, from goto_status active:true
 
+    // 21/12/2026 — position cursor on the scan chart: the point of the line under the laser, known during a GOTOPOS
+    // (goto_pos from master 1.0.21 with decimals, else the integer {"cm"} / goto_progress of older firmware) and kept
+    // after it stops. Cleared when the line moves without position messages (FAST, SCAN), so it never shows a stale place.
+    private double? _positionCursorCm;
+    private bool    _gotoPosWithDecimals;   // goto_pos seen in the current goto: ignore the integer messages
+
+    /// <summary>Where the line is (cm under the laser), or null when not known. Drawn as a cursor on the chart.</summary>
+    public double? PositionCursorCm
+    {
+        get => _positionCursorCm;
+        private set => SetProperty(ref _positionCursorCm, value);
+    }
+
+    /// <summary>Target of the running GOTOPOS, or null.</summary>
+    public double? GotoTargetCm
+    {
+        get => _gotoTargetCm;
+        private set => SetProperty(ref _gotoTargetCm, value);
+    }
+
+    /// <summary>The window sets the cursor after resetpos/setpos (position confirmed by /encoder).</summary>
+    public void SetPositionCursor(double? cm) => PositionCursorCm = cm;
+
     private void SetMeasuredLength(double cm)
     {
         _measuredLengthCm = cm;
@@ -532,6 +555,10 @@ public class MainViewModel : ObservableObject
                             var mode = root.TryGetProperty("mode", out var mEl) ? mEl.GetString() ?? "--" : "--";
                             var dir  = root.TryGetProperty("dir",  out var dEl) ? dEl.GetString() ?? "--" : "--";
                             MotorState = $"{mode} {dir}";
+                            // The line moves with no position messages: a cursor would show a stale place.
+                            if (mode.StartsWith("FAST", StringComparison.OrdinalIgnoreCase)
+                                || mode.Equals("SCAN", StringComparison.OrdinalIgnoreCase))
+                                PositionCursorCm = null;
                             break;
 
                         case "scan_enabled":
@@ -548,8 +575,10 @@ public class MainViewModel : ObservableObject
                             {
                                 var target  = root.TryGetProperty("target",  out var tEl) ? tEl.GetDouble()  : 0;
                                 var current = root.TryGetProperty("current", out var cEl) ? cEl.GetDouble()  : 0;
-                                _gotoTargetCm = target;
-                                GotoStatus = $"GOTOPOS attivo: {current:0.0} → {target:0.0} cm";
+                                GotoTargetCm = target;
+                                _gotoPosWithDecimals = false;
+                                PositionCursorCm = current;
+                                GotoStatus = $"GOTOPOS attivo: {current:0.00} → {target:0.00} cm";
                             }
                             else
                             {
@@ -561,11 +590,17 @@ public class MainViewModel : ObservableObject
                                 {
                                     var finRaw = finEl.GetDouble();
                                     SetMeasuredLength(Math.Round(finRaw, MidpointRounding.AwayFromZero));
-                                    if (_gotoTargetCm is double tgt && Math.Abs(finRaw - tgt) < 0.5) completed = true;
-                                    AppendLog($"Posizione finale: {finRaw:0.0} cm");
+                                    PositionCursorCm = finRaw;
+                                    double? err = _gotoTargetCm is double tgt ? finRaw - tgt : null;
+                                    if (err is double e0 && Math.Abs(e0) < 0.5) completed = true;
+                                    AppendLog(err is double e1
+                                        ? $"Posizione finale: {finRaw:0.00} cm (bersaglio {finRaw - e1:0.00}, scarto {e1:+0.00;-0.00;0.00} cm)"
+                                        : $"Posizione finale: {finRaw:0.00} cm");
+                                    GotoStatus = completed ? $"✔ Target raggiunto: {finRaw:0.00} cm" : $"Movimento interrotto a {finRaw:0.00} cm";
                                 }
-                                _gotoTargetCm = null;
-                                GotoStatus = completed ? "✔ Target raggiunto" : "Movimento interrotto";
+                                else
+                                    GotoStatus = completed ? "✔ Target raggiunto" : "Movimento interrotto";
+                                GotoTargetCm = null;
                                 AppendLog(GotoStatus);
                             }
                             break;
@@ -580,8 +615,37 @@ public class MainViewModel : ObservableObject
                             var rem = root.TryGetProperty("remaining_cm", out var remEl) ? remEl.GetDouble() : 0;
                             var cur = root.TryGetProperty("current_cm",   out var curEl) ? curEl.GetDouble() : 0;
                             var tar = root.TryGetProperty("target_cm",    out var tarEl) ? tarEl.GetDouble() : 0;
-                            GotoStatus    = $"GOTOPOS: {cur:0.0}/{tar:0.0} cm — mancano {rem:0.0} cm";
+                            if (!_gotoPosWithDecimals)
+                            {
+                                GotoStatus = $"GOTOPOS: {cur:0.0}/{tar:0.0} cm — mancano {rem:0.0} cm";
+                                PositionCursorCm = cur;
+                            }
                             SetMeasuredLength(cur);
+                            break;
+                        }
+
+                        case "goto_pos":   // master >= 1.0.21, every 200 ms during a GOTOPOS
+                        {
+                            if (!root.TryGetProperty("cm", out var gpEl)) break;
+                            var pos = gpEl.GetDouble();
+                            _gotoPosWithDecimals = true;
+                            PositionCursorCm = pos;
+                            var tgt = root.TryGetProperty("target", out var gtEl) ? gtEl.GetDouble() : _gotoTargetCm ?? pos;
+                            GotoStatus = $"GOTOPOS: {pos:0.00} → {tgt:0.00} cm — mancano {Math.Abs(tgt - pos):0.00} cm";
+                            SetMeasuredLength(pos);
+                            break;
+                        }
+
+                        case "setpos":     // master >= 1.0.21, answer to "setpos <cm>"
+                        {
+                            bool ok = root.TryGetProperty("ok", out var okEl) && okEl.ValueKind == System.Text.Json.JsonValueKind.True;
+                            if (ok && root.TryGetProperty("cm", out var spCm))
+                            {
+                                SetMeasuredLength(spCm.GetDouble());
+                                PositionCursorCm = spCm.GetDouble();
+                                AppendLog($"Posizione impostata a {spCm.GetDouble():0.00} cm");
+                            }
+                            else AppendLog("setpos rifiutato dal master (goto o scan attivo)");
                             break;
                         }
                     }
@@ -593,6 +657,9 @@ public class MainViewModel : ObservableObject
                 {
                     var x = cmEl.GetDouble();
                     SetMeasuredLength(x);
+                    // Firmware before 1.0.21 sends only these integer cm during a GOTOPOS.
+                    if (_isGoToActive && !_gotoPosWithDecimals && !root.TryGetProperty("diameter", out _))
+                        PositionCursorCm = x;
 
                     if (root.TryGetProperty("diameter", out var diaEl))
                     {

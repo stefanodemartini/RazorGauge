@@ -6,8 +6,11 @@
 // ===============================
 // FW SLAVE - Controllo Motore Passo-Passo
 // ===============================
-#define FIRMWARE_VERSION "0.6.10"
-#define FIRMWARE_DATE "2026-12-18"
+#define FIRMWARE_VERSION "0.6.11"
+#define FIRMWARE_DATE "2026-12-21"
+// 0.6.11 (21/12/2026): GOTOPOS piu' preciso. Arresto quando all'encoder manca <= 1 impulso (era 3 = ~1 mm: nelle prove
+// del 25-27/11 il goto si fermava a 1499.90-1499.97 su 1500). Col master 1.0.21 la posizione arriva ogni 50 ms: in creep
+// (~16 impulsi/s) il ritardo e' < 1 impulso, quindi l'errore finale atteso e' entro +/-1 impulso (~0.03 cm).
 // 0.6.10 (18/12/2026): la riga UARTDIAG (mandata al master dopo ogni STATUS?) finisce con ":FW=<versione>", cosi' il
 // master 1.0.19 mostra in /gauge la versione dello slave (slaveFw) senza dover conoscere l'IP della diagnostica Wi-Fi.
 // 0.6.9 (18/12/2026): dopo un avvolgimento veloce al contrario (FAST_O), fermato, la SCAN ripartiva nel verso opposto.
@@ -48,7 +51,7 @@ const uint32_t GOTOPOS_CREEP_ACCEL = 5000;   // fast decel/accel inside creep zo
 const uint32_t FAST_STOP_DECEL = 24000;
 const uint32_t MIN_SPEED_HZ = 300;
 const uint32_t STEPS_PER_ENC = 25;           // stepper steps per encoder pulse
-const int32_t  GOTOPOS_STOP_ENC_STEPS = 3;   // ≈ 1 mm — encoder stop threshold
+const int32_t  GOTOPOS_STOP_ENC_STEPS = 1;   // 0.6.11: era 3 (~1 mm); 1 impulso = 1/PPC cm (~0.03 cm)
 // Fase 2: se lo stepper finisce i passi ma l'encoder non è arrivato (STEPS_PER_ENC è una stima:
 // con la ruota CNC un impulso vale più di 25 passi e il goto si fermava ~1 cm prima), si ripianifica
 // il tratto mancante (veloce se mancano più di 8 cm, altrimenti creep). Limite ai tentativi (fase 1 e 2

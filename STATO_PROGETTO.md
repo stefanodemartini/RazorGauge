@@ -10,7 +10,32 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 18 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 21/12/2026: GOTO POS (posizionamento su un punto + cursore nel grafico)
+
+**Stato macchina:** sulla macchina master 1.0.20 e slave 0.6.10 (nessun caricamento oggi). App nuova sul Desktop
+(RazorGauge.exe 21/12 11:46). Firmware nuovi scritti e compilati, NON caricati.
+**Richiesta di Stefano:** GOTO per portare la coda di topo su un punto preciso, partendo dall'inizio o da un punto noto;
+il motore si ferma sull'encoder; durante il moto un cursore nel grafico dello scan mostra la posizione attuale.
+**FATTO (codice, letto prima di cambiare):** il goto esisteva gia' (slave 0.6.8+ ripianificato sull'encoder, prove del
+25-27/11 ferme a 1499.90-1499.97 su 1500). Difetto trovato nel master: il bersaglio veniva sostituito col cm SALVATO piu'
+vicino dello scan in memoria -> bersaglio oltre la fine dello scan = fermo all'ultimo cm salvato; con punti vecchi in
+memoria bersaglio sbagliato (era la nota "dopo una prova va sempre dato reset" del 27/11). Dalla 1.0.16 la ricerca non
+serve (indice del cm = posizione encoder): tolta.
+**Master 1.0.21:** niente ricerca; `goto_pos` (cm con 2 decimali) ogni 200 ms durante il goto; POS allo slave ogni 50 ms;
+`setpos <cm>` (punto noto); risposta anche se gia' sul bersaglio. **Slave 0.6.11:** arresto a <= 1 impulso (era 3).
+**App:** dialogo GOTO (partenza: qui / zero = Reset Position / punto noto = setpos; target a 2 decimali; conferma se
+all'indietro); tasto destro sul grafico "Go to here (GOTO)..."; cursore magenta nella posizione + target tratteggiato,
+resta dopo l'arresto, sparisce con FAST/SCAN. Funziona anche coi firmware attuali (cursore a cm interi, "punto noto"
+rifiutato con messaggio). Provato SENZA macchina: messaggi finti al ViewModel (firmware nuovo e vecchio) e immagine
+del cursore; NON provato sulla macchina.
+**Da fare (prova, Stefano):**
+1. Caricare master 1.0.21 e slave 0.6.11 (vanno insieme).
+2. Linea col segno 0 sull'asse della ruota, GOTO con partenza "zero", target 1500 -> cursore che avanza, arresto:
+   posizione finale nel log (atteso entro +/-0.03 cm), segno dei 1500 sul laser.
+3. Da li' GOTO "here" a 1600, poi "known point" (es. 1600.00) e GOTO 1650: controllare lo spostamento reale di 50 cm.
+4. Target oltre la fine di uno scan in memoria: deve arrivare al target (prima si fermava a fine scan).
 
 ## PUNTO DI RIPRESA — 18/12/2026: blocco del master risolto (1.0.16), caricati master 1.0.18 e slave 0.6.9
 

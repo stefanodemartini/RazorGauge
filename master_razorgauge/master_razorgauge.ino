@@ -16,8 +16,17 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.20-alpha"
-#define FIRMWARE_DATE "2026-12-18"
+#define FIRMWARE_VERSION "1.0.21-alpha"
+#define FIRMWARE_DATE "2026-12-21"
+// 1.0.21 (21/12/2026): GOTO POS per posizionare la linea su un punto preciso col cursore nel grafico dell'app.
+// (1) Il bersaglio NON viene piu' cercato fra i cm salvati dello scan: dalla 1.0.16 l'indice del cm salvato e' la stessa
+//     posizione dell'encoder, quindi la ricerca non serviva e faceva danni: bersaglio oltre la fine dello scan -> si
+//     fermava all'ultimo cm salvato; punti vecchi in memoria (vedi prova del 27/11) -> bersaglio sbagliato; 1234.5 -> 1234/1235.
+// (2) Durante il goto, ogni 200 ms {"type":"goto_pos","cm":x.xx} (posizione col decimale per il cursore; i {"cm":N}
+//     restano, interi). final_cm di goto_status con 2 decimali. Gia' sul bersaglio: goto_status completed:true subito.
+// (3) POS: allo slave ogni 50 ms invece di 100 (in creep l'encoder avanza ~16 impulsi/s: ritardo 0.8 impulsi invece di 1.6).
+// (4) Comando setpos <cm>: la posizione attuale (punto della linea sotto il laser) diventa <cm>; per partire da un punto
+//     noto della linea invece che dallo zero. Rifiutato durante goto e scan.
 // 1.0.20 (18/12/2026): /export LENTO E BLOCCANTE. Misurato: 4075 punti (47 KB) in 16 s (~3 KB/s) e loopMaxAll 15919 ms:
 // il loop resta fermo per tutto l'invio (niente messaggi all'app, comandi in ritardo; a 100 m ~40 s). Causa: ogni riga
 // (~12 byte) era un sendContent separato = un chunk HTTP e una scrittura TCP a riga, piu' delay(1) ogni 50 righe.
@@ -1317,7 +1326,7 @@ void motorHandleStatusLine(const char* line) {
         String scanJson = "{\"type\":\"scan_enabled\",\"value\":" + String(scanEnabled ? "true" : "false") + "}";
         webSocket.broadcastTXT(scanJson);
         float finalCm = (float)getEncoderValue() / getActivePpc() - MEAS_OFFSET_CM;
-        String json = "{\"type\":\"goto_status\",\"active\":false,\"completed\":true,\"final_cm\":" + String(finalCm, 1) + "}";
+        String json = "{\"type\":\"goto_status\",\"active\":false,\"completed\":true,\"final_cm\":" + String(finalCm, 2) + "}";
         webSocket.broadcastTXT(json);   // FIX 0.5.1: prima il messaggio veniva costruito ma mai inviato
         goToEncoderReached = false;
       } else {
@@ -1340,7 +1349,7 @@ void motorHandleStatusLine(const char* line) {
       // Use goToEncoderReached so encoder-based stops report completed:true
       float finalCm = (float)getEncoderValue() / getActivePpc() - MEAS_OFFSET_CM;
       String json = "{\"type\":\"goto_status\",\"active\":false,\"completed\":" +
-                    String(goToEncoderReached ? "true" : "false") + ",\"final_cm\":" + String(finalCm, 1) + ",\"reason\":\"stopped\"}";
+                    String(goToEncoderReached ? "true" : "false") + ",\"final_cm\":" + String(finalCm, 2) + ",\"reason\":\"stopped\"}";
       webSocket.broadcastTXT(json);
       goToEncoderReached = false;
     }
@@ -1403,6 +1412,8 @@ void goToPosition(float targetCm) {
   // Se già a target
   if (abs(targetCm - currentCm) < 0.1) {
     Serial.println("Già alla posizione target");
+    // 1.0.21: risposta all'app anche qui (prima nessun messaggio: il dialogo restava senza esito)
+    webSocket.broadcastTXT("{\"type\":\"goto_status\",\"active\":false,\"completed\":true,\"final_cm\":" + String(currentCm, 2) + "}");
     return;
   }
 
@@ -1415,25 +1426,9 @@ void goToPosition(float targetCm) {
   // Determina la direzione
   bool direction = (targetCm > currentCm);
   
-  // Look up encoder-based position for the target actual-cm.
-  // Scan data stores both: cm (actual, corrected) and encoderCm (raw encoder ticks / PULSES_PER_CM).
-  // Default fallback: treat targetCm as encoder cm (works when no data or first use).
+  // 1.0.21: il cm dello scan salvato e' la posizione dell'encoder (indice dell'array = floor(enc/PPC - MEAS_OFFSET_CM)),
+  // quindi il bersaglio e' gia' in coordinate encoder: niente ricerca fra i cm salvati.
   float targetEncoderCm = targetCm;
-  if (totalDataPoints > 0) {
-    int best = -1;
-    float bestDiff = 1e9f;
-    for (int c = 0; c <= scanMaxCm; c++) {      // cm salvato piu' vicino al bersaglio (come con la lista: a pari distanza il primo)
-      if (scanUm[c] == SCAN_EMPTY) continue;
-      float diff = fabsf((float)c - targetCm);
-      if (diff < bestDiff) { bestDiff = diff; best = c; }
-    }
-    targetEncoderCm = (float)best;
-    Serial.print("GOTOPOS lookup: actual ");
-    Serial.print(targetCm, 1);
-    Serial.print(" cm → encoder ");
-    Serial.print(targetEncoderCm, 1);
-    Serial.println(" cm");
-  }
 
   // goToTargetEncoderCm is used by the overshoot guard (floatCm is encoder-based)
   goToTargetEncoderCm = targetEncoderCm;
@@ -1703,9 +1698,15 @@ void loop() {
     // (not its own step counter) for dynamic speed and stop detection
     {
       unsigned long nowMs = millis();
-      if (nowMs - lastPosSentMs >= 100) {
+      if (nowMs - lastPosSentMs >= 50) {   // 1.0.21: 100 -> 50 ms
         lastPosSentMs = nowMs;
         motorQueueTx("POS:" + String(encSnap));
+      }
+      // 1.0.21: posizione col decimale per il cursore dell'app
+      static unsigned long lastGotoPosWsMs = 0;
+      if (nowMs - lastGotoPosWsMs >= 200) {
+        lastGotoPosWsMs = nowMs;
+        webSocket.broadcastTXT("{\"type\":\"goto_pos\",\"cm\":" + String(floatCm, 2) + ",\"target\":" + String(goToTargetCm, 2) + "}");
       }
     }
 
@@ -1761,6 +1762,7 @@ void handleCommand(String cmd) {
     Serial.println("Comandi disponibili:");
     Serial.println("  reset               - Azzera lunghezza encoder e dati");
     Serial.println("  resetpos            - Azzera solo posizione (non i dati)");
+  Serial.println("  setpos <cm>         - La posizione attuale (sotto il laser) diventa <cm>");
     Serial.println("  calibrate:<cm>      - Calibra PPC: dopo resetpos, estrai <cm> di linea, poi invia questo comando");
     Serial.println("  setppc:<val>        - Imposta PPC manualmente (es: setppc:31.25) e salva in EEPROM");
     Serial.println("  calibrate_reset     - Ripristina PPC alla formula (cancella calibrazione)");
@@ -1824,6 +1826,29 @@ void handleCommand(String cmd) {
     clearAllData();
     scanRecUnlock();
     Serial.println("Lunghezza azzerata e dati resettati.");
+    return;
+  }
+
+  // 1.0.21: setpos <cm> = il punto della linea sotto il laser e' <cm> (partenza da un punto noto). Come resetpos non
+  // tocca i dati salvati. Rifiutato durante goto e scan (cambierebbe il riferimento del movimento/dei punti).
+  if (cmd.startsWith("setpos ")) {
+    float cm = cmd.substring(7).toFloat();
+    if (isGoToActive || scanEnabled || cm < -MEAS_OFFSET_CM || cm > 100000.0f) {
+      Serial.println("setpos rifiutato (goto/scan attivo o valore fuori campo)");
+      webSocket.broadcastTXT("{\"type\":\"setpos\",\"ok\":false}");
+      return;
+    }
+    scanRecLock();
+    setEncoderValue(lroundf((cm + MEAS_OFFSET_CM) * getActivePpc()));
+    calStartEncoder = getEncoderValue();
+    lastCm = -1;
+    scanRecLastCm = -1;
+    scanRecUnlock();
+    float now = (float)getEncoderValue() / getActivePpc() - MEAS_OFFSET_CM;
+    Serial.print("Posizione impostata a ");
+    Serial.println(now, 2);
+    webSocket.broadcastTXT("{\"type\":\"setpos\",\"ok\":true,\"cm\":" + String(now, 2) + "}");
+    sendParamsToClients();
     return;
   }
 

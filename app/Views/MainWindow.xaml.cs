@@ -410,6 +410,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                     RefreshStatusBar();
                     if (e.PropertyName == nameof(MainViewModel.ScanReceiving))
                         RefreshPlot();
+                    if (e.PropertyName is nameof(MainViewModel.PositionCursorCm) or nameof(MainViewModel.GotoTargetCm))
+                        UpdatePositionCursor();
                     if (e.PropertyName == nameof(MainViewModel.ConnectionStatus))
                     {
                         bool connected = _vm.ConnectionStatus.Contains("Connesso", StringComparison.OrdinalIgnoreCase)
@@ -504,6 +506,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         PlotControl.PreviewMouseMove            += PlotControl_PreviewMouseMove;
         PlotControl.PreviewMouseLeftButtonUp    += PlotControl_PreviewMouseLeftButtonUp;
         PlotControl.PreviewMouseDoubleClick     += PlotControl_PreviewMouseDoubleClick;
+        InitGotoChartMenu();
         PlotControl.MouseLeave                  += (_, _) =>
         {
             HoverCoordsStatus = string.Empty;
@@ -763,6 +766,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             var limits = plot.Axes.GetLimits();
             plot.Axes.SetLimitsY(limits.Bottom - yRange * 0.12, limits.Top + yRange * 0.18);
         }
+        DrawPositionCursor(plot);   // after the fit: the cursor never changes the zoom
         PlotControl.Refresh();
         RefreshStatusBar();
     }
@@ -6160,6 +6164,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         await Send("resetpos");
         UiStatus = "Position zeroed — scan data kept";
+        await RefreshPositionCursorFromDeviceAsync();
     }
 
     // "Reset All": the device's destructive "reset" (position to 0 AND its stored points cleared)
@@ -6179,6 +6184,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _vm.ClearAllData();
         MarkDirty();
         UiStatus = "Position zeroed and chart cleared";
+        await RefreshPositionCursorFromDeviceAsync();
     }
 
     private async void ReadRaw_Click(object sender, RoutedEventArgs e)
@@ -6221,20 +6227,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
     }
 
-    // GOTOPOS
-    private async void Goto_Click(object sender, RoutedEventArgs e)
-    {
-        var input = Microsoft.VisualBasic.Interaction.InputBox(
-            "Enter target position in cm:",
-            "Go To Position",
-            "150");
-
-        if (TryParseDouble(input, out var cm) && cm >= 0)
-        {
-            await Send($"goto {cm.ToString("0.0", CultureInfo.InvariantCulture)}");
-            UiStatus = $"Goto requested: {cm:0.0} cm";
-        }
-    }
+    // GOTOPOS: dialog, cursor and chart menu in MainWindow.Goto.cs
 
     // CSV import / export
     private void ExportCsv_Click(object sender, RoutedEventArgs e)

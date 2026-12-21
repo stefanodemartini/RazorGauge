@@ -128,13 +128,31 @@ Attivare **Design Mode OFF** con il toggle in alto a destra. Appaiono i pannelli
 | STOP | `motor stop` + `scan_off` | Ferma tutto |
 | Fast → | `motor fast_s` | Avanzamento rapido stessa direzione |
 | Fast ← | `motor fast_o` | Avanzamento rapido direzione opposta |
-| GOTO | `goto X.X` | Va alla posizione X cm |
+| GOTO | (`resetpos` / `setpos X`) + `goto X.XX` | Porta il punto X cm della linea sotto il laser (vedi GOTO POS) |
 | Motor Status | `motor status` | Legge stato motore dal firmware |
 
-Durante il GOTO la lunghezza mostrata è in cm interi per difetto (il firmware tronca: 1499.9 → 1499). A fine
-movimento l'app usa la posizione finale col decimale, la arrotonda al cm (1499.9 → **1500**) e la scrive nel log
-("Posizione finale: 1499.9 cm"). Se la posizione finale è entro 0.5 cm dal bersaglio lo stato è **✔ Target
-raggiunto**, anche se il firmware 1.0.3 segnala `completed:false`.
+#### GOTO POS (21/12/2026)
+
+Serve a portare sotto il laser un punto preciso della coda di topo. Le posizioni sono "cm della linea sotto il
+laser", le stesse X del grafico dello scan.
+
+- **GOTO** apre un dialogo con la posizione attuale (letta da `/encoder`) e tre partenze:
+  - **here**: dalla posizione che l'encoder legge adesso;
+  - **zero**: Reset Position (segno 0 della linea sull'asse della ruota, come prima di uno scan);
+  - **known point**: "la linea sotto il laser e' a ___ cm" -> comando `setpos` (master 1.0.21 o successivo; con un
+    firmware piu' vecchio l'app vede che la posizione non e' cambiata e annulla il GOTO).
+  Poi il **target** in cm (due decimali). Se il target e' dietro la posizione attuale l'app chiede conferma
+  (motore all'indietro).
+- **Tasto destro sul grafico -> "Go to here (GOTO)..."**: stesso dialogo col target gia' messo nel punto cliccato
+  (non in modalita' disegno nodi, dove il tasto destro toglie un nodo).
+- Il motore parte e si ferma sull'encoder (slave: fase veloce, poi avvicinamento lento, arresto a <= 1 impulso dal
+  bersaglio con lo slave 0.6.11, <= 3 impulsi con lo 0.6.10).
+- **Cursore nel grafico**: linea verticale magenta nella posizione della linea, con etichetta "1234.56 cm (target
+  1500.00)"; il target e' una linea arancione tratteggiata. Si muove durante il GOTO (ogni 200 ms col master 1.0.21,
+  a cm interi coi firmware precedenti) e resta nel punto d'arrivo dopo l'arresto. Sparisce quando la linea si muove
+  senza posizione (FAST, SCAN); dopo Reset Position / Reset All va alla posizione letta dal master.
+- A fine movimento: stato **✔ Target raggiunto: 1499.98 cm** (entro 0.5 cm dal bersaglio) o **Movimento
+  interrotto a ...**; nel log posizione finale, bersaglio e scarto con due decimali.
 
 ### Calibrazione
 - **Set Display Zero**: azzera il valore display attuale
