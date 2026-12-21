@@ -12,7 +12,7 @@ using MessageBox = System.Windows.MessageBox;
 namespace DiametroLineaDesktop.Views;
 
 /// <summary>
-/// Migration (Stefano 22/12/2026: "review list"): every .flp with a scan, pre-filled from its folder
+/// Migration (Stefano 21/12/2026: "review list"): every .flp with a scan, pre-filled from its folder
 /// (brand) and name (model, size), to be ticked and corrected before it is copied into the archive.
 /// Read-only on the .flp files. The same scan saved in several files (e.g. a line and its design
 /// variants) is recognised by the points' hash: only the first copy starts ticked.

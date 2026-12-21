@@ -1,7 +1,7 @@
 namespace DiametroLineaDesktop.Models;
 
 /// <summary>
-/// One scanned line in the LINE ARCHIVE (22/12/2026, Stefano: "an archive of the scanned lines, a
+/// One scanned line in the LINE ARCHIVE (21/12/2026, Stefano: "an archive of the scanned lines, a
 /// database to draw from when designing new lines" — other makers' lines, or RazorBlade lines
 /// scanned to check production). Each record is an existing line: profile from the scan, weight and
 /// density (<see cref="MeasuredLineData"/>, whole line incl. core) and theoretical sink speed. It is

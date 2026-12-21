@@ -14,7 +14,7 @@ using ScottColor = ScottPlot.Color;
 namespace DiametroLineaDesktop.Views;
 
 /// <summary>
-/// The LINE ARCHIVE window (22/12/2026): every scanned existing line, searchable, with the
+/// The LINE ARCHIVE window (21/12/2026): every scanned existing line, searchable, with the
 /// photograph of the selected one (profile, density, theoretical sink speed) and, when several are
 /// selected, their profiles overlaid. From here a line opens in a scan-view tab, becomes the
 /// template of a new RazorBlade project, or goes to a PDF / an exported file. One window per app.

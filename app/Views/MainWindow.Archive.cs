@@ -7,7 +7,7 @@ using MessageBox = System.Windows.MessageBox;
 namespace DiametroLineaDesktop.Views;
 
 /// <summary>
-/// LINE ARCHIVE in the tab (22/12/2026). A tab can be bound to an archived line: opened from the
+/// LINE ARCHIVE in the tab (21/12/2026). A tab can be bound to an archived line: opened from the
 /// archive, or a scan saved with "Save to archive…". Then the scan view is that line's photograph and
 /// Save writes the scan, the weighings and the water back to the archive (the design side of the tab
 /// is not stored there: a design is a project, a .flp). "New project from this line" opens a new
@@ -32,7 +32,7 @@ public partial class MainWindow
     /// tab in the same window (WPF scopes groups by visual root): checking M2 in one tab unchecked
     /// the other tabs' radios. The water and line-type radios now group by their own panel instead
     /// (a fixed name there made two tabs with different water bounce each other forever — found
-    /// 22/12/2026 by the archive test, stack overflow).
+    /// 21/12/2026 by the archive test, stack overflow).
     /// </summary>
     public string NozzleGroupName { get; } = "ActiveNozzle_" + Guid.NewGuid().ToString("N");
 

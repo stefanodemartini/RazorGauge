@@ -798,7 +798,7 @@ delle pesate, massa/AFFTA/baricentro, velocità teoriche e grafico. Non è il fo
 
 ## 6c. Archivio delle linee (🗄 Line Archive)
 
-**Impostazione (Stefano, 22/12/2026):** da una parte l'**archivio delle linee scansionate**, la banca dati delle linee
+**Impostazione (Stefano, 21/12/2026):** da una parte l'**archivio delle linee scansionate**, la banca dati delle linee
 esistenti (di altri produttori, o RazorBlade scansionate per la verifica post-produzione) da cui attingere anche per
 progettare; dall'altra i **progetti RazorBlade** (.flp, Design Mode, invariati) che servono alla produzione. Una linea
 dell'archivio può essere il **template** di un nuovo progetto.
@@ -842,7 +842,7 @@ correggono i dati (marca e modello obbligatori) e **Import ticked**. Partono non
 backup, e **scan identici** già presenti in un altro file (es. le varianti di progetto disegnate sullo stesso scan). Si
 copiano solo scan, densità misurata, acqua e note: **i .flp non vengono modificati** e restano progetti.
 
-> Correzione trovata con le prove dell'archivio (22/12): i pulsanti Fresh/Salt del pannello Existing Line e
+> Correzione trovata con le prove dell'archivio (21/12): i pulsanti Fresh/Salt del pannello Existing Line e
 > Floating/Neutral/Sinking avevano un nome di gruppo fisso, condiviso fra tutte le schede della stessa finestra: due
 > schede con acqua diversa si rimbalzavano il valore all'infinito (blocco dell'app). Ora ogni scheda ha i suoi.
 

@@ -10,14 +10,14 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 22 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 22/12/2026: ARCHIVIO DELLE LINEE (nuova impostazione dell'app)
+## PUNTO DI RIPRESA — 21/12/2026: ARCHIVIO DELLE LINEE (nuova impostazione dell'app)
 
 **Decisione di Stefano:** da una parte l'archivio delle linee scansionate (banca dati: linee di altri produttori o
 RazorBlade per verifica post-produzione; profilo, peso, densita', velocita' di affondamento); dall'altra i progetti
 RazorBlade (.flp, Design invariato) per la produzione; una linea esistente puo' essere template di un progetto.
-Scelte (domande del 22/12): **SQLite + export JSON**, **solo questo PC**, migrazione con **lista di revisione**, dati in
+Scelte (domande del 21/12): **SQLite + export JSON**, **solo questo PC**, migrazione con **lista di revisione**, dati in
 piu': progetto di riferimento, lotto/matricola, colore/fornitore, valori dichiarati (peso gr, testa m, lunghezza m, sink).
 **Fatto (app):** `Models/ArchivedLine.cs`, `Services/LineArchive.cs` (DB `Documenti\FlyLineProfiler\Archive\LineArchive.db`,
 backup a ogni avvio in Archive\Backups (ultimi 20), colonne ricercabili + profilo blob + pesate JSON, statistiche in
@@ -35,6 +35,7 @@ scan di Phantom Hover.flp; backup Phantom Hover); import di 4 -> Di3 ρ 1.241/0.
 affondamento 0.21/2.27/floating; apri in scheda, cambia acqua, Save -> archivio aggiornato; template -> 5 segmenti rms
 0.02 mm, uid nel progetto; Save to archive da una scheda .flp; export/import .rgline (300 KB, stesso uid); cartella
 Projects: 0 file modificati. DB ~85 KB per linea.
+**App sul Desktop:** RazorGauge.exe 21/12 17:21 (con l'archivio).
 **Da fare:** Stefano: aprire Line Archive -> Import .flp files, rivedere la lista (i file nella radice di Projects non
 hanno marca) e importare; provare Save to archive su uno scan nuovo e New project from this line. Poi: libreria pezzi
 del Prototype dall'archivio (oggi legge i .flp), confronto misurato vs progetto per le linee "production check".

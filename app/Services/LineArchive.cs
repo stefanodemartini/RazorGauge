@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 namespace DiametroLineaDesktop.Services;
 
 /// <summary>
-/// The LINE ARCHIVE: every scanned existing line in one SQLite file (22/12/2026, Stefano's choice:
+/// The LINE ARCHIVE: every scanned existing line in one SQLite file (21/12/2026, Stefano's choice:
 /// SQLite + JSON export, this PC only). Metadata and the computed values are plain columns, so the
 /// archive can be searched and sorted (and read by any SQLite tool / Python's sqlite3); the profile
 /// is a compact blob (X, raw Ø, filtered Ø as little-endian doubles) and the weighings a JSON text.
