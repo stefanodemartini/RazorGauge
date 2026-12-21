@@ -25,8 +25,13 @@ memoria bersaglio sbagliato (era la nota "dopo una prova va sempre dato reset" d
 serve (indice del cm = posizione encoder): tolta.
 **Master 1.0.21:** niente ricerca; `goto_pos` (cm con 2 decimali) ogni 200 ms durante il goto; POS allo slave ogni 50 ms;
 `setpos <cm>` (punto noto); risposta anche se gia' sul bersaglio. **Slave 0.6.11:** arresto a <= 1 impulso (era 3).
-**App:** dialogo GOTO (partenza: qui / zero = Reset Position / punto noto = setpos; target a 2 decimali; conferma se
-all'indietro); tasto destro sul grafico "Go to here (GOTO)..."; cursore magenta nella posizione + target tratteggiato,
+**Correzione di Stefano (21/12):** il motore tira la linea solo in avanti; all'indietro la allenta e non la riporta
+(servirebbe un motore di trazione a sinistra). => GOTO SOLO IN AVANTI a tre livelli: app (dialogo rifiuta un target
+dietro la partenza), master 1.0.21 (rifiuto con reason "behind", verso sempre avanti), slave 0.6.11 (rifiuta 'B' e
+bersagli non davanti all'encoder). Target superato = riportare la linea a mano, poi partenza zero o punto noto; l'app
+lo dice ("Target superato di X cm"). Per questo l'arresto a 1 impulso conta: un errore in eccesso non si recupera.
+**App:** dialogo GOTO (partenza: qui / zero = Reset Position / punto noto = setpos; target a 2 decimali; solo in
+avanti); tasto destro sul grafico "Go to here (GOTO)..."; cursore magenta nella posizione + target tratteggiato,
 resta dopo l'arresto, sparisce con FAST/SCAN. Funziona anche coi firmware attuali (cursore a cm interi, "punto noto"
 rifiutato con messaggio). Provato SENZA macchina: messaggi finti al ViewModel (firmware nuovo e vecchio) e immagine
 del cursore; NON provato sulla macchina.
@@ -36,6 +41,7 @@ del cursore; NON provato sulla macchina.
    posizione finale nel log (atteso entro +/-0.03 cm), segno dei 1500 sul laser.
 3. Da li' GOTO "here" a 1600, poi "known point" (es. 1600.00) e GOTO 1650: controllare lo spostamento reale di 50 cm.
 4. Target oltre la fine di uno scan in memoria: deve arrivare al target (prima si fermava a fine scan).
+5. GOTO con target dietro la linea: rifiutato dall'app; il motore non deve muoversi.
 
 ## PUNTO DI RIPRESA — 18/12/2026: blocco del master risolto (1.0.16), caricati master 1.0.18 e slave 0.6.9
 

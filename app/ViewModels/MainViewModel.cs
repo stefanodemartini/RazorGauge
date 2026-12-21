@@ -570,6 +570,18 @@ public class MainViewModel : ObservableObject
                         {
                             var active    = root.TryGetProperty("active",    out var actEl)  && actEl.GetBoolean();
                             var completed = root.TryGetProperty("completed", out var compEl) && compEl.GetBoolean();
+                            // Master >= 1.0.21 refuses a target behind the line: the motor only pulls forward.
+                            if (!active && root.TryGetProperty("reason", out var rsEl) && rsEl.GetString() == "behind")
+                            {
+                                IsGoToActive = false;
+                                var here = root.TryGetProperty("final_cm", out var hEl) ? hEl.GetDouble() : double.NaN;
+                                var tb   = root.TryGetProperty("target",   out var tbEl) ? tbEl.GetDouble() : double.NaN;
+                                GotoStatus = $"GOTO rifiutato: {tb:0.00} cm è dietro la linea ({here:0.00} cm)";
+                                AppendLog(GotoStatus + " — il motore tira solo in avanti; riportare la linea a mano");
+                                if (!double.IsNaN(here)) PositionCursorCm = here;
+                                GotoTargetCm = null;
+                                break;
+                            }
                             IsGoToActive = active;
                             if (active)
                             {
@@ -596,7 +608,10 @@ public class MainViewModel : ObservableObject
                                     AppendLog(err is double e1
                                         ? $"Posizione finale: {finRaw:0.00} cm (bersaglio {finRaw - e1:0.00}, scarto {e1:+0.00;-0.00;0.00} cm)"
                                         : $"Posizione finale: {finRaw:0.00} cm");
-                                    GotoStatus = completed ? $"✔ Target raggiunto: {finRaw:0.00} cm" : $"Movimento interrotto a {finRaw:0.00} cm";
+                                    GotoStatus = completed ? $"✔ Target raggiunto: {finRaw:0.00} cm"
+                                               : err is double e2 && e2 > 0
+                                                   ? $"Target superato di {e2:0.00} cm — la linea va riportata indietro a mano"
+                                                   : $"Movimento interrotto a {finRaw:0.00} cm";
                                 }
                                 else
                                     GotoStatus = completed ? "✔ Target raggiunto" : "Movimento interrotto";

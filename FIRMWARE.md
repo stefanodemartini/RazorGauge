@@ -79,10 +79,13 @@ dello scan si fermava all'ultimo cm salvato, e punti vecchi in memoria davano un
 `{"type":"goto_pos","cm":x.xx,"target":y}` ogni 200 ms per il cursore dell'app; `final_cm` con 2 decimali; gia' sul
 bersaglio -> `goto_status completed:true` subito (prima nessuna risposta). (3) `POS:` allo slave ogni 50 ms (era 100).
 (4) Comando `setpos <cm>`: la posizione attuale (sotto il laser) diventa `<cm>`, dati invariati, rifiutato durante goto
-e scan; risposta `{"type":"setpos","ok":...}`. Compila (84%), NON caricata.
+e scan; risposta `{"type":"setpos","ok":...}`. (5) **Goto solo in avanti** (Stefano: il motore tira solo nel verso
+dello scan, all'indietro la linea si allenta): bersaglio dietro la posizione -> rifiutato con
+`goto_status ... "reason":"behind"`, il goto parte sempre in avanti. Compila (85%), NON caricata.
 
 **slave 0.6.11 (21/12/2026)** — goto: arresto a <= 1 impulso dal bersaglio (era 3 = ~1 mm; le prove del 25-27/11 si
-fermavano a 1499.90-1499.97 su 1500). Compila (83%), NON caricato. Da caricare insieme al master 1.0.21 (con POS ogni
+fermavano a 1499.90-1499.97 su 1500). GOTOPOS solo in avanti: verso 'B' o bersaglio non davanti all'encoder ->
+rifiutato (fermo, STATUS:STOP); il moto e' sempre SCAN_DIR_FWD. Compila (83%), NON caricato. Da caricare insieme al master 1.0.21 (con POS ogni
 100 ms il ritardo e' ~1.6 impulsi in creep).
 
 **master_razorgauge 1.0.20-alpha (18/12/2026)** — **/export lento e bloccante**: 4075 punti (47 KB) in 16 s, loop del

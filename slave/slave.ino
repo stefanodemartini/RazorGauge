@@ -11,6 +11,9 @@
 // 0.6.11 (21/12/2026): GOTOPOS piu' preciso. Arresto quando all'encoder manca <= 1 impulso (era 3 = ~1 mm: nelle prove
 // del 25-27/11 il goto si fermava a 1499.90-1499.97 su 1500). Col master 1.0.21 la posizione arriva ogni 50 ms: in creep
 // (~16 impulsi/s) il ritardo e' < 1 impulso, quindi l'errore finale atteso e' entro +/-1 impulso (~0.03 cm).
+// GOTOPOS SOLO IN AVANTI (Stefano 21/12): il motore tira la linea solo nel verso dello scan; girando al contrario la linea
+// si allenta e non torna indietro (servirebbe un motore di trazione dall'altra parte). Un GOTOPOS con verso 'B' o con
+// bersaglio non davanti all'encoder viene rifiutato (resta fermo, risponde STATUS:STOP); il moto e' sempre SCAN_DIR_FWD.
 // 0.6.10 (18/12/2026): la riga UARTDIAG (mandata al master dopo ogni STATUS?) finisce con ":FW=<versione>", cosi' il
 // master 1.0.19 mostra in /gauge la versione dello slave (slaveFw) senza dover conoscere l'IP della diagnostica Wi-Fi.
 // 0.6.9 (18/12/2026): dopo un avvolgimento veloce al contrario (FAST_O), fermato, la SCAN ripartiva nel verso opposto.
@@ -338,12 +341,15 @@ void processCommand(const char* command) {
     
     // Direction from last field (strrchr finds last ':' → ":F" or ":B")
     char* dirPtr = strrchr(ptr, ':');
-    if (dirPtr) {
-      dirPtr++;
-      fwd = (*dirPtr == 'F' || *dirPtr == 'f');
-    } else {
-      fwd = true;
+    bool askedFwd = !(dirPtr && (dirPtr[1] == 'B' || dirPtr[1] == 'b'));
+    // 0.6.11: solo in avanti — la linea non torna indietro col motore (vedi intestazione)
+    if (!askedFwd || (encoderPosReceived && targetPos <= encoderFedPos)) {
+      Serial.println("GOTOPOS rifiutato: bersaglio non davanti alla linea (il motore tira solo in avanti)");
+      encoderPosReceived = false;
+      sendStatus();   // STATUS:STOP -> il master chiude il goto
+      return;
     }
+    fwd = SCAN_DIR_FWD;
     
     int32_t initialDist = getDistanceToGo();
 

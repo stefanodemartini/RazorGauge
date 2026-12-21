@@ -141,8 +141,12 @@ laser", le stesse X del grafico dello scan.
   - **zero**: Reset Position (segno 0 della linea sull'asse della ruota, come prima di uno scan);
   - **known point**: "la linea sotto il laser e' a ___ cm" -> comando `setpos` (master 1.0.21 o successivo; con un
     firmware piu' vecchio l'app vede che la posizione non e' cambiata e annulla il GOTO).
-  Poi il **target** in cm (due decimali). Se il target e' dietro la posizione attuale l'app chiede conferma
-  (motore all'indietro).
+  Poi il **target** in cm (due decimali).
+- **Solo in avanti.** Il motore tira la linea solo nel verso dello scan: girando al contrario la allenta e non la
+  riporta indietro (servirebbe un motore di trazione dall'altra parte). Un target dietro la partenza e' rifiutato
+  dall'app, dal master 1.0.21 (`reason:"behind"`) e dallo slave 0.6.11. Per tornare indietro: riportare la linea a
+  mano, poi partenza **zero** (segno 0 sull'asse della ruota) o **known point**. Se l'arrivo supera il target di piu'
+  di 0.5 cm lo stato e' "Target superato di X cm — la linea va riportata indietro a mano".
 - **Tasto destro sul grafico -> "Go to here (GOTO)..."**: stesso dialogo col target gia' messo nel punto cliccato
   (non in modalita' disegno nodi, dove il tasto destro toglie un nodo).
 - Il motore parte e si ferma sull'encoder (slave: fase veloce, poi avvicinamento lento, arresto a <= 1 impulso dal

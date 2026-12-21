@@ -27,6 +27,9 @@
 // (3) POS: allo slave ogni 50 ms invece di 100 (in creep l'encoder avanza ~16 impulsi/s: ritardo 0.8 impulsi invece di 1.6).
 // (4) Comando setpos <cm>: la posizione attuale (punto della linea sotto il laser) diventa <cm>; per partire da un punto
 //     noto della linea invece che dallo zero. Rifiutato durante goto e scan.
+// (5) GOTO SOLO IN AVANTI (Stefano 21/12): il motore tira la linea solo nel verso dello scan; al contrario la linea si
+//     allenta e non torna indietro. Bersaglio dietro la posizione attuale -> rifiutato, goto_status reason:"behind".
+//     Un bersaglio superato non si recupera col motore: la linea va riportata indietro a mano (poi resetpos/setpos).
 // 1.0.20 (18/12/2026): /export LENTO E BLOCCANTE. Misurato: 4075 punti (47 KB) in 16 s (~3 KB/s) e loopMaxAll 15919 ms:
 // il loop resta fermo per tutto l'invio (niente messaggi all'app, comandi in ritardo; a 100 m ~40 s). Causa: ogni riga
 // (~12 byte) era un sendContent separato = un chunk HTTP e una scrittura TCP a riga, piu' delay(1) ogni 50 righe.
@@ -1417,14 +1420,21 @@ void goToPosition(float targetCm) {
     return;
   }
 
+  // 1.0.21: solo in avanti — la linea non torna indietro col motore (vedi intestazione)
+  if (targetCm < currentCm) {
+    Serial.println("GOTOPOS rifiutato: bersaglio dietro la linea (il motore tira solo in avanti)");
+    webSocket.broadcastTXT("{\"type\":\"goto_status\",\"active\":false,\"completed\":false,\"final_cm\":" +
+                           String(currentCm, 2) + ",\"target\":" + String(targetCm, 2) + ",\"reason\":\"behind\"}");
+    return;
+  }
+
   // Salva stato scansione e sospendi
   oldScanState = scanEnabled;
   scanEnabled = false;
   // Notify all clients that scan is suspended (symmetric with restore broadcast on completion)
   webSocket.broadcastTXT("{\"type\":\"scan_enabled\",\"value\":false}");
   
-  // Determina la direzione
-  bool direction = (targetCm > currentCm);
+  bool direction = true;   // 1.0.21: sempre avanti (verso dello scan)
   
   // 1.0.21: il cm dello scan salvato e' la posizione dell'encoder (indice dell'array = floor(enc/PPC - MEAS_OFFSET_CM)),
   // quindi il bersaglio e' gia' in coordinate encoder: niente ricerca fra i cm salvati.

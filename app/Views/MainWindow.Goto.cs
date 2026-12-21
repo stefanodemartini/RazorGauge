@@ -17,6 +17,9 @@ namespace DiametroLineaDesktop.Views;
 /// from zero (Reset Position) or from a known point (setpos, master >= 1.0.21). The motor stops on the encoder
 /// (slave). While it moves, a cursor on the scan chart shows where the line is; it stays after the stop.
 /// Positions are "cm of the line under the laser": the same X as the scan chart.
+/// FORWARD ONLY: the motor pulls the line in the scan direction; run backwards it only slackens the line (a second
+/// pulling motor on the other side would be needed). A target behind the start point is refused here, by the master
+/// (>= 1.0.21) and by the slave (>= 0.6.11); a target passed by mistake is recovered by hand, then zero / known point.
 /// </summary>
 public partial class MainWindow
 {
@@ -135,13 +138,11 @@ public partial class MainWindow
         }
         if (from is double f0) _vm.SetPositionCursor(f0);
 
-        // 2. Direction: the machine pulls the line forward; going back is possible but asks first.
+        // 2. Forward only: the dialog already checked the start it knew; this catches a start read only now.
         if (from is double f1 && target < f1 - 0.05)
         {
-            var back = MessageBox.Show(
-                $"The target {target:0.00} cm is BEHIND the line position {f1:0.00} cm:\nthe motor will run backwards.\n\nGo on?",
-                "Go To Position", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (back != MessageBoxResult.Yes) return;
+            MessageBox.Show(BehindText(target, f1), "Go To Position", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
         }
 
         // 3. Go
@@ -150,6 +151,12 @@ public partial class MainWindow
         else
             UiStatus = "GOTO not sent";
     }
+
+    private static string BehindText(double target, double from) =>
+        $"The target {target:0.00} cm is BEHIND the line ({from:0.00} cm).\n\n" +
+        "The motor only pulls the line forward: it cannot bring it back.\n" +
+        "Pull the line back by hand, then start from \"zero\" (mark 0 on the wheel axis) " +
+        "or from a \"known point\".";
 
     /// <summary>The GOTO dialog: starting point and target. Null = cancelled.</summary>
     private (GotoStart start, double knownCm, double target)? AskGoto(double? devicePos, double initialTarget)
@@ -171,7 +178,7 @@ public partial class MainWindow
         panel.Children.Add(Label("Start from:", 8));
         var rbHere  = new RadioButton { Content = devicePos is double d1 ? $"here ({d1:0.00} cm, as the encoder reads it)" : "here (as the encoder reads it)",
                                         Foreground = fg, IsChecked = true, Margin = new Thickness(8, 2, 0, 2) };
-        var rbZero  = new RadioButton { Content = "zero: line mark on the wheel axis (Reset Position)", Foreground = fg, Margin = new Thickness(8, 2, 0, 2) };
+        var rbZero  = new RadioButton { Content = "zero: I have put the line mark 0 on the wheel axis (Reset Position)", Foreground = fg, Margin = new Thickness(8, 2, 0, 2) };
         var knownRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 2, 0, 2) };
         var rbKnown = new RadioButton { Content = "known point: the line under the laser is at ", Foreground = fg, VerticalAlignment = VerticalAlignment.Center };
         var knownBox = new TextBox { Text = (devicePos ?? 0).ToString("0.00"), Width = 80, IsEnabled = false };
@@ -180,6 +187,10 @@ public partial class MainWindow
         rbKnown.Checked   += (_, _) => { knownBox.IsEnabled = true; knownBox.Focus(); knownBox.SelectAll(); };
         rbKnown.Unchecked += (_, _) => knownBox.IsEnabled = false;
         panel.Children.Add(rbHere); panel.Children.Add(rbZero); panel.Children.Add(knownRow);
+        panel.Children.Add(new TextBlock { Text = "The motor pulls the line forward only: the target must be ahead of the start. " +
+                                                  "A target passed cannot be recovered with the motor.",
+                                           Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxWidth = 420,
+                                           Margin = new Thickness(0, 4, 0, 0) });
 
         panel.Children.Add(Label("Target — point of the line to bring under the laser (cm):", 10));
         var box = new TextBox { Text = initialTarget.ToString("0.00"), Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
@@ -201,6 +212,10 @@ public partial class MainWindow
             { MessageBox.Show(win, "Target: a number of cm, 0 or more.", "Go To Position"); return; }
             if (rbKnown.IsChecked == true && (!TryParseDouble(knownBox.Text, out known) || known < 0))
             { MessageBox.Show(win, "Known point: a number of cm, 0 or more.", "Go To Position"); return; }
+            // Forward only. After Reset Position the line is a few cm before 0, so every target >= 0 is ahead.
+            double? startCm = rbKnown.IsChecked == true ? known : rbHere.IsChecked == true ? devicePos : null;
+            if (startCm is double sc && target < sc - 0.05)
+            { MessageBox.Show(win, BehindText(target, sc), "Go To Position", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             win.DialogResult = true;
         };
         buttons.Children.Add(ok); buttons.Children.Add(cancel);
