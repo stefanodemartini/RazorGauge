@@ -14,7 +14,7 @@ Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 
 ## PUNTO DI RIPRESA — 21/12/2026 sera: densita' da pesata, linea esistente vs progetto
 
-**Stato macchina:** master 1.0.21-alpha e slave 0.6.12 caricati (GOTO provato: "funziona", sezione sotto). App nuova (RazorGauge.exe 21/12 16:00: Existing line/Design + testa e running line pesate separatamente; barra Design Project su due righe)
+**Stato macchina:** master 1.0.21-alpha e slave 0.6.12 caricati (GOTO provato: "funziona", sezione sotto). App nuova (RazorGauge.exe 21/12 16:05, From weight anche senza nodi: Existing line/Design + testa e running line pesate separatamente; barra Design Project su due righe)
 sul Desktop (vedi sotto).
 **Domanda di Stefano:** "From weight" restituisce la densita' del compound o dell'assieme compound+core?
 **FATTO (codice):** fino a oggi un solo significato: con core noto restituiva il COMPOUND, (m - rho_core*V_core)/(V - V_core);
