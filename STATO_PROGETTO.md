@@ -30,15 +30,22 @@ serve (indice del cm = posizione encoder): tolta.
 dietro la partenza), master 1.0.21 (rifiuto con reason "behind", verso sempre avanti), slave 0.6.11 (rifiuta 'B' e
 bersagli non davanti all'encoder). Target superato = riportare la linea a mano, poi partenza zero o punto noto; l'app
 lo dice ("Target superato di X cm"). Per questo l'arresto a 1 impulso conta: un errore in eccesso non si recupera.
+**Riferimento = ASSE DELLA RUOTA (Stefano 21/12):** il suo uso: apre il file dello scan, mette il punto di partenza
+sull'asse della ruota (= 0), sceglie il punto, il motore si ferma con quel punto sull'asse della ruota. Prima l'app
+portava il punto sotto il LASER (2.80 cm oltre la ruota): corretto nell'app, firmware invariato (app: asse = laser +
+MEAS_OFFSET_CM, offset letto da /encoder = ticks/ppc - cm). Verificato: X dello scan = distanza dal segno 0 messo
+sull'asse della ruota al resetpos (firmware: cm N salvato quando il punto N e' sotto il laser, mediana del tratto
+N-1..N, quindi il punto X del grafico descrive il cm prima di X); file Airflo 40+ Untitled.flp: X da 0 a 2212, l'app non
+sposta le X. Prova a banco simulata: resetpos -> cursore 0.00; goto 1500 -> firmware 1497.20 -> arrivo 1499.99.
 **App:** dialogo GOTO (partenza: qui / zero = Reset Position / punto noto = setpos; target a 2 decimali; solo in
-avanti); tasto destro sul grafico "Go to here (GOTO)..."; cursore magenta nella posizione + target tratteggiato,
+avanti; tutte le posizioni sull'asse della ruota); tasto destro sul grafico "Go to here (GOTO)..."; cursore magenta nella posizione + target tratteggiato,
 resta dopo l'arresto, sparisce con FAST/SCAN. Funziona anche coi firmware attuali (cursore a cm interi, "punto noto"
 rifiutato con messaggio). Provato SENZA macchina: messaggi finti al ViewModel (firmware nuovo e vecchio) e immagine
 del cursore; NON provato sulla macchina.
 **Da fare (prova, Stefano):**
 1. Caricare master 1.0.21 e slave 0.6.11 (vanno insieme).
-2. Linea col segno 0 sull'asse della ruota, GOTO con partenza "zero", target 1500 -> cursore che avanza, arresto:
-   posizione finale nel log (atteso entro +/-0.03 cm), segno dei 1500 sul laser.
+2. Linea col punto di partenza sull'asse della ruota, GOTO con partenza "zero", target 1500 -> cursore che avanza,
+   arresto: posizione finale nel log (atteso entro +/-0.03 cm), segno dei 1500 SULL'ASSE DELLA RUOTA.
 3. Da li' GOTO "here" a 1600, poi "known point" (es. 1600.00) e GOTO 1650: controllare lo spostamento reale di 50 cm.
 4. Target oltre la fine di uno scan in memoria: deve arrivare al target (prima si fermava a fine scan).
 5. GOTO con target dietro la linea: rifiutato dall'app; il motore non deve muoversi.

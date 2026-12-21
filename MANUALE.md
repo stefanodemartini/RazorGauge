@@ -133,13 +133,21 @@ Attivare **Design Mode OFF** con il toggle in alto a destra. Appaiono i pannelli
 
 #### GOTO POS (21/12/2026)
 
-Serve a portare sotto il laser un punto preciso della coda di topo. Le posizioni sono "cm della linea sotto il
-laser", le stesse X del grafico dello scan.
+Serve a portare un punto preciso della coda di topo **sull'asse della ruota encoder**. Uso tipico: aprire il file
+con lo scan, mettere il punto di partenza della linea sull'asse della ruota (= 0, partenza "zero"), scegliere il
+punto (anche col tasto destro sul grafico): il motore avvolge e si ferma con quel punto sull'asse della ruota, mentre
+il cursore nel grafico mostra la posizione corrente.
+
+**Riferimento (verificato nel firmware e su un file, 21/12):** la X dello scan e' la distanza dal segno 0 che era
+sull'asse della ruota al Reset Position (master 1.0.8+: encoder 0 = asse della ruota; il cm N viene salvato quando il
+punto N arriva sotto il laser, 2.80 cm dopo la ruota, con la mediana delle misure del tratto N-1..N). Quindi X dello
+scan = posizione sull'asse della ruota usata dal GOTO e dal cursore. Il firmware lavora sul punto sotto il laser:
+l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.80 cm). Target minimo 2.80 cm.
 
 - **GOTO** apre un dialogo con la posizione attuale (letta da `/encoder`) e tre partenze:
   - **here**: dalla posizione che l'encoder legge adesso;
-  - **zero**: Reset Position (segno 0 della linea sull'asse della ruota, come prima di uno scan);
-  - **known point**: "la linea sotto il laser e' a ___ cm" -> comando `setpos` (master 1.0.21 o successivo; con un
+  - **zero**: Reset Position (punto di partenza della linea sull'asse della ruota, come prima di uno scan);
+  - **known point**: "sull'asse della ruota la linea e' a ___ cm" -> comando `setpos` (master 1.0.21 o successivo; con un
     firmware piu' vecchio l'app vede che la posizione non e' cambiata e annulla il GOTO).
   Poi il **target** in cm (due decimali).
 - **Solo in avanti.** Il motore tira la linea solo nel verso dello scan: girando al contrario la allenta e non la
@@ -151,7 +159,7 @@ laser", le stesse X del grafico dello scan.
   (non in modalita' disegno nodi, dove il tasto destro toglie un nodo).
 - Il motore parte e si ferma sull'encoder (slave: fase veloce, poi avvicinamento lento, arresto a <= 1 impulso dal
   bersaglio con lo slave 0.6.11, <= 3 impulsi con lo 0.6.10).
-- **Cursore nel grafico**: linea verticale magenta nella posizione della linea, con etichetta "1234.56 cm (target
+- **Cursore nel grafico**: linea verticale magenta nel punto della linea che sta sull'asse della ruota, con etichetta "1234.56 cm (target
   1500.00)"; il target e' una linea arancione tratteggiata. Si muove durante il GOTO (ogni 200 ms col master 1.0.21,
   a cm interi coi firmware precedenti) e resta nel punto d'arrivo dopo l'arresto. Sparisce quando la linea si muove
   senza posizione (FAST, SCAN); dopo Reset Position / Reset All va alla posizione letta dal master.

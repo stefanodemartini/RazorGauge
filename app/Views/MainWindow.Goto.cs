@@ -16,7 +16,9 @@ namespace DiametroLineaDesktop.Views;
 /// GOTO POS (21/12/2026): bring a precise point of the line under the laser, starting from the current position,
 /// from zero (Reset Position) or from a known point (setpos, master >= 1.0.21). The motor stops on the encoder
 /// (slave). While it moves, a cursor on the scan chart shows where the line is; it stays after the stop.
-/// Positions are "cm of the line under the laser": the same X as the scan chart.
+/// REFERENCE = ENCODER WHEEL AXIS (Stefano 21/12): mark 0 of the line on the wheel axis is 0; GOTO X stops with the point
+/// X of the line on the wheel axis; the cursor shows the point on the wheel axis. Same X as the scan chart (distance
+/// from mark 0). The firmware works on the point under the laser, AxisOffsetCm (2.80 cm) behind: the app converts.
 /// FORWARD ONLY: the motor pulls the line in the scan direction; run backwards it only slackens the line (a second
 /// pulling motor on the other side would be needed). A target behind the start point is refused here, by the master
 /// (>= 1.0.21) and by the slave (>= 0.6.11); a target passed by mistake is recovered by hand, then zero / known point.
@@ -68,8 +70,32 @@ public partial class MainWindow
     private async Task RefreshPositionCursorFromDeviceAsync()
     {
         await Task.Delay(300);
-        _vm.SetPositionCursor(await ReadDevicePositionCmAsync());
+        _vm.SetPositionCursor(await ReadDeviceAxisCmAsync());
     }
+
+    /// <summary>Point of the line on the encoder wheel axis (cm) = ticks / ppc from /encoder, or null. Also updates the
+    /// wheel-axis-to-laser offset (ticks/ppc - cm) used to convert the firmware's laser positions.</summary>
+    private async Task<double?> ReadDeviceAxisCmAsync()
+    {
+        try
+        {
+            var b = _vm.Settings.Backend;
+            var json = await EncoderHttp.GetStringAsync($"http://{b.Host}:{b.HttpPort}/encoder");
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            var r = doc.RootElement;
+            if (!r.TryGetProperty("ticks", out var t) || !r.TryGetProperty("ppc", out var p) || p.GetDouble() <= 0) return null;
+            double axis = t.GetDouble() / p.GetDouble();
+            if (r.TryGetProperty("cm", out var c))
+            {
+                double off = axis - c.GetDouble();
+                if (off >= 0 && off < 10) _vm.AxisOffsetCm = Math.Round(off, 2);
+            }
+            return axis;
+        }
+        catch { return null; }
+    }
+
+    private static string Cm(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
 
     // ── Right click on the chart: "Go to here" ───────────────────────────────
 
@@ -100,7 +126,8 @@ public partial class MainWindow
             return;
         }
 
-        var devicePos = await ReadDevicePositionCmAsync();
+        var devicePos = await ReadDeviceAxisCmAsync();   // wheel axis; also refreshes _vm.AxisOffsetCm
+        double off = _vm.AxisOffsetCm;
         var choice = AskGoto(devicePos, presetTarget ?? _lastGotoTargetCm);
         if (choice is not var (start, knownCm, target)) return;
         _lastGotoTargetCm = target;
@@ -111,9 +138,9 @@ public partial class MainWindow
         {
             if (!await Send("resetpos")) { UiStatus = "Reset Position not sent — GOTO cancelled"; return; }
             await Task.Delay(300);
-            from = await ReadDevicePositionCmAsync();
-            // After resetpos the mark sits on the wheel axis, a few cm before the laser (MEAS_OFFSET_CM = 2.8 in 1.0.21).
-            if (from is not double z || Math.Abs(z) > 5)
+            from = await ReadDeviceAxisCmAsync();
+            // After resetpos the encoder is 0: wheel axis position 0 (a few ticks if the line was touched meanwhile).
+            if (from is not double z || Math.Abs(z) > 0.5)
             {
                 MessageBox.Show($"After Reset Position the device reads {(from is double f ? $"{f:0.00} cm" : "nothing")}.\nGOTO cancelled.",
                                 "Go To Position", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -122,10 +149,11 @@ public partial class MainWindow
         }
         else if (start == GotoStart.Known)
         {
-            if (!await Send($"setpos {knownCm.ToString("0.00", CultureInfo.InvariantCulture)}"))
+            // setpos takes the point under the laser: wheel axis - offset
+            if (!await Send($"setpos {Cm(knownCm - off)}"))
             { UiStatus = "setpos not sent — GOTO cancelled"; return; }
             await Task.Delay(300);
-            from = await ReadDevicePositionCmAsync();
+            from = await ReadDeviceAxisCmAsync();
             if (from is not double k || Math.Abs(k - knownCm) > 0.05)
             {
                 MessageBox.Show(
@@ -145,8 +173,8 @@ public partial class MainWindow
             return;
         }
 
-        // 3. Go
-        if (await Send($"goto {target.ToString("0.00", CultureInfo.InvariantCulture)}"))
+        // 3. Go: the firmware target is the point under the laser = wheel axis target - offset
+        if (await Send($"goto {Cm(target - off)}"))
             UiStatus = $"GOTO {target:0.00} cm" + (from is double f2 ? $" from {f2:0.00} cm" : "");
         else
             UiStatus = "GOTO not sent";
@@ -155,7 +183,7 @@ public partial class MainWindow
     private static string BehindText(double target, double from) =>
         $"The target {target:0.00} cm is BEHIND the line ({from:0.00} cm).\n\n" +
         "The motor only pulls the line forward: it cannot bring it back.\n" +
-        "Pull the line back by hand, then start from \"zero\" (mark 0 on the wheel axis) " +
+        "Pull the line back by hand, then start from \"zero\" (start point on the wheel axis) " +
         "or from a \"known point\".";
 
     /// <summary>The GOTO dialog: starting point and target. Null = cancelled.</summary>
@@ -172,15 +200,15 @@ public partial class MainWindow
         TextBlock Label(string t, double top = 0) => new() { Text = t, Foreground = fg, Margin = new Thickness(0, top, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 420 };
 
         panel.Children.Add(Label(devicePos is double dp
-            ? $"Line under the laser now: {dp:0.00} cm"
+            ? $"Line on the encoder wheel axis now: {dp:0.00} cm"
             : "Line position now: unknown (device /encoder not reachable)"));
 
         panel.Children.Add(Label("Start from:", 8));
         var rbHere  = new RadioButton { Content = devicePos is double d1 ? $"here ({d1:0.00} cm, as the encoder reads it)" : "here (as the encoder reads it)",
                                         Foreground = fg, IsChecked = true, Margin = new Thickness(8, 2, 0, 2) };
-        var rbZero  = new RadioButton { Content = "zero: I have put the line mark 0 on the wheel axis (Reset Position)", Foreground = fg, Margin = new Thickness(8, 2, 0, 2) };
+        var rbZero  = new RadioButton { Content = "zero: I have put the start point of the line on the wheel axis (Reset Position)", Foreground = fg, Margin = new Thickness(8, 2, 0, 2) };
         var knownRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 2, 0, 2) };
-        var rbKnown = new RadioButton { Content = "known point: the line under the laser is at ", Foreground = fg, VerticalAlignment = VerticalAlignment.Center };
+        var rbKnown = new RadioButton { Content = "known point: the line on the wheel axis is at ", Foreground = fg, VerticalAlignment = VerticalAlignment.Center };
         var knownBox = new TextBox { Text = (devicePos ?? 0).ToString("0.00"), Width = 80, IsEnabled = false };
         knownRow.Children.Add(rbKnown); knownRow.Children.Add(knownBox);
         knownRow.Children.Add(new TextBlock { Text = " cm", Foreground = fg, VerticalAlignment = VerticalAlignment.Center });
@@ -192,7 +220,7 @@ public partial class MainWindow
                                            Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxWidth = 420,
                                            Margin = new Thickness(0, 4, 0, 0) });
 
-        panel.Children.Add(Label("Target — point of the line to bring under the laser (cm):", 10));
+        panel.Children.Add(Label("Target — point of the line to bring on the wheel axis (cm):", 10));
         var box = new TextBox { Text = initialTarget.ToString("0.00"), Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
         panel.Children.Add(box);
         if (_vm.Points.Count > 0)
@@ -208,12 +236,14 @@ public partial class MainWindow
         double target = 0, known = 0;
         ok.Click += (_, _) =>
         {
-            if (!TryParseDouble(box.Text, out target) || target < 0)
-            { MessageBox.Show(win, "Target: a number of cm, 0 or more.", "Go To Position"); return; }
+            // The firmware refuses a laser position below 0: on the wheel axis the target starts at the offset.
+            double minTarget = _vm.AxisOffsetCm;
+            if (!TryParseDouble(box.Text, out target) || target < minTarget)
+            { MessageBox.Show(win, $"Target: a number of cm, {minTarget:0.00} or more (wheel axis to laser).", "Go To Position"); return; }
             if (rbKnown.IsChecked == true && (!TryParseDouble(knownBox.Text, out known) || known < 0))
             { MessageBox.Show(win, "Known point: a number of cm, 0 or more.", "Go To Position"); return; }
-            // Forward only. After Reset Position the line is a few cm before 0, so every target >= 0 is ahead.
-            double? startCm = rbKnown.IsChecked == true ? known : rbHere.IsChecked == true ? devicePos : null;
+            // Forward only. After Reset Position the start is 0.
+            double? startCm = rbKnown.IsChecked == true ? known : rbHere.IsChecked == true ? devicePos : 0;
             if (startCm is double sc && target < sc - 0.05)
             { MessageBox.Show(win, BehindText(target, sc), "Go To Position", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             win.DialogResult = true;

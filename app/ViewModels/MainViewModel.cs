@@ -59,27 +59,35 @@ public class MainViewModel : ObservableObject
 
     private double? _gotoTargetCm;   // target of the running GOTOPOS, from goto_status active:true
 
-    // 21/12/2026 — position cursor on the scan chart: the point of the line under the laser, known during a GOTOPOS
-    // (goto_pos from master 1.0.21 with decimals, else the integer {"cm"} / goto_progress of older firmware) and kept
-    // after it stops. Cleared when the line moves without position messages (FAST, SCAN), so it never shows a stale place.
+    // 21/12/2026 — position cursor on the scan chart, known during a GOTOPOS (goto_pos from master 1.0.21 with decimals,
+    // else the integer {"cm"} / goto_progress of older firmware) and kept after it stops. Cleared when the line moves
+    // without position messages (FAST, SCAN), so it never shows a stale place.
+    // REFERENCE = ENCODER WHEEL AXIS (Stefano 21/12): mark 0 of the line on the wheel axis is 0, and a GOTO X stops with
+    // the point X of the line on the wheel axis. The firmware positions are the point under the laser, MEAS_OFFSET_CM
+    // (2.80 cm) behind: axis = laser + AxisOffsetCm. Same X as the scan chart (scan X = distance from mark 0).
     private double? _positionCursorCm;
     private bool    _gotoPosWithDecimals;   // goto_pos seen in the current goto: ignore the integer messages
 
-    /// <summary>Where the line is (cm under the laser), or null when not known. Drawn as a cursor on the chart.</summary>
+    /// <summary>Wheel axis minus laser position, cm. Read from /encoder (ticks/ppc - cm) by the window; 2.80 by default
+    /// (MEAS_OFFSET_CM of master 1.0.8+).</summary>
+    public double AxisOffsetCm { get; set; } = 2.8;
+    private double Ax(double laserCm) => laserCm + AxisOffsetCm;
+
+    /// <summary>Point of the line on the encoder wheel axis (cm), or null when not known. Drawn as a cursor on the chart.</summary>
     public double? PositionCursorCm
     {
         get => _positionCursorCm;
         private set => SetProperty(ref _positionCursorCm, value);
     }
 
-    /// <summary>Target of the running GOTOPOS, or null.</summary>
+    /// <summary>Target of the running GOTOPOS on the wheel axis (cm), or null.</summary>
     public double? GotoTargetCm
     {
         get => _gotoTargetCm;
         private set => SetProperty(ref _gotoTargetCm, value);
     }
 
-    /// <summary>The window sets the cursor after resetpos/setpos (position confirmed by /encoder).</summary>
+    /// <summary>The window sets the cursor (wheel axis cm) after resetpos/setpos (position confirmed by /encoder).</summary>
     public void SetPositionCursor(double? cm) => PositionCursorCm = cm;
 
     private void SetMeasuredLength(double cm)
@@ -574,8 +582,8 @@ public class MainViewModel : ObservableObject
                             if (!active && root.TryGetProperty("reason", out var rsEl) && rsEl.GetString() == "behind")
                             {
                                 IsGoToActive = false;
-                                var here = root.TryGetProperty("final_cm", out var hEl) ? hEl.GetDouble() : double.NaN;
-                                var tb   = root.TryGetProperty("target",   out var tbEl) ? tbEl.GetDouble() : double.NaN;
+                                var here = root.TryGetProperty("final_cm", out var hEl) ? Ax(hEl.GetDouble()) : double.NaN;
+                                var tb   = root.TryGetProperty("target",   out var tbEl) ? Ax(tbEl.GetDouble()) : double.NaN;
                                 GotoStatus = $"GOTO rifiutato: {tb:0.00} cm è dietro la linea ({here:0.00} cm)";
                                 AppendLog(GotoStatus + " — il motore tira solo in avanti; riportare la linea a mano");
                                 if (!double.IsNaN(here)) PositionCursorCm = here;
@@ -585,8 +593,8 @@ public class MainViewModel : ObservableObject
                             IsGoToActive = active;
                             if (active)
                             {
-                                var target  = root.TryGetProperty("target",  out var tEl) ? tEl.GetDouble()  : 0;
-                                var current = root.TryGetProperty("current", out var cEl) ? cEl.GetDouble()  : 0;
+                                var target  = root.TryGetProperty("target",  out var tEl) ? Ax(tEl.GetDouble()) : 0;
+                                var current = root.TryGetProperty("current", out var cEl) ? Ax(cEl.GetDouble()) : 0;
                                 GotoTargetCm = target;
                                 _gotoPosWithDecimals = false;
                                 PositionCursorCm = current;
@@ -600,8 +608,8 @@ public class MainViewModel : ObservableObject
                                 // target: treat "within 0.5 cm of the target" as reached.
                                 if (root.TryGetProperty("final_cm", out var finEl))
                                 {
-                                    var finRaw = finEl.GetDouble();
-                                    SetMeasuredLength(Math.Round(finRaw, MidpointRounding.AwayFromZero));
+                                    SetMeasuredLength(Math.Round(finEl.GetDouble(), MidpointRounding.AwayFromZero));
+                                    var finRaw = Ax(finEl.GetDouble());   // wheel axis from here on
                                     PositionCursorCm = finRaw;
                                     double? err = _gotoTargetCm is double tgt ? finRaw - tgt : null;
                                     if (err is double e0 && Math.Abs(e0) < 0.5) completed = true;
@@ -632,8 +640,8 @@ public class MainViewModel : ObservableObject
                             var tar = root.TryGetProperty("target_cm",    out var tarEl) ? tarEl.GetDouble() : 0;
                             if (!_gotoPosWithDecimals)
                             {
-                                GotoStatus = $"GOTOPOS: {cur:0.0}/{tar:0.0} cm — mancano {rem:0.0} cm";
-                                PositionCursorCm = cur;
+                                GotoStatus = $"GOTOPOS: {Ax(cur):0.0}/{Ax(tar):0.0} cm — mancano {rem:0.0} cm";
+                                PositionCursorCm = Ax(cur);
                             }
                             SetMeasuredLength(cur);
                             break;
@@ -642,12 +650,12 @@ public class MainViewModel : ObservableObject
                         case "goto_pos":   // master >= 1.0.21, every 200 ms during a GOTOPOS
                         {
                             if (!root.TryGetProperty("cm", out var gpEl)) break;
-                            var pos = gpEl.GetDouble();
+                            SetMeasuredLength(gpEl.GetDouble());
+                            var pos = Ax(gpEl.GetDouble());
                             _gotoPosWithDecimals = true;
                             PositionCursorCm = pos;
-                            var tgt = root.TryGetProperty("target", out var gtEl) ? gtEl.GetDouble() : _gotoTargetCm ?? pos;
+                            var tgt = root.TryGetProperty("target", out var gtEl) ? Ax(gtEl.GetDouble()) : _gotoTargetCm ?? pos;
                             GotoStatus = $"GOTOPOS: {pos:0.00} → {tgt:0.00} cm — mancano {Math.Abs(tgt - pos):0.00} cm";
-                            SetMeasuredLength(pos);
                             break;
                         }
 
@@ -657,8 +665,8 @@ public class MainViewModel : ObservableObject
                             if (ok && root.TryGetProperty("cm", out var spCm))
                             {
                                 SetMeasuredLength(spCm.GetDouble());
-                                PositionCursorCm = spCm.GetDouble();
-                                AppendLog($"Posizione impostata a {spCm.GetDouble():0.00} cm");
+                                PositionCursorCm = Ax(spCm.GetDouble());
+                                AppendLog($"Posizione impostata: {Ax(spCm.GetDouble()):0.00} cm sull'asse della ruota");
                             }
                             else AppendLog("setpos rifiutato dal master (goto o scan attivo)");
                             break;
@@ -674,7 +682,7 @@ public class MainViewModel : ObservableObject
                     SetMeasuredLength(x);
                     // Firmware before 1.0.21 sends only these integer cm during a GOTOPOS.
                     if (_isGoToActive && !_gotoPosWithDecimals && !root.TryGetProperty("diameter", out _))
-                        PositionCursorCm = x;
+                        PositionCursorCm = Ax(x);
 
                     if (root.TryGetProperty("diameter", out var diaEl))
                     {
