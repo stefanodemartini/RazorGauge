@@ -15,7 +15,7 @@ Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 ## PUNTO DI RIPRESA — 21/12/2026: GOTO POS (posizionamento su un punto + cursore nel grafico)
 
 **Stato macchina:** sulla macchina master 1.0.20 e slave 0.6.10 (nessun caricamento oggi). App nuova sul Desktop
-(RazorGauge.exe 21/12 11:53, con GOTO solo in avanti). Firmware nuovi scritti e compilati, NON caricati.
+(RazorGauge.exe 21/12 12:01: GOTO solo in avanti, riferito all'asse della ruota). Firmware nuovi scritti e compilati, NON caricati.
 **Richiesta di Stefano:** GOTO per portare la coda di topo su un punto preciso, partendo dall'inizio o da un punto noto;
 il motore si ferma sull'encoder; durante il moto un cursore nel grafico dello scan mostra la posizione attuale.
 **FATTO (codice, letto prima di cambiare):** il goto esisteva gia' (slave 0.6.8+ ripianificato sull'encoder, prove del
