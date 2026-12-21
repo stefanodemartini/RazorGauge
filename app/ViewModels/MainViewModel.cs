@@ -59,9 +59,9 @@ public class MainViewModel : ObservableObject
 
     private double? _gotoTargetCm;   // target of the running GOTOPOS, from goto_status active:true
 
-    // 21/12/2026 — position cursor on the scan chart, known during a GOTOPOS (goto_pos from master 1.0.21 with decimals,
-    // else the integer {"cm"} / goto_progress of older firmware) and kept after it stops. Cleared when the line moves
-    // without position messages (FAST, SCAN), so it never shows a stale place.
+    // 21/12/2026 — position cursor on the scan chart, ONLY WHILE A GOTOPOS RUNS (goto_pos from master 1.0.21 with
+    // decimals, else the integer {"cm"} / goto_progress of older firmware). Stefano 21/12: it must disappear when the
+    // GOTO ends (the final position stays in the GoTo status and in the log). Also cleared on FAST / SCAN.
     // REFERENCE = ENCODER WHEEL AXIS (Stefano 21/12): mark 0 of the line on the wheel axis is 0, and a GOTO X stops with
     // the point X of the line on the wheel axis. The firmware positions are the point under the laser, MEAS_OFFSET_CM
     // (2.80 cm) behind: axis = laser + AxisOffsetCm. Same X as the scan chart (scan X = distance from mark 0).
@@ -87,8 +87,6 @@ public class MainViewModel : ObservableObject
         private set => SetProperty(ref _gotoTargetCm, value);
     }
 
-    /// <summary>The window sets the cursor (wheel axis cm) after resetpos/setpos (position confirmed by /encoder).</summary>
-    public void SetPositionCursor(double? cm) => PositionCursorCm = cm;
 
     private void SetMeasuredLength(double cm)
     {
@@ -586,7 +584,7 @@ public class MainViewModel : ObservableObject
                                 var tb   = root.TryGetProperty("target",   out var tbEl) ? Ax(tbEl.GetDouble()) : double.NaN;
                                 GotoStatus = $"GOTO rifiutato: {tb:0.00} cm è dietro la linea ({here:0.00} cm)";
                                 AppendLog(GotoStatus + " — il motore tira solo in avanti; riportare la linea a mano");
-                                if (!double.IsNaN(here)) PositionCursorCm = here;
+                                PositionCursorCm = null;
                                 GotoTargetCm = null;
                                 break;
                             }
@@ -610,7 +608,7 @@ public class MainViewModel : ObservableObject
                                 {
                                     SetMeasuredLength(Math.Round(finEl.GetDouble(), MidpointRounding.AwayFromZero));
                                     var finRaw = Ax(finEl.GetDouble());   // wheel axis from here on
-                                    PositionCursorCm = finRaw;
+                                    PositionCursorCm = null;   // GOTO over: no cursor (Stefano 21/12)
                                     double? err = _gotoTargetCm is double tgt ? finRaw - tgt : null;
                                     if (err is double e0 && Math.Abs(e0) < 0.5) completed = true;
                                     AppendLog(err is double e1
@@ -649,7 +647,7 @@ public class MainViewModel : ObservableObject
 
                         case "goto_pos":   // master >= 1.0.21, every 200 ms during a GOTOPOS
                         {
-                            if (!root.TryGetProperty("cm", out var gpEl)) break;
+                            if (!root.TryGetProperty("cm", out var gpEl) || !_isGoToActive) break;
                             SetMeasuredLength(gpEl.GetDouble());
                             var pos = Ax(gpEl.GetDouble());
                             _gotoPosWithDecimals = true;
@@ -665,7 +663,6 @@ public class MainViewModel : ObservableObject
                             if (ok && root.TryGetProperty("cm", out var spCm))
                             {
                                 SetMeasuredLength(spCm.GetDouble());
-                                PositionCursorCm = Ax(spCm.GetDouble());
                                 AppendLog($"Posizione impostata: {Ax(spCm.GetDouble()):0.00} cm sull'asse della ruota");
                             }
                             else AppendLog("setpos rifiutato dal master (goto o scan attivo)");

@@ -46,8 +46,11 @@ del cursore; NON provato sulla macchina.
 "sembra tutto bene"; unico difetto: rallenta avvicinandosi ma si ferma di colpo sul target. **Slave 0.6.12** (frenata
 uniforme: v = sqrt(2 x 600 x passi mancanti), minimo 40 Hz, arresto sul target; simulazione `strumenti/sim_goto_frenata.py`:
 arresto a 40-70 Hz invece di ~400, 1500 cm in ~195 s). Compila, NON caricato.
+**21/12 — slave 0.6.12 caricato** (/gauge: slaveFw 0.6.12). Stefano: "funziona correttamente". Chiesto: la linea del
+cursore deve sparire a fine GOTO (prima restava nel punto d'arrivo) -> app: cursore e target solo durante il GOTO,
+posizione finale nello stato GoTo e nel log.
 **Da fare (prova, Stefano):**
-1. Caricare lo slave 0.6.12 (master invariato): GOTO lungo (es. 1500) e corto (es. 5 cm) -> frenata continua, nessuno
+1. ~~Caricare lo slave 0.6.12~~ fatto, prova OK (Stefano). Restano da guardare: GOTO lungo (es. 1500) e corto (es. 5 cm) -> frenata continua, nessuno
    strappo all'arresto, posizione finale nel log. Se la frenata e' troppo lunga/corta: GOTOPOS_DECEL (600).
 2. Linea col punto di partenza sull'asse della ruota, GOTO con partenza "zero", target 1500 -> cursore che avanza,
    arresto: posizione finale nel log (atteso entro +/-0.03 cm), segno dei 1500 SULL'ASSE DELLA RUOTA.

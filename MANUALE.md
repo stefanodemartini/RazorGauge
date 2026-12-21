@@ -162,8 +162,7 @@ l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.8
   (0.6.11: avvicinamento a velocita' fissa e arresto di colpo.)
 - **Cursore nel grafico**: linea verticale magenta nel punto della linea che sta sull'asse della ruota, con etichetta "1234.56 cm (target
   1500.00)"; il target e' una linea arancione tratteggiata. Si muove durante il GOTO (ogni 200 ms col master 1.0.21,
-  a cm interi coi firmware precedenti) e resta nel punto d'arrivo dopo l'arresto. Sparisce quando la linea si muove
-  senza posizione (FAST, SCAN); dopo Reset Position / Reset All va alla posizione letta dal master.
+  a cm interi coi firmware precedenti) e sparisce quando il GOTO finisce (posizione finale nello stato GoTo e nel log).
 - A fine movimento: stato **✔ Target raggiunto: 1499.98 cm** (entro 0.5 cm dal bersaglio) o **Movimento
   interrotto a ...**; nel log posizione finale, bersaglio e scarto con due decimali.
 

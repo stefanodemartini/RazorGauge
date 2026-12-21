@@ -6164,7 +6164,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         await Send("resetpos");
         UiStatus = "Position zeroed — scan data kept";
-        await RefreshPositionCursorFromDeviceAsync();
     }
 
     // "Reset All": the device's destructive "reset" (position to 0 AND its stored points cleared)
@@ -6184,7 +6183,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _vm.ClearAllData();
         MarkDirty();
         UiStatus = "Position zeroed and chart cleared";
-        await RefreshPositionCursorFromDeviceAsync();
     }
 
     private async void ReadRaw_Click(object sender, RoutedEventArgs e)

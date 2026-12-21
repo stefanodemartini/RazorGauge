@@ -15,7 +15,7 @@ namespace DiametroLineaDesktop.Views;
 /// <summary>
 /// GOTO POS (21/12/2026): bring a precise point of the line under the laser, starting from the current position,
 /// from zero (Reset Position) or from a known point (setpos, master >= 1.0.21). The motor stops on the encoder
-/// (slave). While it moves, a cursor on the scan chart shows where the line is; it stays after the stop.
+/// (slave). While it moves, a cursor on the scan chart shows where the line is; it disappears when the GOTO ends.
 /// REFERENCE = ENCODER WHEEL AXIS (Stefano 21/12): mark 0 of the line on the wheel axis is 0; GOTO X stops with the point
 /// X of the line on the wheel axis; the cursor shows the point on the wheel axis. Same X as the scan chart (distance
 /// from mark 0). The firmware works on the point under the laser, AxisOffsetCm (2.80 cm) behind: the app converts.
@@ -64,13 +64,6 @@ public partial class MainWindow
         if (!_plotInitialized) return;
         DrawPositionCursor(PlotControl.Plot);
         PlotControl.Refresh();
-    }
-
-    /// <summary>After resetpos/setpos: the cursor goes where the device says the line is.</summary>
-    private async Task RefreshPositionCursorFromDeviceAsync()
-    {
-        await Task.Delay(300);
-        _vm.SetPositionCursor(await ReadDeviceAxisCmAsync());
     }
 
     /// <summary>Point of the line on the encoder wheel axis (cm) = ticks / ppc from /encoder, or null. Also updates the
@@ -164,7 +157,6 @@ public partial class MainWindow
                 return;
             }
         }
-        if (from is double f0) _vm.SetPositionCursor(f0);
 
         // 2. Forward only: the dialog already checked the start it knew; this catches a start read only now.
         if (from is double f1 && target < f1 - 0.05)
