@@ -131,6 +131,11 @@ Attivare **Design Mode OFF** con il toggle in alto a destra. Appaiono i pannelli
 | GOTO | (`resetpos` / `setpos X`) + `goto X.XX` | Porta il punto X cm della linea sotto il laser (vedi GOTO POS) |
 | Motor Status | `motor status` | Legge stato motore dal firmware |
 
+**Fermata automatica (watchdog).** Se il motore gira ma l'encoder non conta per 5 s (linea che slitta sulla ruota,
+impuntata o finita) il master ferma il motore. Dal master 1.0.22 l'app lo scrive nel Diagnostic Log ("MOTORE FERMATO DAL
+MASTER: encoder fermo da 5 s ... a X cm") e la card del motore mostra "STOP (watchdog)". Con master precedenti la causa
+usciva solo sulla seriale USB del master.
+
 #### GOTO POS (21/12/2026)
 
 Serve a portare un punto preciso della coda di topo **sull'asse della ruota encoder**. Uso tipico: aprire il file

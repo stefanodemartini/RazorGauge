@@ -657,6 +657,19 @@ public class MainViewModel : ObservableObject
                             break;
                         }
 
+                        case "watchdog":   // master >= 1.0.22: it stopped the motor itself
+                        {
+                            var why  = root.TryGetProperty("reason", out var wrEl) ? wrEl.GetString() : "";
+                            var wm   = root.TryGetProperty("mode", out var wmEl) ? wmEl.GetString() : "";
+                            var wcm  = root.TryGetProperty("cm", out var wcEl) ? $" a {Ax(wcEl.GetDouble()):0.00} cm" : "";
+                            var text = why == "encoder"
+                                ? $"MOTORE FERMATO DAL MASTER: encoder fermo da 5 s ({wm}){wcm} — la linea non avanzava (slitta sulla ruota, impuntata o finita)"
+                                : $"MOTORE FERMATO DAL MASTER ({why}){wcm}";
+                            MotorState = "STOP (watchdog)";
+                            AppendLog(text);
+                            break;
+                        }
+
                         case "setpos":     // master >= 1.0.21, answer to "setpos <cm>"
                         {
                             bool ok = root.TryGetProperty("ok", out var okEl) && okEl.ValueKind == System.Text.Json.JsonValueKind.True;

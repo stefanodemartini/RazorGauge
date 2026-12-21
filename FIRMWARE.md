@@ -8,7 +8,7 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
 | `slave/` | **0.6.12** (scritto 21/12, NON caricato; sulla macchina 0.6.11) | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.21-alpha** (caricata 21/12) | ESP32 classico | in uso sulla macchina — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `master_razorgauge/` | **1.0.22-alpha** (scritta 21/12, NON caricata; sulla macchina 1.0.21) | ESP32 classico | in uso sulla macchina — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -80,6 +80,12 @@ passi/s^2 (frenata da 6600 Hz in ~45 cm, ~11 s), minimo 40 Hz, arresto quando l'
 impulso misurati nel goto; passi mancanti contati dall'ultimo cambio dell'encoder. Sicurezze: stop se niente POS per
 500 ms o encoder fermo 3 s. Simulazione (`strumenti/sim_goto_frenata.py`): arresto a 40-70 Hz (prima ~400), 1500 cm in
 ~195 s. Compila (83%), NON caricato. Master invariato (1.0.21).
+
+**master_razorgauge 1.0.22-alpha (21/12/2026 sera)** — il **watchdog dell'encoder** (motore che gira ma encoder fermo
+da 5 s -> STOP allo slave) ora lo dice anche all'app: `{"type":"watchdog","reason":"encoder","mode":"SCAN","cm":x.xx}`,
+solo se l'ultimo STATUS dello slave non era STOP (una fermata normale non e' un allarme). Motivo: fermata del motore
+durante lo scan del 21/12 sera senza causa visibile (prima solo `Serial.println`). App: riga nel Diagnostic Log e card
+motore "STOP (watchdog)". Compila (85%), NON caricato. Il resto come 1.0.21.
 
 **master_razorgauge 1.0.21-alpha (21/12/2026)** — **GOTO POS**. (1) Il bersaglio non viene piu' cercato fra i cm
 salvati dello scan (dalla 1.0.16 l'indice del cm e' gia' la posizione dell'encoder): prima un bersaglio oltre la fine

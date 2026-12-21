@@ -16,8 +16,10 @@
 // numerazione in fila (0.6.0 accanto a 0.4.22) suggeriva il contrario, cioe "piu nuova quindi da
 // usare", mentre quella che gira e la 0.4.22-RB2. 0.x = era calibro, 1.x = era laser.
 // -alpha: scritta, compila, non ancora provata sul banco.
-#define FIRMWARE_VERSION "1.0.21-alpha"
+#define FIRMWARE_VERSION "1.0.22-alpha"
 #define FIRMWARE_DATE "2026-12-21"
+// 1.0.22 (21/12/2026): il watchdog dell'encoder (fermo da 5 s -> STOP allo slave) lo dice anche all'app:
+//     {"type":"watchdog","reason":"encoder","mode":"SCAN","cm":x.xx}, solo se il motore girava. Il resto come 1.0.21.
 // 1.0.21 (21/12/2026): GOTO POS per posizionare la linea su un punto preciso col cursore nel grafico dell'app.
 // (1) Il bersaglio NON viene piu' cercato fra i cm salvati dello scan: dalla 1.0.16 l'indice del cm salvato e' la stessa
 //     posizione dell'encoder, quindi la ricerca non serviva e faceva danni: bersaglio oltre la fine dello scan -> si
@@ -1666,9 +1668,15 @@ void loop() {
       encoderWatchdogStopSent = false;
     } else if (!isGoToActive && !encoderWatchdogStopSent && encoderLastMoveMs > 0 && (now - encoderLastMoveMs >= 5000)) {
       // FW-10: watchdog suppressed during GOTOPOS (slow final approach looks like no movement)
+      // 1.0.22: l'app lo deve sapere (prima solo seriale USB: fermata durante lo scan del 21/12 senza causa visibile).
+      // Solo se il motore girava secondo l'ultimo STATUS dello slave: una fermata normale non e' un allarme.
+      bool wasRunning = motorMode != "STOP" && motorMode != "UNKNOWN";
       motorQueueTx("STOP");
       encoderWatchdogStopSent = true;
       Serial.println("Watchdog: encoder fermo da 5s, motore STOP");
+      if (wasRunning)
+        webSocket.broadcastTXT("{\"type\":\"watchdog\",\"reason\":\"encoder\",\"mode\":\"" + motorMode +
+                               "\",\"cm\":" + String(encSnap / getActivePpc() - MEAS_OFFSET_CM, 2) + "}");
     }
   }
 

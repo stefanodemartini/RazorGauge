@@ -12,6 +12,22 @@
 
 Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 
+## PUNTO DI RIPRESA — 21/12/2026 notte: fermata del motore durante lo scan + watchdog nell'app
+
+**Fatto:** durante uno scan (21/12 sera) il motore si e' fermato da solo; Stefano l'ha fatto ripartire. Causa NON
+accertata. Dal firmware, in SCAN il motore si ferma solo per: (a) watchdog del master (encoder fermo >= 5 s, non in goto)
+-> STOP allo slave — ipotesi piu' probabile, non verificata; (b) pulsante SCAN dello slave o disturbo su quell'ingresso;
+(c) riavvio dello slave; (d) STOP dall'app (solo se premuto). L'app non ha log su file; il watchdog prima scriveva solo
+sulla seriale USB del master.
+**Modifica:** master **1.0.22-alpha** (compila 85%, NON caricato) manda `{"type":"watchdog",...}` all'app quando il
+watchdog ferma un motore che girava; app: riga "MOTORE FERMATO DAL MASTER ..." nel Diagnostic Log + card "STOP
+(watchdog)". Codice app committato, NON ancora sul Desktop (app aperta). Archivio: corretti nel DB 10 linee RazorBlade
+rimaste Competitor (vedi sotto).
+**Da fare domani:** (1) chiusa l'app: publish + Desktop; (2) caricare master 1.0.22 (upload con BOOT se serve);
+(3) a macchina ferma leggere /diag dello slave (lastControl, lastCommandAgeMs, uptime = riavvio?); (4) se la fermata si
+ripete, guardare il Diagnostic Log: con la riga del watchdog = linea che non avanzava (slittamento/impuntamento), senza =
+pulsante/riavvio slave.
+
 ## PUNTO DI RIPRESA — 21/12/2026: ARCHIVIO DELLE LINEE (nuova impostazione dell'app)
 
 **Decisione di Stefano:** da una parte l'archivio delle linee scansionate (banca dati: linee di altri produttori o
