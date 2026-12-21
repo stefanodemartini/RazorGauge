@@ -7,8 +7,8 @@ contenuti diversi hanno già portato a leggere quella sbagliata per giorni.
 | cartella | versione | board | stato |
 |---|---|---|---|
 | `master/` | **0.4.25-RB2** | ESP32 classico | **ATTIVO** — col calibro centesimale |
-| `slave/` | **0.6.9** (caricato da Stefano 18/12) | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
-| `master_razorgauge/` | **1.0.18-alpha** (caricata 18/12) | ESP32 classico | in uso sulla macchina — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
+| `slave/` | **0.6.10** (caricato da Stefano 18/12) | ESP32 classico (DevKit V1 30p, RazorBoard) | **ATTIVO** — controllo motore + diagnostica Wi-Fi |
+| `master_razorgauge/` | **1.0.20-alpha** (caricata 18/12) | ESP32 classico | in uso sulla macchina — sostituisce il calibro col RazorGauge ottico, web UI rimossa |
 | `gauge_esp32/` | — | ESP32 classico | **banco di collaudo** del RazorGauge: laser pulsato + CCD TSL1401, comandi seriali |
 | `gauge_esp32s3/` | — | ESP32-S3 | lo stesso, per la scheda S3 precedente |
 | `ccd_test/` | — | ESP32 classico | prova del **solo sensore** TSL1401, senza laser: integrazione regolabile in ms, profilo ASCII, test di linearità |
@@ -76,17 +76,17 @@ App dal 18/12: alla riconnessione recupera da `/export` i cm mancanti (MANUALE, 
 **master_razorgauge 1.0.20-alpha (18/12/2026)** — **/export lento e bloccante**: 4075 punti (47 KB) in 16 s, loop del
 master fermo per tutto l'invio (loopMaxAll 15919 ms). Ogni riga era un `sendContent` separato (un chunk HTTP e una
 scrittura TCP a riga, delay(1) ogni 50). Ora righe in un buffer da 4 KB, inviate a blocchi. Formato del CSV invariato.
-Compila (84%), NON caricata.
+Compila (84%), caricata da Stefano 18/12 (velocita' di /export con uno scan lungo ancora da misurare).
 
 **master_razorgauge 1.0.19-alpha (18/12/2026)** — **zeri nello scan** (file SA Med #5 del 18/12: 0 isolato a cm 3567 fra
 0.796 e 0.767, zeri a fine linea). `gaugeReadSince` dava NAN -> punto a 0 se l'ultimo frame prima del cambio di cm non
 vedeva la linea, anche con misure valide nel cm. Ora NAN solo se nel cm non c'e' nessuna misura valida, e quel cm NON
 viene salvato (vuoto in /export, nessun messaggio all'app; contatore `ptNoLine` in /gauge). Nuovi campi /gauge `slaveFw`,
 `slaveIp` dalla riga UARTDIAG dello slave (slave <= 0.6.9: `slaveFw` "<=0.6.9", IP presente). Buffer UART dallo slave
-48 -> 128 caratteri. Compila (84%), NON caricata.
+48 -> 128 caratteri. Compila (84%), caricata da Stefano 18/12 (verificato: slaveFw 0.6.10, slaveIp .229).
 
 **slave 0.6.10 (18/12/2026)** — la riga UARTDIAG finisce con `:FW=<versione>` (letta dal master 1.0.19). Compila (83%),
-NON caricato.
+caricato da Stefano 18/12.
 
 **master_razorgauge 1.0.18-alpha (18/12/2026)** — **"Light changed" a sensore pulito inserendo la linea**. Misurato con linea
 da 0.43 mm: minimo dell'ombra normalizzato 0.26-0.28 (soglia "nessun cavo" `G_SHADOW_MIN` 0.30), avviso al px 69 col 68.5% =
