@@ -14,7 +14,7 @@ Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 
 ## PUNTO DI RIPRESA — 21/12/2026 sera: densita' da pesata, linea esistente vs progetto
 
-**AGGIORNAMENTO (21/12 sera) — SOSTITUISCE l'interruttore Existing line / Design descritto sotto.** App sul Desktop: RazorGauge.exe 21/12 16:28.
+**AGGIORNAMENTO (21/12 sera) — SOSTITUISCE l'interruttore Existing line / Design descritto sotto.** App sul Desktop: RazorGauge.exe 21/12 16:37 (con floating e riquadri).
 **Decisione di Stefano:** "scan = linea esistente, design = progetto"; nello stesso file due cose INDIPENDENTI; il ponte
 serve (lo scan di una linea esistente serve spesso a copiarla); fotografia anche in PDF.
 **App:** interruttore tolto (progetto tornato a compound + core come prima, barra Design Project su due righe con
