@@ -940,18 +940,31 @@
                 <!-- Highlight (Stefano 21/12/2026): density and theoretical sink speed, large -->
                 <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Border Background="#3A2A10" BorderBrush="#F0A030" BorderThickness="1" CornerRadius="6"
-                            Padding="10,5" Margin="0,0,4,0">
+                    <!-- AFTMA # (Stefano 23/12/2026): the class from the first 30 ft, as a field of its own -->
+                    <Border Background="#1E3320" BorderBrush="#5CC06A" BorderThickness="1" CornerRadius="6"
+                            Padding="10,5" Margin="0,0,4,0"
+                            ToolTip="AFTMA class: the nearest standard weight to the mass of the first 30 ft (9.14 m) from the tip, from the scan and the measured density">
+                        <StackPanel>
+                            <TextBlock Text="AFTMA #" FontSize="10" FontWeight="SemiBold" Foreground="#5CC06A"/>
+                            <TextBlock x:Name="MeasuredAftmaHighlight" Text="—" FontSize="24" FontWeight="Bold"
+                                       Foreground="#C8F0CE"/>
+                            <TextBlock x:Name="MeasuredAftmaDetail" Text="" FontSize="10"
+                                       Foreground="#9CCFA3" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Background="#3A2A10" BorderBrush="#F0A030" BorderThickness="1" CornerRadius="6"
+                            Padding="10,5" Margin="4,0,4,0">
                         <StackPanel>
                             <TextBlock Text="DENSITY (whole line, core included)" FontSize="10" FontWeight="SemiBold" Foreground="#F0A030"/>
                             <TextBlock x:Name="MeasuredDensityHighlight" Text="—" FontSize="15" FontWeight="Bold"
                                        Foreground="#FFD9A0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="1" Background="#12304F" BorderBrush="#4DA3FF" BorderThickness="1" CornerRadius="6"
+                    <Border Grid.Column="2" Background="#12304F" BorderBrush="#4DA3FF" BorderThickness="1" CornerRadius="6"
                             Padding="10,5" Margin="4,0,0,0">
                         <StackPanel>
                             <TextBlock x:Name="MeasuredSinkHighlightTitle" Text="THEORETICAL SINK SPEED" FontSize="10" FontWeight="SemiBold" Foreground="#4DA3FF"/>
@@ -961,9 +974,13 @@
                     </Border>
                 </Grid>
                 <Border Background="#161922" CornerRadius="6" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,6">
-                        <TextBlock x:Name="MeasuredSummaryText" FontFamily="Consolas" FontSize="11"
-                                   Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
+                    <!-- Fields (Stefano 23/12/2026): labelled boxes instead of one block of monospace text -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8,4">
+                        <StackPanel>
+                            <TextBlock x:Name="MeasuredSummaryText" FontSize="12"
+                                       Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
+                            <StackPanel x:Name="MeasuredFieldsPanel"/>
+                        </StackPanel>
                     </ScrollViewer>
                 </Border>
                 </DockPanel>

@@ -50,57 +50,154 @@ public partial class MainWindow
         MeasuredHeadEndBox.IsReadOnly = two;
         MeasuredHeadEndBox.Opacity = two ? 0.6 : 1.0;
 
-        MeasuredSummaryText.Text = BuildMeasuredSummary();
+        BuildMeasuredFields();
         var res = _measuredResult;
         MeasuredDensityHighlight.Text = _measuredLine is { HasDensity: true } ? MeasuredLineAnalysis.DensityText(_measuredLine) : "—";
         MeasuredSinkHighlight.Text = res is null ? "—" : MeasuredLineAnalysis.SinkSummaryText(res);
         MeasuredSinkHighlightTitle.Text = res is null ? "THEORETICAL SINK SPEED"
-            : $"THEORETICAL SINK SPEED — {(res.IsSalt ? "salt" : "fresh")} water {res.TempC:0.#} °C";
+            : $"SINK SPEED — {(res.IsSalt ? "salt" : "fresh")} {res.TempC:0.#} °C";
+        MeasuredAftmaHighlight.Text = res is { AfftaLw: > 0 } ? $"#{res.AfftaLw}" : "—";
+        MeasuredAftmaDetail.Text = AftmaDetailText(res);
         DrawLocalSinkPlot();
         if (!_designMode) RefreshPlot();   // head boundary on the scan chart
     }
 
-    private string BuildMeasuredSummary()
+    /// <summary>AFTMA tile detail: grains of the first 30 ft, the class's nominal weight, the declared weight.</summary>
+    private string AftmaDetailText(MeasuredLineAnalysis.Result? r)
     {
-        var sb = new StringBuilder();
-        int nScan = _vm.Points.Count(p => p.FilteredY > 0);
-        if (nScan < 2)
-            return "No scan yet. Scan the line (or open a file with a scan), then ⚖ From weight.";
-        if (_measuredLine is not { HasDensity: true })
-            return $"Scan: {nScan} points.\n\nNo density yet: weigh the line and press ⚖ From weight " +
-                   "(whole line, or head and running line weighed separately).";
-        var r = _measuredResult;
-        if (r is null) return "Cannot compute the photograph.";
-        var m = _measuredLine;
-        string ips(double v) => MeasuredLineAnalysis.SinkText(v);   // negative → "floating"
+        var parts = new List<string>();
+        if (r is { AfftaLw: > 0 })
+        {
+            double nominal = LineWeightFamilyCalc.Targets.First(t => t.Lw == r.AfftaLw).Gr;
+            parts.Add($"{r.Grains30Ft:0.0} gr in 30 ft");
+            parts.Add($"nominal {nominal:0} gr ({r.Grains30Ft - nominal:+0.0;-0.0;0.0})");
+            if (!r.Covers30Ft) parts.Add("scan < 30 ft");
+        }
+        if (_archiveLine?.DeclaredGrains is double dg && dg > 0) parts.Add($"declared {dg:0} gr");
+        return string.Join("\n", parts);
+    }
 
-        sb.AppendLine("DENSITY  (whole line, core included — homogeneous body)");
+    /// <summary>
+    /// The fields of the existing line (Stefano 23/12/2026: "evidenziare meglio i campi"): sections with
+    /// labelled boxes instead of one block of monospace text. Empty states go in MeasuredSummaryText.
+    /// </summary>
+    private void BuildMeasuredFields()
+    {
+        MeasuredFieldsPanel.Children.Clear();
+        int nScan = _vm.Points.Count(p => p.FilteredY > 0);
+        string? empty = nScan < 2
+            ? "No scan yet. Scan the line (or open a file with a scan), then ⚖ From weight."
+            : _measuredLine is not { HasDensity: true }
+                ? $"Scan: {nScan} points.\n\nNo density yet: weigh the line and press ⚖ From weight " +
+                  "(whole line, or head and running line weighed separately)."
+                : _measuredResult is null ? "Cannot compute the photograph." : null;
+        MeasuredSummaryText.Text = empty ?? "";
+        MeasuredSummaryText.Visibility = empty is null ? Visibility.Collapsed : Visibility.Visible;
+        if (empty is not null) return;
+
+        var r = _measuredResult!;
+        var m = _measuredLine!;
+        string ips(double v) => MeasuredLineAnalysis.SinkText(v);   // negative → "floating"
+        bool head = r.HeadEndCm is not null;
+
+        // PROFILE
+        double dMin = r.DiamsMm.Min(), dMax = r.DiamsMm.Max();
+        var prof = AddFieldSection("PROFILE (scan)", "#2BB3C0");
+        AddField(prof, "Length", $"{r.LengthCm / 100.0:0.00} m");
+        AddField(prof, "Ø min – max", $"{dMin:0.00} – {dMax:0.00} mm");
+        AddField(prof, "Volume", $"{r.VolumeCm3:0.000} cm³");
+        AddField(prof, "Centre of mass", $"{r.ComCm:0} cm ({100.0 * (r.ComCm - r.StartCm) / r.LengthCm:0.0} %)");
+        if (head) AddField(prof, "Head ends at", $"{r.HeadEndCm:0} cm");
+
+        // MASS
+        var mass = AddFieldSection("MASS", "#5CC06A");
+        AddField(mass, "Whole line", $"{r.MassG:0.00} g · {r.MassG * LineWeightFamilyCalc.GramsToGrains:0} gr");
+        AddField(mass, "First 30 ft", $"{r.Grains30Ft:0.0} gr" + (r.Covers30Ft ? "" : " *"));
+        if (head)
+        {
+            AddField(mass, "Head", $"{r.HeadMassG:0.00} g · {r.HeadMassG * LineWeightFamilyCalc.GramsToGrains:0} gr");
+            AddField(mass, "Running line", $"{r.RunningMassG:0.00} g");
+        }
+
+        // DENSITY
+        var dens = AddFieldSection("DENSITY (whole line, core included)", "#F0A030");
         if (m.IsTwoMaterials)
         {
-            sb.AppendLine($"  Head          {r.StartCm,6:0}–{m.HeadEndCm,6:0} cm   ρ {m.HeadDensityGCm3:0.000} g/cm³");
-            sb.AppendLine($"  Running line  {m.HeadEndCm,6:0}–{r.EndCm,6:0} cm   ρ {m.RunningDensityGCm3:0.000} g/cm³");
+            AddField(dens, $"Head {r.StartCm:0}–{m.HeadEndCm:0} cm", $"{m.HeadDensityGCm3:0.000} g/cm³");
+            AddField(dens, $"Running {m.HeadEndCm:0}–{r.EndCm:0} cm", $"{m.RunningDensityGCm3:0.000} g/cm³");
         }
         else
-            sb.AppendLine($"  Line          {r.StartCm,6:0}–{r.EndCm,6:0} cm   ρ {m.DensityGCm3:0.000} g/cm³");
+            AddField(dens, $"Line {r.StartCm:0}–{r.EndCm:0} cm", $"{m.DensityGCm3:0.000} g/cm³");
         foreach (var w in m.Weighings)
-            sb.AppendLine($"    weighed {w.Piece,-13} {w.FromCm:0}–{w.ToCm:0} cm: {w.WeightG:0.00} g / {w.VolumeCm3:0.000} cm³ (scan)" +
-                          (w.NodesVsScanPct is double p ? $" · nodes {p:+0.00;-0.00;0.00} %" : ""));
-        sb.AppendLine();
-        double dMin = r.DiamsMm.Min(), dMax = r.DiamsMm.Max();
-        sb.AppendLine($"PROFILE (scan)  {r.LengthCm / 100.0:0.00} m · Ø {dMin:0.00}–{dMax:0.00} mm · V {r.VolumeCm3:0.000} cm³");
-        sb.AppendLine($"MASS  total {r.MassG:0.00} g ({r.MassG * LineWeightFamilyCalc.GramsToGrains:0} gr)" +
-                      (r.HeadEndCm is not null ? $" · head {r.HeadMassG:0.00} g · running {r.RunningMassG:0.00} g" : ""));
-        sb.AppendLine($"      first 30 ft: {r.Grains30Ft:0.0} gr → AFFTA #{r.AfftaLw}" +
-                      (r.Covers30Ft ? "" : "   (scan shorter than 30 ft: whole scan)"));
-        sb.AppendLine($"      CoM {r.ComCm:0} cm from the tip ({100.0 * (r.ComCm - r.StartCm) / r.LengthCm:0.0} %)");
-        sb.AppendLine();
-        sb.AppendLine($"SINK SPEED (theoretical, {(r.IsSalt ? "salt" : "fresh")} water {r.TempC:0.#} °C)");
-        sb.Append($"  rigid body: whole line {ips(r.WholeSinkIns)}");
-        if (r.HeadEndCm is not null) sb.Append($" · head {ips(r.HeadSinkIns)} · running {ips(r.RunningSinkIns)}");
-        sb.AppendLine();
-        sb.AppendLine($"  local (each point as an isolated cylinder): {MeasuredLineAnalysis.LocalRangeText(r)}");
-        if (m.MeasuredAt is DateTime t) sb.AppendLine($"\nMeasured {t.ToLocalTime():dd/MM/yyyy HH:mm}");
-        return sb.ToString().TrimEnd();
+            AddField(dens, $"Weighed {w.Piece} {w.FromCm:0}–{w.ToCm:0} cm",
+                $"{w.WeightG:0.00} g / {w.VolumeCm3:0.000} cm³" +
+                (w.NodesVsScanPct is double p ? $" · nodes {p:+0.00;-0.00;0.00} %" : ""), wide: true);
+
+        // SINK SPEED
+        var sink = AddFieldSection($"SINK SPEED (theoretical, {(r.IsSalt ? "salt" : "fresh")} water {r.TempC:0.#} °C)", "#4DA3FF");
+        AddField(sink, "Whole line (rigid)", ips(r.WholeSinkIns));
+        if (head)
+        {
+            AddField(sink, "Head (rigid)", ips(r.HeadSinkIns));
+            AddField(sink, "Running (rigid)", ips(r.RunningSinkIns));
+        }
+        AddField(sink, "Local range", MeasuredLineAnalysis.LocalRangeText(r));
+
+        var foot = new List<string>();
+        if (!r.Covers30Ft) foot.Add("* scan shorter than 30 ft: whole scan");
+        if (m.MeasuredAt is DateTime t) foot.Add($"Measured {t.ToLocalTime():dd/MM/yyyy HH:mm}");
+        if (foot.Count > 0)
+            MeasuredFieldsPanel.Children.Add(new System.Windows.Controls.TextBlock
+            {
+                Text = string.Join("   ·   ", foot), FontSize = 10, Margin = new Thickness(2, 4, 0, 2),
+                Foreground = (System.Windows.Media.Brush)FindResource("TextMuted"),
+            });
+    }
+
+    private System.Windows.Controls.WrapPanel AddFieldSection(string title, string color)
+    {
+        var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(color)!;
+        MeasuredFieldsPanel.Children.Add(new System.Windows.Controls.TextBlock
+        {
+            Text = title, FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = brush,
+            Margin = new Thickness(2, MeasuredFieldsPanel.Children.Count == 0 ? 0 : 6, 0, 2),
+        });
+        var wrap = new System.Windows.Controls.WrapPanel { Tag = brush };
+        MeasuredFieldsPanel.Children.Add(wrap);
+        return wrap;
+    }
+
+    /// <summary>One labelled box: small muted label above a bold value. Wide = the whole row.</summary>
+    private void AddField(System.Windows.Controls.WrapPanel section, string label, string value, bool wide = false)
+    {
+        var accent = (System.Windows.Media.SolidColorBrush)section.Tag;
+        var box = new System.Windows.Controls.Border
+        {
+            Width = wide ? 496 : 121,
+            Margin = new Thickness(0, 0, 4, 4),
+            Padding = new Thickness(7, 3, 7, 4),
+            CornerRadius = new CornerRadius(4),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x1E, 0x22, 0x2E)),
+            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0x70, accent.Color.R, accent.Color.G, accent.Color.B)),
+            BorderThickness = new Thickness(2, 0, 0, 0),
+            Child = new System.Windows.Controls.StackPanel
+            {
+                Children =
+                {
+                    new System.Windows.Controls.TextBlock
+                    {
+                        Text = label, FontSize = 10, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = label,
+                        Foreground = (System.Windows.Media.Brush)FindResource("TextMuted"),
+                    },
+                    new System.Windows.Controls.TextBlock
+                    {
+                        Text = value, FontSize = 13, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap,
+                        Foreground = (System.Windows.Media.Brush)FindResource("TextPrimary"),
+                    },
+                },
+            },
+        };
+        section.Children.Add(box);
     }
 
     /// <summary>The design's coloured Sink Map on the measured profile (grey = floating), above the speed chart.</summary>

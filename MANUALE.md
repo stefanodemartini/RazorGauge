@@ -810,6 +810,13 @@ oltre ±2%). Scelte:
 Avvisi: scan che non copre il tratto, buchi > 3 cm. Le pesate (tratto, peso, volume, differenza coi nodi) vengono
 registrate e compaiono nella fotografia e nel PDF.
 
+**Campi del pannello (23/12/2026).** In alto tre riquadri grandi: **AFTMA #** (verde: la classe col peso standard più
+vicino alla massa dei primi 30 ft dalla punta, con i grani misurati, il peso nominale della classe e la differenza, e il
+peso dichiarato se la linea d'archivio lo ha), **Density** e **Sink speed**. Sotto, i valori in caselle con etichetta,
+raggruppati per sezione: *Profile* (lunghezza, Ø min–max, volume, baricentro, fine testa), *Mass* (intera, primi 30 ft,
+testa, running line), *Density* (per tratto e pesate), *Sink speed* (corpo rigido intero/testa/running, intervallo
+locale). Un asterisco sui 30 ft = scan più corto di 30 ft (classe calcolata su tutto lo scan).
+
 **Head ends at [cm]** — con un materiale solo dice quale parte riportare come testa (vuoto = nessuna testa); con due
 materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il confine è una linea arancione tratteggiata.
 
