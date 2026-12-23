@@ -820,7 +820,7 @@ locale). Un asterisco sui 30 ft = scan più corto di 30 ft (classe calcolata su 
 **Head ends at [cm]** — con un materiale solo dice quale parte riportare come testa (vuoto = nessuna testa); con due
 materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il confine è una linea arancione tratteggiata.
 
-**La fotografia** (testo a sinistra; a destra la **Sink Map** — il profilo colorato per velocità locale come nel progetto, grigio = floating — e sotto il grafico delle velocità; si aggiorna con l'acqua e quando arrivano nuovi punti):
+**La fotografia** (campi a sinistra; a destra la **Sink Map** — il profilo colorato per velocità locale come nel progetto, grigio = floating; passando col mouse mostra posizione, Ø e velocità in quel punto. Dal 23/12/2026 il grafico delle velocità in in/s non è più nel pannello, era la stessa informazione, ma resta nel PDF dell'analisi; si aggiorna con l'acqua e quando arrivano nuovi punti):
 - densità e pesate; profilo: lunghezza, Ø min–max, volume;
 - massa totale (g e grani), testa e running line, **primi 30 ft → classe AFTMA** (dalla punta; se lo scan è più corto
   lo dice), baricentro;

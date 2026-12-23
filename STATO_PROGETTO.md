@@ -35,12 +35,15 @@ archivio (path null, non dirty); DT riaperto dopo aver archiviato il suo scan ->
 analisi; New project from line -> progetto con riferimento; punto in arrivo in scheda vuota -> analisi. Cartella
 Projects: 0 file modificati. Linguette colorate della ShellWindow NON viste nell'harness (icona non trovata fuori
 dall'app): da guardare nell'app.
-**App sul Desktop:** RazorGauge.exe 23/12 11:18 (analisi e progetto separati + campi/AFTMA). Master 1.0.22 ancora NON caricato.
+**App sul Desktop:** RazorGauge.exe 23/12 11:56 (analisi e progetto separati + campi/AFTMA + solo Sink Map). Master 1.0.22 ancora NON caricato.
 **Da fare:** Stefano prova l'app; poi eventuale confronto misurato vs progetto piu' ricco per la verifica post-produzione.
 **Poi (23/12):** pannello Existing Line dell'analisi: i campi (prima testo monospazio in basso a sinistra) ora sono caselle
 con etichetta per sezione (Profile, Mass, Density, Sink speed) + nuovo riquadro grande **AFTMA #** (classe dai primi 30 ft,
 grani, nominale della classe e differenza, peso dichiarato dall'archivio). Provato con harness su copia del DB: Airflo Di3
 #9 (253.0 gr, nominale 240), ST27_reverse #8 (204.5 gr, nominale 210), linea senza densita' -> "—".
+Poi: AFTMA al posto di AFFTA in tutti i testi (app, CLI, MANUALE; nomi interni e colonna DB invariati). Pannello
+analisi: tolto il grafico in/s (ridondante con la Sink Map, resta nel PDF), Sink Map a tutta altezza con lettura al
+mouse (posizione, Ø, velocita' locale del punto piu' vicino). Lettura al mouse NON provata nell'harness: da provare.
 
 ## PUNTO DI RIPRESA — 21/12/2026 notte: fermata del motore durante lo scan + watchdog nell'app
 

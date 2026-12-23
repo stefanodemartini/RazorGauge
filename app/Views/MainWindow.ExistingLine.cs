@@ -58,7 +58,7 @@ public partial class MainWindow
             : $"SINK SPEED — {(res.IsSalt ? "salt" : "fresh")} {res.TempC:0.#} °C";
         MeasuredAftmaHighlight.Text = res is { AfftaLw: > 0 } ? $"#{res.AfftaLw}" : "—";
         MeasuredAftmaDetail.Text = AftmaDetailText(res);
-        DrawLocalSinkPlot();
+        DrawMeasuredSinkMap();
         if (!_designMode) RefreshPlot();   // head boundary on the scan chart
     }
 
@@ -210,24 +210,57 @@ public partial class MainWindow
         else
         {
             SinkMapRenderer.DrawMeasured(plot, r, 11);
-            plot.Title("Sink map — theoretical local sink speed (blue = slow, red = fast)");
+            plot.Title($"Sink map — theoretical local sink speed, {(r.IsSalt ? "salt" : "fresh")} {r.TempC:0.#} °C (blue = slow, red = fast) — mouse: value");
             plot.YLabel("Ø/2 (mm)");
+            plot.XLabel("Position from the tip (cm)");
+        }
+        _sinkMapCursor = null;
+        if (r is not null)
+        {
+            _sinkMapCursor = plot.Add.VerticalLine(r.StartCm);
+            _sinkMapCursor.Color = ScottPlot.Colors.White.WithAlpha(0.8f);
+            _sinkMapCursor.LineWidth = 1;
+            _sinkMapCursor.IsVisible = false;
         }
         MeasuredSinkMapPlot.Refresh();
     }
 
-    private void DrawLocalSinkPlot()
+    private ScottPlot.Plottables.VerticalLine? _sinkMapCursor;
+
+    /// <summary>Mouse on the Sink Map: position, Ø and theoretical local sink speed of the nearest scan point.</summary>
+    private void MeasuredSinkMap_MouseMove(object sender, MouseEventArgs e)
     {
-        DrawMeasuredSinkMap();
-        var plot = LocalSinkPlot.Plot;
-        plot.Clear();
         var r = _measuredResult;
-        if (r is null) { plot.Title("Theoretical sink speed — no density yet"); LocalSinkPlot.Refresh(); return; }
-        ExistingLinePdfExporter.DrawSinkChart(plot, r, 1.6f);   // same chart as the PDF: floating on 0, never negative
-        plot.Title($"Theoretical sink speed (in/s) — {(r.IsSalt ? "salt" : "fresh")} {r.TempC:0.#} °C");
-        plot.XLabel("Position (cm)");
-        plot.YLabel("in/s");
-        LocalSinkPlot.Refresh();
+        if (r is null || r.Xs.Length == 0) { MeasuredSinkMap_MouseLeave(sender, e); return; }
+        var pos = e.GetPosition(MeasuredSinkMapPlot);
+        float sc = MeasuredSinkMapPlot.DisplayScale;
+        double x = MeasuredSinkMapPlot.Plot.GetCoordinates(new Pixel((float)pos.X * sc, (float)pos.Y * sc)).X;
+        if (x < r.StartCm || x > r.EndCm) { MeasuredSinkMap_MouseLeave(sender, e); return; }
+        int k = Array.BinarySearch(r.Xs, x);
+        if (k < 0)
+        {
+            k = ~k;
+            if (k >= r.Xs.Length || (k > 0 && x - r.Xs[k - 1] < r.Xs[k] - x)) k--;
+        }
+        k = Math.Clamp(k, 0, r.Xs.Length - 1);
+        SinkMapReadoutText.Text = $"{r.Xs[k]:0} cm   ·   Ø {r.DiamsMm[k]:0.00} mm   ·   {MeasuredLineAnalysis.SinkText(r.LocalSinkIns[k])}";
+        SinkMapReadout.Visibility = Visibility.Visible;
+        if (_sinkMapCursor is not null)
+        {
+            _sinkMapCursor.X = r.Xs[k];
+            _sinkMapCursor.IsVisible = true;
+            MeasuredSinkMapPlot.Refresh();
+        }
+    }
+
+    private void MeasuredSinkMap_MouseLeave(object sender, MouseEventArgs e)
+    {
+        SinkMapReadout.Visibility = Visibility.Collapsed;
+        if (_sinkMapCursor is { IsVisible: true })
+        {
+            _sinkMapCursor.IsVisible = false;
+            MeasuredSinkMapPlot.Refresh();
+        }
     }
 
     /// <summary>Head boundary of the measured line on the scan chart (scan view only).</summary>
