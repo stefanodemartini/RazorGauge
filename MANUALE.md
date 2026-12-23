@@ -59,7 +59,7 @@ scheda è di un tipo solo e non cambia.
 ├─────────┴───────────────────────────────────────────────────────┤
 │              GRAFICO ANALISI MASSA (solo Design)                 │
 ├─────────────────────────────────────────────────────────────────┤
-│ Status Bar: info contestuali                        AFFTA badge │
+│ Status Bar: info contestuali                        AFTMA badge │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -380,7 +380,7 @@ Dopo la conferma:
 - La colonna **Sink** della tabella segmenti mostra la velocità di affondamento reale di ogni segmento (non un target unico — ogni zona affonda alla propria velocità fisica)
 - Accanto alle colonne di disegno compaiono anche **Comp. Start / Comp. End / ρ Start / ρ End**: con l'adattamento di massa i diametri da produrre non sono quelli disegnati, e servono al produttore
 - Le colonne **Sp.W.** e **Mass** mostrano la densità e la massa **realmente applicate** in quel tratto: dentro una zona è quella della zona, non la densità base del design (che resta invariata nel campo sottostante ed è ciò che si modifica digitando nella cella)
-- **Massa = quella prodotta (dal 16/11/2026)**: Mass, totali, CoM/Rg, grafico dei pesi, badge AFFTA, Generate Family e peso testa/totale del PDF sommano i tratti **realmente estrusi** (diametri adattati, ciascuno alla propria densità, tagliati esattamente ai bordi zona). Prima usavano i diametri disegnati × la densità della zona, che con una zona più densa gonfiava il peso: su Nautilus 0.5 con una zona ρ 1.10 (500–1200 cm) mostrava 830.1 gr invece di 804.7. La colonna **Volume** resta quella del disegno
+- **Massa = quella prodotta (dal 16/11/2026)**: Mass, totali, CoM/Rg, grafico dei pesi, badge AFTMA, Generate Family e peso testa/totale del PDF sommano i tratti **realmente estrusi** (diametri adattati, ciascuno alla propria densità, tagliati esattamente ai bordi zona). Prima usavano i diametri disegnati × la densità della zona, che con una zona più densa gonfiava il peso: su Nautilus 0.5 con una zona ρ 1.10 (500–1200 cm) mostrava 830.1 gr invece di 804.7. La colonna **Volume** resta quella del disegno
 - Il profilo viene ricostruito automaticamente anche riaprendo il file e a ogni modifica della geometria, riusando in silenzio la scelta sulla massa salvata nel progetto
 - La **tabella nodi** (in basso a sinistra) mostra i diametri **prodotti** ed è **di sola lettura**, e "＋ Add Node" sparisce: sono valori calcolati, una modifica a mano verrebbe ricalcolata. I nodi si spostano trascinandoli sul grafico. Il blocco c'è **solo** se almeno una zona ha densità diversa da M1 (> 0.02): zone con la stessa densità di M1 sono solo colore e lasciano la tabella libera. Togliere l'ultima zona "vera", o riportarne la densità uguale a M1, sblocca subito la tabella
 - Un ugello aggiunto con "＋ Material" parte con la **stessa densità di M1**: la zona è solo colore finché non si cambia ρ. Per far sparire un ugello inutilizzato: nessuna zona su di esso, non selezionato, ρ = 0 (dal 29/10/2026; prima partiva da ρ = 0 e una zona su ρ = 0 bloccava la tabella come materiale diverso)
@@ -770,7 +770,7 @@ dove la linea è grossa conta il compound.
 
 ### Full Line vs Shooting Head
 - **Full Line**: attiva la colonna "Head" nella tabella segmenti
-- Il CoM e i calcoli AFFTA usano solo i segmenti testa quando attivo
+- Il CoM e i calcoli AFTMA usano solo i segmenti testa quando attivo
 
 ### Mappa Velocità Affondamento
 - **Sink Map** toggle → sovrappone una heatmap colorata al profilo
@@ -822,7 +822,7 @@ materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il co
 
 **La fotografia** (testo a sinistra; a destra la **Sink Map** — il profilo colorato per velocità locale come nel progetto, grigio = floating — e sotto il grafico delle velocità; si aggiorna con l'acqua e quando arrivano nuovi punti):
 - densità e pesate; profilo: lunghezza, Ø min–max, volume;
-- massa totale (g e grani), testa e running line, **primi 30 ft → classe AFFTA** (dalla punta; se lo scan è più corto
+- massa totale (g e grani), testa e running line, **primi 30 ft → classe AFTMA** (dalla punta; se lo scan è più corto
   lo dice), baricentro;
 - **velocità di affondamento teorica** (acqua dolce/salata e temperatura del pannello, le stesse del progetto):
   - **corpo rigido** (il tratto come un corpo solo a una velocità di equilibrio, come la colonna Sink del progetto):
@@ -836,7 +836,7 @@ materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il co
   running line) e blu **THEORETICAL SINK SPEED** (linea intera · testa · running line, con l'acqua scelta).
 
 **📄 Analysis PDF…** — scheda A4 orizzontale della linea esistente (in inglese): profilo misurato, densità e tabella
-delle pesate, massa/AFFTA/baricentro, velocità teoriche e grafico. Il profilo è disegnato come la Sink Map del progetto
+delle pesate, massa/AFTMA/baricentro, velocità teoriche e grafico. Il profilo è disegnato come la Sink Map del progetto
 (colorato per velocità locale, grigio = floating). Non è il foglio per il costruttore.
 **✕ Clear** — dimentica densità e pesate della linea misurata (lo scan resta).
 
@@ -861,11 +861,11 @@ singolo `*.rgline` (JSON). La variabile d'ambiente `RAZORGAUGE_ARCHIVE_DIR` spos
 *RazorBlade – prototype*), colore, fornitore, lotto/matricola, progetto RazorBlade di riferimento (.flp), valori
 dichiarati dal produttore (peso in grani, lunghezza testa, lunghezza totale, affondamento, altro), note, data di scan;
 poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, §6b) e l'acqua. Lunghezza, Ø, massa, 30 ft
-→ AFFTA e velocità teoriche sono ricalcolati a ogni salvataggio e mostrati nella lista.
+→ AFTMA e velocità teoriche sono ricalcolati a ogni salvataggio e mostrati nella lista.
 
 **Finestra Line Archive** (pulsante 🗄 Line Archive nella barra del progetto):
 - lista con ricerca (marca, modello, taglia, tipo, colore, fornitore, lotto, note…) e filtro per provenienza; colonne
-  ordinabili (lunghezza, ρ, massa, 30 ft, AFFTA, affondamento — "floating" se galleggia);
+  ordinabili (lunghezza, ρ, massa, 30 ft, AFTMA, affondamento — "floating" se galleggia);
 - a destra la **fotografia** della linea selezionata: riquadri densità e velocità teorica, profilo, **Sink Map**
   (il profilo ± Ø/2 colorato per velocità locale come nel progetto: blu = più lenta, rosso = più veloce su quella
   linea, barra in in/s; i tratti che galleggiano in grigio con la scritta *floating*), confronto con i valori dichiarati (es. "weight 330 gr (measured head 335 gr, +5)"); selezionando
@@ -1075,20 +1075,20 @@ Visibile solo in Design Mode, sotto il grafico principale.
 | Barre **blu** | Segmenti di running line |
 | **◆ diamante** | Centro di massa del singolo segmento |
 | **Linea tratteggiata colorata** | Centro di massa totale (colore = taper character) |
-| **Linea gialla tratteggiata** | Limite 30 ft AFFTA (914.4 cm) |
+| **Linea gialla tratteggiata** | Limite 30 ft AFTMA (914.4 cm) |
 | **Curva verde** | Peso cumulativo scalato sull'asse |
 
 ---
 
-## 9. Badge AFFTA
+## 9. Badge AFTMA
 
 Mostrato nella status bar in basso a destra:
 
 ```
-AFFTA  LW 5   142.3 gr   ✓
+AFTMA  LW 5   142.3 gr   ✓
 ```
 
-- **LW**: Line Weight AFFTA (1–14)
+- **LW**: Line Weight AFTMA (1–14)
 - **X.X gr**: peso dei primi 30 ft (914.4 cm) in grains
 - **✓/✗**: entro ±6 gr dalla classe nominale
 - Se è attiva una zona con densità propria (sezione 5), il peso tiene conto della vera densità di quella zona invece di assumere materiale uniforme su tutta la linea — stesso calcolo usato dalla generazione famiglia (sezioni 10-11)
@@ -1119,14 +1119,14 @@ Ogni classe selezionata produce un nuovo file `NomeProgetto #N.flp` accanto al p
 
 ## 11. Generazione Famiglia per Velocità di Affondamento
 
-L'opposto della generazione per peso linea (§10): stessa geometria (stesso taper, stessa classe AFFTA), densità uniforme diversa per ogni velocità di affondamento target.
+L'opposto della generazione per peso linea (§10): stessa geometria (stesso taper, stessa classe AFTMA), densità uniforme diversa per ogni velocità di affondamento target.
 
 ### Come funziona
 - Il pulsante **Generate by Sink Speed…** (toolbar Design Tools) apre un dialogo con uno slider da **Floating** a **10.0 in/s**
 - Si trascina lo slider sulla velocità desiderata e si preme **+ Add to list**; si ripete per ogni variante voluta, poi **Generate**
 - Dal 16/11/2026 lo slider scatta a **passi di 0.05 in/s**: prima era continuo e su 0–10 in/s ogni pixel valeva circa 0.03, quindi un valore tondo come 0.70 non si centrava. Sotto lo slider c'è una **casella** dove scrivere la velocità esatta (es. 0.72, accetta anche la virgola, 0 = Floating); con Invio la velocità viene aggiunta alla lista
 - Per ogni velocità, densità (uniforme) e diametro (fattore di scala uniforme su tutta la linea) vengono risolti **insieme**: la densità si ricava con lo stesso metodo del pulsante "⏬ From sink speed…" (`SinkingSpeedCalc.DensityForTargetSinkSpeed`), il diametro si scala per compensarla in modo che la **massa nei primi 30 ft resti identica a quella della linea sorgente** — nessuna compensazione per-slice, ma nemmeno densità libera di far variare il peso
-- Risultato: tutte le varianti generate restano nella **stessa classe AFFTA** della sorgente, esattamente come nelle linee reali in famiglia (es. WF6F / WF6I / WF6S3 / WF6S5 sono tutte "WF6"). Per andare più veloci a parità di peso, il diametro si riduce (materiale più denso, meno volume); per la variante Floating (densità fissata a `RhoFloor` = 0.88 g/cm³, che galleggia), il diametro invece aumenta
+- Risultato: tutte le varianti generate restano nella **stessa classe AFTMA** della sorgente, esattamente come nelle linee reali in famiglia (es. WF6F / WF6I / WF6S3 / WF6S5 sono tutte "WF6"). Per andare più veloci a parità di peso, il diametro si riduce (materiale più denso, meno volume); per la variante Floating (densità fissata a `RhoFloor` = 0.88 g/cm³, che galleggia), il diametro invece aumenta
 - Se una velocità richiesta supera quella raggiungibile a ρ = 2.5 g/cm³ (limite pratico) a parità di massa, il file viene generato comunque alla densità limite e segnalato nel riepilogo come "non esattamente raggiungibile"
 
 ### File generati
@@ -1366,7 +1366,7 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 3. **Tabella segmenti** completa
 4. **Card informazioni**: tipo core, laser mark, **Note**
 5. **Nozzle swatches**: colori materiali con densità
-6. **Badge AFFTA + CoM/Rg + classificazione taper**
+6. **Badge AFTMA + CoM/Rg + classificazione taper**
 
 ### La casella Note
 
@@ -1705,7 +1705,7 @@ Position cm,Diameter mm
 | **C** | Compensato — profilo modificato per velocità uniforme |
 | **CoM** | Centro di Massa (% dalla punta della testa) |
 | **Rg** | Raggio di Girabilità (% della lunghezza testa) |
-| **AFFTA LW** | Line Weight AFFTA (classe standard peso linea da mosca) |
+| **AFTMA LW** | Line Weight AFTMA (classe standard peso linea da mosca) |
 | **Nozzle / Ugello** | Estrusore con cui viene prodotto il tratto di linea |
 | **Sink speed** | Velocità terminale di affondamento in acqua |
 | **EMA** | Exponential Moving Average — filtro digitale smoothing |

@@ -230,7 +230,7 @@ public partial class ArchiveWindow : Window
         {
             sb.AppendLine($"MASS      {r.MassG:0.00} g ({r.MassG * LineWeightFamilyCalc.GramsToGrains:0} gr)" +
                           (r.HeadEndCm is not null ? $" · head {r.HeadMassG:0.00} g ({r.HeadMassG * LineWeightFamilyCalc.GramsToGrains:0} gr) · running {r.RunningMassG:0.00} g" : ""));
-            sb.AppendLine($"          first 30 ft {r.Grains30Ft:0.0} gr → AFFTA #{r.AfftaLw}{(r.Covers30Ft ? "" : " (scan shorter than 30 ft)")}" +
+            sb.AppendLine($"          first 30 ft {r.Grains30Ft:0.0} gr → AFTMA #{r.AfftaLw}{(r.Covers30Ft ? "" : " (scan shorter than 30 ft)")}" +
                           $" · CoM {r.ComCm:0} cm");
             sb.AppendLine($"SINK      local {MeasuredLineAnalysis.LocalRangeText(r)}");
         }

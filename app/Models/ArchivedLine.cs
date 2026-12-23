@@ -9,7 +9,7 @@ namespace DiametroLineaDesktop.Models;
 /// project can start from an archived line as its template.
 ///
 /// Stored in SQLite (Services/LineArchive.cs); exported/imported one line at a time as JSON
-/// (*.rgline). The computed fields (length, mass, AFFTA, sink speeds…) are a cache refreshed on
+/// (*.rgline). The computed fields (length, mass, AFTMA, sink speeds…) are a cache refreshed on
 /// every save, so the archive can be searched and sorted without opening each line.
 /// </summary>
 public class ArchivedLine

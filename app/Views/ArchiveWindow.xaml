@@ -60,7 +60,7 @@
                     <DataGridTextColumn Header="ρ g/cm³" Binding="{Binding DensityText}" Width="90" SortMemberPath="DensitySort"/>
                     <DataGridTextColumn Header="g"       Binding="{Binding MassG, StringFormat=0.00}" Width="50"/>
                     <DataGridTextColumn Header="30 ft gr" Binding="{Binding Grains30, StringFormat=0}" Width="58"/>
-                    <DataGridTextColumn Header="AFFTA"   Binding="{Binding Affta}"   Width="50"/>
+                    <DataGridTextColumn Header="AFTMA"   Binding="{Binding Affta}"   Width="50"/>
                     <DataGridTextColumn Header="Sink (ips)" Binding="{Binding SinkText}" Width="150" SortMemberPath="SinkSort"/>
                     <DataGridTextColumn Header="Scanned" Binding="{Binding Scanned, StringFormat=dd/MM/yy}" Width="66"/>
                 </DataGrid.Columns>

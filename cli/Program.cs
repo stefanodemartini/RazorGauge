@@ -54,7 +54,7 @@ int Help()
 
           flyline build   <spec.json> [-o <out.flp>]   build a design and save it
           flyline inspect <in.flp>    [-o <spec.json>] recover the spec of an existing design
-          flyline report  <in.flp>                     mass, AFFTA class and sink speeds
+          flyline report  <in.flp>                     mass, AFTMA class and sink speeds
           flyline pdf     <in.flp>    [-o <out.pdf>]   the spec sheet a producer would receive
                                       [--lang en|zh|en+zh]    sheet language (default en)
           flyline analyze <in.flp>    -a <accel m/s2>  Level-2 physics: ρ·d, per-segment taper rate,
@@ -148,8 +148,8 @@ int Pdf(string[] a)
     byte[] chartBytes = ChartRenderer.RenderPdfChart(chartInput);
 
     var (lw, grains) = LineWeightFamilyCalc.ClassifyAffta(segments);
-    string afftaBadge = lw == 0 ? "AFFTA: —"
-        : $"AFFTA  LW {lw}   {grains:0.0} gr   " +
+    string afftaBadge = lw == 0 ? "AFTMA: —"
+        : $"AFTMA  LW {lw}   {grains:0.0} gr   " +
           (Math.Abs(LineWeightFamilyCalc.Targets.First(t => t.Lw == lw).Gr - grains) <= 6.0 ? "✓" : "✗");
 
     var segSpeedsIns = segments.Where(s => s.HasCompensation)
@@ -360,8 +360,8 @@ void PrintReport(LineDesignBuilder.DesignReport r)
     Console.WriteLine($"  length {r.TotalLengthCm:0.#} cm ({r.TotalLengthCm / 30.48:0.#} ft)   " +
                       $"head {r.HeadLengthCm:0.#} cm   mass {r.TotalMassGrains:0.0} gr   head {r.HeadMassGrains:0.0} gr");
     Console.WriteLine(r.AfftaClass > 0
-        ? $"  AFFTA #{r.AfftaClass}  (first 30 ft = {r.Affta30FtGrains:0.0} gr)"
-        : "  AFFTA — not classifiable (no density set)");
+        ? $"  AFTMA #{r.AfftaClass}  (first 30 ft = {r.Affta30FtGrains:0.0} gr)"
+        : "  AFTMA — not classifiable (no density set)");
     Console.WriteLine();
     Console.WriteLine($"  {"#",-3}{"name",-16}{"start",8}{"end",8}{"Ø start",9}{"Ø end",9}{"ρ",8}{"mass g",9}  sink");
     int i = 1;

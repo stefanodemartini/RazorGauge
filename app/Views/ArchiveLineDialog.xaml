@@ -64,7 +64,7 @@
                     <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource Section}" Text="DECLARED BY THE MAKER"/>
                     <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="Weight (gr)"/>
                     <TextBox   Grid.Row="1" Grid.Column="1" x:Name="DeclGrainsBox" Style="{StaticResource DarkBox}" Margin="0,2" Width="90" HorizontalAlignment="Left"
-                               ToolTip="Declared weight in grains: the head's, or the first 30 ft (AFFTA)"/>
+                               ToolTip="Declared weight in grains: the head's, or the first 30 ft (AFTMA)"/>
                     <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Head length (m)"/>
                     <TextBox   Grid.Row="2" Grid.Column="1" x:Name="DeclHeadBox" Style="{StaticResource DarkBox}" Margin="0,2" Width="90" HorizontalAlignment="Left"/>
                     <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="Total length (m)"/>

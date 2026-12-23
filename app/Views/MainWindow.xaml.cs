@@ -296,7 +296,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private double _compTargetSpeedMs  = 0;   // user-selected target (0 = use max)
     private LineDensityClass _lineType = LineDensityClass.Floating;
     private bool   _isFullLine = false;
-    private string _afftaBadge = "AFFTA: —";
+    private string _afftaBadge = "AFTMA: —";
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -1053,7 +1053,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             comLbl.LabelAlignment       = Alignment.UpperCenter;
         }
 
-        // ── AFFTA 30 ft boundary ───────────────────────────────────────────
+        // ── AFTMA 30 ft boundary ───────────────────────────────────────────
         var vline = ap.Add.VerticalLine(AfftaBoundCm);
         vline.Color       = new ScottColor(255, 200, 50).WithAlpha(0.85f);
         vline.LineWidth   = 1.5f;
@@ -3698,7 +3698,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _zoneDerivedComp = true;
         UpdateSinkingSpeeds();
         UpdateCompModeUI();
-        // The produced masses just changed: totals, AFFTA and the weight chart read them
+        // The produced masses just changed: totals, AFTMA and the weight chart read them
         RefreshTotals();
         RefreshAfftaBadge();
         RefreshAnalysisPlot();
@@ -4667,18 +4667,18 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private string ComputeAfftaBadge()
     {
         var (lw, grains) = LineWeightFamilyCalc.ClassifyAffta(BuildEffectiveSegmentsForFamilySource());
-        if (lw == 0) return "AFFTA: —";
+        if (lw == 0) return "AFTMA: —";
 
         double targetGr = LineWeightFamilyCalc.Targets.First(t => t.Lw == lw).Gr;
         bool ok = Math.Abs(targetGr - grains) <= 6.0;
-        return $"AFFTA  LW {lw}   {grains:0.0} gr   {(ok ? "✓" : "✗ (target " + targetGr + " gr)")}";
+        return $"AFTMA  LW {lw}   {grains:0.0} gr   {(ok ? "✓" : "✗ (target " + targetGr + " gr)")}";
     }
 
-    /// <summary>Current AFFTA line-weight class number, or 0 if it can't be computed (no density set).</summary>
+    /// <summary>Current AFTMA line-weight class number, or 0 if it can't be computed (no density set).</summary>
     private int ComputeCurrentAfftaLw() => LineWeightFamilyCalc.ClassifyAffta(BuildEffectiveSegmentsForFamilySource()).Lw;
 
     /// <summary>
-    /// Segments for mass-based calculations (AFFTA class, family generation) that correctly
+    /// Segments for mass-based calculations (AFTMA class, family generation) that correctly
     /// account for a zone with its own density instead of assuming one uniform material: every
     /// segment takes the density of the zone it actually sits in — split first where a zone
     /// boundary falls inside it — and keeps its own outside any zone. Positions/diameters are
@@ -4718,7 +4718,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             // No boundary inside is NOT the same as "no zone applies": a segment can sit entirely
             // within one. Returning it unchanged here kept SpecWeightGCm3 — the design's base
             // density, which a zone never writes to — so a zone covering whole segments was left
-            // out of the mass entirely, and the AFFTA class was computed as if the line were made
+            // out of the mass entirely, and the AFTMA class was computed as if the line were made
             // of one material. Always let the loop below assign the density, splitting or not.
             var xs = cuts.ToList();
             for (int i = 0; i < xs.Count - 1; i++)
@@ -5437,7 +5437,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         if (ProjectSegments.Count == 0 || ProjectSegments.All(s => s.SpecWeightGCm3 <= 0))
         {
-            MessageBox.Show("Set material density first — the AFFTA class can't be computed without it.",
+            MessageBox.Show("Set material density first — the AFTMA class can't be computed without it.",
                             "Generate Family", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }

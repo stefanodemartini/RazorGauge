@@ -31,7 +31,7 @@ public partial class GenerateLineFamilyDialog : Window
         }
 
         if (currentLw > 0)
-            SubText.Text = $"This design is currently AFFTA #{currentLw}. Select the classes to generate.";
+            SubText.Text = $"This design is currently AFTMA #{currentLw}. Select the classes to generate.";
     }
 
     private void OkBtn_Click(object sender, RoutedEventArgs e)

@@ -376,7 +376,7 @@ public static class LineDesignBuilder
 
     /// <summary>
     /// Everything worth checking after a build, computed with the same services the app uses —
-    /// mass, AFFTA class, and each section's real sink speed at its own material.
+    /// mass, AFTMA class, and each section's real sink speed at its own material.
     /// </summary>
     public static DesignReport Report(FlyLineProject p)
     {
@@ -422,10 +422,10 @@ public static class LineDesignBuilder
     /// <summary>
     /// Rebuilds the segment list the way the app does on load, but with each piece carrying the
     /// density really applied there (its zone's, where one covers it) rather than the design's base
-    /// — so mass and AFFTA come out right for a multi-material line. A segment a zone boundary falls
+    /// — so mass and AFTMA come out right for a multi-material line. A segment a zone boundary falls
     /// inside is split there first; a segment lying entirely within one zone is not exempt from
     /// this, it simply produces one piece — the mistake that once made a zone covering whole
-    /// segments contribute nothing to the app's own AFFTA class (see MainWindow's
+    /// segments contribute nothing to the app's own AFTMA class (see MainWindow's
     /// BuildEffectiveSegmentsForFamilySource, the GUI's equivalent of this method, fixed the same
     /// way for the same reason).
     /// Each piece also gets a trivial one-slice "compensation" baked in (<see cref="ProjectSegment.HasCompensation"/>

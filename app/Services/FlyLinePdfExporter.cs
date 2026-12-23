@@ -479,7 +479,7 @@ public static class FlyLinePdfExporter
                                 .FontSize(7.5f).FontColor(ColMuted).Italic().AlignCenter();
                         });
 
-                        // Right: line specs only (AFFTA already in spec row below)
+                        // Right: line specs only (AFTMA already in spec row below)
                         row.ConstantItem(200).AlignRight().Column(c =>
                         {
                             c.Item().Text($"{lineType}  ·  {lineFormat}")
@@ -522,10 +522,10 @@ public static class FlyLinePdfExporter
                             var (comPct, rgPct, _) = ComputeMassCentroid(headSegs);
                             SpecBlock(T("CoM (head)"), comPct >= 0 ? $"{comPct:0.0}% · Rg {rgPct:0.0}%" : "—", ColAccent);
                             SpecBlock(T("Character"),  Ti(ClassifyCom(comPct)), ColText);
-                            string afftaValue = afftaBadge.StartsWith("AFFTA", StringComparison.OrdinalIgnoreCase)
+                            string afftaValue = afftaBadge.StartsWith("AFTMA", StringComparison.OrdinalIgnoreCase)
                                 ? afftaBadge.Substring(5).TrimStart()
                                 : afftaBadge;
-                            SpecBlock("AFFTA", afftaValue, ColAccent2);
+                            SpecBlock("AFTMA", afftaValue, ColAccent2);
                         }
                         else
                         {

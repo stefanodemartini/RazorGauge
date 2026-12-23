@@ -1049,7 +1049,7 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- AFFTA badge -->
+                    <!-- AFTMA badge -->
                     <Border Background="#1A2A1A" CornerRadius="5" Padding="8,2" Margin="0,0,16,0">
                         <TextBlock Text="{Binding ElementName=MainWin, Path=AfftaBadge}"
                                    FontSize="11" FontWeight="SemiBold" FontFamily="Consolas"

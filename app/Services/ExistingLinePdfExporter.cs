@@ -101,7 +101,7 @@ public static class ExistingLinePdfExporter
                         c.Item().Text($"Length {r.LengthCm / 100.0:0.00} m · Ø {r.DiamsMm.Min():0.00}–{r.DiamsMm.Max():0.00} mm · V {r.VolumeCm3:0.000} cm³");
                         c.Item().Text($"Mass {r.MassG:0.00} g ({r.MassG * LineWeightFamilyCalc.GramsToGrains:0} gr)" +
                                       (r.HeadEndCm is not null ? $" · head {r.HeadMassG:0.00} g · running line {r.RunningMassG:0.00} g" : ""));
-                        c.Item().Text($"First 30 ft: {r.Grains30Ft:0.0} gr → AFFTA #{r.AfftaLw}" +
+                        c.Item().Text($"First 30 ft: {r.Grains30Ft:0.0} gr → AFTMA #{r.AfftaLw}" +
                                       (r.Covers30Ft ? "" : " (scan shorter than 30 ft)"));
                         c.Item().Text($"Centre of mass {r.ComCm:0} cm from the tip ({100.0 * (r.ComCm - r.StartCm) / r.LengthCm:0.0} %)");
                         if (line.MeasuredAt is DateTime t0) c.Item().Text($"Measured {t0.ToLocalTime():dd/MM/yyyy HH:mm}").FontColor("#777777");
