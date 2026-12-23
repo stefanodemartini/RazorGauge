@@ -35,7 +35,7 @@ archivio (path null, non dirty); DT riaperto dopo aver archiviato il suo scan ->
 analisi; New project from line -> progetto con riferimento; punto in arrivo in scheda vuota -> analisi. Cartella
 Projects: 0 file modificati. Linguette colorate della ShellWindow NON viste nell'harness (icona non trovata fuori
 dall'app): da guardare nell'app.
-**App sul Desktop:** RazorGauge.exe 23/12 09:59 (analisi e progetto separati). Master 1.0.22 ancora NON caricato.
+**App sul Desktop:** RazorGauge.exe 23/12 11:18 (analisi e progetto separati + campi/AFTMA). Master 1.0.22 ancora NON caricato.
 **Da fare:** Stefano prova l'app; poi eventuale confronto misurato vs progetto piu' ricco per la verifica post-produzione.
 **Poi (23/12):** pannello Existing Line dell'analisi: i campi (prima testo monospazio in basso a sinistra) ora sono caselle
 con etichetta per sezione (Profile, Mass, Density, Sink speed) + nuovo riquadro grande **AFTMA #** (classe dai primi 30 ft,
