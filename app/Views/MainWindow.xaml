@@ -209,8 +209,8 @@
             <RowDefinition Height="28"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Border Grid.Row="0"
+        <!-- Header. Its bottom edge takes the colour of the tab's kind (MainWindow.Workspace.cs). -->
+        <Border x:Name="HeaderBorder" Grid.Row="0"
                 Background="{StaticResource PanelBg}"
                 BorderBrush="{StaticResource BorderBrush2}"
                 BorderThickness="0,0,0,1">
@@ -234,14 +234,15 @@
                 <!-- Project bar (centre) -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal"
                             HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Button Content="New"
+                    <Button x:Name="NewBtn"
+                            Content="New ▾"
                             Style="{StaticResource BtnGhost}"
-                            Click="NewProject_Click"
-                            ToolTip="New project"/>
+                            Click="NewMenu_Click"
+                            ToolTip="New analysis of an existing line, or new RazorBlade project"/>
                     <Button Content="Open"
                             Style="{StaticResource BtnGhost}"
                             Click="OpenProject_Click"
-                            ToolTip="Open project (.flp)"/>
+                            ToolTip="Open a RazorBlade project (.flp). Lines to analyse are opened from the 🗄 Line Archive."/>
                     <!-- Recent files drop-down -->
                     <Grid>
                         <Button x:Name="RecentBtn"
@@ -278,7 +279,8 @@
                             Style="{StaticResource BtnSecondary}"
                             Click="SaveProject_Click"
                             ToolTip="Save project"/>
-                    <Button Content="Save As"
+                    <Button x:Name="SaveAsBtn"
+                            Content="Save As"
                             Style="{StaticResource BtnGhost}"
                             Click="SaveProjectAs_Click"
                             ToolTip="Save project as…"/>
@@ -308,13 +310,15 @@
                             Width="32" Height="32" Padding="0"
                             FontSize="14" FontWeight="Bold"
                             Margin="0,0,8,0"/>
+                    <!-- 23/12/2026: the Design Mode switch is gone. A tab is an ANALYSIS (existing line) or a
+                         PROJECT (RazorBlade design) for good; this badge says which. -->
+                    <Border x:Name="KindBadge" CornerRadius="4" Padding="10,4" Margin="0,0,12,0"
+                            VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock x:Name="KindBadgeText" FontSize="12" FontWeight="Bold" Foreground="#0E1218"/>
+                    </Border>
                     <ToggleButton x:Name="DesignModeToggle"
-                                  Content="Design Mode"
-                                  Style="{StaticResource ToggleBase}"
-                                  IsChecked="True"
-                                  Click="DesignModeToggle_Click"
-                                  ToolTip="Hide scan controls and focus on line design"
-                                  Margin="0,0,12,0"/>
+                                  Visibility="Collapsed"
+                                  IsChecked="True"/>
                     <StackPanel x:Name="ConnectionPanel" Orientation="Horizontal">
                         <Ellipse x:Name="ConnLed"
                                  Width="10" Height="10"
@@ -436,11 +440,13 @@
                                   Click="AutoFitToggle_Click"/>
                     <!-- Position only, data kept: this is the one to press before every measured
                          run, and "Reset All" would throw the scan away doing it. -->
-                    <Button Content="Reset Position"
+                    <Button x:Name="ResetPositionBtn"
+                            Content="Reset Position"
                             Style="{StaticResource BtnSecondary}"
                             Click="ResetPosition_Click"
                             ToolTip="Zero the length to 0 without touching the scan — press this immediately before a measured run"/>
-                    <Button Content="Reset All"
+                    <Button x:Name="ResetAllBtn"
+                            Content="Reset All"
                             Style="{StaticResource BtnGhost}"
                             Click="Reset_Click"
                             ToolTip="Zero the position AND delete the scan data, in the app and on the master (asks first; design is kept)"/>
@@ -450,11 +456,13 @@
                     <Button Content="Import CSV"
                             Style="{StaticResource BtnSecondary}"
                             Click="ImportCsv_Click"/>
-                    <Button Content="Overlay Project"
+                    <Button x:Name="OverlayProjectBtn"
+                            Content="Overlay Project"
                             Style="{StaticResource BtnSecondary}"
                             Click="OverlayProject_Click"
                             ToolTip="Load another .flp project as a comparison overlay (design profile + scan)"/>
-                    <Button Content="🧩 Prototype…"
+                    <Button x:Name="PrototypeBtn"
+                            Content="🧩 Prototype…"
                             Style="{StaticResource BtnSecondary}"
                             Click="Prototype_Click"
                             ToolTip="Assemble a prototype line from scanned pieces in the library (separate window)"/>
@@ -473,6 +481,21 @@
                     <StackPanel x:Name="DesignToolsPanel" Orientation="Horizontal">
                         <Separator Style="{StaticResource ToolSep}"/>
 
+                        <!-- The project's reference line (23/12/2026): a copy of an archived line, read-only.
+                             Scanning happens only in an Analysis tab. -->
+                        <Button x:Name="ReferenceLineBtn"
+                                Content="📎 Reference line…"
+                                Style="{StaticResource BtnSecondary}"
+                                Click="ReferenceLine_Click"
+                                ToolTip="Pick the reference line of this project from the Line Archive (shown in magenta, read-only; Fit from reference and ⇐ From existing line use it)"/>
+                        <Button x:Name="ArchiveReferenceBtn"
+                                Content="🗄 Archive reference…"
+                                Style="{StaticResource BtnSecondary}"
+                                Click="ArchiveReference_Click"
+                                Visibility="Collapsed"
+                                ToolTip="This project's reference scan is not in the Line Archive yet (older project file): put it there"/>
+                        <Separator Style="{StaticResource ToolSep}"/>
+
                         <ToggleButton x:Name="MenuDrawSegments"
                                       Content="Draw Segments"
                                       Style="{StaticResource ToggleBase}"
@@ -481,10 +504,10 @@
                                 Style="{StaticResource BtnGhost}"
                                 Click="UndoLastNode_Click"
                                 ToolTip="Undo last node change (Ctrl+Z) — add, move, delete, edit, reverse, clear"/>
-                        <Button Content="📐 Fit from Scan…"
+                        <Button Content="📐 Fit from reference…"
                                 Style="{StaticResource BtnGhost}"
                                 Click="FitFromScan_Click"
-                                ToolTip="Trace the scan's tapers with straight segments and make them the design nodes (editable as usual, undoable)"/>
+                                ToolTip="Trace the reference line's tapers with straight segments and make them the design nodes (editable as usual, undoable)"/>
                         <Button Content="Clear Nodes"
                                 Style="{StaticResource BtnGhost}"
                                 Click="ClearSegments_Click"/>
@@ -545,7 +568,8 @@
                             Style="{StaticResource BtnGhost}"
                             Click="ShowScanBtn_Click"
                             Margin="10,0,0,0"/>
-                    <Button Content="Clear Scan"
+                    <Button x:Name="ClearScanBtn"
+                            Content="Clear Scan"
                             Style="{StaticResource BtnDanger}"
                             Click="ClearScan_Click"
                             ToolTip="Discard the scan data in the app only — the master and the position are not touched (design is kept)"/>
@@ -848,9 +872,9 @@
                   IsExpanded="True">
             <Expander.Header>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Existing Line"
+                    <TextBlock Text="🔬 Existing Line"
                                FontSize="12" FontWeight="SemiBold"
-                               Foreground="#F0A030"
+                               Foreground="#2BB3C0"
                                VerticalAlignment="Center"
                                Margin="0,0,16,0"/>
                     <Button Content="⚖ From weight…"
@@ -900,6 +924,11 @@
                             Visibility="Collapsed"
                             FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
                             ToolTip="Brand, model, source, lot, declared values, RazorBlade project of the archived line"/>
+                    <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
+                    <Button Content="📐 New project from this line…"
+                            Click="NewProjectFromThisLine_Click"
+                            FontSize="11" Padding="8,2" VerticalAlignment="Center" Cursor="Hand"
+                            ToolTip="Copy this line: a new RazorBlade project tab with this line as reference and its tapers traced as design nodes (the line is archived first if it is not yet)"/>
                 </StackPanel>
             </Expander.Header>
             <Grid Height="340" Margin="0,4,0,0">
@@ -963,9 +992,9 @@
                 <!-- Two rows (21/12/2026): on one row the density buttons and the water fell off the right edge. -->
                 <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Design Project"
+                    <TextBlock Text="📐 Design Project"
                                FontSize="12" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextMuted}"
+                               Foreground="#E8913A"
                                VerticalAlignment="Center"
                                Margin="0,0,16,0"/>
 
@@ -1587,6 +1616,54 @@
                 </StackPanel>
             </Border>
         </Popup>
+
+        <!-- Start page of a blank tab (23/12/2026): the tab becomes an ANALYSIS or a PROJECT, never both. -->
+        <Grid x:Name="StartPanel" Grid.Row="1" Grid.RowSpan="6" Background="{StaticResource WinBg}" Visibility="Collapsed">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="1000">
+                <TextBlock Text="What are you working on?" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center" Margin="0,0,0,24"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="440"/>
+                        <ColumnDefinition Width="28"/>
+                        <ColumnDefinition Width="440"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{StaticResource PanelBg}" CornerRadius="8"
+                            BorderBrush="#2BB3C0" BorderThickness="0,4,0,0" Padding="24,20">
+                        <StackPanel>
+                            <TextBlock Text="🔬  ANALYSIS" FontSize="20" FontWeight="Bold" Foreground="#2BB3C0"/>
+                            <TextBlock Text="an existing line" FontSize="13" Foreground="{StaticResource TextMuted}" Margin="0,2,0,12"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextPrimary}" LineHeight="19"
+                                       Text="Scan a line — another maker's line to copy, or a RazorBlade line after production — weigh it and read its density and theoretical sink speed. It is saved in the Line Archive, not in a project file."/>
+                            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                <Button Content="🔬 Scan a line" Style="{StaticResource BtnPrimary}" Padding="16,0"
+                                        Click="StartAnalysis_Click"/>
+                                <Button Content="🗄 Open from the archive…" Style="{StaticResource BtnSecondary}" Margin="8,0,0,0"
+                                        Click="OpenArchive_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Background="{StaticResource PanelBg}" CornerRadius="8"
+                            BorderBrush="#E8913A" BorderThickness="0,4,0,0" Padding="24,20">
+                        <StackPanel>
+                            <TextBlock Text="📐  PROJECT" FontSize="20" FontWeight="Bold" Foreground="#E8913A"/>
+                            <TextBlock Text="a RazorBlade line for production" FontSize="13" Foreground="{StaticResource TextMuted}" Margin="0,2,0,12"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextPrimary}" LineHeight="19"
+                                       Text="Design the profile, materials, nozzles and compensation; design sheet PDF. A project can start from an archived line (its reference, read-only). Saved as a .flp project file."/>
+                            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                <Button Content="📐 New project" Style="{StaticResource BtnPrimary}" Padding="16,0"
+                                        Click="StartProject_Click"/>
+                                <Button Content="Open project…" Style="{StaticResource BtnSecondary}" Margin="8,0,0,0"
+                                        Click="OpenProject_Click"/>
+                                <Button Content="From an archived line…" Style="{StaticResource BtnSecondary}" Margin="8,0,0,0"
+                                        Click="OpenArchive_Click"
+                                        ToolTip="Open the Line Archive, pick a line and press 'New project from this line'"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Grid>
 
         <!-- Status bar -->
         <Border Grid.Row="7"

@@ -12,6 +12,31 @@
 
 Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
 
+## PUNTO DI RIPRESA — 23/12/2026: ANALISI e PROGETTO separati (due tipi di scheda)
+
+**Richiesta di Stefano:** "le due fasi sembrano confondersi": analisi di una coda esistente (da copiare o verificare
+dopo la produzione) e progetto. **Scelte (domande del 23/12):** (1) schede di due tipi, niente interruttore Design Mode;
+(2) analisi -> archivio, .flp = progetto + linea di riferimento; (3) si scansiona solo nell'analisi (verifica
+post-produzione = analisi + "Compare with project"); (4) vecchi .flp con scan+nodi = progetto, lo scan diventa la linea
+di riferimento, proposto all'archivio se non c'e'; .flp con solo scan = analisi.
+**Fatto (app):** `TabKind` None/Analysis/Project (`Views/MainWindow.Workspace.cs`); pagina iniziale nella scheda vuota;
+badge + bordo intestazione + linguetta colorati (analisi #2BB3C0, progetto #E8913A); New ▾ (analisi/progetto, altro tipo
+-> nuova scheda); Open: il tipo segue il file, altro tipo -> nuova scheda; analisi: Save = archivio, Save As e Prototype
+nascosti, "Compare with project…", "📐 New project from this line…" (archivia prima se serve), chiede sempre prima di
+scartare uno scan non archiviato (anche Untitled); progetto: niente scansione (la scheda lascia il RazorGauge), scan =
+"Reference line" magenta visibile, "📎 Reference line…" (scelta dall'archivio, `ArchivePickDialog`), "🗄 Archive
+reference…", "Remove reference", "Fit from reference…"; vecchio progetto: riferimento trovato nell'archivio per punti
+identici (`LineArchive.FindByScan`) e collegato; nuova analisi si collega al RazorGauge se libero; dati che arrivano in
+una scheda vuota -> analisi. Archivio: "🔬 Open as analysis", la scheda vuota in vista viene riusata.
+**Provato (harness, archivio in cartella temporanea, nessuna connessione al RazorGauge, file reali in sola lettura):**
+scheda vuota -> pagina iniziale; DT.flp (scan+nodi) -> progetto, riferimento non archiviato, pulsante Archive reference;
+Med returned.flp (solo scan) da una scheda progetto -> chiesta nuova scheda; in scheda nuova -> analisi, Save ->
+archivio (path null, non dirty); DT riaperto dopo aver archiviato il suo scan -> collegato (uid); linea d'archivio ->
+analisi; New project from line -> progetto con riferimento; punto in arrivo in scheda vuota -> analisi. Cartella
+Projects: 0 file modificati. Linguette colorate della ShellWindow NON viste nell'harness (icona non trovata fuori
+dall'app): da guardare nell'app.
+**Da fare:** Stefano prova l'app; poi eventuale confronto misurato vs progetto piu' ricco per la verifica post-produzione.
+
 ## PUNTO DI RIPRESA — 21/12/2026 notte: fermata del motore durante lo scan + watchdog nell'app
 
 **Fatto:** durante uno scan (21/12 sera) il motore si e' fermato da solo; Stefano l'ha fatto ripartire. Causa NON

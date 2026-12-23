@@ -83,7 +83,24 @@ public partial class ShellWindow : Window
         s.Activate();
     }
 
-    /// <summary>Opens an archived line in a scan-view tab; if a tab already shows it, that tab comes forward.</summary>
+    /// <summary>A new tab next to the others in the window of <paramref name="near"/> (or the last active window).</summary>
+    public static void OpenNewTab(MainWindow v, Window? near)
+    {
+        if (near is ShellWindow s)
+        {
+            s.AddTab(v, s._tabs.Count);
+            s._focusRight = false;
+            s.Show(v);
+            return;
+        }
+        OpenInNewTab(v);
+    }
+
+    /// <summary>The blank tab (start page) on show in the target window, to fill instead of adding one.</summary>
+    private static MainWindow? BlankTabOf(ShellWindow s) =>
+        s.FocusedView is { IsBlank: true, Kind: TabKind.None } v ? v : null;
+
+    /// <summary>Opens an archived line in an analysis tab; if a tab already shows it, that tab comes forward.</summary>
     public static void OpenArchiveLine(long id)
     {
         foreach (var w in System.Windows.Application.Current.Windows.OfType<ShellWindow>())
@@ -95,11 +112,18 @@ public partial class ShellWindow : Window
             w.Activate();
             return;
         }
+        var target = TargetShell();
+        if (BlankTabOf(target) is { } blank) { blank.LoadArchiveLine(id); target.Activate(); return; }
         OpenInNewTab(new MainWindow { PendingArchiveId = id });
     }
 
-    /// <summary>A new project tab with an archived line as template.</summary>
-    public static void OpenNewProjectFromLine(long id) => OpenInNewTab(new MainWindow { PendingTemplateId = id });
+    /// <summary>A new project tab with an archived line as template (the blank tab on show, if any).</summary>
+    public static void OpenNewProjectFromLine(long id)
+    {
+        var target = TargetShell();
+        if (BlankTabOf(target) is { } blank) { blank.NewProjectFromLine(id); target.Activate(); return; }
+        OpenInNewTab(new MainWindow { PendingTemplateId = id });
+    }
 
     // ── Tabs ─────────────────────────────────────────────────────────────────
 
@@ -248,7 +272,12 @@ public partial class ShellWindow : Window
             bool isShown = t.View == _left || t.View == _right;
             t.Header.Background = isFocused ? ActiveBg : isShown ? ShownBg
                                 : t.Header.IsMouseOver ? HoverBg : System.Windows.Media.Brushes.Transparent;
-            t.Header.BorderBrush = isFocused ? Accent : isShown ? AccentDim : System.Windows.Media.Brushes.Transparent;
+            // The tab's kind gives the colour: analysis teal, project orange (23/12/2026).
+            var kind = MainWindow.KindBrush(t.View.Kind);
+            t.Header.BorderBrush = isFocused ? (kind ?? Accent)
+                                 : isShown ? (kind ?? AccentDim)
+                                 : kind != null ? new SolidColorBrush(kind.Color) { Opacity = 0.45 }
+                                 : System.Windows.Media.Brushes.Transparent;
             t.Text.Foreground = isShown ? TextOn : TextOff;
             t.Text.FontWeight = isFocused ? FontWeights.SemiBold : FontWeights.Normal;
         }
@@ -264,7 +293,9 @@ public partial class ShellWindow : Window
 
     private void View_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(MainWindow.TabHeader) || sender is not MainWindow v) return;
+        if (sender is not MainWindow v) return;
+        if (e.PropertyName == nameof(MainWindow.Kind)) { StyleHeaders(); return; }
+        if (e.PropertyName != nameof(MainWindow.TabHeader)) return;
         if (TabOf(v) is { } t)
         {
             t.Text.Text = v.TabHeader;

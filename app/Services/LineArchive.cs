@@ -169,6 +169,28 @@ public static class LineArchive
         return set;
     }
 
+    /// <summary>
+    /// The archived line holding exactly this scan (same points, byte for byte), else null: tells an
+    /// older project whether its reference scan is already in the archive. Tried as given and sorted
+    /// by X, the two orders the archive is written in (import keeps the file's order).
+    /// </summary>
+    public static (long Id, string Uid)? FindByScan(IEnumerable<MeasurementPoint> points)
+    {
+        var list = points.ToList();
+        if (list.Count < 2) return null;
+        using var c = Open();
+        foreach (var pts in new[] { list, list.OrderBy(p => p.X).ToList() })
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "SELECT id, uid FROM lines WHERE point_count = $n AND points = $p LIMIT 1";
+            cmd.Parameters.AddWithValue("$n", pts.Count);
+            cmd.Parameters.AddWithValue("$p", PackPoints(pts));
+            using var r = cmd.ExecuteReader();
+            if (r.Read()) return (r.GetInt64(0), r.GetString(1));
+        }
+        return null;
+    }
+
     public static long? FindByUid(string uid)
     {
         using var c = Open();

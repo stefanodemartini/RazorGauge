@@ -246,7 +246,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private bool    _isDirty            = false;
     private string  _projectName        = "Untitled";
     private DateTime _projectCreatedAt  = DateTime.UtcNow;
-    private bool    _designMode         = true;
+    private bool    _designMode         = false;   // = Kind == Project (MainWindow.Workspace.cs)
     // Design line color is always derived from M1 (Nozzles[0])
     private ScottColor DesignColor
     {
@@ -387,7 +387,12 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             _vm.Points.CollectionChanged -= Points_CollectionChanged;
             await _vm.LoadHistoryAsync();
             _vm.Points.CollectionChanged += Points_CollectionChanged;
-            Dispatcher.Invoke(RefreshPlot);
+            Dispatcher.Invoke(() =>
+            {
+                // The gauge still holds a scan: a blank tab shows it as an analysis (as before 23/12).
+                if (_kind == TabKind.None && _vm.Points.Count > 0) SetKind(TabKind.Analysis);
+                RefreshPlot();
+            });
         };
 
         _vm.OnDataCleared += () => Dispatcher.Invoke(RefreshPlot);
@@ -439,6 +444,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 }
             }
             RunPendingArchive();
+            RunPendingKind();
             // Open .flp passed on the command line (double-click via file association)
             var args = Environment.GetCommandLineArgs();
             if (_isPrimaryTab && args.Length > 1 && System.IO.File.Exists(args[1])
@@ -571,6 +577,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         Dispatcher.Invoke(() =>
         {
+            // Scan data landing in a blank tab (history from the gauge, a scan started): it is an analysis.
+            if (_kind == TabKind.None && e.Action == NotifyCollectionChangedAction.Add && _plotInitialized)
+                SetKind(TabKind.Analysis);
             RefreshPlot();
             if (e.Action == NotifyCollectionChangedAction.Add)
                 MarkDirty();
@@ -626,7 +635,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                     DrawLineFill(plot, xs, topYs, botYs, col);
 
                 var top = plot.Add.Scatter(xs, topYs);
-                top.LegendText = "Scan";
+                top.LegendText = _designMode ? "Reference line" : "Scan";
                 top.LineWidth  = lw;
                 top.MarkerSize = 0;
                 top.Color      = col;
@@ -1090,7 +1099,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void UpdateProjectTitle()
     {
         var star = _isDirty ? " *" : string.Empty;
-        TabHeader = $"{(_archiveLine is { Id: > 0 } && _currentProjectPath == null ? "🗄 " : "")}{_projectName}{star}";
+        string icon = _kind == TabKind.Analysis ? "🔬 " : _kind == TabKind.Project ? "📐 " : "";
+        TabHeader = $"{icon}{_projectName}{star}";
         if (ProjectNameText != null)
             ProjectNameText.Text = $"{_projectName}{star}";
     }
@@ -1104,6 +1114,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private bool ConfirmDiscardIfDirty()
     {
         if (!_isDirty) return true;
+        if (_kind == TabKind.Analysis)
+        {
+            // A scan is never "nothing to lose", untitled or not.
+            if (_vm.Points.Count < 2) return true;
+            return MessageBox.Show(
+                $"The line \"{_projectName}\" has changes that are not in the Line Archive.\nDiscard them and continue?",
+                "Unsaved analysis", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        }
         // Never prompt for an untitled project that was never saved — nothing meaningful to lose
         if (_currentProjectPath == null && _projectName == "Untitled") return true;
         var r = MessageBox.Show(
@@ -1672,6 +1690,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                         "(Existing Line panel); the head zone was removed from the design. Save to keep.";
         }
         if (path != null) RunPendingRegenerate(path);
+        AfterFileLoaded(project, path);   // analysis or project, reference in the archive?
     }
 
     private static ScottColor ParseColorHex(string hex, int fallbackIndex)
@@ -1696,7 +1715,19 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // Same rule ConfirmDiscardIfDirty already applies everywhere else: an untitled project that
         // was never saved has nothing worth prompting about. Checking _isDirty alone made closing
         // an empty session pop a save prompt that can't be answered on a remote machine.
-        bool worthPrompting = _isDirty && !(_currentProjectPath == null && _projectName == "Untitled");
+        bool worthPrompting = _kind == TabKind.Analysis
+            ? _isDirty && _vm.Points.Count >= 2   // an unarchived scan is always worth asking about
+            : _isDirty && !(_currentProjectPath == null && _projectName == "Untitled");
+        if (worthPrompting && _kind == TabKind.Analysis)
+        {
+            var ra = MessageBox.Show(
+                $"The line \"{_projectName}\" has changes that are not in the Line Archive.\nSave to the archive before closing?",
+                "Unsaved analysis", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+            if (ra == MessageBoxResult.Cancel
+                || (ra == MessageBoxResult.Yes && !SaveToArchive(askDetails: _archiveLine is not { Id: > 0 })))
+                e.Cancel = true;
+            return;
+        }
         if (worthPrompting)
         {
             var r = MessageBox.Show(
@@ -1717,16 +1748,17 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     // ── Project button handlers ───────────────────────────────────────────────
 
-    private void NewProject_Click(object sender, RoutedEventArgs e)
+    /// <summary>New RazorBlade project in this tab (asks the name). False if cancelled.</summary>
+    private bool NewProjectHere()
     {
-        if (!ConfirmDiscardIfDirty()) return;
+        if (!ConfirmDiscardIfDirty()) return false;
 
         // Ask for project name
         var name = Microsoft.VisualBasic.Interaction.InputBox(
             "Enter a name for the new project:",
             "New Project",
             "Untitled");
-        if (string.IsNullOrWhiteSpace(name)) return;
+        if (string.IsNullOrWhiteSpace(name)) return false;
 
         ClearProjectState();
         UpdateCompModeUI();
@@ -1734,17 +1766,17 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _projectCreatedAt   = DateTime.UtcNow;
         _currentProjectPath = null;
         _isDirty            = false;
+        SetKind(TabKind.Project);
 
         RefreshPlot();
         RefreshStatusBar();
         UpdateProjectTitle();
-        UiStatus = $"New project: {_projectName}";
+        UiStatus = $"New project: {_projectName} — 📎 Reference line… to start from an archived line, or Draw Segments";
+        return true;
     }
 
     private void OpenProject_Click(object sender, RoutedEventArgs e)
     {
-        if (!ConfirmDiscardIfDirty()) return;
-
         var dlg = new OpenFileDialog
         {
             Filter      = ProjectService.FileFilter,
@@ -1752,16 +1784,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             InitialDirectory = ProjectService.DefaultProjectFolder
         };
         if (dlg.ShowDialog() != true) return;
-
-        try
-        {
-            LoadProjectFromFile(dlg.FileName);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Could not open project:\n{ex.Message}", "Error",
-                            MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        OpenFileInTab(dlg.FileName);   // asks before discarding; other kind -> its own tab
     }
 
     private void RecentBtn_Click(object sender, RoutedEventArgs e)
@@ -1827,7 +1850,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void RecentFile_Click(object sender, RoutedEventArgs e)
     {
         RecentPopup.IsOpen = false;
-        if (!ConfirmDiscardIfDirty()) return;
 
         string path = (string)((Button)sender).Tag!;
         if (!System.IO.File.Exists(path))
@@ -1837,13 +1859,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             RecentFilesService.Remove(path);
             return;
         }
-
-        try { LoadProjectFromFile(path); }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Could not open project:\n{ex.Message}", "Error",
-                            MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        OpenFileInTab(path);
     }
 
     private void ClearRecentFiles_Click(object sender, RoutedEventArgs e)
@@ -1855,6 +1871,13 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     private void SaveProject_Click(object sender, RoutedEventArgs e)
     {
+        if (_kind == TabKind.Analysis)
+        {
+            // An analysis is saved in the Line Archive, never as a project file (23/12/2026).
+            SaveToArchive(askDetails: _archiveLine is not { Id: > 0 });
+            return;
+        }
+        if (_kind == TabKind.None) return;
         if (_currentProjectPath != null)
         {
             try { SaveProjectToFile(_currentProjectPath); }
@@ -1892,12 +1915,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         UiStatus = "Project closed";
     }
 
-    private void DesignModeToggle_Click(object sender, RoutedEventArgs e)
-    {
-        _designMode = DesignModeToggle.IsChecked == true;
-        ApplyDesignMode();
-    }
-
     private void ApplyDesignMode()
     {
         var scanVis   = _designMode ? Visibility.Collapsed : Visibility.Visible;
@@ -1921,16 +1938,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         AnalysisChartPanel.Visibility        = designVis;
         MainGrid.RowDefinitions[4].Height    = _designMode ? new GridLength(180) : new GridLength(0);
 
-        // Hide scan layer by default when entering design mode; restore when leaving
-        if (_designMode)
-        {
-            SetShowScanLayer(false, updateToggle: true);
-        }
-        else
-        {
-            SetShowScanLayer(true, updateToggle: true);
-        }
+        // A project shows its reference line (magenta outline): it is why it is there. 23/12/2026,
+        // was hidden on entering design mode, when the scan could be anything.
+        SetShowScanLayer(true, updateToggle: true);
 
+        ApplyKindUi();
         RefreshPlot();
         RefreshAnalysisPlot();
     }
@@ -1938,8 +1950,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void SetShowScanLayer(bool show, bool updateToggle)
     {
         _showScanLayer = show;
+        string what = _kind == TabKind.Project ? "Reference" : "Scan";
         if (updateToggle && ShowScanBtn != null)
-            ShowScanBtn.Content = show ? "Hide Scan" : "Show Scan";
+            ShowScanBtn.Content = show ? $"Hide {what}" : $"Show {what}";
     }
 
     private string GetChartTitle()
@@ -1951,7 +1964,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                  : _zoneDerivedComp ? "Design — zone materials"
                  : "Design";
         else
-            mode = "Scan";
+            mode = "Existing line";
         return $"{_projectName}  —  {mode}";
     }
 
@@ -2033,7 +2046,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 DrawLineFill(plot, xs, topYs, botYs, col);
 
             var top = plot.Add.Scatter(xs, topYs);
-            top.LegendText = "Scan";
+            top.LegendText = inDesign ? "Reference line" : "Scan";
             top.LineWidth  = lw;
             top.MarkerSize = 0;
             top.Color      = col;
@@ -6130,9 +6143,24 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             return;
         }
 
+        if (_kind == TabKind.Project)
+        {
+            if (MessageBox.Show("Remove the reference line from this project?\n\nThe design is kept; the archived line is not touched.",
+                    "Remove reference", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            _vm.ClearAllData();
+            _templateLineUid = null;
+            _referenceArchived = false;
+            _measuredLine = null;
+            RefreshMeasuredLine();
+            ApplyKindUi();
+            MarkDirty();
+            RefreshStatusBar();
+            UiStatus = "Reference line removed";
+            return;
+        }
+
         var answer = MessageBox.Show(
-            $"Discard the current scan ({_vm.Points.Count} points) so you can run a new one?\n\n" +
-            "Your design (nodes, segments, colours) is kept.",
+            $"Discard the current scan ({_vm.Points.Count} points) so you can run a new one?",
             "Clear Scan", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
 
@@ -7008,12 +7036,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             openInProfiler: path =>
             {
                 ActivateRequested?.Invoke(this);
-                if (!ConfirmDiscardIfDirty()) return;
-                try { LoadProjectFromFile(path); }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Could not open project:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                OpenFileInTab(path);
             });
         // Not owned: an owned window always floats above this one, which hides the line just
         // opened here with "Open in Profiler". Closing is chained by hand instead (below).

@@ -91,9 +91,9 @@
                                TextWrapping="Wrap" Margin="0,2,0,6"/>
 
                     <WrapPanel DockPanel.Dock="Top" x:Name="ActionsPanel" Margin="0,0,0,8">
-                        <Button Style="{StaticResource BtnPrimary}" Content="Open in scan view" Click="Open_Click" Margin="0,2,4,2"
+                        <Button Style="{StaticResource BtnPrimary}" Content="🔬 Open as analysis" Click="Open_Click" Margin="0,2,4,2"
                                 ToolTip="Open the line in a tab (scan view): weigh it, change the head, export the PDF; Save writes back to the archive"/>
-                        <Button Style="{StaticResource BtnBase}" Content="✎ New project from this line…" Click="NewProject_Click" Margin="0,2,4,2"
+                        <Button Style="{StaticResource BtnBase}" Content="📐 New project from this line…" Click="NewProject_Click" Margin="0,2,4,2"
                                 ToolTip="A new RazorBlade project (Design Mode) with this line as template: its scan as background, nodes fitted on it, its density as the starting compound"/>
                         <Button Style="{StaticResource BtnBase}" Content="Details…" Click="Edit_Click" Margin="0,2,4,2"/>
                         <Button Style="{StaticResource BtnBase}" Content="📄 PDF…" Click="Pdf_Click" Margin="0,2,4,2"/>

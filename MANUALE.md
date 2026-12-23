@@ -9,7 +9,40 @@
 
 Aprire `RazorGauge.exe` oppure fare doppio-clic su un file `.flp` per aprire direttamente un progetto.
 
-La finestra si apre in **Modalità Design** (toggle "Design Mode" attivo in alto a destra).
+La scheda vuota mostra la **pagina iniziale** con le due scelte: **🔬 ANALYSIS** (linea esistente) o
+**📐 PROJECT** (progetto RazorBlade). Se il RazorGauge ha ancora una scansione in memoria, la prima scheda la
+mostra subito come analisi.
+
+## Analisi e Progetto: due tipi di scheda (23/12/2026)
+
+Decisione di Stefano: la fase di **analisi di una linea esistente** (da copiare, o RazorBlade da verificare dopo la
+produzione) e la fase di **progetto** non si devono confondere. L'interruttore **Design Mode non c'è più**: ogni
+scheda è di un tipo solo e non cambia.
+
+| | 🔬 **ANALYSIS** — linea esistente | 📐 **PROJECT** — linea RazorBlade |
+|---|---|---|
+| Colore | azzurro (badge in alto a destra, bordo dell'intestazione, linguetta) | arancio |
+| Serve a | scansionare, pesare, leggere densità e affondamento teorico | disegnare profilo, materiali, ugelli, compensazione, foglio PDF |
+| Strumenti | SCAN/STOP/FAST/GOTO, Reset Position/All, pannello **Existing Line** | Draw Segments, nodi, segmenti, ugelli, zone, Compensate, Generate… |
+| **Save** | nell'**archivio delle linee** (mai un file .flp) | file **.flp** (Save As per una copia) |
+| La scansione | è la linea analizzata | è la **linea di riferimento**: copia in sola lettura di una linea dell'archivio, contorno magenta |
+| Ponte | **📐 New project from this line…** → nuova scheda progetto con questa linea come riferimento | **📎 Reference line…** (sceglie dall'archivio), **📐 Fit from reference…**, **⇐ From existing line…** |
+
+- **New ▾** chiede quale dei due. Se la scheda contiene già l'altro tipo, il nuovo si apre in un'altra scheda.
+- **Open** apre un .flp. Un file con nodi di progetto si apre come **progetto**. Un vecchio file con **solo la
+  scansione** si apre come **analisi**: Save la mette nell'archivio, il file non viene toccato. Se la scheda
+  contiene l'altro tipo, il file si apre in un'altra scheda.
+- **Vecchi progetti con scansione e nodi**: si aprono come progetto, la scansione diventa la linea di riferimento.
+  Se quella scansione è già nell'archivio (stessi punti), il progetto si collega da solo. Se non c'è, compare
+  **🗄 Archive reference…** per metterla nell'archivio.
+- **Si scansiona solo in un'analisi.** Una scheda progetto non si collega al RazorGauge. Una nuova analisi si
+  collega da sola, se nessun'altra scheda lo tiene.
+- **Verifica dopo la produzione** = un'analisi della linea prodotta. **Compare with project…** sovrappone il
+  progetto .flp per il confronto.
+- Un'analisi con modifiche non archiviate chiede sempre prima di chiudere o scartare, anche se si chiama
+  "Untitled".
+- Dove più avanti il manuale dice "Design Mode" si intende la **scheda progetto**. "Modalità SCAN" e
+  "vista Scan" sono la **scheda analisi**.
 
 ---
 
@@ -17,7 +50,7 @@ La finestra si apre in **Modalità Design** (toggle "Design Mode" attivo in alto
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ RazorGauge — [NomeProgetto]                    [Design Mode]│
+│ RazorGauge — [NomeProgetto]      [🔬 ANALYSIS | 📐 PROJECT] │
 ├─────────┬───────────────────────────────────────────────────────┤
 │         │                                                         │
 │ Pannello│              GRAFICO PRINCIPALE (ScottPlot)            │
@@ -100,7 +133,8 @@ La logica di `MainWindow` non è cambiata. Le aggiunte per le schede sono in `Ma
 
 ## 2. Modalità SCAN (acquisizione hardware)
 
-Attivare **Design Mode OFF** con il toggle in alto a destra. Appaiono i pannelli di connessione e i controlli del motore.
+Si lavora in una scheda **🔬 ANALYSIS** (New ▾ → New analysis, oppure "Scan a line" nella pagina iniziale). Ci sono
+i pannelli di connessione e i controlli del motore.
 
 ### Connessione all'ESP32
 1. Aprire **Settings** (ingranaggio) e verificare IP e porte:
@@ -196,14 +230,16 @@ Tre pulsanti diversi (9/12/2026):
 | **Reset Position** | `resetpos`: posizione a 0, dati intatti | niente | no |
 | **Reset All** | `reset`: posizione a 0 **e** dati del master cancellati | cancella la scansione, il design resta | sì |
 
-Clear Scan c'è una volta sola, accanto a Hide Scan (visibile anche in Design Mode).
+Clear Scan c'è una volta sola, accanto a Hide Scan. In una scheda progetto lo stesso pulsante è **Remove reference**:
+toglie la linea di riferimento dal progetto, non dall'archivio.
 Reset All era "Clear Chart" e cancellava senza chiedere.
 
 ---
 
 ## 3. Modalità DESIGN
 
-Attivare **Design Mode ON**. Il pannello sinistro mostra i controlli di design; il pannello scan è nascosto.
+Si lavora in una scheda **📐 PROJECT** (New ▾ → New project, oppure Open di un .flp). I controlli di scansione non
+ci sono; la scansione del progetto è la linea di riferimento, in sola lettura.
 
 ### Disegnare un Profilo
 
@@ -827,11 +863,12 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
   (il profilo ± Ø/2 colorato per velocità locale come nel progetto: blu = più lenta, rosso = più veloce su quella
   linea, barra in in/s; i tratti che galleggiano in grigio con la scritta *floating*), confronto con i valori dichiarati (es. "weight 330 gr (measured head 335 gr, +5)"); selezionando
   **più linee** i loro profili si sovrappongono;
-- **Open in scan view** (anche doppio clic) — apre la linea in una scheda (icona 🗄 nel titolo): si pesa (⚖ From
+- **🔬 Open as analysis** (anche doppio clic) — apre la linea in una scheda analisi (icona 🔬 nel titolo; se la scheda
+  in vista è vuota, usa quella): si pesa (⚖ From
   weight), si cambia la testa o l'acqua, si fa il PDF; **Save** (o Ctrl+S) riscrive nell'archivio;
-- **✎ New project from this line…** — nuovo progetto in Design Mode con la linea come template: copia dello scan,
-  nodi tracciati in automatico (Fit from Scan), densità misurata disponibile nella vista Scan. Poi: scegliere il core,
-  quindi **⇐ From existing line** (§6, metodo 1b) per avere il compound; Save As… per salvarlo. Il progetto ricorda da
+- **📐 New project from this line…** — nuova scheda progetto con la linea come riferimento: copia dello scan (contorno
+  magenta, sola lettura), nodi tracciati in automatico (Fit from reference), densità misurata a disposizione del ponte.
+  Poi: scegliere il core, quindi **⇐ From existing line** (§6, metodo 1b) per avere il compound; Save per salvarlo. Il progetto ricorda da
   quale linea è nato (`TemplateLineUid` nel .flp); la linea in archivio non cambia;
 - **Details…**, **📄 PDF…**, **Export…** (una o più linee in *.rgline), **Delete**;
 - **⇪ Import .flp files…** — migrazione (vedi sotto); **Import line…** — file *.rgline (stessa linea già presente:
@@ -1162,7 +1199,7 @@ Differenze dalle zone ugello (§5):
 
 ### Show/Hide Scan
 - **Show Scan / Hide Scan** → alterna la visibilità del layer scan
-- In Design Mode il scan è nascosto di default
+- Nella scheda progetto la linea di riferimento è visibile (dal 23/12/2026; prima la scansione era nascosta di default)
 
 ---
 

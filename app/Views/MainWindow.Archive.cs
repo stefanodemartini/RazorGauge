@@ -75,9 +75,7 @@ public partial class MainWindow
         _archiveLine = line;
         _archiveLine.ScanPoints = new();   // the tab owns the scan from here on
         _isDirty = false;
-        _designMode = false;
-        DesignModeToggle.IsChecked = false;
-        ApplyDesignMode();
+        SetKind(TabKind.Analysis);
         UpdateArchiveUi();
         UpdateProjectTitle();
         UiStatus = $"Archived line: {line.DisplayName} — {line.Stats.PointCount} scan points" +
@@ -133,10 +131,12 @@ public partial class MainWindow
         }
         line.ScanPoints = new();
         _archiveLine = line;
-        if (_currentProjectPath == null)
+        if (_kind == TabKind.Analysis || _currentProjectPath == null)
         {
-            // An archive tab: the archive is where it is saved.
+            // An analysis: the archive is where it is saved. An older scan-only .flp opened here
+            // becomes this archived line (the file itself is not changed).
             _projectName = line.DisplayName;
+            _currentProjectPath = null;
             _isDirty = false;
         }
         UpdateArchiveUi();
@@ -175,16 +175,15 @@ public partial class MainWindow
             project.DesignNodes = fit.Nodes.Select(n => new ProjectDesignNode { X = n.X, Y = n.Y }).ToList();
         LoadProject(project, null);
         _isDirty = true;
-        _designMode = true;
-        DesignModeToggle.IsChecked = true;
-        ApplyDesignMode();
+        _referenceArchived = true;   // its reference IS the archived line
+        SetKind(TabKind.Project);
         UpdateProjectTitle();
         string msg = $"New project from \"{line.DisplayName}\": " +
                      (fit != null ? $"{fit.Segments} segments traced from the scan (rms {fit.RmsMm:0.00} mm). " : "no nodes (scan too short). ") +
                      (line.Measured is { HasDensity: true }
                          ? "Next: pick the core, then ⇐ From existing line to turn the measured density into the compound. "
                          : "The line was not weighed: set the compound by hand. ") +
-                     "Save As… to keep it.";
+                     "Save to keep it as a project file.";
         Dispatcher.InvokeAsync(() => UiStatus = msg, DispatcherPriority.ContextIdle);
     }
 }
