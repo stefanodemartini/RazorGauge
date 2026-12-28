@@ -30,7 +30,10 @@ rigenerata da `Nautilus 0.50ips #9` via harness, .flp e PDF sostituiti, vecchio 
 **Corretto (28/12, Stefano: e' una linea intera):** `Nautilus 0.50ips #9` ora Full Line, con running line da 1670 cm (era tutta testa);
 IsoSink 0.65 e PDF rigenerati, profilo e densita' invariati, testa separata dalla running line. Rigenerate anche le
 IsoSink 0.50 (0.95/0.97/0.99/1.00; 0.420-0.574 in/s; massa +0.04 %) e 0.60 (0.98/0.99/1.00, M4 libero; 0.557-0.635 in/s; massa -0.03 %),
-entrambe a 13 C (la 0.60 era a 20 C), con PDF; nessun avviso sul coating. Restano convertite il 19/11 le tre IsoSink ST27 - 60 V.2.
+entrambe a 13 C (la 0.60 era a 20 C), con PDF; nessun avviso sul coating. 
+Rigenerate anche le tre **ST27 - 60 V.2 IsoSink** (NC 12 lb 0.60 mm, 20 C, 4 ugelli), con PDF: 0.50 (1.01/1.02/1.03/1.04; 0.430-0.563 in/s;
+massa -0.14 %; prima aveva 2 densita'), 0.66 (1.03/1.04/1.06/1.08; 0.606-0.735; +0.21 %), 0.75 (1.04/1.05/1.07/1.10; 0.698-0.846; +0.32 %);
+nessun avviso. Aperto: la nota ereditata dall'NC "Use same material and density as Phantom Extra Hover" contraddice le densita' del foglio.
 
 | Prima (da Projects) | Dopo |
 |---|---|
