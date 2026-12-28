@@ -22,8 +22,9 @@ contiene gia'). Il comando resta "⚖ Compensate…" e il progetto non compensat
 `IsCompensatedDerivative` e nomi interni del codice invariati.
 **Corretto insieme:** un progetto NC con zone a materiale proprio usciva in PDF come "C — Compensated profile" con
 suffisso `_C`: ora "NC — Multi-material profile" e `_NC`, perche' non e' una linea compensata.
-**File esistenti:** i vecchi `... C 0.50ips.flp` NON sono stati rinominati; "Regenerate" riconosce entrambi i nomi, ma
-scrive un file nuovo col nome IsoSink accanto al vecchio.
+**File esistenti:** il 28/12, su richiesta di Stefano, rinominati i 14 `.flp` compensati in Projects da "C" a "IsoSink"
+(solo il nome del file, contenuto identico; il campo `Name` interno dice ancora "C" fino al prossimo salvataggio dall'app
+e lo usa solo la CLI). PDF gia' esportati e zip di backup non toccati. "Regenerate" riconosce entrambi i nomi.
 **Provato:** build app e CLI; PDF da CLI su copie di Nautilus 1.5 C 1.50ips (IsoSink, bilingue) e Phantom Hover (zone);
 espressione del nome provata a parte (vecchio e nuovo). NON provato nell'app: creazione di un file IsoSink dal dialogo.
 **App sul Desktop:** RazorGauge.exe 28/12. Master 1.0.22 ancora NON caricato.

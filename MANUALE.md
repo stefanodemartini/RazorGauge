@@ -905,7 +905,7 @@ La compensazione risolve il problema fisico: sezioni di diametri diversi affonda
 
 > **Nome (dal 28/12/2026):** tutto ciò che riguarda una linea compensata si chiama **IsoSink** (prima "C"):
 > file, pulsante di creazione, messaggi, grafico e PDF. I file già salvati col vecchio nome `… C X.XXips.flp`
-> si aprono e si rigenerano come prima; non vengono rinominati, e rigenerarli scrive un file nuovo col nome
+> si aprono e si rigenerano come prima; l'app non li rinomina, e rigenerarli scrive un file nuovo col nome
 > `… IsoSink X.XXips.flp` accanto al vecchio.
 
 **Non esiste una "vista IsoSink" nella finestra di lavoro.** Compensare non trasforma il progetto aperto: calcola il profilo e lo **scrive subito in un file separato**, esattamente come fanno i generatori di famiglia. Il design NC aperto resta identico a prima (nemmeno il flag di modifica cambia). I toggle "Show C" / "Show NC" e lo slider Target in toolbar non esistono più.
