@@ -821,9 +821,11 @@ locale). Un asterisco sui 30 ft = scan più corto di 30 ft (classe calcolata su 
 materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il confine è una linea arancione tratteggiata.
 
 **Analyse from … to … [cm] (28/12/2026)** — quale tratto dello scan **è la linea**: serve a lasciare fuori un nodo di giunzione o
-un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiviata: scrivendo le due posizioni (Invio) o
-**trascinando le linee "start" e "end"** sul grafico dello scan (scatto di 1 cm; per pochi centimetri conviene ingrandire l'estremo).
-- Lo scan **non viene tagliato**: i punti esclusi restano salvati, in grigio sul grafico; **↔ Whole scan** li rimette
+un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiviata, in tre modi: scrivendo le due posizioni
+(Invio), **trascinando la maniglia** di un estremo sul grafico (scatto di 1 cm), o col **tasto destro → ✂ Cut here, keep the left/right part**.
+- La parte in eccesso **sparisce dal grafico**, come nei pezzi dei prototipi (§13), e la vista si riadatta alla linea (se si è ingrandito
+  un estremo lo zoom resta). Mentre si trascina, la forma originale compare tratteggiata: tirando indietro la maniglia si recupera
+- Lo scan **non viene tagliato**: i punti esclusi restano salvati (ed *Export CSV* li contiene); **↔ Whole scan** li rimette
 - Lunghezza, Ø, volume, massa, 30 ft/AFTMA, baricentro, velocità, Sink Map, PDF ed elenco dell'archivio usano solo il tratto scelto;
   così anche *Fit from Scan* e *New project from this line*. I 30 ft partono dall'inizio del tratto. Le posizioni restano quelle dello scan
 - La **densità non cambia**: viene dalla pesata, che ricorda il proprio tratto. Per rifarla sul tratto scelto: ⚖ From weight… col peso

@@ -98,8 +98,18 @@ public partial class MainWindow
         {
             var p = e.GetPosition(PlotControl);
             _chartRightClickX = PlotControl.Plot.GetCoordinates(new Pixel((float)p.X, (float)p.Y)).X;
+            // Rebuilt at every click: the cuts depend on the tab and on the point.
+            if (PlotControl.Menu is not { } menu) return;
+            menu.Reset();
+            AddRangeMenu(menu, ChartX(p));
+            AddGotoMenu(menu);
         };
-        PlotControl.Menu?.Add("Go to here (GOTO)…", _ =>
+        if (PlotControl.Menu is { } m) AddGotoMenu(m);
+    }
+
+    private void AddGotoMenu(IPlotMenu menu)
+    {
+        menu.Add("Go to here (GOTO)…", _ =>
         {
             if (double.IsNaN(_chartRightClickX)) return;
             Dispatcher.InvokeAsync(() => RunGotoAsync(Math.Round(Math.Max(0, _chartRightClickX), 1)));

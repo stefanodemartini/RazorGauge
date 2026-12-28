@@ -611,7 +611,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         var plot = PlotControl.Plot;
         plot.Clear();
 
-        var pts = _vm.Points.OrderBy(p => p.X).ToList();
+        var pts = _vm.Points.Where(p => IsOnChart(p.X)).OrderBy(p => p.X).ToList();
         var displayedYs = GetDisplayedSeries(pts);  // full diameters
 
         // Design layer first so scan can render on top of it.
@@ -5019,7 +5019,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
 
         // ── Scan layer: nearest measured point ──────────────────────────────
-        var pts = _vm.Points;
+        var pts = _vm.Points.Where(p => IsOnChart(p.X)).ToList();
         if (pts.Count > 0)
         {
             var orderedPoints = pts.OrderBy(p => p.X).ToList();
@@ -5346,7 +5346,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         bool pdfUseComp = (_inCompMode || _zoneDerivedComp) && ProjectSegments.Any(s => s.HasCompensation);
         var input = new ChartRenderInput
         {
-            ScanPoints          = _vm.Points.ToList(),
+            ScanPoints          = _vm.Points.Where(p => IsOnChart(p.X)).ToList(),
             DesignNodes         = _segmentNodes.OrderBy(n => n.X).ToList(),
             Segments            = ProjectSegments.ToList(),
             NozzleZones         = CurrentZonesForChart(),
@@ -6461,7 +6461,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
             if (hasScan && selection is OverlaySelection.Scan or OverlaySelection.Both)
             {
-                var pts = proj.ScanPoints.OrderBy(p => p.X).ToList();
+                var pts = proj.ScanPoints.Where(p => proj.MeasuredLine?.InRange(p.X) ?? true).OrderBy(p => p.X).ToList();
                 _importedSeries.Add(new ImportedSeries
                 {
                     Name  = $"{proj.Name} (scan)",

@@ -48,6 +48,8 @@ Anche `Phantom Hover V.2 0.70ips IsoSink #9`: marcatura "Phantom Hover #9 Comp."
 scan mai tagliato, `RangeFromCm/RangeToCm` in `MeasuredLineData`, densita' invariata (e' della pesata). Provato su copia dell'archivio:
 0-2743 cm -> 27.43 m, 20.17 g, diam. max 1.02, #3, 0.17 ips, velocita' locale max 0.28 -> 0.18; le altre linee dell'archivio non cambiano.
 L'archivio vero NON e' stato modificato: la fine a 2743 la imposta Stefano. Trascinamento col mouse vero da provare.
+**Poi (Stefano):** la parte esclusa sparisce dal grafico come nei pezzi dei prototipi (maniglie agli estremi, originale tratteggiato
+solo mentre si trascina, tasto destro "Cut here"); vista riadattata, scan sempre intero in archivio.
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |

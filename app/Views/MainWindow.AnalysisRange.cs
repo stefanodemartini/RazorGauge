@@ -11,8 +11,9 @@ namespace DiametroLineaDesktop.Views;
 /// EXTENT OF THE ANALYSIS (Stefano, 28/12/2026): which stretch of the scan is the line. The scan of
 /// the T.L.T. #3 ends on a joining knot (2 cm, 1.60 mm on a 0.79 mm line) that is not part of it.
 /// Set afterwards, on a finished analysis, by typing the two positions or dragging the two lines on
-/// the chart. The scan itself is never cut: the points outside stay in the file and in the archive,
-/// drawn greyed, and "Whole scan" takes them back. Positions stay scan positions (no shift of the
+/// the chart, or with the right mouse button. The excess disappears from the chart like the cut part of
+/// a prototype piece, but the scan is never cut: the points outside stay in the file and in the
+/// archive, and "Whole scan" or dragging the handle back takes them back. Positions stay scan positions (no shift of the
 /// zero), so GOTO and the head end keep their meaning.
 ///
 /// The density is NOT recomputed: it belongs to the weighing, which records its own stretch.
@@ -25,7 +26,9 @@ public partial class MainWindow
 
     private enum RangeEnd { None, From, To }
     private RangeEnd _draggingRange = RangeEnd.None;
-    private ScottPlot.Plottables.VerticalLine? _rangeFromLine, _rangeToLine;
+    /// <summary>The stretch kept while an end is being dragged; null otherwise.</summary>
+    private (double A, double B)? _dragRange;
+    private (double A, double B, double HalfA, double HalfB)? _handles;
 
     /// <summary>First and last valid scan point, whole scan; null without a scan.</summary>
     private (double A, double B)? ScanExtent()
@@ -73,16 +76,22 @@ public partial class MainWindow
             UpdateRangeUi();
             return true;
         }
+        var before = AnalysisExtent();
         _measuredLine ??= new MeasuredLineData();
         _measuredLine.RangeFromCm = a;
         _measuredLine.RangeToCm = b;
         if (!_measuredLine.HasData) _measuredLine = null;
         MarkDirty();
 
-        var view = PlotControl.Plot.Axes.GetLimits();   // keep the zoom: the ends are set zoomed in
+        // The whole line in view: fit what is left (a knot's height goes with it). Zoomed on an end: stay there.
+        var view = PlotControl.Plot.Axes.GetLimits();
+        bool wholeInView = before is { } v && view.Left <= v.A && view.Right >= v.B;
         RefreshMeasuredLine();
-        PlotControl.Plot.Axes.SetLimits(view);
-        PlotControl.Refresh();
+        if (!wholeInView)
+        {
+            PlotControl.Plot.Axes.SetLimits(view);
+            PlotControl.Refresh();
+        }
         UiStatus = _measuredLine is { HasRange: true }
             ? $"Analysis on {from:0.#}–{to:0.#} cm ({(to - from) / 100.0:0.00} m); the scan is kept whole" +
               (_measuredLine.HasDensity ? ". Density unchanged (it comes from the weighing)" : "")
@@ -123,58 +132,81 @@ public partial class MainWindow
 
     private void AnalysisWhole_Click(object sender, RoutedEventArgs e) => SetAnalysisRange(double.MinValue, double.MaxValue);
 
-    // ── On the scan chart ────────────────────────────────────────────────────
+    // ── On the scan chart (same gestures as the pieces in the Prototype window) ───────────────
 
-    /// <summary>The two ends as draggable lines, the excluded stretches greyed (scan view only).
-    /// Called after the auto-fit: it never changes the zoom.</summary>
+    /// <summary>Scan points the chart shows: only what is kept. A scan coming in is always whole.</summary>
+    private bool IsOnChart(double x)
+        => _vm.ScanReceiving
+           || (_dragRange is { } d ? x >= d.A - 1e-6 && x <= d.B + 1e-6 : _measuredLine?.InRange(x) ?? true);
+
+    /// <summary>Trim handles at the two ends; while one is dragged, the original shape dashed (what is
+    /// being cut, or can be taken back). Called after the auto-fit: it never changes the zoom.</summary>
     private void DrawAnalysisRange(Plot plot)
     {
-        _rangeFromLine = _rangeToLine = null;
-        if (!CanSetRange || AnalysisExtent() is not { } r || ScanExtent() is not { } s) return;
+        _handles = null;
+        if (!CanSetRange || (_dragRange ?? AnalysisExtent()) is not { } r) return;
+        var scan = WholeScan().OrderBy(p => p.X).ToList();
 
-        void Shade(double a, double b)
+        if (_dragRange is not null)
         {
-            if (b - a < 1e-6) return;
-            var span = plot.Add.HorizontalSpan(a, b);
-            span.FillColor = new ScottColor(120, 125, 135).WithAlpha(0.55f);
-            span.LineStyle.Width = 0;
+            // Coarser than the kept part, but never past a peak: the largest of each group.
+            var ghost = scan.Chunk(Math.Max(1, scan.Count / 600)).Select(g => g.MaxBy(p => p.D)).Append(scan[^1]).ToList();
+            foreach (int sign in new[] { 1, -1 })
+            {
+                var g = plot.Add.Scatter(ghost.Select(p => p.X).ToArray(), ghost.Select(p => sign * p.D / 2).ToArray());
+                g.MarkerSize = 0; g.LineWidth = 1.2f; g.LinePattern = LinePattern.Dashed;
+                g.Color = Colors.Blue.WithAlpha(0.6f);
+            }
         }
-        Shade(s.A, r.A);
-        Shade(r.B, s.B);
 
-        ScottPlot.Plottables.VerticalLine End(double x, string text)
+        double Half(double x) => scan.MinBy(p => Math.Abs(p.X - x)).D / 2 * 1.35 + 0.05;
+        double ha = Half(r.A), hb = Half(r.B);
+        foreach (var (x, h) in new[] { (r.A, ha), (r.B, hb) })
         {
-            var v = plot.Add.VerticalLine(x);
-            v.Color = RangeColor;
-            v.LineWidth = 1.5f;
-            v.Text = text;
-            v.LabelFontSize = 10;
-            v.LabelBackgroundColor = RangeColor;
-            v.LabelOppositeAxis = true;   // on top: the bottom edge carries the axis numbers and the head end
-            v.LabelStyle.OffsetY = 14;    // inside the frame: outside it was clipped
-            return v;
+            var bar = plot.Add.Scatter(new[] { x, x }, new[] { -h, h });
+            bar.MarkerSize = 0; bar.LineWidth = 4; bar.Color = RangeColor;
         }
-        _rangeFromLine = End(r.A, "start");
-        _rangeToLine   = End(r.B, "end");
+        _handles = (r.A, r.B, ha, hb);
     }
 
     private RangeEnd RangeEndAt(System.Windows.Point pos)
     {
-        if (!CanSetRange || _rangeFromLine is null || _rangeToLine is null) return RangeEnd.None;
-        double Px(double x) => PlotControl.Plot.GetPixel(new Coordinates(x, 0)).X / PlotControl.DisplayScale;
-        double df = Math.Abs(Px(_rangeFromLine.X) - pos.X), dt = Math.Abs(Px(_rangeToLine.X) - pos.X);
+        if (!CanSetRange || _handles is not { } h) return RangeEnd.None;
+        double Distance(double x, double half)
+        {
+            double sc = PlotControl.DisplayScale;
+            var top = PlotControl.Plot.GetPixel(new Coordinates(x, half));
+            var bot = PlotControl.Plot.GetPixel(new Coordinates(x, -half));
+            bool level = pos.Y >= top.Y / sc - RangeGrabPx && pos.Y <= bot.Y / sc + RangeGrabPx;
+            return level ? Math.Abs(top.X / sc - pos.X) : double.PositiveInfinity;
+        }
+        double df = Distance(h.A, h.HalfA), dt = Distance(h.B, h.HalfB);
         if (Math.Min(df, dt) > RangeGrabPx) return RangeEnd.None;
         return df <= dt ? RangeEnd.From : RangeEnd.To;
+    }
+
+    private double ChartX(System.Windows.Point pos)
+    {
+        float sc = PlotControl.DisplayScale;
+        return PlotControl.Plot.GetCoordinates(new Pixel((float)pos.X * sc, (float)pos.Y * sc)).X;
     }
 
     private bool RangeMouseDown(MouseButtonEventArgs e)
     {
         if (e.ClickCount > 1) return false;   // double click keeps its own meaning
-        _draggingRange = RangeEndAt(e.GetPosition(PlotControl));
-        if (_draggingRange == RangeEnd.None) return false;
+        var end = RangeEndAt(e.GetPosition(PlotControl));
+        if (end == RangeEnd.None) return false;
+        BeginRangeDrag(end);
         PlotControl.CaptureMouse();
         e.Handled = true;
         return true;
+    }
+
+    private void BeginRangeDrag(RangeEnd end)
+    {
+        _draggingRange = end;
+        _dragRange = AnalysisExtent();
+        RefreshPlotKeepingView();
     }
 
     private bool RangeMouseMove(MouseEventArgs e)
@@ -183,44 +215,66 @@ public partial class MainWindow
         if (_draggingRange == RangeEnd.None)
         {
             bool over = e.LeftButton == MouseButtonState.Released && RangeEndAt(pos) != RangeEnd.None;
-            if (over) PlotControl.Cursor = Cursors.SizeWE;
-            else if (PlotControl.Cursor == Cursors.SizeWE) PlotControl.ClearValue(CursorProperty);
+            if (over) PlotControl.Cursor = Cursors.ScrollWE;
+            else if (PlotControl.Cursor == Cursors.ScrollWE) PlotControl.ClearValue(CursorProperty);
             return false;
         }
-        if (_rangeFromLine is null || _rangeToLine is null || ScanExtent() is not { } s) { _draggingRange = RangeEnd.None; return false; }
-        float sc = PlotControl.DisplayScale;
-        DragRangeTo(Math.Round(PlotControl.Plot.GetCoordinates(new Pixel((float)pos.X * sc, (float)pos.Y * sc)).X), s);
+        if (e.LeftButton == MouseButtonState.Released) { EndRangeDrag(); return true; }   // released outside the window
+        DragRangeTo(Math.Round(ChartX(pos)));
         e.Handled = true;
         return true;
     }
 
-    /// <summary>Moves only the line and the box while dragging; the photograph is recomputed on release.</summary>
-    private void DragRangeTo(double x, (double A, double B) s)
+    /// <summary>Moves the cut on the chart and in the box; the photograph is recomputed on release.</summary>
+    private void DragRangeTo(double x)
     {
-        if (_draggingRange == RangeEnd.From)
-        {
-            x = Math.Clamp(x, s.A, Math.Max(s.A, _rangeToLine!.X - MinAnalysisCm));
-            _rangeFromLine!.X = x;
-            AnalysisFromBox.Text = x.ToString("0.#", CultureInfo.InvariantCulture);
-        }
-        else
-        {
-            x = Math.Clamp(x, Math.Min(s.B, _rangeFromLine!.X + MinAnalysisCm), s.B);
-            _rangeToLine!.X = x;
-            AnalysisToBox.Text = x.ToString("0.#", CultureInfo.InvariantCulture);
-        }
-        UiStatus = $"Analysis {(_draggingRange == RangeEnd.From ? "starts" : "ends")} at {x:0.#} cm";
-        PlotControl.Refresh();
+        if (_dragRange is not { } r || ScanExtent() is not { } s) return;
+        bool from = _draggingRange == RangeEnd.From;
+        x = from ? Math.Clamp(x, s.A, Math.Max(s.A, r.B - MinAnalysisCm))
+                 : Math.Clamp(x, Math.Min(s.B, r.A + MinAnalysisCm), s.B);
+        _dragRange = from ? (x, r.B) : (r.A, x);
+        (from ? AnalysisFromBox : AnalysisToBox).Text = x.ToString("0.#", CultureInfo.InvariantCulture);
+        RefreshPlotKeepingView();
+        UiStatus = from ? $"Cut {x - s.A:0.#} cm at the start — line starts at {x:0.#} cm"
+                        : $"Cut {s.B - x:0.#} cm at the end — line ends at {x:0.#} cm";
     }
 
     private bool RangeMouseUp(MouseButtonEventArgs e)
     {
         if (_draggingRange == RangeEnd.None) return false;
-        _draggingRange = RangeEnd.None;
-        PlotControl.ReleaseMouseCapture();
-        if (_rangeFromLine is not null && _rangeToLine is not null)
-            SetAnalysisRange(_rangeFromLine.X, _rangeToLine.X);
+        EndRangeDrag();
         e.Handled = true;
         return true;
+    }
+
+    private void EndRangeDrag()
+    {
+        var r = _dragRange;
+        _draggingRange = RangeEnd.None;
+        _dragRange = null;
+        PlotControl.ReleaseMouseCapture();
+        if (r is { } x && !SetAnalysisRange(x.A, x.B) || r is null) RefreshPlotKeepingView();
+    }
+
+    private void RefreshPlotKeepingView()
+    {
+        var view = PlotControl.Plot.Axes.GetLimits();
+        RefreshPlot();
+        PlotControl.Plot.Axes.SetLimits(view);
+        PlotControl.Refresh();
+    }
+
+    /// <summary>Right-click on the chart: cut here, as in the Prototype window (analysis only).</summary>
+    private void AddRangeMenu(IPlotMenu menu, double x)
+    {
+        if (!CanSetRange || AnalysisExtent() is not { } r) return;
+        x = Math.Round(x);
+        if (x > r.A + 1e-6 && x < r.B - 1e-6)
+        {
+            menu.Add($"✂ Cut here ({x:0} cm), keep the left part", _ => Dispatcher.InvokeAsync(() => SetAnalysisRange(r.A, x)));
+            menu.Add($"✂ Cut here ({x:0} cm), keep the right part", _ => Dispatcher.InvokeAsync(() => SetAnalysisRange(x, r.B)));
+        }
+        if (_measuredLine is { HasRange: true })
+            menu.Add("↔ Reset cuts (whole scan)", _ => Dispatcher.InvokeAsync(() => SetAnalysisRange(double.MinValue, double.MaxValue)));
     }
 }
