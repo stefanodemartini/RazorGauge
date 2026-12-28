@@ -903,7 +903,9 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
 - **🔗 Link to project…** (dal 28/12/2026) — collega in qualsiasi momento una o più analisi a un progetto (.flp): la colonna
   **Project** ne mostra il nome e la ricerca lo trova. Se il legame c'è già, il pulsante diventa **🔗 Project ▾**: apri il
   progetto, scegline un altro, togli il legame. Lo stesso pulsante è nell'analisi aperta, accanto a *Details…*. Il legame sta
-  solo nell'archivio (il .flp non cambia) e usa il percorso del file: se il progetto viene spostato o rinominato va ricollegato;
+  solo nell'archivio (il .flp non cambia) e usa il percorso del file: se il progetto viene spostato o rinominato va ricollegato.
+  Nel **progetto aperto** il pulsante **🔬 N linked analyses ▾** (barra in alto, accanto a *Reference line…*) elenca le analisi
+  collegate con data, peso e affondamento: un clic ne apre una. Senza analisi collegate il pulsante non c'è;
 - **🗑 Delete…** (o tasto **Canc**, o tasto destro) — cancella le righe selezionate, anche più di una (Ctrl/Maiusc + clic), dopo
   conferma. Una copia di ogni linea va in `Archive\Deleted`: **Import line…** la rimette in archivio. Se la linea è aperta in una
   scheda, lo scan resta lì e si può salvare di nuovo;

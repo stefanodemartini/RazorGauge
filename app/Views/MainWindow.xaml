@@ -498,6 +498,12 @@
                                 Click="ArchiveReference_Click"
                                 Visibility="Collapsed"
                                 ToolTip="This project's reference scan is not in the Line Archive yet (older project file): put it there"/>
+                        <!-- Analyses linked to this project in the archive (28/12/2026); hidden when there are none. -->
+                        <Button x:Name="LinkedAnalysesBtn"
+                                Style="{StaticResource BtnSecondary}"
+                                Click="LinkedAnalyses_Click"
+                                Visibility="Collapsed"
+                                ToolTip="Analyses linked to this project in the Line Archive: click to open one"/>
                         <Separator Style="{StaticResource ToolSep}"/>
 
                         <ToggleButton x:Name="MenuDrawSegments"

@@ -92,6 +92,44 @@ public partial class MainWindow
         UiStatus = path.Length == 0 ? "Link to the project removed" : $"Linked to project {ProjectLink.NameOf(path)}";
     }
 
+    // ── Project: the analyses linked to it (Stefano 28/12/2026) ──────────────
+
+    private List<ArchivedLine> _linkedAnalyses = new();
+    private string? _linkedAnalysesFor;
+
+    /// <summary>Reads the linked analyses when the tab's project file changes, or always with <paramref name="force"/>.</summary>
+    private void RefreshLinkedAnalyses(bool force = false)
+    {
+        if (LinkedAnalysesBtn == null) return;
+        string? path = _kind == TabKind.Project ? _currentProjectPath : null;
+        if (!force && path == _linkedAnalysesFor) return;
+        _linkedAnalysesFor = path;
+        try { _linkedAnalyses = path == null ? new() : LineArchive.LinkedTo(path); }
+        catch { _linkedAnalyses = new(); }   // archive unreadable: the project opens all the same
+        int n = _linkedAnalyses.Count;
+        LinkedAnalysesBtn.Content = $"🔬 {n} linked {(n == 1 ? "analysis" : "analyses")} ▾";
+        LinkedAnalysesBtn.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void LinkedAnalyses_Click(object sender, RoutedEventArgs e)
+    {
+        var m = new ContextMenu { PlacementTarget = LinkedAnalysesBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var l in _linkedAnalyses)
+        {
+            var s = l.Stats;
+            var parts = new List<string> { l.DisplayName, $"scanned {l.ScannedAt.ToLocalTime():dd/MM/yyyy}" };
+            if (s.Grains30Ft is double g) parts.Add($"{g:0} gr (30 ft)");
+            if (s.SinkHeadIns is double h) parts.Add($"head {MeasuredLineAnalysis.SinkText(h)}");
+            else if (s.SinkWholeIns is double w) parts.Add(MeasuredLineAnalysis.SinkText(w));
+            else parts.Add("not weighed");
+            var i = new MenuItem { Header = new TextBlock { Text = string.Join("  ·  ", parts) } };   // TextBlock: "_" is not an access key
+            long id = l.Id;
+            i.Click += (_, _) => ShellWindow.OpenArchiveLine(id);
+            m.Items.Add(i);
+        }
+        m.IsOpen = true;
+    }
+
     // The archive changed under an open tab: every tab follows, or its next Save would undo the link
     // or write to a line that is no longer there.
     static MainWindow()
@@ -103,6 +141,11 @@ public partial class MainWindow
                 v._archiveLine!.ProjectPath = path;
                 v.UpdateArchiveUi();
             }
+        };
+        LineArchive.Changed += () =>
+        {
+            foreach (var v in s_openViews.Where(v => v._kind == TabKind.Project).ToList())
+                v.Dispatcher.InvokeAsync(() => v.RefreshLinkedAnalyses(force: true));
         };
         LineArchive.Deleted += ids =>
         {

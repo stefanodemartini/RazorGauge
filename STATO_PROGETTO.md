@@ -62,6 +62,8 @@ tratteggio a 45 gradi (`DrawSolidProfile` in ExistingLinePdfExporter). La Sink M
 **Archivio (Stefano):** cancellazione di una o piu' righe (pulsante, Canc, tasto destro; copia .rgline in `Archive/Deleted`) e legame di
 un'analisi a un progetto a posteriori (`ProjectLink.cs`, campo `project_path` gia' esistente, colonna Project; il .flp non cambia). Le schede
 aperte seguono cancellazioni e legami. Provato su copia dell'archivio.
+**Progetto (Stefano):** aprendo un progetto, il pulsante "N linked analyses" nella barra elenca le analisi collegate e le apre
+(`LineArchive.LinkedTo`, confronto sul percorso del file; nascosto se non ce ne sono; segue l'archivio). Provato su copia dell'archivio.
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |

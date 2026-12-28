@@ -1116,6 +1116,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         var star = _isDirty ? " *" : string.Empty;
         string icon = _kind == TabKind.Analysis ? "🔬 " : _kind == TabKind.Project ? "📐 " : "";
         TabHeader = $"{icon}{_projectName}{star}";
+        RefreshLinkedAnalyses();
         OnPropertyChanged(nameof(LaserMarkDefault));
         if (ProjectNameText != null)
             ProjectNameText.Text = $"{_projectName}{star}";

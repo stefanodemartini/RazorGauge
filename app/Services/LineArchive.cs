@@ -139,6 +139,14 @@ public static class LineArchive
         return list;
     }
 
+    /// <summary>The lines linked to this project file, latest scan first (no profile, as <see cref="ListAll"/>).</summary>
+    public static List<ArchivedLine> LinkedTo(string projectPath)
+    {
+        string full = Path.GetFullPath(projectPath);
+        return ListAll().Where(l => l.ProjectPath.Length > 0
+            && string.Equals(Path.GetFullPath(l.ProjectPath), full, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
     /// <summary>The whole line: profile and weighings included. Null if it no longer exists.</summary>
     public static ArchivedLine? Get(long id)
     {
