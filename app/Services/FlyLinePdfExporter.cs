@@ -998,7 +998,11 @@ public static class FlyLinePdfExporter
                              .BorderBottom(0.8f).BorderColor(PdfColor.FromHex("C8CBD4"))
                              .PaddingVertical(2).PaddingHorizontal(2);
 
-                        col.Item().PaddingTop(2).Table(table =>
+                        // Kept in one piece: a taper table cut in half between two pages is easy to misread.
+                        // Only while it surely fits a page - ShowEntire fails on content taller than one.
+                        var taperBox = col.Item().PaddingTop(2);
+                        if (schedule.Tapers.Count <= 20) taperBox = taperBox.ShowEntire();
+                        taperBox.Table(table =>
                         {
                             table.ColumnsDefinition(c =>
                             {

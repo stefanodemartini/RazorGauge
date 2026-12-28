@@ -39,7 +39,10 @@ nessun avviso. Nota nelle tre IsoSink ridotta a "Color Optical White"
 **Laser mark di default (Stefano, 28/12):** casella vuota = dicitura abbreviata dal nome del progetto (`LineFileName.ToLaserMark`, es.
 `ST27-60 ISOSINK - 0.50 IPS`), in grigio nella casella e stampata nel PDF (app e CLI); testo a mano ha la precedenza, `-` = nessuna.
 `flyline pdf` ora usa il nome del file, non il `Name` interno. Tolta la nota sulla Phantom anche dall'NC `ST27 - 60 V.2` (originale nel
-backup 28/12). **Aperto:** marcature a mano copiate da altre linee e non corrispondenti (Bellaria Opt.2, Phantom V.2); PDF non riesportati.
+backup 28/12). **Poi (28/12, ok di Stefano):** svuotate 14 marcature a mano copiate da altre linee (Bellaria Special 0.60/1.00, Opt.2 tutte tranne 0.50 #8
+e Floating, anche in `Option2/`; NC Phantom Hover V.2 0.70 e 2.50), ora vale il default; riesportati 9 PDF IsoSink (Bellaria Opt.2 0.60 e 1.00 #8,
+Nautilus x4, ST27 V.2 x3), testo identico salvo il laser mark. Originali in `FlyLineProfiler/backup_lasermark_2026-12-28/`.
+Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |
 |---|---|

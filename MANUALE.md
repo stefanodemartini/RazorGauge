@@ -1047,7 +1047,7 @@ distinte tre informazioni, che non si sovrappongono mai:
 
 Nel PDF: riquadro riassuntivo SHAPE / NOZZLES · DENSITY / COLOR sopra il grafico, legenda degli
 stili di linea sotto, schede ugello (motivo + densità + colore) e **due tabelle**:
-1. **TAPER** — solo geometria: inizio, fine, lunghezza, Ø, pendenza, testa/running
+1. **TAPER** — solo geometria: inizio, fine, lunghezza, Ø, pendenza, testa/running (fino a 20 tratti resta intera su una pagina)
 2. **NOZZLES** — solo materiale: ugello (le transizioni sono divise a metà fra i due vicini), da/a, lunghezza, densità, colore,
    massa, velocità; totale di massa uguale a quello del piè di pagina
 
