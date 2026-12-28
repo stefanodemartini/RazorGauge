@@ -63,6 +63,30 @@ public partial class MainWindow
             : project;
     }
 
+    /// <summary>This tab's scan as it is now (saved or not) against others of the archive.</summary>
+    private void CompareScans_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.Points.Count(p => p.FilteredY > 0) < 2) { UiStatus = "No scan yet: scan the line first, or select several lines in the Line Archive and Compare"; return; }
+        var ids = ArchivePickDialog.PickMany(Window.GetWindow(this), ArchiveLineId is long own ? new[] { own } : Array.Empty<long>());
+        if (ids.Count > 0) CompareScansWindow.Open(CompareScansWindow.FromArchive(ids).Prepend(ThisScan()));
+    }
+
+    private ArchivedLine ThisScan()
+    {
+        var a = _archiveLine;
+        var line = new ArchivedLine
+        {
+            Id = ArchiveLineId ?? 0,
+            Brand = a?.Brand ?? "", Model = a?.Model ?? (_projectName == "Untitled" ? "This scan" : _projectName), Size = a?.Size ?? "",
+            ScannedAt = a?.ScannedAt ?? _projectCreatedAt,
+            WaterIsSalt = _waterIsSalt, WaterTempC = _waterTempC,
+            Measured = _measuredLine is { HasData: true } ? _measuredLine : null,
+            ScanPoints = _vm.Points.Select(p => new MeasurementPoint { X = p.X, RawY = p.RawY, FilteredY = p.FilteredY }).ToList(),
+        };
+        line.Stats = LineArchive.ComputeStats(line);
+        return line;
+    }
+
     private void LinkProject_Click(object sender, RoutedEventArgs e)
     {
         string current = _archiveLine?.ProjectPath ?? "";

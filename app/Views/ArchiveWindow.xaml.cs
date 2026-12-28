@@ -283,6 +283,19 @@ public partial class ArchiveWindow : Window
         if (Current is { } l) ShellWindow.OpenArchiveLine(l.Id);
     }
 
+    /// <summary>The selected scans in the comparison window; with one selected it asks for the others.</summary>
+    private void Compare_Click(object sender, RoutedEventArgs e)
+    {
+        var ids = SelectedIds();
+        if (ids.Count == 1)
+        {
+            var more = ArchivePickDialog.PickMany(this, ids);
+            if (more.Count == 0) return;
+            ids.AddRange(more);
+        }
+        if (ids.Count > 1) CompareScansWindow.Open(CompareScansWindow.FromArchive(ids));
+    }
+
     private void NewProject_Click(object sender, RoutedEventArgs e)
     {
         if (Current is { } l) ShellWindow.OpenNewProjectFromLine(l.Id);
@@ -425,6 +438,7 @@ public partial class ArchiveWindow : Window
             Add("Details…", Edit_Click);
             m.Items.Add(new Separator());
         }
+        Add(LinesGrid.SelectedItems.Count == 1 ? "📊  Compare scans…" : $"📊  Compare {LinesGrid.SelectedItems.Count} scans…", Compare_Click);
         foreach (var i in LinkItems()) m.Items.Add(i);
         m.Items.Add(new Separator());
         Add("Export…", Export_Click);

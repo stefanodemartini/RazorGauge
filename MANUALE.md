@@ -1236,6 +1236,19 @@ Differenze dalle zone ugello (§5):
 - **Import CSV** → selezionare file (2 colonne cm/mm, o formato Dataset)
 - La serie appare sul grafico in colore diverso
 
+### Confrontare due o più scansioni (dal 28/12/2026)
+- Dal **Line Archive**: selezionare le righe (Ctrl/Maiusc + clic) → **📊 Compare scans…** (anche col tasto destro). Con una
+  sola riga selezionata chiede quali altre aggiungere
+- Dall'**analisi aperta**: **📊 Compare scans…** (accanto a *Link to project…*) → spuntare le scansioni. Quella della scheda
+  entra com'è in quel momento, anche se non salvata
+- Grafico in alto: i **diametri misurati** sovrapposti, un colore per scansione. Grafico in basso: la **differenza di Ø**
+  da quella di riferimento (**Set as reference** per cambiarla). Zoom e spostamento valgono per tutti e due
+- Muovendo il mouse la tabella mostra Ø e differenza di ogni scansione in quel punto, accanto a lunghezza, densità, massa,
+  grani dei primi 30 ft e affondamento
+- **Show** nasconde una scansione; **Shift cm** la sposta lungo la linea (+ = verso il mulinello); **✕ Remove** la toglie dal
+  confronto. Le punte partono allineate, senza i tratti esclusi dall'analisi
+- **➕ Add scans…** ne aggiunge altre, **⬇ PNG…** salva i due grafici in un'immagine. L'archivio non viene modificato
+
 ### Overlay di un Progetto Esterno
 - **Overlay Project** → selezionare un file `.flp`
 - Se il progetto contiene sia design nodes sia scan points, viene chiesto quale/i importare: **Design profile only**, **Scan profile only** o **Both profiles**

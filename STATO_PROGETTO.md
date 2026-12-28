@@ -64,6 +64,8 @@ un'analisi a un progetto a posteriori (`ProjectLink.cs`, campo `project_path` gi
 aperte seguono cancellazioni e legami. Provato su copia dell'archivio.
 **Progetto (Stefano):** aprendo un progetto, il pulsante "N linked analyses" nella barra elenca le analisi collegate e le apre
 (`LineArchive.LinkedTo`, confronto sul percorso del file; nascosto se non ce ne sono; segue l'archivio). Provato su copia dell'archivio.
+**Confronto di scansioni (Stefano):** finestra `CompareScansWindow` (dall'archivio con piu' righe selezionate, o dall'analisi con lo scan della
+scheda): diametri sovrapposti, differenze da un riferimento, valori al cursore, spostamento per scan, PNG. Sola lettura. Provato su copia (61 scan).
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |

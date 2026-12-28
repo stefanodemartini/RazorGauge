@@ -101,6 +101,8 @@
                                 ToolTip="Open the line in a tab (scan view): weigh it, change the head, export the PDF; Save writes back to the archive"/>
                         <Button Style="{StaticResource BtnBase}" Content="📐 New project from this line…" Click="NewProject_Click" Margin="0,2,4,2"
                                 ToolTip="A new RazorBlade project (Design Mode) with this line as template: its scan as background, nodes fitted on it, its density as the starting compound"/>
+                        <Button x:Name="CompareBtn" Style="{StaticResource BtnBase}" Content="📊 Compare scans…" Click="Compare_Click" Margin="0,2,4,2"
+                                ToolTip="Lay the selected scans over each other in a large chart, with their differences (Ctrl or Shift + click selects several)"/>
                         <Button Style="{StaticResource BtnBase}" Content="Details…" Click="Edit_Click" Margin="0,2,4,2"/>
                         <Button x:Name="LinkBtn" Style="{StaticResource BtnBase}" Content="🔗 Link to project…" Click="Link_Click" Margin="0,2,4,2"
                                 ToolTip="Link the selected analyses to a RazorBlade project (.flp), open it, change it or remove the link. The project file is not changed."/>

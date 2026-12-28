@@ -928,6 +928,11 @@
                             Content="🔗 Link to project…"
                             Click="LinkProject_Click"
                             FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"/>
+                    <Button x:Name="CompareScansBtn"
+                            Content="📊 Compare scans…"
+                            Click="CompareScans_Click"
+                            FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
+                            ToolTip="Lay other scans from the Line Archive over this one, with their differences (separate window)"/>
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
                     <Button Content="📐 New project from this line…"
                             Click="NewProjectFromThisLine_Click"
