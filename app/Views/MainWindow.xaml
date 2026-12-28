@@ -1522,16 +1522,32 @@
                                FontSize="11" FontWeight="SemiBold"
                                Foreground="{StaticResource TextMuted}"
                                Margin="0,0,0,3"/>
-                    <TextBox DockPanel.Dock="Top"
-                             Text="{Binding ElementName=MainWin, Path=LaserMark, UpdateSourceTrigger=PropertyChanged}"
-                             Background="#1A1E2A"
-                             Foreground="{StaticResource TextPrimary}"
-                             BorderBrush="{StaticResource BorderBrush2}"
-                             BorderThickness="1"
-                             FontSize="11"
-                             Padding="6,4"
-                             Margin="0,0,0,4"
-                             ToolTip="Text laser-marked on the line (e.g. RB LW6 F 160gr)"/>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
+                        <TextBox x:Name="LaserMarkBox"
+                                 Text="{Binding ElementName=MainWin, Path=LaserMark, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="#1A1E2A"
+                                 Foreground="{StaticResource TextPrimary}"
+                                 BorderBrush="{StaticResource BorderBrush2}"
+                                 BorderThickness="1"
+                                 FontSize="11"
+                                 Padding="6,4"
+                                 ToolTip="Text laser-marked on the line. Left empty, the grey text is printed: name, #class and sink rate taken from the project name. Type - for no mark."/>
+                        <TextBlock Text="{Binding ElementName=MainWin, Path=LaserMarkDefault}"
+                                   FontSize="11" Margin="9,0,6,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextMuted}" FontStyle="Italic"
+                                   TextTrimming="CharacterEllipsis" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=LaserMarkBox, Path=Text}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
                     <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

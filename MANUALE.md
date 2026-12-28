@@ -1383,6 +1383,15 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 5. **Nozzle swatches**: colori materiali con densità
 6. **Badge AFTMA + CoM/Rg + classificazione taper** (dal 28/12/2026 l'AFTMA è stampato solo se il nome del progetto contiene `#n`: le linee senza classe, come le ST27, non lo riportano)
 
+### Laser mark di default (dal 28/12/2026)
+Se la casella *Laser mark* è vuota, il PDF di un progetto stampa una dicitura abbreviata ricavata dal nome del progetto:
+`NOME [ISOSINK] - #classe velocità IPS`. La casella la mostra in grigio.
+- `Bellaria Special Opt.2 1.00ips IsoSink #8` → `BELLARIA SPECIAL ISOSINK - #8 1.00 IPS`; `ST27 - 60 V.2 0.50ips IsoSink` →
+  `ST27-60 ISOSINK - 0.50 IPS`; galleggiante → `… - #8 F`. Versione e opzione (`V.2`, `Opt.2`) e note finali restano fuori
+- Un testo scritto a mano ha la precedenza e non viene aggiornato: Compensate e le famiglie lo copiano com'è, vecchia velocità compresa.
+  La dicitura di default invece segue sempre il nome (non è salvata nel `.flp`)
+- `-` nella casella = nessuna marcatura. Le schede di analisi non hanno default. Vale anche per `flyline pdf`
+
 ### La casella Note
 
 Era "Color note" ed era limitata al colore. Adesso è una **nota libera per il produttore** — colori, finitura, imballo, qualunque cosa valga la pena stampare sul foglio.

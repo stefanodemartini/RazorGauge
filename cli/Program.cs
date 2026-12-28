@@ -121,6 +121,8 @@ int Pdf(string[] a)
 {
     string path = Arg(a, 1) ?? throw new ArgumentException("pdf needs a project file: flyline pdf <in.flp>");
     var project = LoadWithCore(path);
+    // The file name is the line's name, as in the GUI: a renamed file keeps the old one inside until it is saved.
+    project.Name = Path.GetFileNameWithoutExtension(path);
     var segments = LineDesignBuilder.ToProjectSegments(project);
     if (segments.Count == 0)
         throw new InvalidDataException("This project has no design segments to export.");
@@ -170,7 +172,10 @@ int Pdf(string[] a)
         // Same rule as the GUI: the PDF always lists a picked core; ShowCore is only for the chart.
         project.CoreType,
         project.CoreDiameterMm,
-        project.LaserMark, useComp, compNote, language,
+        // Default mark only for a design, not for a measured line (same test as the GUI's KindOf).
+        project.DesignNodes.Count > 0 || project.ScanPoints.Count == 0
+            ? LineFileName.LaserMarkOrDefault(project.LaserMark, project.Name) : project.LaserMark,
+        useComp, compNote, language,
         // --sinkmap: the sink speed map under the profile, as the GUI adds when its Sink Map is on.
         a.Contains("--sinkmap") ? SinkMapRenderer.Render(segments, project.WaterType == "salt", project.WaterTempC, language) : null,
         isIsoSink: project.IsCompensatedDerivative);

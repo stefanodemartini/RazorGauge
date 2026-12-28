@@ -91,6 +91,33 @@ public sealed record LineFileName
         return string.Join(" ", parts);
     }
 
+    private static readonly Regex VersionRx = new(@"\s+(?:opt|v)\.?\s?\d+\.?(?=\s|$)", Opt);
+
+    /// <summary>Default laser mark: the line's characteristics in short, in the form Stefano already
+    /// writes by hand - "BELLARIA SPECIAL ISOSINK - #8 1.00 IPS", "ST27-60 ISOSINK - 0.50 IPS",
+    /// "BELLARIA SPECIAL - #8 F". Version/option ("V.2", "Opt.2") and closing notes are design
+    /// bookkeeping and stay out. Empty for an unnamed project.</summary>
+    public string ToLaserMark()
+    {
+        string name = VersionRx.Replace(Model, "").Replace(" - ", "-").Trim(' ', '-');
+        if (name.Length == 0 || name.Equals("Untitled", StringComparison.OrdinalIgnoreCase)) return "";
+        if (IsIsoSink) name += " IsoSink";
+
+        var specs = new List<string>();
+        if (AftmaClass != null)  specs.Add("#" + AftmaClass);
+        if (SinkIps is double v) specs.Add(v.ToString("0.00", CultureInfo.InvariantCulture) + " ips");
+        else if (IsFloating)     specs.Add("F");
+        return (specs.Count == 0 ? name : $"{name} - {string.Join(" ", specs)}").ToUpperInvariant();
+    }
+
+    /// <summary>The mark that gets printed: the hand-written one, or the default when the field is
+    /// empty. A lone "-" means no mark at all.</summary>
+    public static string LaserMarkOrDefault(string? written, string projectName)
+    {
+        string t = written?.Trim() ?? "";
+        return t == "-" ? "" : t.Length > 0 ? t : Parse(projectName).ToLaserMark();
+    }
+
     /// <summary>The IsoSink line compensated from this one.</summary>
     public LineFileName AsIsoSink(double ips, int nozzles) => this with
         { SinkIps = ips, IsFloating = false, IsIsoSink = true, Nozzles = nozzles, DensityGCm3 = null };

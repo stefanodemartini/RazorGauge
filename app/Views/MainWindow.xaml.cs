@@ -210,6 +210,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         set { _laserMark = value; OnPropertyChanged(nameof(LaserMark)); MarkDirty(); }
     }
 
+    /// <summary>Printed when the laser-mark field is empty; shown in grey inside it. Follows the
+    /// project name, so it is never saved in the file. A measured line gets none.</summary>
+    public string LaserMarkDefault =>
+        _kind == TabKind.Project ? LineFileName.Parse(_projectName).ToLaserMark() : string.Empty;
+
     private string _laserMarkFromTip = string.Empty;
     public string LaserMarkFromTip
     {
@@ -1101,6 +1106,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         var star = _isDirty ? " *" : string.Empty;
         string icon = _kind == TabKind.Analysis ? "🔬 " : _kind == TabKind.Project ? "📐 " : "";
         TabHeader = $"{icon}{_projectName}{star}";
+        OnPropertyChanged(nameof(LaserMarkDefault));
         if (ProjectNameText != null)
             ProjectNameText.Text = $"{_projectName}{star}";
     }
@@ -5394,11 +5400,13 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 markPos.Add($"{_laserMarkFromTip.Trim()} mm from tip");
             if (!string.IsNullOrWhiteSpace(_laserMarkFromEnd))
                 markPos.Add($"{_laserMarkFromEnd.Trim()} mm from end");
-            string laserMarkText = _laserMark;
+            string laserMark = _kind == TabKind.Project
+                ? LineFileName.LaserMarkOrDefault(_laserMark, _projectName) : _laserMark;
+            string laserMarkText = laserMark;
             if (markPos.Count > 0)
-                laserMarkText = string.IsNullOrWhiteSpace(_laserMark)
+                laserMarkText = string.IsNullOrWhiteSpace(laserMark)
                     ? $"at {string.Join(" and ", markPos)}"
-                    : $"{_laserMark}   —   at {string.Join(" and ", markPos)}";
+                    : $"{laserMark}   —   at {string.Join(" and ", markPos)}";
             // The on-screen chart already renders exactly what this file is — no mode switch needed
             byte[] chartBytes = RenderPdfChart(language);
             // Read the real per-segment speed straight off the data being exported, not the
