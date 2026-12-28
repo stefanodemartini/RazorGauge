@@ -12,6 +12,15 @@
 
 Aggiornato: 28 dicembre 2026 (punto di ripresa sotto).
 
+## PUNTO DI RIPRESA — 28/12/2026 (2): regola unica per i nomi dei file
+
+**Decisione di Stefano:** `<nome commerciale> <affondamento>ips [IsoSink] #<AFTMA>` (es. `Bellaria Special Opt.2 1.00ips
+IsoSink #7.flp`). **Fatto:** regola in `app/Models/LineFileName.cs` (legge anche i nomi vecchi), usata da Compensate, dalle
+tre famiglie e dal nome del PDF (niente piu' `_NC`/`_IsoSink`); i pezzi si sostituiscono invece di accodarsi; una variante
+col nome del progetto aperto non viene scritta; classe mancante = calcolata dal peso. **Provato:** 23 casi sui nomi, famiglie per
+classe/velocita'/densita' via harness su copia (sorgente intatta). Dialogo Compensate col nome nuovo NON provato.
+**Da fare:** rinominare i file esistenti (proposta a Stefano, attesa risposta; aperti Nautilus, ST27, ExtraHover V.2 senza velocita').
+
 ## PUNTO DI RIPRESA — 28/12/2026: la linea compensata si chiama "IsoSink" (non piu' "C")
 
 **Decisione di Stefano:** tutto cio' che riguarda una linea compensata si chiama **IsoSink** al posto di "C". Regola

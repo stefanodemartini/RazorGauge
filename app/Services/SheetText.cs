@@ -1,4 +1,5 @@
 using System.Globalization;
+using DiametroLineaDesktop.Models;
 
 namespace DiametroLineaDesktop.Services;
 
@@ -36,11 +37,12 @@ public static class SheetText
 
     public static readonly HashSet<string> Missing = new();
 
-    /// <summary>Suffix of the PDF's file name: "_IsoSink" for a compensated line (nothing when the
-    /// name already says it), "_NC" for every other design.</summary>
-    public static string FileSuffix(string projectName, bool isIsoSink) =>
-        !isIsoSink ? "_NC"
-        : projectName.Contains("IsoSink", StringComparison.OrdinalIgnoreCase) ? "" : "_IsoSink";
+    /// <summary>The PDF's file name: the project's own, with "IsoSink" put in its place when a
+    /// compensated line's name doesn't say it (see <see cref="LineFileName"/>).</summary>
+    public static string PdfName(string projectName, bool isIsoSink) =>
+        isIsoSink && !LineFileName.Parse(projectName).IsIsoSink
+            ? (LineFileName.Parse(projectName) with { IsIsoSink = true }).ToString()
+            : projectName.Trim();
 
     /// <summary>The note under the chart — uniform target speed, IsoSink line, or per-zone materials.</summary>
     public static string CompNote(SheetLanguage lang, double? uniformSinkIns, bool isIsoSink) => isIsoSink && uniformSinkIns is double v

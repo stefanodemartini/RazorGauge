@@ -159,7 +159,7 @@ int Pdf(string[] a)
 
     string outPath = Opt(a, "-o")
         ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".",
-                        Sanitize(project.Name) + SheetText.FileSuffix(project.Name, project.IsCompensatedDerivative) + ".pdf");
+                        Sanitize(SheetText.PdfName(project.Name, project.IsCompensatedDerivative)) + ".pdf");
 
     FlyLinePdfExporter.Export(outPath, project.Name, chartBytes, segments,
         // Older files carry no LineType, so fall back to the flag they do have.

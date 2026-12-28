@@ -3263,7 +3263,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     /// <summary>
     /// Regenerates an IsoSink file from its NC design. An IsoSink file doesn't record its design, but its name
-    /// does: "&lt;design&gt; IsoSink 0.50ips[ 3noz].flp" ("C" instead of "IsoSink" before 28/12/2026) next to "&lt;design&gt;.flp". When that file isn't
+    /// did until 28/12/2026: "&lt;design&gt; IsoSink|C 0.50ips[ 3noz].flp" next to "&lt;design&gt;.flp". When that file isn't
     /// there (renamed, moved) the design is asked for. The design opens in a tab of its own and,
     /// once loaded, Compensate starts preset to the IsoSink file's speed and density count.
     /// </summary>
@@ -3275,6 +3275,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         double ips = _compTargetSpeedIns > 0 ? _compTargetSpeedIns : 0;
         int densities = Nozzles.Count(n => n.DensityGCm3 > 0) is var k && k >= 2 ? Math.Min(k, 4) : 4;
         string? ncPath = null;
+        // Current names say the speed and nozzle count but not the design's own speed, so the
+        // design is asked for; only the older "<design> IsoSink 0.50ips" names lead to it.
+        var parsed = LineFileName.Parse(Path.GetFileNameWithoutExtension(cPath));
+        if (parsed.SinkIps is double named) ips = named;
+        if (parsed.IsIsoSink) densities = parsed.Nozzles ?? 4;
         if (m.Success)
         {
             if (double.TryParse(m.Groups["ips"].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
@@ -5369,7 +5374,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             Filter      = "PDF — English (*.pdf)|*.pdf|PDF — 中文 (*.pdf)|*.pdf|PDF — English + 中文 (*.pdf)|*.pdf",
             FilterIndex = Array.IndexOf(languages, lastLang) + 1,
             DefaultExt  = ".pdf",
-            FileName    = _projectName + SheetText.FileSuffix(_projectName, _isCompensatedDerivative) + ".pdf"
+            FileName    = SanitizeFileName(SheetText.PdfName(_projectName, _isCompensatedDerivative)) + ".pdf"
         };
         if (dlg.ShowDialog() != true) return;
         var language = languages[Math.Clamp(dlg.FilterIndex - 1, 0, languages.Length - 1)];
@@ -5608,11 +5613,24 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         List<(string Label, LineWeightFamilyCalc.FamilyGenerationResult Result, string SkipReason, string? Warning)> variants,
         Action<FlyLineProject, LineWeightFamilyCalc.FamilyGenerationResult, string>? postProcess = null)
     {
-        string folder   = Path.GetDirectoryName(_currentProjectPath)!;
-        string baseName = Path.GetFileNameWithoutExtension(_currentProjectPath)!;
+        string folder = Path.GetDirectoryName(_currentProjectPath)!;
+        var source = LineFileName.ForSource(Path.GetFileNameWithoutExtension(_currentProjectPath)!, ComputeCurrentAfftaLw());
+
+        // Variants whose names come out equal (two densities at the same rounded speed) also
+        // carry what tells them apart.
+        var nameOf = variants.Select(v => v.Label).Distinct().ToDictionary(l => l, l => source.AsVariant(l).ToString());
+        foreach (var twins in nameOf.GroupBy(n => n.Value, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).ToList())
+            foreach (var (label, _) in twins)
+                nameOf[label] = (source.AsVariant(label) with { DensityGCm3 = LineFileName.Parse(label).DensityGCm3 }).ToString();
+        string PathOf(string label) => Path.Combine(folder, SanitizeFileName(nameOf[label]) + ProjectService.FileExtension);
+        // The part being changed replaces the source's own, so a variant with the source's class
+        // or speed gets the source's very name: it must never be written over the open design.
+        bool IsSource(string label) => string.Equals(Path.GetFullPath(PathOf(label)),
+            Path.GetFullPath(_currentProjectPath!), StringComparison.OrdinalIgnoreCase);
 
         var wouldOverwrite = variants
-            .Select(v => Path.Combine(folder, SanitizeFileName($"{baseName} {v.Label}") + ProjectService.FileExtension))
+            .Where(v => v.Result.Achieved && !IsSource(v.Label))
+            .Select(v => PathOf(v.Label))
             .Where(File.Exists)
             .Select(Path.GetFileName)
             .ToList();
@@ -5637,9 +5655,15 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 continue;
             }
 
-            var project = BuildFamilyMemberProject(result, $"{_projectName} {label}");
+            if (IsSource(label))
+            {
+                notes.Add($"{label} — not written: it would have this design's own name ({nameOf[label]})");
+                continue;
+            }
+
+            var project = BuildFamilyMemberProject(result, nameOf[label]);
             postProcess?.Invoke(project, result, label);
-            string filePath = Path.Combine(folder, SanitizeFileName($"{baseName} {label}") + ProjectService.FileExtension);
+            string filePath = PathOf(label);
             ProjectService.Save(project, filePath);
             generated.Add(Path.GetFileName(filePath));
             generatedPaths.Add(filePath);
@@ -6564,20 +6588,17 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             .ToList();
 
         string folder   = Path.GetDirectoryName(_currentProjectPath)!;
-        string baseName = Path.GetFileNameWithoutExtension(_currentProjectPath)!;
-
-        // "ips" everywhere — same suffix Generate by Sink Speed uses for the same unit (in/s),
-        // so a folder of generated files doesn't carry two different abbreviations for one thing.
-        // Fewer than 4 nozzles adds " 3noz" / " 2noz", so files at the same speed don't overwrite
-        // each other; the 4-nozzle name carries no count.
-        static string Suffix(double ips, int n) => $"IsoSink {ips:0.00}ips" + (n < 4 ? $" {n}noz" : "");
+        // Commercial name + sink rate + IsoSink + class (see LineFileName). Fewer than 4 nozzles
+        // adds " 3noz" / " 2noz", so files at the same speed don't overwrite each other.
+        var source = LineFileName.ForSource(Path.GetFileNameWithoutExtension(_currentProjectPath)!, ComputeCurrentAfftaLw());
+        string NameFor(double ips, int n) => source.AsIsoSink(ips, n).ToString();
 
         var dlg = new CompensateDialog(
             _compMinSpeedMs * 39.3701,
             _compMaxSpeedMs * 39.3701,
             presetIns ?? _compMaxSpeedMs * 39.3701,
             Math.Clamp(presetDensities ?? _vm.Settings.Design.CompNozzleCount, 2, 4),
-            (ips, n) => SanitizeFileName($"{baseName} {Suffix(ips, n)}") + ProjectService.FileExtension,
+            (ips, n) => SanitizeFileName(NameFor(ips, n)) + ProjectService.FileExtension,
             ips => PreviewCompensationErrors(ips / 39.3701),
             hasColorZones: colorZones.Count > 0)
         { Owner = Window.GetWindow(this) };
@@ -6610,9 +6631,18 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 if (proceed != MessageBoxResult.Yes) return;
             }
         }
-        string compName  = $"{_projectName} {Suffix(targetIns, nozzleCount)}";
+        string compName  = NameFor(targetIns, nozzleCount);
         string compPath  = Path.Combine(folder,
-            SanitizeFileName($"{baseName} {Suffix(targetIns, nozzleCount)}") + ProjectService.FileExtension);
+            SanitizeFileName(compName) + ProjectService.FileExtension);
+
+        // Only if this (NC) design is itself named "IsoSink": never write over the open file.
+        if (string.Equals(Path.GetFullPath(compPath), Path.GetFullPath(_currentProjectPath), StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show($"The IsoSink file would have this design's own name:\n{Path.GetFileName(compPath)}\n\n" +
+                            "Rename this design first (without \"IsoSink\").",
+                            title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
 
         if (File.Exists(compPath))
         {

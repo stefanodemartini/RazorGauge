@@ -906,7 +906,17 @@ La compensazione risolve il problema fisico: sezioni di diametri diversi affonda
 > **Nome (dal 28/12/2026):** tutto ciò che riguarda una linea compensata si chiama **IsoSink** (prima "C"):
 > file, pulsante di creazione, messaggi, grafico e PDF. I file già salvati col vecchio nome `… C X.XXips.flp`
 > si aprono e si rigenerano come prima; l'app non li rinomina, e rigenerarli scrive un file nuovo col nome
-> `… IsoSink X.XXips.flp` accanto al vecchio.
+> secondo la regola qui sotto, accanto al vecchio.
+
+### Nomi dei file (dal 28/12/2026)
+`<nome commerciale> <affondamento>ips [IsoSink] #<AFTMA>.flp`, per esempio `Bellaria Special Opt.2 1.00ips IsoSink #7.flp`.
+- Il **nome commerciale** comprende versione e opzione (`Opt.2`, `V.2`); una linea galleggiante ha `Floating` al posto della velocità
+- Compensate e i generatori di famiglia **sostituiscono** il pezzo che cambia (velocità o classe), non lo accodano più. Leggono
+  anche i nomi vecchi, in qualsiasi ordine: da `… Opt.2 #7 0.50 ips #7 1.00ips` si ottiene `… Opt.2 1.00ips IsoSink #7`
+- Se nel nome manca la classe, viene aggiunta quella calcolata dal peso dei primi 30 ft; se c'è, vale quella scritta
+- Con 2 o 3 ugelli dopo `IsoSink` c'è `2noz` / `3noz`. Una nota finale fra parentesi, come `(real)`, resta in fondo
+- Una variante che avrebbe lo stesso nome del progetto aperto **non viene scritta** (lo dice il messaggio finale)
+- Il PDF ha lo stesso nome del progetto, senza più i suffissi `_NC` / `_IsoSink`
 
 **Non esiste una "vista IsoSink" nella finestra di lavoro.** Compensare non trasforma il progetto aperto: calcola il profilo e lo **scrive subito in un file separato**, esattamente come fanno i generatori di famiglia. Il design NC aperto resta identico a prima (nemmeno il flag di modifica cambia). I toggle "Show C" / "Show NC" e lo slider Target in toolbar non esistono più.
 
@@ -925,7 +935,7 @@ La compensazione risolve il problema fisico: sezioni di diametri diversi affonda
 ### Dialogo Compensate
 - Il range dello slider è la velocità di affondamento più lenta e più veloce già raggiunta dalle sezioni attuali: qualsiasi target al suo interno è ottenibile cambiando solo la densità
 - **Nozzles (materials): 2 / 3 / 4**: quanti materiali reali può usare la compensazione (dal 16/11/2026; prima sempre 4). Accanto a ogni scelta lo scarto di velocità dal target della linea che verrebbe scritta: **worst** (slice peggiore, ±in/s) e **mean** (media), ricalcolati quando lo slider si ferma. Meno ugelli = estrusione più semplice, scarto maggiore. L'ultima scelta viene ricordata
-- Il nome del file che verrà scritto è mostrato dal vivo: `NomeProgetto IsoSink X.XXips.flp` con 4 ugelli, `NomeProgetto IsoSink X.XXips 3noz.flp` / `… 2noz.flp` con meno, così file alla stessa velocità con ugelli diversi non si sovrascrivono
+- Il nome del file che verrà scritto è mostrato dal vivo: `Nome X.XXips IsoSink #N.flp` con 4 ugelli, `Nome X.XXips IsoSink 3noz #N.flp` / `… 2noz #N.flp` con meno, così file alla stessa velocità con ugelli diversi non si sovrascrivono
 - Se il file esiste già viene chiesta conferma di sovrascrittura
 - Se il design ha **zone con materiale proprio** (sezione 5), il dialogo avvisa prima: la compensazione fisica risolve tutta la linea a partire dal materiale base M1 e dai diametri disegnati, quindi i materiali di zona **non** finiscono nel file IsoSink
 
@@ -1004,7 +1014,7 @@ maggiore pur di non avere mai un salto di diametro.
     "Nozzles with the same density", che chiede **"Regenerate it now?"**. Con **Sì** il progetto NC
     si apre in una nuova scheda e parte ⚖ Compensate… già impostato con la velocità e il numero di
     densità del file IsoSink; si conferma nel dialogo e si sovrascrive il file IsoSink (o se ne crea uno nuovo, se il vecchio si chiama ancora ` C `). Il progetto NC è
-    ricavato dal nome del file IsoSink (`<progetto> IsoSink 0.50ips[ 3noz].flp`, o ` C ` al posto di ` IsoSink ` nei file precedenti al 28/12/2026, → `<progetto>.flp` nella stessa
+    ricavato dal nome solo per i file vecchi (`<progetto> C 0.50ips[ 3noz].flp` → `<progetto>.flp` nella stessa
     cartella); se non c'è (rinominato o spostato) viene chiesto di sceglierlo.
     Due ugelli con densità **esattamente** uguale e colore diverso sono invece voluti (vedi Colori)
 - Le **zone del file IsoSink** vengono ricostruite da dove sta davvero ciascun materiale (M2–M4; M1 è la
@@ -1118,7 +1128,7 @@ Dato un profilo disegnato (o ricostruito da scan), è possibile generare automat
 - La densità (materiale) non viene mai toccata — resta identica in ogni classe generata, zona a densità propria compresa (se presente, viene correttamente pesata invece di essere ignorata)
 
 ### File generati
-Ogni classe selezionata produce un nuovo file `NomeProgetto #N.flp` accanto al progetto originale (che deve essere già stato salvato in precedenza). Il progetto originale non viene mai modificato.
+Ogni classe selezionata produce un nuovo file `Nome [X.XXips] #N.flp` accanto al progetto originale (che deve essere già stato salvato in precedenza). Il progetto originale non viene mai modificato.
 
 ---
 
@@ -1135,7 +1145,7 @@ L'opposto della generazione per peso linea (§10): stessa geometria (stesso tape
 - Se una velocità richiesta supera quella raggiungibile a ρ = 2.5 g/cm³ (limite pratico) a parità di massa, il file viene generato comunque alla densità limite e segnalato nel riepilogo come "non esattamente raggiungibile"
 
 ### File generati
-Ogni velocità produce un file `NomeProgetto X.XXips.flp` (o `NomeProgetto Floating.flp` per lo 0) accanto al progetto originale (che deve essere già stato salvato).
+Ogni velocità produce un file `Nome X.XXips #N.flp` (o `Nome Floating #N.flp` per lo 0) accanto al progetto originale (che deve essere già stato salvato).
 
 **Nodi e ugelli dei file generati (dal 18/11/2026, vale per tutti e tre i generatori: peso, sink speed, densità)**:
 - la forma del file generato viene dai **nodi disegnati** del progetto: stessi nodi, stessi segmenti.
@@ -1162,7 +1172,7 @@ Lo specchio della §11: lì la **velocità** è l'ingresso e la densità viene r
 - Una densità ≤ 1.00 g/cm³ galleggia a qualsiasi diametro: il dialogo lo dice già mentre trascini lo slider
 
 ### File generati
-Ogni densità produce `NomeProgetto 1.10gcm3 0.45ips.flp` — densità e velocità raggiunta sono entrambe nel nome, accanto al progetto originale (che deve essere già salvato).
+Ogni densità produce `Nome 0.45ips #N.flp`, con la velocità raggiunta; la densità è nel nome solo se la velocità non basta a distinguere le varianti (`Nome Floating #N 0.94gcm3.flp`), accanto al progetto originale (che deve essere già salvato).
 
 ---
 
@@ -1383,7 +1393,7 @@ Era "Color note" ed era limitata al colore. Adesso è una **nota libera per il p
 
 > Nel file `.flp` la chiave resta **`ColorNote`**: rinominarla avrebbe reso illeggibile la nota di tutti i progetti già salvati e delle spec CLI esistenti. È solo il nome della chiave — il campo è a tutti gli effetti generico.
 
-Non viene più chiesto se esportare NC o IsoSink: il PDF documenta **quello che il file aperto è davvero**. Un file IsoSink (o un design NC con zone a materiale proprio) esporta il profilo per-slice con densità reali; un design NC a materiale unico esporta il profilo disegnato. Il nome del file include automaticamente il suffisso `_NC` o `_IsoSink` (quest'ultimo solo se il nome del progetto non contiene già "IsoSink"). Un design con zone a materiale proprio è un NC, non un IsoSink: prende `_NC` (prima `_C`).
+Non viene più chiesto se esportare NC o IsoSink: il PDF documenta **quello che il file aperto è davvero**. Un file IsoSink (o un design NC con zone a materiale proprio) esporta il profilo per-slice con densità reali; un design NC a materiale unico esporta il profilo disegnato. Il PDF prende il nome del progetto (sezione 7, *Nomi dei file*); un design con zone a materiale proprio è un NC, non un IsoSink.
 
 ---
 
