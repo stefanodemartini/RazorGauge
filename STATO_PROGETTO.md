@@ -25,6 +25,12 @@ suffisso `_C`: ora "NC — Multi-material profile" e `_NC`, perche' non e' una l
 **File esistenti:** il 28/12, su richiesta di Stefano, rinominati i 14 `.flp` compensati in Projects da "C" a "IsoSink"
 (solo il nome del file, contenuto identico; il campo `Name` interno dice ancora "C" fino al prossimo salvataggio dall'app
 e lo usa solo la CLI). PDF gia' esportati e zip di backup non toccati. "Regenerate" riconosce entrambi i nomi.
+**PDF vecchi (28/12, richiesta di Stefano: riesportarli come IsoSink):** 11 PDF "C" in Projects, nessuno cancellato.
+Riesportati accanto ai vecchi, stessi pesi: Nautilus 0.5 IsoSink 0.65ips (M1 e M2 coincidono a 1.02: da rigenerare),
+Phantom ExtraHover V.2 IsoSink 0.62ips. **NON messi in cartella 5**, perche' il .flp e' quello convertito il 19/11, non
+valido, e il foglio cambierebbe: Bellaria #8 Opt.2 0.60 e 1.00 (max 1.13 -> 1.41 g/cm3), Nautilus 1.5 1.50 (1.19 -> 1.41),
+ExtraHover 2.40 (1.53 -> 3.57), Hover 0.70. Vanno prima rigenerati con Compensate dall'NC. **Senza .flp 4:** Coastal 1.00,
+Bellaria #8 Floating 1.00, Phantom 2.40ips C, STD 27g 60.
 **Provato:** build app e CLI; PDF da CLI su copie di Nautilus 1.5 C 1.50ips (IsoSink, bilingue) e Phantom Hover (zone);
 espressione del nome provata a parte (vecchio e nuovo). NON provato nell'app: creazione di un file IsoSink dal dialogo.
 **App sul Desktop:** RazorGauge.exe 28/12. Master 1.0.22 ancora NON caricato.
