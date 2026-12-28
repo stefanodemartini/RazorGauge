@@ -22,8 +22,11 @@ classe/velocita'/densita' via harness su copia (sorgente intatta). Dialogo Compe
 **Risposte di Stefano:** nei Nautilus 0.5/1.5 il numero e' la velocita'; ST27 senza numero AFTMA; ExtraHover V.2 base = 0.30ips.
 **File rinominati (34 .flp in Projects, contenuto identico; il campo `Name` interno si allinea al primo salvataggio)** e i 7 PDF
 IsoSink del 28/12 rifatti col titolo nuovo. Non toccati: scansioni `(real)`, altri produttori, PDF vecchi.
-**Aperti:** `Nautilus 1.5 0.50ips.flp` non rinominato: geometria e densita' identiche a Nautilus 1.50ips #9 (copia, da
-cancellare?); `Bellaria Special Opt.4 0.50ips #8` pesa 255 gr (piu' da #9); `Nautilus 0.65ips IsoSink #9` da rigenerare (M1 = M2 = 1.02).
+**Aperto:** `Bellaria Special Opt.4 0.50ips #8` pesa 255 gr (piu' da #9).
+**Poi (28/12):** `Nautilus 1.5 0.50ips.flp` (copia esatta di Nautilus 1.50ips #9) nel Cestino. `Nautilus 0.65ips IsoSink #9`
+rigenerata da `Nautilus 0.50ips #9` via harness, .flp e PDF sostituiti, vecchio .flp in `backup_isosink_2026-12-28/`: ora ha il core
+20 lb 0.82 mm dell'NC (prima nessuno), 4 densita' chieste ma 3 distinte (0.99/1.00/1.01, M4 libero), 0.592-0.718 in/s, massa +0.11 %
+(811.1 gr), peggior 30 cm +0.36 %, coating >= 0.11 mm per lato. "Full Line" conservato dal vecchio IsoSink (l'NC dice Shooting Head).
 
 | Prima (da Projects) | Dopo |
 |---|---|
