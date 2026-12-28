@@ -28,11 +28,24 @@ e lo usa solo la CLI). PDF gia' esportati e zip di backup non toccati. "Regenera
 **PDF vecchi (28/12, richiesta di Stefano: riesportarli come IsoSink):** 11 PDF "C" in Projects, nessuno cancellato.
 Riesportati accanto ai vecchi, stessi pesi: Nautilus 0.5 IsoSink 0.65ips (M1 e M2 coincidono a 1.02: da rigenerare),
 Phantom ExtraHover V.2 IsoSink 0.62ips. **NON messi in cartella 5**, perche' il .flp e' quello convertito il 19/11, non
-valido, e il foglio cambierebbe: Bellaria #8 Opt.2 0.60 e 1.00 (max 1.13 -> 1.41 g/cm3), Nautilus 1.5 1.50 (1.19 -> 1.41),
-ExtraHover 2.40 (1.53 -> 3.57), Hover 0.70. Vanno prima rigenerati con Compensate dall'NC. **Senza .flp 4:** Coastal 1.00,
+valido, e il foglio cambierebbe (poi rigenerati, sotto): Bellaria #8 Opt.2 0.60 e 1.00 (max 1.13 -> 1.41 g/cm3), Nautilus 1.5 1.50 (1.19 -> 1.41),
+ExtraHover 2.40 (1.53 -> 3.57), Hover 0.70. **Senza .flp 4:** Coastal 1.00,
 Bellaria #8 Floating 1.00, Phantom 2.40ips C, STD 27g 60.
+**Le 5 rigenerate (28/12, ok di Stefano):** Compensate dell'app (`WriteCompensatedFile` via harness, 4 ugelli) dagli NC,
+.flp sovrascritti e PDF esportati; vecchi in `FlyLineProfiler/backup_isosink_2026-12-28/`. NC non modificati.
+| IsoSink | ugelli g/cm3 | in/s reali per tratto | massa tot. vs NC | peggior 30 cm | coating min per lato |
+|---|---|---|---|---|---|
+| Bellaria #8 Opt.2 0.60 | 1.01/1.02/1.03/1.05 | 0.546-0.650 | -0.04% | -0.35% | 0.06 mm |
+| Bellaria #8 Opt.2 1.00 | 1.07/1.19/1.27/1.44 | 0.808-1.140 | +0.23% | -2.10% | 0.04 mm |
+| Nautilus 1.5 1.50 | 1.10/1.17/1.27/1.40 | 1.326-1.654 | +0.22% | -1.89% | 0.09 mm |
+| Phantom Hover V.2 0.70 | 1.01/1.02/1.03/1.05 | 0.626-0.767 | 0.00% | -0.40% | >= 0.10 mm |
+| ExtraHover V.2 2.40 | 1.21/1.38/1.64/2.00 (tetto) | 1.712-2.717 | +0.50% | -4.73% | 0.05 mm |
+NC di partenza: Bellaria 0.60 = `Bellaria Special Opt.2 #7 0.50 ips.flp` (Name interno "#8 0.50ips Opt.2", massa identica;
+0.60 e' sopra il suo intervallo 0.36-0.49 in/s); Nautilus 1.5 non ha core: usato in copia il 20 lb 0.82 mm dell'IsoSink a
+massa conservata. Solo Hover 0.70 e' senza avvisi (coating sotto 0.10 mm nelle altre). Riesportato anche il PDF di
+ExtraHover 0.62 con le etichette spostate a mano, che la CLI ignora (come la posizione del laser mark).
 **Provato:** build app e CLI; PDF da CLI su copie di Nautilus 1.5 C 1.50ips (IsoSink, bilingue) e Phantom Hover (zone);
-espressione del nome provata a parte (vecchio e nuovo). NON provato nell'app: creazione di un file IsoSink dal dialogo.
+espressione del nome provata a parte (vecchio e nuovo). Creazione di un file IsoSink provata via harness, senza passare dal dialogo.
 **App sul Desktop:** RazorGauge.exe 28/12. Master 1.0.22 ancora NON caricato.
 
 ## PUNTO DI RIPRESA — 23/12/2026: ANALISI e PROGETTO separati (due tipi di scheda)
