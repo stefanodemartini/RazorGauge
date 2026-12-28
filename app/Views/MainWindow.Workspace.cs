@@ -77,6 +77,7 @@ public partial class MainWindow
         bool analysis = _kind != TabKind.Project;
 
         StartPanel.Visibility = _kind == TabKind.None ? Visibility.Visible : Visibility.Collapsed;
+        ExportBtn.Visibility = _kind == TabKind.None ? Visibility.Collapsed : Visibility.Visible;
         var brush = KindBrush(_kind);
         KindBadge.Visibility = brush == null ? Visibility.Collapsed : Visibility.Visible;
         if (brush != null)
@@ -125,6 +126,36 @@ public partial class MainWindow
         p.Click += (_, _) => NewOfKind(TabKind.Project);
         m.Items.Add(a);
         m.Items.Add(p);
+        m.IsOpen = true;
+    }
+
+    /// <summary>All the exports of this tab in one menu (Stefano 28/12/2026: they were in different
+    /// places). What cannot be exported yet is greyed and says what is missing.</summary>
+    private void ExportMenu_Click(object sender, RoutedEventArgs e)
+    {
+        var m = new ContextMenu { PlacementTarget = ExportBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        void Add(string text, RoutedEventHandler run, bool ready, string missing)
+        {
+            var i = new MenuItem { Header = ready ? text : $"{text}  ({missing})", IsEnabled = ready };
+            i.Click += run;
+            m.Items.Add(i);
+        }
+        bool scan = _vm.Points.Count > 0;
+        if (_kind == TabKind.Project)
+        {
+            bool segs = ProjectSegments.Count > 0;
+            Add("PDF — design sheet…", ExportPdf_Click, segs, "no segments yet");
+            Add("CSV — design segments…", ExportSegmentsCsv_Click, segs, "no segments yet");
+            if (scan) Add("CSV — reference scan…", ExportCsv_Click, true, "");
+            Add("PNG — chart…", ExportPng_Click, segs || scan, "nothing to show yet");
+        }
+        else
+        {
+            Add("PDF — analysis sheet…", MeasuredPdf_Click, scan && _measuredResult != null,
+                scan ? "set the density first: ⚖ From weight" : "no scan yet");
+            Add("CSV — scan points…", ExportCsv_Click, scan, "no scan yet");
+            Add("PNG — chart…", ExportPng_Click, scan, "no scan yet");
+        }
         m.IsOpen = true;
     }
 

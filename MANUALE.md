@@ -221,8 +221,11 @@ l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.8
 - **Raw series**: mostra/nasconde la curva non filtrata in arancione
 
 ### Esportare i Dati Scan
-- **Export CSV**: esporta i punti (cm, mm) in formato CSV
-- **Export PNG**: salva il grafico come immagine
+Dal 28/12/2026 tutte le esportazioni stanno in un solo pulsante, **⬇ Export ▾**, in alto accanto a Save:
+- in un'**analisi**: PDF (scheda dell'analisi), CSV (punti cm, mm), PNG (grafico);
+- in un **progetto**: PDF (foglio di progetto), CSV dei segmenti, CSV dello scan di riferimento se c'è, PNG (grafico).
+
+Le voci non ancora disponibili sono in grigio e dicono cosa manca (es. la densità per il PDF dell'analisi).
 
 ### Clear Scan, Reset Position, Reset All
 Tre pulsanti diversi (9/12/2026):
@@ -777,7 +780,7 @@ dove la linea è grossa conta il compound.
 
 ### Mappa Velocità Affondamento
 - **Sink Map** toggle → sovrappone una heatmap colorata al profilo
-  - **nel PDF (dal 18/11/2026)**: va chiesta esplicitamente. A ogni ⬇ Export PDF una domanda chiede
+  - **nel PDF (dal 18/11/2026)**: va chiesta esplicitamente. A ogni ⬇ Export ▾ → PDF una domanda chiede
     *"Include the sink speed map in the PDF?"* (Sì / No / Annulla, predefinito **No**); non dipende più
     dal pulsante Sink Map sullo schermo. Con Sì il documento finisce con una **sezione a parte**,
     *"3 · SINK SPEED MAP — local sink speed along the line"* nei file IsoSink (dopo le tabelle 1 e 2), senza
@@ -852,7 +855,7 @@ un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiv
 - in cima al pannello e al PDF due **riquadri evidenziati**: arancione **DENSITY** (densità dell'assieme, o testa ·
   running line) e blu **THEORETICAL SINK SPEED** (linea intera · testa · running line, con l'acqua scelta).
 
-**📄 Analysis PDF…** — scheda A4 orizzontale della linea esistente (in inglese): profilo misurato, densità e tabella
+**⬇ Export ▾ → PDF — analysis sheet…** — scheda A4 orizzontale della linea esistente (in inglese): profilo misurato, densità e tabella
 delle pesate, massa/AFTMA/baricentro, velocità teoriche e grafico. Dal 28/12/2026 il profilo è disegnato come un corpo
 pieno (ombreggiatura grigia e tratteggio diagonale, senza significato numerico): la velocità sta solo nel grafico in basso. Non è il foglio per il costruttore.
 **✕ Clear** — dimentica densità e pesate della linea misurata (lo scan resta).
@@ -1069,7 +1072,7 @@ stili di linea sotto, schede ugello (motivo + densità + colore) e **due tabelle
 2. **NOZZLES** — solo materiale: ugello (le transizioni sono divise a metà fra i due vicini), da/a, lunghezza, densità, colore,
    massa, velocità; totale di massa uguale a quello del piè di pagina
 
-**Lingua del PDF**: in "📄 Export PDF", nel menu *Tipo file* della finestra Salva si sceglie
+**Lingua del PDF**: in "⬇ Export ▾ → PDF — design sheet", nel menu *Tipo file* della finestra Salva si sceglie
 *PDF — English*, *PDF — 中文* (cinese semplificato) o *PDF — English + 中文* (bilingue: il cinese
 sotto l'inglese; nelle celle delle tabelle sulla stessa riga). L'ultima scelta viene ricordata.
 Cambia solo il PDF, l'app resta in inglese. Numeri, unità, codici colore, M1–M4, S1–S10 non
@@ -1386,12 +1389,12 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 
 | Funzione | Formato | Come accedere |
 |---|---|---|
-| Export Scan CSV | `.csv` | Menu File → Export CSV |
-| Export Design Segments | `.csv` | Menu File → Export Segments |
+| Export Scan CSV | `.csv` | ⬇ Export ▾ → CSV — scan points |
+| Export Design Segments | `.csv` | ⬇ Export ▾ → CSV — design segments |
 | Save Nodes | `.nodes.csv` | Menu File → Save Nodes |
 | Load Nodes | `.nodes.csv/.csv` | Menu File → Load Nodes |
-| Export Chart PNG | `.png` | Menu File → Export PNG |
-| Export PDF | `.pdf` | Menu File → Export PDF |
+| Export Chart PNG | `.png` | ⬇ Export ▾ → PNG — chart |
+| Export PDF | `.pdf` | ⬇ Export ▾ → PDF |
 
 ### Export PDF — Contenuto
 1. **Header**: nome progetto, data, tipo profilo (`IsoSink profile`, `NC — Original profile` o, con zone a materiale proprio, `NC — Multi-material profile`)

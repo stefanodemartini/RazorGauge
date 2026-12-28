@@ -284,6 +284,12 @@
                             Style="{StaticResource BtnGhost}"
                             Click="SaveProjectAs_Click"
                             ToolTip="Save project as…"/>
+                    <!-- Every export of the tab in one place (28/12/2026) -->
+                    <Button x:Name="ExportBtn"
+                            Content="⬇ Export ▾"
+                            Style="{StaticResource BtnSecondary}"
+                            Click="ExportMenu_Click"
+                            ToolTip="Everything this tab can export: PDF, CSV, PNG"/>
                     <Button Content="Close"
                             Style="{StaticResource BtnGhost}"
                             Click="CloseProject_Click"
@@ -470,12 +476,6 @@
                             Style="{StaticResource BtnSecondary}"
                             Click="Prototype_Click"
                             ToolTip="Assemble a prototype line from scanned pieces in the library (separate window)"/>
-                    <Button Content="Export CSV"
-                            Style="{StaticResource BtnSecondary}"
-                            Click="ExportCsv_Click"/>
-                    <Button Content="Export PNG"
-                            Style="{StaticResource BtnSecondary}"
-                            Click="ExportPng_Click"/>
                     <Button Content="Clear Overlays"
                             Style="{StaticResource BtnGhost}"
                             Click="ClearImported_Click"
@@ -519,13 +519,6 @@
                                 Style="{StaticResource BtnGhost}"
                                 Click="ReverseNodes_Click"
                                 ToolTip="Flip the profile so the other end becomes the fly tip (position 0)"/>
-                        <Button Content="Export Seg. CSV"
-                                Style="{StaticResource BtnGhost}"
-                                Click="ExportSegmentsCsv_Click"/>
-                        <Button Content="📄 Export PDF"
-                                Style="{StaticResource BtnGhost}"
-                                Click="ExportPdf_Click"
-                                ToolTip="Export design sheet as PDF"/>
                         <Button Content="Generate Family…"
                                 Style="{StaticResource BtnGhost}"
                                 Click="GenerateLineFamily_Click"
@@ -909,13 +902,9 @@
                              ToolTip="Water temperature in °C (0–40) — press Enter to apply" Margin="0,0,4,0"/>
                     <TextBlock Text="°C" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
-                    <Button Content="📄 Analysis PDF…"
-                            Click="MeasuredPdf_Click"
-                            FontSize="11" Padding="6,2" VerticalAlignment="Center" Cursor="Hand"
-                            ToolTip="PDF of the existing line: measured profile, densities and weighings, theoretical sink speed"/>
                     <Button Content="✕ Clear"
                             Click="MeasuredClear_Click"
-                            FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
+                            FontSize="11" Padding="6,2" VerticalAlignment="Center" Cursor="Hand"
                             ToolTip="Forget the measured densities of the existing line (the scan stays)"/>
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
                     <Button x:Name="SaveToArchiveBtn"

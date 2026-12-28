@@ -56,6 +56,7 @@ the gauge"). SCAN con memoria piena: chiede. SCAN da zero in una linea d'archivi
 Provato con un RazorGauge simulato, non ancora con quello vero.
 **PDF dell'analisi (Stefano):** profilo senza colori della velocita' (doppione del grafico in basso), riempito come solido con ombreggiatura e
 tratteggio a 45 gradi (`DrawSolidProfile` in ExistingLinePdfExporter). La Sink Map a video resta. Provato su T.L.T. #3 e Airflo Di3 (copia dell'archivio).
+**Esportazioni (Stefano):** PDF, CSV e PNG riuniti in un solo pulsante **Export** in alto accanto a Save, in analisi e in progetto (`ExportMenu_Click`).
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |
