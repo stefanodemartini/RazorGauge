@@ -1381,7 +1381,7 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 3. **Tabella segmenti** completa
 4. **Card informazioni**: tipo core, laser mark, **Note**
 5. **Nozzle swatches**: colori materiali con densità
-6. **Badge AFTMA + CoM/Rg + classificazione taper**
+6. **Badge AFTMA + CoM/Rg + classificazione taper** (dal 28/12/2026 l'AFTMA è stampato solo se il nome del progetto contiene `#n`: le linee senza classe, come le ST27, non lo riportano)
 
 ### La casella Note
 

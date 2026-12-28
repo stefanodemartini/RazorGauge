@@ -35,6 +35,7 @@ Rigenerate anche le tre **ST27 - 60 V.2 IsoSink** (NC 12 lb 0.60 mm, 20 C, 4 uge
 massa -0.14 %; prima aveva 2 densita'), 0.66 (1.03/1.04/1.06/1.08; 0.606-0.735; +0.21 %), 0.75 (1.04/1.05/1.07/1.10; 0.698-0.846; +0.32 %);
 nessun avviso. Nota nelle tre IsoSink ridotta a "Color Optical White"
 (Stefano) e PDF riesportati; l'NC tiene la nota intera "Use same material and density as Phantom Extra Hover", che una nuova Compensate erediterebbe.
+**PDF senza AFTMA (Stefano):** se il nome non contiene `#n` il PDF non stampa la classe (`showAftma` in FlyLinePdfExporter, app e CLI). I tre PDF ST27 riesportati.
 
 | Prima (da Projects) | Dopo |
 |---|---|

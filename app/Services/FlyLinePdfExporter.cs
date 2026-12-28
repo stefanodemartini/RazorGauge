@@ -249,6 +249,10 @@ public static class FlyLinePdfExporter
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
+        // A line without "#n" in its name isn't sold by AFTMA class (the ST27s): no class, and no
+        // ✗ against a class weight that means nothing for it (Stefano, 28/12/2026).
+        bool showAftma = Models.LineFileName.Parse(projectName).AftmaClass != null;
+
         // Every fixed word on the sheet goes through these (SheetText): T for blocks (bilingual =
         // Chinese on its own line), Ti for short table values (bilingual = one line).
         string T(string en, params object[] a)  => SheetText.T(language, en, a);
@@ -526,10 +530,13 @@ public static class FlyLinePdfExporter
                             var (comPct, rgPct, _) = ComputeMassCentroid(headSegs);
                             SpecBlock(T("CoM (head)"), comPct >= 0 ? $"{comPct:0.0}% · Rg {rgPct:0.0}%" : "—", ColAccent);
                             SpecBlock(T("Character"),  Ti(ClassifyCom(comPct)), ColText);
-                            string afftaValue = afftaBadge.StartsWith("AFTMA", StringComparison.OrdinalIgnoreCase)
-                                ? afftaBadge.Substring(5).TrimStart()
-                                : afftaBadge;
-                            SpecBlock("AFTMA", afftaValue, ColAccent2);
+                            if (showAftma)
+                            {
+                                string afftaValue = afftaBadge.StartsWith("AFTMA", StringComparison.OrdinalIgnoreCase)
+                                    ? afftaBadge.Substring(5).TrimStart()
+                                    : afftaBadge;
+                                SpecBlock("AFTMA", afftaValue, ColAccent2);
+                            }
                         }
                         else
                         {
@@ -1258,7 +1265,7 @@ public static class FlyLinePdfExporter
                             t.Span($"{headMassGr:0.0} gr").Bold().FontColor(ColAccent2);
                             t.Span("   " + Ti("Total:") + " ").FontColor(ColMuted);
                             t.Span($"{totalMassGr:0.0} gr").Bold().FontColor(ColText);
-                            t.Span($"   {afftaBadge}").FontColor(ColAccent);
+                            if (showAftma) t.Span($"   {afftaBadge}").FontColor(ColAccent);
                         });
                         row.ConstantItem(language == SheetLanguage.Bilingual ? 360 : 260).AlignRight().Text(t =>
                         {
