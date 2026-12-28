@@ -10,8 +10,11 @@
 Aprire `RazorGauge.exe` oppure fare doppio-clic su un file `.flp` per aprire direttamente un progetto.
 
 La scheda vuota mostra la **pagina iniziale** con le due scelte: **🔬 ANALYSIS** (linea esistente) o
-**📐 PROJECT** (progetto RazorBlade). Se il RazorGauge ha ancora una scansione in memoria, la prima scheda la
-mostra subito come analisi.
+**📐 PROJECT** (progetto RazorBlade). Dal 28/12/2026 l'app parte **sempre** da qui: se il RazorGauge ha ancora uno scan in
+memoria non lo apre da sola, ma mostra sotto le due scelte **↻ Last scan in the gauge (N points)**, per recuperare uno scan
+non salvato. Lo stesso pulsante c'è nella toolbar di un'analisi vuota. Premendo **SCAN** da zero con uno scan ancora in memoria
+l'app chiede se cancellarlo (Yes), vederlo (No) o fermarsi. Se l'app viene riaperta mentre il RazorGauge sta scansionando,
+lo scan in corso si apre da solo, compresi i cm già misurati.
 
 ## Analisi e Progetto: due tipi di scheda (23/12/2026)
 

@@ -73,6 +73,7 @@ public partial class MainWindow
     private void ApplyKindUi()
     {
         if (StartPanel == null) return;
+        UpdateGaugeScanUi();
         bool analysis = _kind != TabKind.Project;
 
         StartPanel.Visibility = _kind == TabKind.None ? Visibility.Visible : Visibility.Collapsed;
@@ -169,6 +170,55 @@ public partial class MainWindow
         TakeGaugeIfFree();
         UiStatus = "New analysis: Reset Position, then SCAN. ⚖ From weight for the density; Save puts the line in the Line Archive.";
     }
+
+    // ── The scan still in the gauge's memory: offered, never opened by itself (28/12/2026) ───
+
+    private void UpdateGaugeScanUi()
+    {
+        if (RecoverScanStartBtn == null) return;
+        int n = _vm.GaugeScanPoints;
+        bool offer = n > 1 && _vm.IsConnected && _vm.Points.Count == 0;
+        RecoverScanStartBtn.Content = RecoverScanBtn.Content = $"↻ Last scan in the gauge ({n} points)";
+        RecoverScanStartBtn.Visibility = offer && _kind == TabKind.None ? Visibility.Visible : Visibility.Collapsed;
+        RecoverScanBtn.Visibility = offer && _kind == TabKind.Analysis ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void RecoverScan_Click(object sender, RoutedEventArgs e) => await RecoverGaugeScanAsync();
+
+    private async Task RecoverGaugeScanAsync()
+    {
+        if (_vm.Points.Count > 0) return;
+        _vm.Points.CollectionChanged -= Points_CollectionChanged;
+        try { await _vm.LoadHistoryAsync(); }
+        finally { _vm.Points.CollectionChanged += Points_CollectionChanged; }
+        if (_vm.Points.Count == 0) { UiStatus = "Could not read the scan from the gauge"; return; }
+        if (_kind == TabKind.None) SetKind(TabKind.Analysis);
+        UpdateGaugeScanUi();
+        RefreshPlot();
+        RefreshMeasuredLine();
+        RefreshStatusBar();
+        UiStatus = $"Last scan of the gauge: {_vm.Points.Count} points. Save puts it in the Line Archive.";
+    }
+
+    /// <summary>First live points of a scan this tab did not start (app reopened while the gauge runs):
+    /// the part already measured is taken from the gauge.</summary>
+    private async void JoinScanInProgress()
+    {
+        if (_joiningScan || _vm.ScanStartedHere || _vm.Points.Count is 0 or > 3 || _kind != TabKind.Analysis
+            || _archiveLine != null || _vm.GaugeScanPoints <= 1) return;
+        _joiningScan = true;
+        try
+        {
+            _vm.ScanStartedHere = true;   // from here on the gauge's scan is this tab's
+            _vm.Points.CollectionChanged -= Points_CollectionChanged;
+            try { await _vm.LoadScanInProgressAsync(); }
+            finally { _vm.Points.CollectionChanged += Points_CollectionChanged; }
+            RefreshPlot();
+            QueueMeasuredRefresh();
+        }
+        finally { _joiningScan = false; }
+    }
+    private bool _joiningScan;
 
     /// <summary>An analysis tab connects to the gauge when no other tab holds it.</summary>
     private void TakeGaugeIfFree()

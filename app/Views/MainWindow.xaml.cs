@@ -390,12 +390,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _vm.OnConnected += async () =>
         {
             _vm.Points.CollectionChanged -= Points_CollectionChanged;
-            await _vm.LoadHistoryAsync();
+            await _vm.OnConnectedHistoryAsync();
             _vm.Points.CollectionChanged += Points_CollectionChanged;
             Dispatcher.Invoke(() =>
             {
-                // The gauge still holds a scan: a blank tab shows it as an analysis (as before 23/12).
+                // Points arrived live while connecting (the gauge is scanning now): it is an analysis.
                 if (_kind == TabKind.None && _vm.Points.Count > 0) SetKind(TabKind.Analysis);
+                JoinScanInProgress();
+                UpdateGaugeScanUi();
                 RefreshPlot();
             });
         };
@@ -420,6 +422,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                     RefreshStatusBar();
                     if (e.PropertyName == nameof(MainViewModel.ScanReceiving))
                         RefreshPlot();
+                    if (e.PropertyName == nameof(MainViewModel.GaugeScanPoints))
+                        UpdateGaugeScanUi();
                     if (e.PropertyName is nameof(MainViewModel.PositionCursorCm) or nameof(MainViewModel.GotoTargetCm))
                         UpdatePositionCursor();
                     if (e.PropertyName == nameof(MainViewModel.ConnectionStatus))
@@ -582,12 +586,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         Dispatcher.Invoke(() =>
         {
-            // Scan data landing in a blank tab (history from the gauge, a scan started): it is an analysis.
+            // Scan data landing in a blank tab (a scan running on the gauge): it is an analysis.
             if (_kind == TabKind.None && e.Action == NotifyCollectionChangedAction.Add && _plotInitialized)
                 SetKind(TabKind.Analysis);
             // Scan thrown away: its analysed stretch means nothing on the next one.
             if (e.Action == NotifyCollectionChangedAction.Reset && _measuredLine is { HasRange: true })
                 _measuredLine.RangeFromCm = _measuredLine.RangeToCm = null;
+            JoinScanInProgress();
+            if (_vm.Points.Count <= 1) UpdateGaugeScanUi();
             RefreshPlot();
             if (e.Action == NotifyCollectionChangedAction.Add)
                 MarkDirty();
@@ -6132,6 +6138,29 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             fromZero = needResetPos = answer == MessageBoxResult.Yes;
         }
 
+        // Nothing here but a scan still in the gauge (no longer loaded at start-up): never lose it, nor
+        // let its tail end up in the new one.
+        if (_vm.Points.Count == 0 && await _vm.ReadGaugeScanCountAsync() is > 1 and var stored)
+        {
+            if (!fromZero) await RecoverGaugeScanAsync();   // resuming: its first part is in the gauge
+            else
+            {
+                var old = MessageBox.Show(
+                    $"The gauge still holds the last scan ({stored} points).\n\n" +
+                    "Yes = delete it and start the new scan\n" +
+                    "No = do not start: show me that scan\n" +
+                    "Cancel = do not start",
+                    "Start Scan", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+                if (old == MessageBoxResult.No) { await RecoverGaugeScanAsync(); return; }
+                if (old != MessageBoxResult.Yes) { UiStatus = "Scan not started"; return; }
+                if (!await Send("reset")) { UiStatus = "Reset All not sent — scan not started"; return; }
+                _vm.GaugeScanCleared();
+                needResetPos = false;   // reset also zeroes the position
+                fromZero = false;       // nothing left to ask about
+                _vm.AppendLog("Reset All prima dello scan (scan in memoria cancellato)");
+            }
+        }
+
         // 18/12/2026 (same day): Yes sent only resetpos, so the previous scan (4075 points) stayed in the app
         // and on the master and the new run overwrote it cm by cm — point count frozen, chart apparently not
         // moving. A run from 0 over old points now asks whether to clear them first (= Reset All).
@@ -6147,8 +6176,15 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             if (clear == MessageBoxResult.Cancel) { UiStatus = "Scan not started"; return; }
             if (clear == MessageBoxResult.Yes)
             {
+                // The tab shows an archived line: the new scan is another one, it must not be saved over it.
+                if (_archiveLine is { Id: > 0 })
+                {
+                    NewAnalysisHere();
+                    if (_archiveLine != null) { UiStatus = "Scan not started"; return; }   // cancelled
+                }
                 if (!await Send("reset")) { UiStatus = "Reset All not sent — scan not started"; return; }
                 _vm.ClearAllData();
+                _vm.GaugeScanCleared();
                 MarkDirty();
                 needResetPos = false;   // reset also zeroes the position
                 _vm.AppendLog("Reset All prima dello scan (scan precedente cancellato)");
@@ -6166,6 +6202,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             UiStatus = "SCAN not sent — check the ESP32 connection";
             return;
         }
+        _vm.ScanStartedHere = true;
 
         if (!await Send("scan_on"))
         {
@@ -6222,6 +6259,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     private async void ScanOn_Click(object sender, RoutedEventArgs e)
     {
+        _vm.ScanStartedHere = true;
         await Send("scan_on");
 
         // Receiving off never stopped the encoder, only the recording, so any line fed through
@@ -6287,7 +6325,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             "Reset All", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return;
 
-        await Send("reset");
+        if (await Send("reset")) _vm.GaugeScanCleared();
         _vm.ClearAllData();
         MarkDirty();
         UiStatus = "Position zeroed and chart cleared";

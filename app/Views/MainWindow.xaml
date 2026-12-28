@@ -450,6 +450,10 @@
                             Style="{StaticResource BtnGhost}"
                             Click="Reset_Click"
                             ToolTip="Zero the position AND delete the scan data, in the app and on the master (asks first; design is kept)"/>
+                    <Button x:Name="RecoverScanBtn" Visibility="Collapsed"
+                            Style="{StaticResource BtnSecondary}"
+                            Click="RecoverScan_Click"
+                            ToolTip="The gauge still holds its last scan: load it into this analysis"/>
 
                     <Separator Style="{StaticResource ToolSep}"/>
 
@@ -1712,6 +1716,9 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+                <Button x:Name="RecoverScanStartBtn" Visibility="Collapsed" Style="{StaticResource BtnSecondary}"
+                        HorizontalAlignment="Center" Margin="0,24,0,0" Click="RecoverScan_Click"
+                        ToolTip="The gauge still holds its last scan: open it as an analysis (to recover one that was not saved)"/>
             </StackPanel>
         </Grid>
 

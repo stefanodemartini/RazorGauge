@@ -51,6 +51,9 @@ L'archivio vero NON e' stato modificato: la fine a 2743 la imposta Stefano. Tras
 **Poi (Stefano):** la parte esclusa sparisce dal grafico come nei pezzi dei prototipi (maniglie agli estremi, originale tratteggiato
 solo mentre si trascina, tasto destro "Cut here"); vista riadattata, scan sempre intero in archivio.
 **Poi (Stefano):** From weight riapre con pesate e pesi gia' inseriti; archivio ordinato per data di scansione, piu' recenti in alto.
+**Avvio (Stefano):** l'app parte sempre dalla pagina iniziale; lo scan rimasto nel master si carica solo a richiesta ("Last scan in
+the gauge"). SCAN con memoria piena: chiede. SCAN da zero in una linea d'archivio aperta: nuova analisi, non sovrascrive la linea.
+Provato con un RazorGauge simulato, non ancora con quello vero.
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |

@@ -320,6 +320,69 @@ public class MainViewModel : ObservableObject
     /// history on top (this method has no de-dup, unlike the live-point path), duplicating or
     /// scrambling the curve. Skipping when there is already something to protect is the safe default.
     /// </summary>
+    /// <summary>Points of the scan still in the gauge's memory, as last read (0 = none or unknown).</summary>
+    public int GaugeScanPoints
+    {
+        get => _gaugeScanPoints;
+        private set => SetProperty(ref _gaugeScanPoints, value);
+    }
+    private int _gaugeScanPoints;
+
+    /// <summary>A scan was started from this tab: the gauge's memory is this tab's scan.</summary>
+    public bool ScanStartedHere { get; set; }
+
+    /// <summary>
+    /// On every connection (28/12/2026, Stefano: at start-up the app must show its start page, not the last
+    /// scan). A tab with points recovers what it missed, a tab that started a scan loads it; an empty one only
+    /// learns that the gauge holds a scan: it is loaded on request (<see cref="LoadHistoryAsync"/>).
+    /// </summary>
+    public async Task OnConnectedHistoryAsync()
+    {
+        if (Points.Count > 0 || ScanStartedHere) await LoadHistoryAsync();
+        else await ReadGaugeScanCountAsync();
+    }
+
+    public async Task<int> ReadGaugeScanCountAsync()
+    {
+        var csv = await _backend.FetchExportCsvAsync(_settings.Backend);
+        int n = csv is null ? 0 : ParseExport(csv).Count;
+        GaugeScanPoints = n;
+        if (n > 0) AppendLog($"Il RazorGauge ha in memoria uno scan di {n} punti (non caricato)");
+        return n;
+    }
+
+    public void GaugeScanCleared() => GaugeScanPoints = 0;
+
+    private static List<(double X, double Y)> ParseExport(string csv)
+    {
+        var list = new List<(double X, double Y)>();
+        foreach (var rawLine in csv.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = rawLine.Trim('\r', ' ', '"').Split(',');
+            if (parts.Length >= 2 && TryParseDouble(parts[0], out double x) && TryParseDouble(parts[1], out double y)) list.Add((x, y));
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// The app was opened while the gauge was already scanning: the live points start halfway, the cm before
+    /// them are in the gauge. Adds every cm this tab does not have.
+    /// </summary>
+    public async Task LoadScanInProgressAsync()
+    {
+        var csv = await _backend.FetchExportCsvAsync(_settings.Backend);
+        if (csv is null) { AppendLog("Scan in corso: /export non disponibile, inizio non recuperato"); return; }
+        var have = Points.Select(p => (long)Math.Round(p.X)).ToHashSet();
+        var all = Points.Concat(ParseExport(csv).Where(p => !have.Contains((long)Math.Round(p.X)))
+                                                .Select(p => new MeasurementPoint { X = p.X, RawY = p.Y, FilteredY = p.Y }))
+                        .OrderBy(p => p.X).ToList();
+        int added = all.Count - Points.Count;
+        Points.Clear();
+        foreach (var p in all) Points.Add(p);
+        PointsCount = Points.Count.ToString();
+        AppendLog($"Scan in corso: caricati dal master {added} cm precedenti");
+    }
+
     public async Task LoadHistoryAsync()
     {
         if (Points.Count > 0)
@@ -461,6 +524,7 @@ public class MainViewModel : ObservableObject
     public void ClearAllData()
     {
         Points.Clear();
+        ScanStartedHere = false;
         _ema = null;
         PointsCount = "0";
         OnDataCleared?.Invoke();
