@@ -28,13 +28,21 @@ public partial class MainWindow
     private MeasuredLineAnalysis.Result? _measuredResult;
     private DispatcherTimer? _measuredRefreshTimer;
 
+    /// <summary>The scan points that are the line: without the ends left out of the analysis.</summary>
     private List<(double X, double D)> ScanForMeasure()
+        => WholeScan().Where(p => _measuredLine?.InRange(p.X) ?? true).ToList();
+
+    private List<(double X, double D)> WholeScan()
         => _vm.Points.Where(p => p.FilteredY > 0).Select(p => (p.X, p.FilteredY)).ToList();
 
     /// <summary>Recompute the photograph (cheap enough on demand; debounced while a scan is coming in).</summary>
     private void QueueMeasuredRefresh()
     {
-        if (_measuredLine is not { HasDensity: true }) return;
+        if (_measuredLine is not { HasDensity: true })
+        {
+            if (!_vm.ScanReceiving) UpdateRangeUi();
+            return;
+        }
         _measuredRefreshTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background,
             (_, _) => { _measuredRefreshTimer!.Stop(); RefreshMeasuredLine(); }, Dispatcher);
         _measuredRefreshTimer.Stop();
@@ -43,13 +51,14 @@ public partial class MainWindow
 
     private void RefreshMeasuredLine()
     {
-        _measuredResult = MeasuredLineAnalysis.Compute(ScanForMeasure(), _measuredLine, _waterIsSalt, _waterTempC);
+        _measuredResult = MeasuredLineAnalysis.Compute(WholeScan(), _measuredLine, _waterIsSalt, _waterTempC);
 
         MeasuredHeadEndBox.Text = _measuredLine?.HeadEndCm is double he ? he.ToString("0.#", CultureInfo.InvariantCulture) : "";
         bool two = _measuredLine?.IsTwoMaterials == true;
         MeasuredHeadEndBox.IsReadOnly = two;
         MeasuredHeadEndBox.Opacity = two ? 0.6 : 1.0;
 
+        UpdateRangeUi();
         BuildMeasuredFields();
         var res = _measuredResult;
         MeasuredDensityHighlight.Text = _measuredLine is { HasDensity: true } ? MeasuredLineAnalysis.DensityText(_measuredLine) : "—";
@@ -104,6 +113,7 @@ public partial class MainWindow
         double dMin = r.DiamsMm.Min(), dMax = r.DiamsMm.Max();
         var prof = AddFieldSection("PROFILE (scan)", "#2BB3C0");
         AddField(prof, "Length", $"{r.LengthCm / 100.0:0.00} m");
+        if (r.IsPartOfScan) AddField(prof, "Analysed", $"{r.StartCm:0.#}–{r.EndCm:0.#} cm");
         AddField(prof, "Ø min – max", $"{dMin:0.00} – {dMax:0.00} mm");
         AddField(prof, "Volume", $"{r.VolumeCm3:0.000} cm³");
         AddField(prof, "Centre of mass", $"{r.ComCm:0} cm ({100.0 * (r.ComCm - r.StartCm) / r.LengthCm:0.0} %)");
@@ -292,6 +302,7 @@ public partial class MainWindow
         try { if (dlg.ShowDialog() != true) return; }
         finally { dlg.Close(); }
 
+        var range = (From: _measuredLine?.RangeFromCm, To: _measuredLine?.RangeToCm);   // survives a new weighing
         if (dlg.IsTwoMaterials)
         {
             bool one = Math.Abs(dlg.HeadDensity - dlg.RunningDensity) <= WeightToDensityDialog.MergeThreshold;
@@ -310,6 +321,8 @@ public partial class MainWindow
             _measuredLine = new MeasuredLineData { DensityGCm3 = dlg.ResultDensity, HeadEndCm = _measuredLine?.HeadEndCm };
             UiStatus = $"Existing line: ρ {dlg.ResultDensity:0.000} g/cm³ (whole line, core included) — V {dlg.UsedVolumeCm3:0.000} cm³ from the scan";
         }
+        _measuredLine.RangeFromCm = range.From;
+        _measuredLine.RangeToCm = range.To;
         _measuredLine.Weighings = dlg.Weighings;
         _measuredLine.MeasuredAt = DateTime.UtcNow;
         MarkDirty();
@@ -350,7 +363,8 @@ public partial class MainWindow
         if (_measuredLine is null) return;
         if (MessageBox.Show("Forget the measured densities and weighings of the existing line?\n\nThe scan stays; the design is not touched.",
                 "Existing line", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        _measuredLine = null;
+        _measuredLine = _measuredLine.HasRange
+            ? new MeasuredLineData { RangeFromCm = _measuredLine.RangeFromCm, RangeToCm = _measuredLine.RangeToCm } : null;
         MarkDirty();
         RefreshMeasuredLine();
         UiStatus = "Existing line: measured densities cleared";

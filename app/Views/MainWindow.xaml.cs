@@ -585,6 +585,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             // Scan data landing in a blank tab (history from the gauge, a scan started): it is an analysis.
             if (_kind == TabKind.None && e.Action == NotifyCollectionChangedAction.Add && _plotInitialized)
                 SetKind(TabKind.Analysis);
+            // Scan thrown away: its analysed stretch means nothing on the next one.
+            if (e.Action == NotifyCollectionChangedAction.Reset && _measuredLine is { HasRange: true })
+                _measuredLine.RangeFromCm = _measuredLine.RangeToCm = null;
             RefreshPlot();
             if (e.Action == NotifyCollectionChangedAction.Add)
                 MarkDirty();
@@ -786,6 +789,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
         DrawPositionCursor(plot);   // after the fit: the cursor never changes the zoom
         DrawMeasuredHeadBoundary(plot);
+        DrawAnalysisRange(plot);
         PlotControl.Refresh();
         RefreshStatusBar();
     }
@@ -4862,6 +4866,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     // Segment drawing mouse handlers
     private void PlotControl_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (RangeMouseDown(e)) return;   // ends of the analysis (scan view)
+
         // ── Label drag (design mode, any sub-mode) ──────────────────────────
         if (_designMode)
         {
@@ -4944,6 +4950,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         var pos    = e.GetPosition(PlotControl);
         var coords = PlotControl.Plot.GetCoordinates(new Pixel((float)pos.X, (float)pos.Y));
+
+        if (RangeMouseMove(e)) return;
 
         // Always update hover readout from nearest raw data point
         UpdateHoverCoords(coords.X, coords.Y);
@@ -5111,6 +5119,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     private void PlotControl_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (RangeMouseUp(e)) return;
+
         // ── End label drag ──────────────────────────────────────────────────
         if (_draggingLabelNodeX.HasValue)
         {
@@ -5254,7 +5264,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             return;
         }
 
-        var fit = ScanTaperFit.Fit(_vm.Points.Select(p => (p.X, p.FilteredY)), segs);
+        var fit = ScanTaperFit.Fit(ScanForMeasure(), segs);
         if (fit is null) { UiStatus = "Fit from Scan: not enough valid scan points"; return; }
 
         if (_segmentNodes.Count > 0)

@@ -293,7 +293,7 @@ public static class LineArchive
         p.AddWithValue("$modified", line.ModifiedAt.ToUniversalTime().ToString("o"));
         p.AddWithValue("$salt", line.WaterIsSalt ? 1 : 0);
         p.AddWithValue("$temp", line.WaterTempC);
-        p.AddWithValue("$measured", line.Measured is { HasDensity: true } m ? JsonSerializer.Serialize(m, _json) : DBNull.Value);
+        p.AddWithValue("$measured", line.Measured is { HasData: true } m ? JsonSerializer.Serialize(m, _json) : DBNull.Value);
         p.AddWithValue("$points", PackPoints(line.ScanPoints));
         p.AddWithValue("$n", line.ScanPoints.Count);
         p.AddWithValue("$imported", line.ImportedFrom);
@@ -326,11 +326,15 @@ public static class LineArchive
 
     // ── Computed values ───────────────────────────────────────────────────────
 
+    /// <summary>The line's profile: the scan, without the ends left out of the analysis (knots, loops).</summary>
     public static List<(double X, double D)> ScanOf(ArchivedLine line)
+        => WholeScanOf(line).Where(p => line.Measured?.InRange(p.X) ?? true).ToList();
+
+    private static List<(double X, double D)> WholeScanOf(ArchivedLine line)
         => line.ScanPoints.Where(p => p.FilteredY > 0).OrderBy(p => p.X).Select(p => (p.X, p.FilteredY)).ToList();
 
     public static MeasuredLineAnalysis.Result? Analyse(ArchivedLine line)
-        => MeasuredLineAnalysis.Compute(ScanOf(line), line.Measured, line.WaterIsSalt, line.WaterTempC);
+        => MeasuredLineAnalysis.Compute(WholeScanOf(line), line.Measured, line.WaterIsSalt, line.WaterTempC);
 
     public static ArchivedLineStats ComputeStats(ArchivedLine line)
     {

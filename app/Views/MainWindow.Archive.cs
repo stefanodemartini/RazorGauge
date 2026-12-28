@@ -120,7 +120,7 @@ public partial class MainWindow
         }
         line.ScanPoints = _vm.Points.OrderBy(p => p.X)
             .Select(p => new MeasurementPoint { X = p.X, RawY = p.RawY, FilteredY = p.FilteredY }).ToList();
-        line.Measured = _measuredLine is { HasDensity: true } ? _measuredLine : null;
+        line.Measured = _measuredLine is { HasData: true } ? _measuredLine : null;
         line.WaterIsSalt = _waterIsSalt;
         line.WaterTempC = _waterTempC;
         try { LineArchive.Save(line); }

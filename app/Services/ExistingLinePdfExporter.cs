@@ -99,6 +99,8 @@ public static class ExistingLinePdfExporter
                         }
                         c.Item().PaddingTop(6).Text("LINE").Bold().FontSize(9.5f);
                         c.Item().Text($"Length {r.LengthCm / 100.0:0.00} m · Ø {r.DiamsMm.Min():0.00}–{r.DiamsMm.Max():0.00} mm · V {r.VolumeCm3:0.000} cm³");
+                        if (r.IsPartOfScan)
+                            c.Item().Text($"Analysed stretch {r.StartCm:0.#}–{r.EndCm:0.#} cm of the scan ({r.ScanStartCm:0.#}–{r.ScanEndCm:0.#} cm); the rest is left out");
                         c.Item().Text($"Mass {r.MassG:0.00} g ({r.MassG * LineWeightFamilyCalc.GramsToGrains:0} gr)" +
                                       (r.HeadEndCm is not null ? $" · head {r.HeadMassG:0.00} g · running line {r.RunningMassG:0.00} g" : ""));
                         c.Item().Text($"First 30 ft: {r.Grains30Ft:0.0} gr → AFTMA #{r.AfftaLw}" +

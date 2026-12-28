@@ -42,6 +42,12 @@ nessun avviso. Nota nelle tre IsoSink ridotta a "Color Optical White"
 backup 28/12). **Poi (28/12, ok di Stefano):** svuotate 14 marcature a mano copiate da altre linee (Bellaria Special 0.60/1.00, Opt.2 tutte tranne 0.50 #8
 e Floating, anche in `Option2/`; NC Phantom Hover V.2 0.70 e 2.50), ora vale il default; riesportati 9 PDF IsoSink (Bellaria Opt.2 0.60 e 1.00 #8,
 Nautilus x4, ST27 V.2 x3), testo identico salvo il laser mark. Originali in `FlyLineProfiler/backup_lasermark_2026-12-28/`.
+Anche `Phantom Hover V.2 0.70ips IsoSink #9`: marcatura "Phantom Hover #9 Comp." svuotata, PDF rifatto.
+**Estensione dell'analisi (Stefano, 28/12; `MainWindow.AnalysisRange.cs`):** la T.L.T. #3 (archivio id 65) finisce con un nodo di giunzione
+(1.60 mm a 2744 cm, linea 0.79 mm). Ora inizio e fine dell'analisi si regolano a posteriori (caselle o trascinando start/end sul grafico);
+scan mai tagliato, `RangeFromCm/RangeToCm` in `MeasuredLineData`, densita' invariata (e' della pesata). Provato su copia dell'archivio:
+0-2743 cm -> 27.43 m, 20.17 g, diam. max 1.02, #3, 0.17 ips, velocita' locale max 0.28 -> 0.18; le altre linee dell'archivio non cambiano.
+L'archivio vero NON e' stato modificato: la fine a 2743 la imposta Stefano. Trascinamento col mouse vero da provare.
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |

@@ -134,7 +134,7 @@ public partial class ArchiveImportDialog : Window
                         ScannedAt = p.CreatedAt, CreatedAt = DateTime.UtcNow,
                         WaterIsSalt = p.WaterType == "salt", WaterTempC = p.WaterTempC > 0 ? p.WaterTempC : 20,
                         ScanPoints = p.ScanPoints.OrderBy(q => q.X).ToList(),
-                        Measured = p.MeasuredLine is { HasDensity: true } m ? m : null,
+                        Measured = p.MeasuredLine is { HasData: true } m ? m : null,
                         ImportedFrom = r.FullPath,
                     };
                     LineArchive.Save(line);

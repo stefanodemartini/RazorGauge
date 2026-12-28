@@ -22,6 +22,9 @@ public static class MeasuredLineAnalysis
     public sealed class Result
     {
         public double StartCm, EndCm;
+        /// <summary>The whole scan; StartCm–EndCm is the analysed stretch of it.</summary>
+        public double ScanStartCm, ScanEndCm;
+        public bool IsPartOfScan => StartCm > ScanStartCm + 1e-6 || EndCm < ScanEndCm - 1e-6;
         public double LengthCm => EndCm - StartCm;
         public double[] Xs = Array.Empty<double>();
         public double[] DiamsMm = Array.Empty<double>();
@@ -67,18 +70,27 @@ public static class MeasuredLineAnalysis
         => $"Whole line {SinkText(r.WholeSinkIns)}" +
            (r.HeadEndCm is not null ? $"  ·  Head {SinkText(r.HeadSinkIns)}  ·  Running line {SinkText(r.RunningSinkIns)}" : "");
 
-    /// <summary>Null when there is no scan (fewer than 2 valid points) or no measured density.</summary>
+    /// <summary>Takes the WHOLE scan: the analysed stretch (RangeFromCm–RangeToCm) is cut here.
+    /// Null when there is no scan (fewer than 2 valid points) or no measured density.</summary>
     public static Result? Compute(IEnumerable<(double X, double D)> scanPoints, MeasuredLineData? line,
                                   bool isSalt, double tempC)
     {
         if (line is not { HasDensity: true }) return null;
         var pts = scanPoints.Where(p => p.D > 0 && !double.IsNaN(p.D)).OrderBy(p => p.X).ToList();
         if (pts.Count < 2) return null;
+        double scanA = pts[0].X, scanB = pts[^1].X;
+        pts = pts.Where(p => line.InRange(p.X)).ToList();
+        if (pts.Count < 2) return null;
 
         // The physics reads the global core; an existing line is a homogeneous body: no core.
         var savedCore = LineCore.Current;
         LineCore.Current = null;
-        try { return ComputeCore(pts, line, isSalt, tempC); }
+        try
+        {
+            var r = ComputeCore(pts, line, isSalt, tempC);
+            r.ScanStartCm = scanA; r.ScanEndCm = scanB;
+            return r;
+        }
         finally { LineCore.Current = savedCore; }
     }
 

@@ -25,12 +25,25 @@ public class MeasuredLineData
     /// </summary>
     public double? HeadEndCm { get; set; }
 
+    /// <summary>
+    /// The stretch of the scan that IS the line (cm, scan positions; Stefano 28/12/2026): leaves out a
+    /// joining knot or a loop at an end. Null = the scan's own end. The points outside are kept.
+    /// </summary>
+    public double? RangeFromCm { get; set; }
+    public double? RangeToCm   { get; set; }
+
     /// <summary>What was put on the scale, for the record (shown in the photograph and the PDF).</summary>
     public List<MeasuredWeighing> Weighings { get; set; } = new();
 
     public DateTime? MeasuredAt { get; set; }
 
     public bool IsTwoMaterials => HeadDensityGCm3 is > 0 && RunningDensityGCm3 is > 0 && HeadEndCm is not null;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasRange => RangeFromCm is not null || RangeToCm is not null;
+    /// <summary>Something worth saving, even before the line is weighed.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasData => HasDensity || HasRange || HeadEndCm is not null;
+    public bool InRange(double xCm) => xCm >= (RangeFromCm ?? double.MinValue) - 1e-6 && xCm <= (RangeToCm ?? double.MaxValue) + 1e-6;
     public bool HasDensity => IsTwoMaterials || DensityGCm3 > 0;
 
     /// <summary>Density at a point of the line (cm from the tip).</summary>

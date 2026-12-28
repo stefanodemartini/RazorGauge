@@ -799,7 +799,7 @@ core, ugelli e zone del Design Mode non vengono toccati, e viceversa).
 (compound + core), ρ = m / V con **V dalla scansione** (π/4·D² integrato sui punti misurati, senza smoothing). Il core
 non entra. I nodi del progetto, se ci sono, servono solo come **controllo** (volume dai nodi e differenza in %, avviso
 oltre ±2%). Scelte:
-- **Whole scan** — tutta la linea pesata intera;
+- **Whole line analysed** — tutta la linea pesata intera (il tratto *Analyse from … to …*, di norma tutto lo scan);
 - **Stretch of the scan (from–to)** — un pezzo tagliato, o per escludere un'asola (l'ombra del tratto doppio falsa
   il volume);
 - **Head and running line weighed separately (two materials)** — per le linee con testa di densità diversa dalla
@@ -819,6 +819,16 @@ locale). Un asterisco sui 30 ft = scan più corto di 30 ft (classe calcolata su 
 
 **Head ends at [cm]** — con un materiale solo dice quale parte riportare come testa (vuoto = nessuna testa); con due
 materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il confine è una linea arancione tratteggiata.
+
+**Analyse from … to … [cm] (28/12/2026)** — quale tratto dello scan **è la linea**: serve a lasciare fuori un nodo di giunzione o
+un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiviata: scrivendo le due posizioni (Invio) o
+**trascinando le linee "start" e "end"** sul grafico dello scan (scatto di 1 cm; per pochi centimetri conviene ingrandire l'estremo).
+- Lo scan **non viene tagliato**: i punti esclusi restano salvati, in grigio sul grafico; **↔ Whole scan** li rimette
+- Lunghezza, Ø, volume, massa, 30 ft/AFTMA, baricentro, velocità, Sink Map, PDF ed elenco dell'archivio usano solo il tratto scelto;
+  così anche *Fit from Scan* e *New project from this line*. I 30 ft partono dall'inizio del tratto. Le posizioni restano quelle dello scan
+- La **densità non cambia**: viene dalla pesata, che ricorda il proprio tratto. Per rifarla sul tratto scelto: ⚖ From weight… col peso
+  della linea **senza** il nodo
+- In una linea d'archivio, **Save** per conservare la scelta. Cancellando lo scan l'estensione si azzera
 
 **La fotografia** (campi a sinistra; a destra la **Sink Map** — il profilo colorato per velocità locale come nel progetto, grigio = floating; passando col mouse mostra posizione, Ø e velocità in quel punto. Dal 23/12/2026 il grafico delle velocità in in/s non è più nel pannello, era la stessa informazione, ma resta nel PDF dell'analisi; si aggiorna con l'acqua e quando arrivano nuovi punti):
 - densità e pesate; profilo: lunghezza, Ø min–max, volume;

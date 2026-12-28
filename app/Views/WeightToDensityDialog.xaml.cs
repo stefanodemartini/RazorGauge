@@ -83,7 +83,8 @@ public partial class WeightToDensityDialog : Window
             Title = HeadingText.Text = "Existing Line — Density from Measured Weight";
             SubText.Text = "Existing line: one homogeneous body, core included. ρ = m / V, with V from the scan.";
             HeadRadio.Visibility = CustomRadio.Visibility = Visibility.Collapsed;
-            WholeLineRadio.Content = HasScan ? $"Whole scan  ({_scan[0].X:0}–{_scan[^1].X:0} cm)" : "Whole scan";
+            // The caller passes the analysed stretch only (ends left out: knots, loops).
+            WholeLineRadio.Content = HasScan ? $"Whole line analysed  ({_scan[0].X:0}–{_scan[^1].X:0} cm)" : "Whole scan";
             if (HasScan)
             {
                 RangeFromBox.Text = $"{_scan[0].X:0}"; RangeToBox.Text = $"{_scan[^1].X:0}";
