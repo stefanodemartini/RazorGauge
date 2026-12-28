@@ -5614,7 +5614,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         Action<FlyLineProject, LineWeightFamilyCalc.FamilyGenerationResult, string>? postProcess = null)
     {
         string folder = Path.GetDirectoryName(_currentProjectPath)!;
-        var source = LineFileName.ForSource(Path.GetFileNameWithoutExtension(_currentProjectPath)!, ComputeCurrentAfftaLw());
+        var source = LineFileName.Parse(Path.GetFileNameWithoutExtension(_currentProjectPath)!);
 
         // Variants whose names come out equal (two densities at the same rounded speed) also
         // carry what tells them apart.
@@ -6590,7 +6590,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         string folder   = Path.GetDirectoryName(_currentProjectPath)!;
         // Commercial name + sink rate + IsoSink + class (see LineFileName). Fewer than 4 nozzles
         // adds " 3noz" / " 2noz", so files at the same speed don't overwrite each other.
-        var source = LineFileName.ForSource(Path.GetFileNameWithoutExtension(_currentProjectPath)!, ComputeCurrentAfftaLw());
+        var source = LineFileName.Parse(Path.GetFileNameWithoutExtension(_currentProjectPath)!);
         string NameFor(double ips, int n) => source.AsIsoSink(ips, n).ToString();
 
         var dlg = new CompensateDialog(

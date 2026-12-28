@@ -8,6 +8,7 @@ namespace DiametroLineaDesktop.Models;
 /// <c>commercial name + sink rate [+ IsoSink] + #AFTMA class</c>, e.g.
 /// "Bellaria Special Opt.2 1.00ips IsoSink #7". A generator REPLACES the part it changes; it never
 /// appends to the source's name (that gave "... Opt.2 #7 0.50 ips #7 1.00ips IsoSink 1.00ips").
+/// A line that isn't sold by class (the ST27s) has no "#n", and none is ever added for it.
 /// Optional extras: "3noz" / "2noz" after IsoSink (fewer than 4 nozzles), "1.10gcm3" and a
 /// closing "(note)" at the end.
 /// </summary>
@@ -88,14 +89,6 @@ public sealed record LineFileName
         if (DensityGCm3 is double rho)  parts.Add(rho.ToString("0.00", CultureInfo.InvariantCulture) + "gcm3");
         if (Note.Length > 0)            parts.Add(Note);
         return string.Join(" ", parts);
-    }
-
-    /// <summary>The source's name with the class filled in from the line's own weight when the
-    /// name doesn't say it (0 = not classifiable, left out).</summary>
-    public static LineFileName ForSource(string sourceName, int computedClass)
-    {
-        var n = Parse(sourceName);
-        return n.AftmaClass == null && computedClass > 0 ? n with { AftmaClass = computedClass.ToString() } : n;
     }
 
     /// <summary>The IsoSink line compensated from this one.</summary>

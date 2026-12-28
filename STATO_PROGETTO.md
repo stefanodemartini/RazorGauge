@@ -17,9 +17,50 @@ Aggiornato: 28 dicembre 2026 (punto di ripresa sotto).
 **Decisione di Stefano:** `<nome commerciale> <affondamento>ips [IsoSink] #<AFTMA>` (es. `Bellaria Special Opt.2 1.00ips
 IsoSink #7.flp`). **Fatto:** regola in `app/Models/LineFileName.cs` (legge anche i nomi vecchi), usata da Compensate, dalle
 tre famiglie e dal nome del PDF (niente piu' `_NC`/`_IsoSink`); i pezzi si sostituiscono invece di accodarsi; una variante
-col nome del progetto aperto non viene scritta; classe mancante = calcolata dal peso. **Provato:** 23 casi sui nomi, famiglie per
+col nome del progetto aperto non viene scritta; classe mancante = non aggiunta (le ST27 non la vogliono). **Provato:** 23 casi sui nomi, famiglie per
 classe/velocita'/densita' via harness su copia (sorgente intatta). Dialogo Compensate col nome nuovo NON provato.
-**Da fare:** rinominare i file esistenti (proposta a Stefano, attesa risposta; aperti Nautilus, ST27, ExtraHover V.2 senza velocita').
+**Risposte di Stefano:** nei Nautilus 0.5/1.5 il numero e' la velocita'; ST27 senza numero AFTMA; ExtraHover V.2 base = 0.30ips.
+**File rinominati (34 .flp in Projects, contenuto identico; il campo `Name` interno si allinea al primo salvataggio)** e i 7 PDF
+IsoSink del 28/12 rifatti col titolo nuovo. Non toccati: scansioni `(real)`, altri produttori, PDF vecchi.
+**Aperti:** `Nautilus 1.5 0.50ips.flp` non rinominato: geometria e densita' identiche a Nautilus 1.50ips #9 (copia, da
+cancellare?); `Bellaria Special Opt.4 0.50ips #8` pesa 255 gr (piu' da #9); `Nautilus 0.65ips IsoSink #9` da rigenerare (M1 = M2 = 1.02).
+
+| Prima (da Projects) | Dopo |
+|---|---|
+| `Razorblade/Bellaria Special/Bellaria Special #8 0.50ips Opt.2 IsoSink 0.60ips` | `Bellaria Special Opt.2 0.60ips IsoSink #8` |
+| `Razorblade/Bellaria Special/Bellaria Special #8 Opt.2 1.00ips_IsoSink` | `Bellaria Special Opt.2 1.00ips IsoSink #8` |
+| `Razorblade/Bellaria Special/Bellaria Special #8 Opt.2 1.00ips` | `Bellaria Special Opt.2 1.00ips #8` |
+| `Razorblade/Bellaria Special/Bellaria Special #8 Opt.2 Floating` | `Bellaria Special Opt.2 Floating #8` |
+| `Razorblade/Bellaria Special/Bellaria Special Opt.2 #7 0.50 ips` | `Bellaria Special Opt.2 0.50ips #8` |
+| `Razorblade/Bellaria Special/Bellaria Special Opt.2 #7 0.50 ips #7` | `Bellaria Special Opt.2 0.50ips #7` |
+| `Razorblade/Bellaria Special/Bellaria Special Opt.2 #7 0.50 ips #7 1.00ips` | `Bellaria Special Opt.2 1.00ips #7` |
+| `Razorblade/Bellaria Special/Bellaria Special Opt.2 #7 0.50 ips #7 1.50ips` | `Bellaria Special Opt.2 1.50ips #7` |
+| `Razorblade/Bellaria Special/Bellaria Special Opt.2 #7 0.50 ips #7 1.00ips IsoSink 1.00ips` | `Bellaria Special Opt.2 1.00ips IsoSink #7` |
+| `Razorblade/Bellaria Special/Bellaria Special #8 Floating` | `Bellaria Special Floating #8` |
+| `Razorblade/Bellaria Special/Bellaria Special #8 Floating 0.60ips` | `Bellaria Special 0.60ips #8` |
+| `Razorblade/Bellaria Special/Bellaria Special #8 Floating 1.00ips` | `Bellaria Special 1.00ips #8` |
+| `Razorblade/Bellaria Special/Bellaria Special #8 0.50ips Opt.4` | `Bellaria Special Opt.4 0.50ips #8` |
+| `Razorblade/Bellaria Special/Option1/Bellaria Special #8 0.50ips Opt.1` | `Bellaria Special Opt.1 0.50ips #8` |
+| `Razorblade/Bellaria Special/Option2/0.5 ips/Bellaria Special Opt.2 0.50ips #8 1.00ips` | `Bellaria Special Opt.2 1.00ips #8` |
+| `Razorblade/Bellaria Special/Option2/1 ips/Bellaria Isosink 1.00ips #8` | `Bellaria Special Opt.2 1.00ips IsoSink #8` |
+| `Razorblade/Bellaria Special/Option2/1 ips/Bellaria Special 1.00ips #8 ` | `Bellaria Special Opt.2 1.00ips #8` |
+| `Razorblade/Phantom/Phantom Hover V.2 0.70ips` | `Phantom Hover V.2 0.70ips #9` |
+| `Razorblade/Phantom/Phantom Hover V.2 0.70ips 2.50ips` | `Phantom Hover V.2 2.50ips #9` |
+| `Razorblade/Phantom/Phantom Hover V.2 0.70ips IsoSink 0.70ips` | `Phantom Hover V.2 0.70ips IsoSink #9` |
+| `Razorblade/Phantom Extrahover/Phantom ExtraHover V.2` | `Phantom ExtraHover V.2 0.30ips #9` |
+| `Razorblade/Phantom Extrahover/Phantom ExtraHover V.2 2.40ips` | `Phantom ExtraHover V.2 2.40ips #9` |
+| `Razorblade/Phantom Extrahover/Phantom ExtraHover V.2 2.40ips IsoSink 2.40ips` | `Phantom ExtraHover V.2 2.40ips IsoSink #9` |
+| `Razorblade/Phantom Extrahover/Phantom ExtraHover V.2 IsoSink 0.62ips` | `Phantom ExtraHover V.2 0.62ips IsoSink #9` |
+| `Razorblade/Nautilus/Nautilus 0.5` | `Nautilus 0.50ips #9` |
+| `Razorblade/Nautilus/Nautilus 0.5 IsoSink 0.50ips` | `Nautilus 0.50ips IsoSink #9` |
+| `Razorblade/Nautilus/Nautilus 0.5 IsoSink 0.60ips` | `Nautilus 0.60ips IsoSink #9` |
+| `Razorblade/Nautilus/Nautilus 0.5 IsoSink 0.65ips` | `Nautilus 0.65ips IsoSink #9` |
+| `Razorblade/Nautilus/Nautilus 1.5` | `Nautilus 1.50ips #9` |
+| `Razorblade/Nautilus/Nautilus 1.5 IsoSink 1.50ips` | `Nautilus 1.50ips IsoSink #9` |
+| `Razorblade/ST27 60 (2nd version)/ST27 - 60 V.2 IsoSink 0.50ips` | `ST27 - 60 V.2 0.50ips IsoSink` |
+| `Razorblade/ST27 60 (2nd version)/ST27 - 60 V.2 IsoSink 0.66ips` | `ST27 - 60 V.2 0.66ips IsoSink` |
+| `Razorblade/ST27 60 (2nd version)/ST27 - 60 V.2 IsoSink 0.75ips` | `ST27 - 60 V.2 0.75ips IsoSink` |
+| `ST27 - 60 0.30ips IsoSink 0.20ins` | `ST27 - 60 0.20ips IsoSink` |
 
 ## PUNTO DI RIPRESA — 28/12/2026: la linea compensata si chiama "IsoSink" (non piu' "C")
 

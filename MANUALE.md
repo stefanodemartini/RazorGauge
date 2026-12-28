@@ -913,7 +913,7 @@ La compensazione risolve il problema fisico: sezioni di diametri diversi affonda
 - Il **nome commerciale** comprende versione e opzione (`Opt.2`, `V.2`); una linea galleggiante ha `Floating` al posto della velocità
 - Compensate e i generatori di famiglia **sostituiscono** il pezzo che cambia (velocità o classe), non lo accodano più. Leggono
   anche i nomi vecchi, in qualsiasi ordine: da `… Opt.2 #7 0.50 ips #7 1.00ips` si ottiene `… Opt.2 1.00ips IsoSink #7`
-- Se nel nome manca la classe, viene aggiunta quella calcolata dal peso dei primi 30 ft; se c'è, vale quella scritta
+- La classe è quella scritta nel nome. Se manca non viene aggiunta: le linee che non si vendono per classe, come le ST27, restano senza `#`
 - Con 2 o 3 ugelli dopo `IsoSink` c'è `2noz` / `3noz`. Una nota finale fra parentesi, come `(real)`, resta in fondo
 - Una variante che avrebbe lo stesso nome del progetto aperto **non viene scritta** (lo dice il messaggio finale)
 - Il PDF ha lo stesso nome del progetto, senza più i suffissi `_NC` / `_IsoSink`
