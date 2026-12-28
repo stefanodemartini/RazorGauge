@@ -54,6 +54,8 @@ solo mentre si trascina, tasto destro "Cut here"); vista riadattata, scan sempre
 **Avvio (Stefano):** l'app parte sempre dalla pagina iniziale; lo scan rimasto nel master si carica solo a richiesta ("Last scan in
 the gauge"). SCAN con memoria piena: chiede. SCAN da zero in una linea d'archivio aperta: nuova analisi, non sovrascrive la linea.
 Provato con un RazorGauge simulato, non ancora con quello vero.
+**PDF dell'analisi (Stefano):** profilo senza colori della velocita' (doppione del grafico in basso), riempito come solido con ombreggiatura e
+tratteggio a 45 gradi (`DrawSolidProfile` in ExistingLinePdfExporter). La Sink Map a video resta. Provato su T.L.T. #3 e Airflo Di3 (copia dell'archivio).
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |

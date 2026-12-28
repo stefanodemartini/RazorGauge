@@ -853,8 +853,8 @@ un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiv
   running line) e blu **THEORETICAL SINK SPEED** (linea intera · testa · running line, con l'acqua scelta).
 
 **📄 Analysis PDF…** — scheda A4 orizzontale della linea esistente (in inglese): profilo misurato, densità e tabella
-delle pesate, massa/AFTMA/baricentro, velocità teoriche e grafico. Il profilo è disegnato come la Sink Map del progetto
-(colorato per velocità locale, grigio = floating). Non è il foglio per il costruttore.
+delle pesate, massa/AFTMA/baricentro, velocità teoriche e grafico. Dal 28/12/2026 il profilo è disegnato come un corpo
+pieno (ombreggiatura grigia e tratteggio diagonale, senza significato numerico): la velocità sta solo nel grafico in basso. Non è il foglio per il costruttore.
 **✕ Clear** — dimentica densità e pesate della linea misurata (lo scan resta).
 
 > La densità dipende molto dal diametro misurato (volume ∝ D²): 0.01 mm su 1.00 mm sposta la densità del 2%. Usare

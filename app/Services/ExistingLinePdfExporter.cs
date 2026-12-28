@@ -130,9 +130,9 @@ public static class ExistingLinePdfExporter
 
     private static byte[] ProfileChart(MeasuredLineAnalysis.Result r, MeasuredLineData line)
     {
-        // The measured profile coloured as the design's Sink Map (Stefano 21/12/2026).
+        // The measured profile as a solid body: the sink speed is only in the chart below (Stefano 28/12/2026).
         var plt = new Plot();
-        SinkMapRenderer.DrawMeasured(plt, r, 20);
+        DrawSolidProfile(plt, r);
         if (line.HeadEndCm is double he)
         {
             var v = plt.Add.VerticalLine(he);
@@ -140,13 +140,76 @@ public static class ExistingLinePdfExporter
             v.Text = line.IsTwoMaterials ? $"head ρ {line.HeadDensityGCm3:0.000} | running ρ {line.RunningDensityGCm3:0.000}" : "head end";
             v.LabelFontSize = 18; v.LabelBackgroundColor = new ScottColor(0xE0, 0x8A, 0x00);
         }
-        plt.Title("Measured profile (scan), radius ± D/2, coloured by the theoretical local sink speed (blue = slow, red = fast)", size: 24);
+        plt.Title("Measured profile (scan), radius ± D/2", size: 24);
         plt.XLabel("Position from the tip (cm)", size: 20);
         plt.YLabel("mm", size: 20);
         plt.Axes.Bottom.TickLabelStyle.FontSize = 16;
         plt.Axes.Left.TickLabelStyle.FontSize = 16;
-        plt.Axes.AutoScale();
+        double maxD = r.DiamsMm.Max(), pad = (r.Xs[^1] - r.Xs[0]) * 0.02;
+        plt.Axes.SetLimits(r.Xs[0] - pad, r.Xs[^1] + pad, -maxD * 0.65, maxD * 0.65);
         return plt.GetImage(3200, 640).GetImageBytes(ScottPlot.ImageFormat.Png);
+    }
+
+    /// <summary>
+    /// The profile filled as a solid: cylinder shading (dark edges, light axis) from nested bodies, the
+    /// diagonal hatch of a cut section over it, and the outline. No colour here carries a value.
+    /// </summary>
+    private static void DrawSolidProfile(Plot plt, MeasuredLineAnalysis.Result r)
+    {
+        ScottPlot.Plottables.Polygon Body(double k)
+        {
+            var pts = new List<Coordinates>(r.Xs.Length * 2);
+            for (int i = 0; i < r.Xs.Length; i++) pts.Add(new(r.Xs[i], k * r.DiamsMm[i] / 2.0));
+            for (int i = r.Xs.Length - 1; i >= 0; i--) pts.Add(new(r.Xs[i], -k * r.DiamsMm[i] / 2.0));
+            var p = plt.Add.Polygon(pts.ToArray());
+            p.LineWidth = 0;
+            return p;
+        }
+        const int steps = 24;
+        for (int s = 0; s < steps; s++)
+        {
+            double k = 1.0 - (double)s / steps;
+            double light = Math.Sqrt(1.0 - k * k);   // Lambert: 0 at the edge, 1 on the axis
+            byte Mix(int dark, int bright) => (byte)(dark + (bright - dark) * light);
+            Body(k).FillColor = new ScottColor(Mix(0x8A, 0xE6), Mix(0x93, 0xEA), Mix(0xA0, 0xEF));
+        }
+
+        // 45° hatch on the printed sheet, clipped to the profile (ScottPlot's own hatch cannot be
+        // laid over the shading: it covers it). Scale: see ProfileChart's limits and image size.
+        double maxD = r.DiamsMm.Max(), x0 = r.Xs[0], x1 = r.Xs[^1];
+        double cmPerPx = (x1 - x0) * 1.04 / 2960.0, mmPerPx = maxD * 1.3 / 490.0;
+        double half = maxD / 2.0, run = maxD / mmPerPx * cmPerPx;   // cm covered by one diagonal
+        double Radius(double x)
+        {
+            int k = Array.BinarySearch(r.Xs, x);
+            if (k >= 0) return r.DiamsMm[k] / 2.0;
+            k = ~k;
+            if (k == 0 || k >= r.Xs.Length) return 0;
+            double t = (x - r.Xs[k - 1]) / (r.Xs[k] - r.Xs[k - 1]);
+            return (r.DiamsMm[k - 1] + t * (r.DiamsMm[k] - r.DiamsMm[k - 1])) / 2.0;
+        }
+        var ink = new ScottColor(0x3C, 0x46, 0x55).WithAlpha(0.45);
+        const int samples = 200;
+        for (double start = x0 - run; start < x1; start += 20 * cmPerPx)
+        {
+            Coordinates? from = null, to = null;
+            for (int s = 0; s <= samples + 1; s++)
+            {
+                double x = start + run * s / samples, y = -half + maxD * s / samples;
+                if (s <= samples && Math.Abs(y) <= Radius(x)) { from ??= new(x, y); to = new(x, y); continue; }
+                if (from is { } f && to is { } e)
+                {
+                    var l = plt.Add.Line(f, e);
+                    l.Color = ink; l.LineWidth = 2f;
+                }
+                from = to = null;
+            }
+        }
+
+        var outline = Body(1.0);
+        outline.FillColor = ScottPlot.Colors.Transparent;
+        outline.LineColor = new ScottColor(0x28, 0x2E, 0x38);
+        outline.LineWidth = 2f;
     }
 
     private static byte[] SinkChart(MeasuredLineAnalysis.Result r)
