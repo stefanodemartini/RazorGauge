@@ -4,7 +4,7 @@
         xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
         Title="Line Archive — scanned existing lines"
         Icon="pack://application:,,,/RazorGauge;component/Assets/icon.ico"
-        Height="900" Width="1780" MinHeight="600" MinWidth="1000"
+        Height="900" Width="1910" MinHeight="600" MinWidth="1000"
         Background="#12151C" FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -48,7 +48,10 @@
             </Grid.ColumnDefinitions>
 
             <DataGrid x:Name="LinesGrid" Grid.Column="0" Style="{StaticResource DarkGrid}" SelectionMode="Extended"
-                      IsReadOnly="True" SelectionChanged="LinesGrid_SelectionChanged" MouseDoubleClick="LinesGrid_MouseDoubleClick">
+                      IsReadOnly="True" SelectionChanged="LinesGrid_SelectionChanged" MouseDoubleClick="LinesGrid_MouseDoubleClick"
+                      PreviewKeyDown="LinesGrid_PreviewKeyDown" PreviewMouseRightButtonDown="LinesGrid_RightDown"
+                      ContextMenuOpening="LinesGrid_ContextMenuOpening">
+                <DataGrid.ContextMenu><ContextMenu/></DataGrid.ContextMenu>
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Brand"   Binding="{Binding Brand}"   Width="100" MinWidth="100"/>
                     <DataGridTextColumn Header="Model"   Binding="{Binding Model}"   Width="*" MinWidth="140"/>
@@ -56,6 +59,7 @@
                     <DataGridTextColumn Header="Type"    Binding="{Binding Type}"    Width="76" MinWidth="76"/>
                     <DataGridTextColumn Header="Source"  Binding="{Binding SourceShort}" Width="78" MinWidth="78"/>
                     <DataGridTextColumn Header="Lot"     Binding="{Binding Lot}"     Width="40" MinWidth="40"/>
+                    <DataGridTextColumn Header="Project" Binding="{Binding Project}" Width="130" MinWidth="80"/>
                     <DataGridTextColumn Header="m"       Binding="{Binding LengthM, StringFormat=0.00}" Width="46" MinWidth="46"/>
                     <DataGridTextColumn Header="ρ g/cm³" Binding="{Binding DensityText}" Width="90" MinWidth="90" SortMemberPath="DensitySort"/>
                     <DataGridTextColumn Header="g"       Binding="{Binding MassG, StringFormat=0.00}" Width="46" MinWidth="46"/>
@@ -98,10 +102,13 @@
                         <Button Style="{StaticResource BtnBase}" Content="📐 New project from this line…" Click="NewProject_Click" Margin="0,2,4,2"
                                 ToolTip="A new RazorBlade project (Design Mode) with this line as template: its scan as background, nodes fitted on it, its density as the starting compound"/>
                         <Button Style="{StaticResource BtnBase}" Content="Details…" Click="Edit_Click" Margin="0,2,4,2"/>
+                        <Button x:Name="LinkBtn" Style="{StaticResource BtnBase}" Content="🔗 Link to project…" Click="Link_Click" Margin="0,2,4,2"
+                                ToolTip="Link the selected analyses to a RazorBlade project (.flp), open it, change it or remove the link. The project file is not changed."/>
                         <Button Style="{StaticResource BtnBase}" Content="📄 PDF…" Click="Pdf_Click" Margin="0,2,4,2"/>
                         <Button Style="{StaticResource BtnBase}" Content="Export…" Click="Export_Click" Margin="0,2,4,2"
                                 ToolTip="Save the line as a single file (*.rgline, JSON)"/>
-                        <Button Style="{StaticResource BtnGhost}" Content="Delete" Click="Delete_Click" Margin="0,2,4,2"/>
+                        <Button Style="{StaticResource BtnBase}" Content="🗑 Delete…" Foreground="#FF8A8A" Click="Delete_Click" Margin="0,2,4,2"
+                                ToolTip="Delete the selected lines from the archive (also the Del key; Ctrl or Shift + click selects several). A copy goes in Archive\Deleted."/>
                     </WrapPanel>
 
                     <Grid DockPanel.Dock="Top" Margin="0,0,0,6">

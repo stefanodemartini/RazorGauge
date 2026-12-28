@@ -900,7 +900,15 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
   magenta, sola lettura), nodi tracciati in automatico (Fit from reference), densità misurata a disposizione del ponte.
   Poi: scegliere il core, quindi **⇐ From existing line** (§6, metodo 1b) per avere il compound; Save per salvarlo. Il progetto ricorda da
   quale linea è nato (`TemplateLineUid` nel .flp); la linea in archivio non cambia;
-- **Details…**, **📄 PDF…**, **Export…** (una o più linee in *.rgline), **Delete**;
+- **🔗 Link to project…** (dal 28/12/2026) — collega in qualsiasi momento una o più analisi a un progetto (.flp): la colonna
+  **Project** ne mostra il nome e la ricerca lo trova. Se il legame c'è già, il pulsante diventa **🔗 Project ▾**: apri il
+  progetto, scegline un altro, togli il legame. Lo stesso pulsante è nell'analisi aperta, accanto a *Details…*. Il legame sta
+  solo nell'archivio (il .flp non cambia) e usa il percorso del file: se il progetto viene spostato o rinominato va ricollegato;
+- **🗑 Delete…** (o tasto **Canc**, o tasto destro) — cancella le righe selezionate, anche più di una (Ctrl/Maiusc + clic), dopo
+  conferma. Una copia di ogni linea va in `Archive\Deleted`: **Import line…** la rimette in archivio. Se la linea è aperta in una
+  scheda, lo scan resta lì e si può salvare di nuovo;
+- **tasto destro** su una riga: tutte queste azioni in un menu;
+- **Details…**, **📄 PDF…**, **Export…** (una o più linee in *.rgline);
 - **⇪ Import .flp files…** — migrazione (vedi sotto); **Import line…** — file *.rgline (stessa linea già presente:
   chiede se sostituirla).
 

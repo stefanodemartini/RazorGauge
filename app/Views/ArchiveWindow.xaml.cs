@@ -160,6 +160,7 @@ public partial class ArchiveWindow : Window
     {
         var rows = LinesGrid.SelectedItems.OfType<ArchiveRow>().ToList();
         ActionsPanel.IsEnabled = rows.Count > 0;
+        LinkBtn.Content = SharedProject().Length > 0 ? "🔗 Project ▾" : "🔗 Link to project…";
         if (rows.Count == 0)
         {
             DetailTitle.Text = "Select a line";
@@ -342,11 +343,92 @@ public partial class ArchiveWindow : Window
     {
         var rows = LinesGrid.SelectedItems.OfType<ArchiveRow>().ToList();
         if (rows.Count == 0) return;
-        string what = rows.Count == 1 ? $"\"{rows[0].Line.DisplayName}\"" : $"{rows.Count} lines";
-        if (MessageBox.Show(this, $"Delete {what} from the archive?\n\nThe database is backed up at every start " +
-                                  $"(Archive\\Backups), but this cannot be undone here.",
-                "Delete", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
-        foreach (var r in rows) LineArchive.Delete(r.Line.Id);
+        string what = rows.Count == 1 ? $"\"{rows[0].Line.DisplayName}\" (scanned {rows[0].Scanned:dd/MM/yyyy})"
+            : $"these {rows.Count} lines";
+        string list = rows.Count == 1 ? "" : "\n\n" + string.Join("\n", rows.Take(12).Select(r => $"• {r.Line.DisplayName}  ({r.Scanned:dd/MM/yyyy})"))
+            + (rows.Count > 12 ? $"\n… and {rows.Count - 12} more" : "");
+        if (MessageBox.Show(this, $"Delete {what} from the archive?{list}\n\nA copy of each goes in Archive\\Deleted: " +
+                                  "Import line… brings it back.\nThe projects are not touched.",
+                "Delete", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+        try { LineArchive.Delete(rows.Select(r => r.Line.Id).ToList()); }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Not deleted:\n{ex.Message}", "Delete", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        StatusText.Text = $"Deleted {rows.Count} — copy in {LineArchive.DeletedFolder}";
+    }
+
+    // ── Link to a project ─────────────────────────────────────────────────────
+
+    /// <summary>The project the selected lines share; "" if none, or not the same.</summary>
+    private string SharedProject()
+    {
+        var p = LinesGrid.SelectedItems.OfType<ArchiveRow>().Select(r => r.Line.ProjectPath)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return p.Count == 1 ? p[0] : "";
+    }
+
+    private void Link_Click(object sender, RoutedEventArgs e)
+    {
+        if (SharedProject().Length == 0) { LinkSelected(); return; }
+        var m = new ContextMenu { PlacementTarget = LinkBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var i in LinkItems()) m.Items.Add(i);
+        m.IsOpen = true;
+    }
+
+    private IEnumerable<MenuItem> LinkItems() => ProjectLink.Items(SharedProject(), LinkSelected, () => SetLink(""), this);
+
+    private void LinkSelected()
+    {
+        if (LinesGrid.SelectedItems.Count == 0) return;
+        if (ProjectLink.Pick(this, SharedProject()) is { } path) SetLink(path);
+    }
+
+    private void SetLink(string path)
+    {
+        var ids = SelectedIds();
+        try { LineArchive.SetProject(ids, path); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Link to project", MessageBoxButton.OK, MessageBoxImage.Error); return; }
+        StatusText.Text = path.Length == 0 ? "Link removed" : $"{ids.Count} linked to {ProjectLink.NameOf(path)}";
+    }
+
+    // ── Right click and keyboard ──────────────────────────────────────────────
+
+    private void LinesGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Delete || LinesGrid.SelectedItems.Count == 0) return;
+        e.Handled = true;
+        Delete_Click(sender, e);
+    }
+
+    /// <summary>The right click acts on the row under the mouse, or on the selection if the row is part of it.</summary>
+    private void LinesGrid_RightDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject d && FindParent<DataGridRow>(d) is { } row)
+        {
+            if (!row.IsSelected) LinesGrid.SelectedItem = row.Item;
+            e.Handled = true;   // the grid would reduce a multiple selection to this row
+        }
+    }
+
+    private void LinesGrid_ContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        var m = LinesGrid.ContextMenu!;
+        m.Items.Clear();
+        if (LinesGrid.SelectedItems.Count == 0) { e.Handled = true; return; }
+        void Add(string text, RoutedEventHandler run) { var i = new MenuItem { Header = text }; i.Click += run; m.Items.Add(i); }
+        if (LinesGrid.SelectedItems.Count == 1)
+        {
+            Add("🔬  Open as analysis", Open_Click);
+            Add("📐  New project from this line…", NewProject_Click);
+            Add("Details…", Edit_Click);
+            m.Items.Add(new Separator());
+        }
+        foreach (var i in LinkItems()) m.Items.Add(i);
+        m.Items.Add(new Separator());
+        Add("Export…", Export_Click);
+        Add(LinesGrid.SelectedItems.Count == 1 ? "🗑  Delete…" : $"🗑  Delete {LinesGrid.SelectedItems.Count} lines…", Delete_Click);
     }
 
     private void ImportFlp_Click(object sender, RoutedEventArgs e)
@@ -408,6 +490,7 @@ public sealed class ArchiveRow
     public string Size => Line.Size;
     public string Type => Line.LineType;
     public string Lot => Line.Lot;
+    public string Project => ProjectLink.NameOf(Line.ProjectPath);
     public string SourceShort => Line.Source switch
     {
         ArchiveSources.RbProduction => "RB prod.",

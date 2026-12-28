@@ -918,6 +918,10 @@
                             Visibility="Collapsed"
                             FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
                             ToolTip="Brand, model, source, lot, declared values, RazorBlade project of the archived line"/>
+                    <Button x:Name="LinkProjectBtn"
+                            Content="🔗 Link to project…"
+                            Click="LinkProject_Click"
+                            FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"/>
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
                     <Button Content="📐 New project from this line…"
                             Click="NewProjectFromThisLine_Click"

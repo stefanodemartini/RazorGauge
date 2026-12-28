@@ -314,13 +314,62 @@ public static class LineArchive
         return line.Id;
     }
 
-    public static void Delete(long id)
+    /// <summary>Raised with the ids just deleted: a tab still showing one of them keeps its scan, unsaved.</summary>
+    public static event Action<IReadOnlyCollection<long>>? Deleted;
+    /// <summary>Raised when a line is linked to a project (id, path; "" = no project).</summary>
+    public static event Action<long, string>? ProjectLinked;
+
+    public static string DeletedFolder => Path.Combine(Folder, "Deleted");
+
+    /// <summary>
+    /// Deletes the lines. Each one is first written to Archive\Deleted as a *.rgline, so it can come
+    /// back with "Import line…"; if that copy cannot be written nothing is deleted (it throws).
+    /// </summary>
+    public static void Delete(IReadOnlyCollection<long> ids)
     {
-        using var c = Open();
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = "DELETE FROM lines WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", id);
-        cmd.ExecuteNonQuery();
+        Directory.CreateDirectory(DeletedFolder);
+        foreach (var id in ids)
+            if (Get(id) is { } line)
+            {
+                var name = string.Concat(line.DisplayName.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+                Export(line, Path.Combine(DeletedFolder, $"{name}_{DateTime.Now:yyyyMMdd_HHmmss}_{id}{ExportExtension}"));
+            }
+        using (var c = Open())
+        using (var t = c.BeginTransaction())
+        {
+            foreach (var id in ids)
+            {
+                using var cmd = c.CreateCommand();
+                cmd.Transaction = t;
+                cmd.CommandText = "DELETE FROM lines WHERE id = $id";
+                cmd.Parameters.AddWithValue("$id", id);
+                cmd.ExecuteNonQuery();
+            }
+            t.Commit();
+        }
+        Deleted?.Invoke(ids);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Links lines to a RazorBlade project (.flp), or removes the link (""). Only that field is written.</summary>
+    public static void SetProject(IReadOnlyCollection<long> ids, string path)
+    {
+        using (var c = Open())
+        using (var t = c.BeginTransaction())
+        {
+            foreach (var id in ids)
+            {
+                using var cmd = c.CreateCommand();
+                cmd.Transaction = t;
+                cmd.CommandText = "UPDATE lines SET project_path = $p, modified_at = $m WHERE id = $id";
+                cmd.Parameters.AddWithValue("$p", path);
+                cmd.Parameters.AddWithValue("$m", DateTime.UtcNow.ToString("o"));
+                cmd.Parameters.AddWithValue("$id", id);
+                cmd.ExecuteNonQuery();
+            }
+            t.Commit();
+        }
+        foreach (var id in ids) ProjectLinked?.Invoke(id, path);
         Changed?.Invoke();
     }
 

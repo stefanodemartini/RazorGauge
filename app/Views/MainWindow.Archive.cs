@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using DiametroLineaDesktop.Models;
 using DiametroLineaDesktop.Services;
@@ -51,6 +52,68 @@ public partial class MainWindow
             ? $"Write the scan, weighings and water back to the archived line \"{_archiveLine!.DisplayName}\" (also Ctrl+S / Save)"
             : "Put this scan (with its weight, density and sink speed) in the line archive";
         ArchiveDetailsBtn.Visibility = bound ? Visibility.Visible : Visibility.Collapsed;
+        string project = _archiveLine?.ProjectPath ?? "";
+        LinkProjectBtn.Content = new TextBlock   // a TextBlock: "_" in a file name is not an access key
+        {
+            Text = project.Length == 0 ? "🔗 Link to project…" : $"🔗 {ProjectLink.NameOf(project)} ▾",
+            MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        LinkProjectBtn.ToolTip = project.Length == 0
+            ? "Link this analysis to the RazorBlade project (.flp) it belongs to. The link is kept in the Line Archive; the project file is not changed."
+            : project;
+    }
+
+    private void LinkProject_Click(object sender, RoutedEventArgs e)
+    {
+        string current = _archiveLine?.ProjectPath ?? "";
+        if (current.Length == 0) { LinkToProject(); return; }
+        var m = new ContextMenu { PlacementTarget = LinkProjectBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var i in ProjectLink.Items(current, LinkToProject, () => SetProjectLink(""), Window.GetWindow(this))) m.Items.Add(i);
+        m.IsOpen = true;
+    }
+
+    private void LinkToProject()
+    {
+        if (_vm.Points.Count(p => p.FilteredY > 0) < 2) { UiStatus = "No scan yet: scan the line first, then link it"; return; }
+        if (ProjectLink.Pick(Window.GetWindow(this), _archiveLine?.ProjectPath ?? "") is not { } path) return;
+        // The link lives in the archive: a line not archived yet goes there first.
+        if (_archiveLine is not { Id: > 0 } && !SaveToArchive(askDetails: true)) return;
+        SetProjectLink(path);
+    }
+
+    private void SetProjectLink(string path)
+    {
+        try { LineArchive.SetProject(new[] { _archiveLine!.Id }, path); }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Could not write to the archive:\n{ex.Message}", "Line Archive", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        UiStatus = path.Length == 0 ? "Link to the project removed" : $"Linked to project {ProjectLink.NameOf(path)}";
+    }
+
+    // The archive changed under an open tab: every tab follows, or its next Save would undo the link
+    // or write to a line that is no longer there.
+    static MainWindow()
+    {
+        LineArchive.ProjectLinked += (id, path) =>
+        {
+            foreach (var v in s_openViews.Where(v => v._archiveLine?.Id == id).ToList())
+            {
+                v._archiveLine!.ProjectPath = path;
+                v.UpdateArchiveUi();
+            }
+        };
+        LineArchive.Deleted += ids =>
+        {
+            foreach (var v in s_openViews.Where(v => v._archiveLine is { Id: > 0 } l && ids.Contains(l.Id)).ToList())
+            {
+                v._archiveLine!.Id = 0;   // Save puts it back as a new line
+                v.MarkDirty();
+                v.UpdateArchiveUi();
+                v.UiStatus = "This line was deleted from the archive: Save to archive… puts it back";
+            }
+        };
     }
 
     private void OpenArchive_Click(object sender, RoutedEventArgs e) => ArchiveWindow.ShowArchive(Window.GetWindow(this));

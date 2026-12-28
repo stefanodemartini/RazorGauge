@@ -117,6 +117,23 @@ public partial class ShellWindow : Window
         OpenInNewTab(new MainWindow { PendingArchiveId = id });
     }
 
+    /// <summary>Opens a project file in a tab; if a tab already has it, that tab comes forward as it is.</summary>
+    public static void OpenProjectFile(string path)
+    {
+        string full = System.IO.Path.GetFullPath(path);
+        foreach (var w in System.Windows.Application.Current.Windows.OfType<ShellWindow>())
+        {
+            var t = w._tabs.FirstOrDefault(t => t.View.ProjectPath is { } p
+                && string.Equals(System.IO.Path.GetFullPath(p), full, StringComparison.OrdinalIgnoreCase));
+            if (t == null) continue;
+            w.Show(t.View);
+            if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+            w.Activate();
+            return;
+        }
+        OpenInNewTab(new MainWindow { PendingOpenPath = path });
+    }
+
     /// <summary>A new project tab with an archived line as template (the blank tab on show, if any).</summary>
     public static void OpenNewProjectFromLine(long id)
     {

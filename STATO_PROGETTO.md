@@ -59,6 +59,9 @@ tratteggio a 45 gradi (`DrawSolidProfile` in ExistingLinePdfExporter). La Sink M
 **Esportazioni (Stefano):** PDF, CSV e PNG riuniti in un solo pulsante **Export** in alto accanto a Save, in analisi e in progetto (`ExportMenu_Click`).
 **Archivio (Stefano):** affondamento in due campi separati, testa e running line; densita' uniforme = un campo solo (linea intera). Le colonne
 `sink_head_ips`/`sink_running_ips` c'erano gia' nel database (nessuna migrazione); ora restano vuote se la densita' e' una sola.
+**Archivio (Stefano):** cancellazione di una o piu' righe (pulsante, Canc, tasto destro; copia .rgline in `Archive/Deleted`) e legame di
+un'analisi a un progetto a posteriori (`ProjectLink.cs`, campo `project_path` gia' esistente, colonna Project; il .flp non cambia). Le schede
+aperte seguono cancellazioni e legami. Provato su copia dell'archivio.
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |
