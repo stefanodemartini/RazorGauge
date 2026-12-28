@@ -10,7 +10,23 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 21 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 28 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 28/12/2026: la linea compensata si chiama "IsoSink" (non piu' "C")
+
+**Decisione di Stefano:** tutto cio' che riguarda una linea compensata si chiama **IsoSink** al posto di "C". Regola
+aggiunta in CLAUDE.md. Le note storiche qui sotto e i documenti di progetto (`compensation*.md`) restano com'erano: "file C" = IsoSink.
+**Fatto (app, CLI, MANUALE):** nome dei file nuovi `<progetto> IsoSink 0.50ips[ 3noz].flp`; pulsante "Create IsoSink
+file", messaggi, tooltip, legenda; PDF "IsoSink profile" (anche in cinese) e suffisso `_IsoSink` (omesso se il nome lo
+contiene gia'). Il comando resta "⚖ Compensate…" e il progetto non compensato resta "NC". Chiave JSON
+`IsCompensatedDerivative` e nomi interni del codice invariati.
+**Corretto insieme:** un progetto NC con zone a materiale proprio usciva in PDF come "C — Compensated profile" con
+suffisso `_C`: ora "NC — Multi-material profile" e `_NC`, perche' non e' una linea compensata.
+**File esistenti:** i vecchi `... C 0.50ips.flp` NON sono stati rinominati; "Regenerate" riconosce entrambi i nomi, ma
+scrive un file nuovo col nome IsoSink accanto al vecchio.
+**Provato:** build app e CLI; PDF da CLI su copie di Nautilus 1.5 C 1.50ips (IsoSink, bilingue) e Phantom Hover (zone);
+espressione del nome provata a parte (vecchio e nuovo). NON provato nell'app: creazione di un file IsoSink dal dialogo.
+**App sul Desktop:** RazorGauge.exe 28/12. Master 1.0.22 ancora NON caricato.
 
 ## PUNTO DI RIPRESA — 23/12/2026: ANALISI e PROGETTO separati (due tipi di scheda)
 

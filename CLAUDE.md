@@ -14,5 +14,6 @@ di verita': cio' che non e' qui non esiste per l'altra sessione.
 - Commit e push.
 ## Regole di progetto fisse
 - Terminologia: in italiano sempre "coda di topo", in inglese "flyline".
+- Linea compensata: si chiama sempre "IsoSink" (file, app, PDF, documenti), mai piu' "C" (Stefano, 28/12/2026).
 - Misure: riportarle a Stefano in millimetri al centesimo (0.01 mm), mai in micron.
 - Nessun ordine PCB/PCBA senza scheda_sensore/verifica_elettrica_scheda.py tutto OK e revisione indipendente delle piedinature.

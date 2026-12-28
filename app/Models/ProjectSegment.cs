@@ -106,7 +106,7 @@ public class ProjectSegment : INotifyPropertyChanged
     /// <summary>
     /// Mass in grams of what is really produced. When the producer of the compensation knows the
     /// real produced geometry piece by piece (<see cref="ProducedPieces"/>: a live zone design, or a
-    /// grouped row of a C file) it is the exact sum of those frustums, each at its own density —
+    /// grouped row of an IsoSink file) it is the exact sum of those frustums, each at its own density —
     /// the drawn diameters are not what gets extruded once a zone has adapted them, and drawn volume
     /// × zone density overstated a denser zone's mass by about ρ_zone/ρ_base − 1 (verified
     /// 16/11/2026, +3 % on a whole line). Otherwise the drawn frustum at the applied density.

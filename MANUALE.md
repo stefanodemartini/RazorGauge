@@ -96,7 +96,7 @@ scheda è di un tipo solo e non cambia.
 
 > **Bug corretto (2026-09-09)**: dopo File → Close, la tabella segmenti mostrava ancora le righe del
 > progetto appena chiuso. La tabella è collegata a `DisplaySegments` (una vista separata da
-> `ProjectSegments`, usata per raggruppare le zone materiale di uno snapshot C — vedi
+> `ProjectSegments`, usata per raggruppare le zone materiale di uno snapshot IsoSink — vedi
 > `RefreshDisplaySegments`), e `ClearProjectState()` svuotava solo `ProjectSegments`, mai
 > `DisplaySegments`. Corretto aggiungendo `DisplaySegments.Clear()` a `ClearProjectState()`
 > (`Views/MainWindow.xaml.cs`).
@@ -286,7 +286,7 @@ ci sono; la scansione del progetto è la linea di riferimento, in sola lettura.
   ai minimi quadrati. Due nodi possono stare a 1 cm: un gradino vero resta un gradino.
 - La barra di stato riporta tratti, scarto rms e scarto peggiore. Riferimento (scan del 9/12, 20 m):
   automatico = 4 tratti, rms 8 µm, cioè il rumore di misura; più tratti guadagnano meno di 1 µm.
-- Non disponibile sul profilo compensato (file C).
+- Non disponibile sul profilo compensato (file IsoSink).
 
 #### Invertire il Profilo
 - **Reverse** — specchia le posizioni X mantenendo i diametri
@@ -365,7 +365,7 @@ Sotto la tabella appare la riga **Totals**:
   - su una **riga M1**: *Make zone ▸* (trasforma quel tratto in una zona con l'ugello scelto, inizio e
     fine già giusti), *Show on chart*
   - un cambio di ugello che cambia densità chiede, come Add Zone, se adattare i diametri
-  - nei **file C** (bloccati) le voci di modifica sono grigie: resta *Show on chart* Prima M1 era una riga fissa sopra la tabella e il suo tratto (spesso il più lungo, a metà linea) non compariva da nessuna parte
+  - nei **file IsoSink** (bloccati) le voci di modifica sono grigie: resta *Show on chart* Prima M1 era una riga fissa sopra la tabella e il suo tratto (spesso il più lungo, a metà linea) non compariva da nessuna parte
 
 ### Zona con Densità Propria (materiale diverso da M1)
 Se la zona appena aggiunta (o un ugello già assegnato a una zona) ha una densità che differisce da quella di M1 di più di 0.02 g/cm³, l'app considera la zona un materiale realmente diverso — non solo un colore — e chiede:
@@ -375,7 +375,7 @@ Se la zona appena aggiunta (o un ugello già assegnato a una zona) ha una densit
 > **No** — i diametri restano quelli disegnati; il peso della zona cambia di conseguenza
 
 Dopo la conferma:
-- **Una zona con materiale proprio è parte del design, non una compensazione**: la finestra resta in NC (griglie editabili, pannello "Material ρ" visibile) e il file resta uno solo — non viene forkato nessun file C
+- **Una zona con materiale proprio è parte del design, non una compensazione**: la finestra resta in NC (griglie editabili, pannello "Material ρ" visibile) e il file resta uno solo — non viene forkato nessun file IsoSink
 - Il grafico disegna direttamente il profilo reale, con i colori scelti per ciascun ugello/zona (non il gradiente automatico della compensazione fisica)
 - La colonna **Sink** della tabella segmenti mostra la velocità di affondamento reale di ogni segmento (non un target unico — ogni zona affonda alla propria velocità fisica)
 - Accanto alle colonne di disegno compaiono anche **Comp. Start / Comp. End / ρ Start / ρ End**: con l'adattamento di massa i diametri da produrre non sono quelli disegnati, e servono al produttore
@@ -526,7 +526,7 @@ dove scan e nodi si sovrappongono. Servono lo scan, la densità misurata e i nod
 ### Parametri Acqua
 - **Water type**: Fresh / Salt
 - **Temperature**: 0–40 °C — scrivere il valore e premere **Enter** (oppure Tab)
-- Modificare questi parametri ricalcola automaticamente tutte le velocità, comprese quelle dei tratti con zone M2–M4 e dei file C
+- Modificare questi parametri ricalcola automaticamente tutte le velocità, comprese quelle dei tratti con zone M2–M4 e dei file IsoSink
 
 ### Floating / Neutral / Sinking
 
@@ -725,7 +725,7 @@ il diametro e lo recupera dalla voce che il suo `CoreType` nomina, se ne nomina 
 ### Linea = core + coating (dal 19/11/2026)
 
 **Ogni densità dell'app è la densità del compound**, cioè di quello che esce dall'ugello: ugelli
-M1–M4, densità condivisa, colonna Sp. W., densità per fetta dei file C. La linea vera è core +
+M1–M4, densità condivisa, colonna Sp. W., densità per fetta dei file IsoSink. La linea vera è core +
 coating, e la densità di una sezione di diametro D è
 
 ρ(D) = ρ_coat + (ρ_core − ρ_coat) · (d_core / D)²
@@ -735,7 +735,7 @@ Dove il core occupa molta sezione (punta, running line) la linea si avvicina all
 dove la linea è grossa conta il compound.
 
 - **Cosa usa il core:** massa e grani (totale, testa, 30 ft, AFTMA), velocità per sezione (colonna
-  Sink e Sink Map), velocità a corpo rigido delle zone e dei file C, Compensate (risolve il
+  Sink e Sink Map), velocità a corpo rigido delle zone e dei file IsoSink, Compensate (risolve il
   compound per fetta e il limite 0.88 vale sul compound), riscalatura a massa costante quando cambi
   densità o metti una zona (il fattore ora dipende dal diametro: le parti sottili, quasi tutte core,
   cambiano meno), famiglie per grammatura, Weight → Density (dà il compound), PDF.
@@ -750,7 +750,7 @@ dove la linea è grossa conta il compound.
   dice; salvando la conversione resta. Il 19/11 tutta la cartella Projects è stata convertita con
   `flyline convert-compound <cartella>` (backup `FlyLineProfiler/backup_prima_del_compound_2026-11-19.zip`):
   24 progetti con core convertiti, 116 senza core solo segnati. Massa totale invariata
-  (scarto ≤ 0.24 % sui file C, 0.00 % sugli altri).
+  (scarto ≤ 0.24 % sui file IsoSink, 0.00 % sugli altri).
 - **Compensate col core:** per far andare veloce una sezione sottile a massa costante la si
   stringe verso il core, e il coating che resta deve essere sempre più denso. Il compound ha quindi
   un **tetto, 2.0 g/cm³** (valore confermato da Stefano il 19/11): la fetta che ci arriva
@@ -758,7 +758,7 @@ dove la linea è grossa conta il compound.
   secondo avviso segnala un **coating più sottile di 0.10 mm per lato** (confermato da Stefano): lì la linea
   è stretta quasi sul core e può non essere costruibile — core più sottile o target più lento.
 - **Avviso core in fase di disegno (20/11):** sotto il selettore del core compare in rosso
-  "Core too thick" quando nel punto più sottile della linea (nodi, segmenti, fette dei file C) restano
+  "Core too thick" quando nel punto più sottile della linea (nodi, segmenti, fette dei file IsoSink) restano
   meno di 0.10 mm di coating per lato, con il core massimo ammesso lì (**Ø minimo − 0.20 mm**). La linea
   finita può scendere fino a **0.60 mm** (Stefano): il core si sceglie di conseguenza (punta 0.80 ⇒ 12 lb,
   0.92 ⇒ 17 lb, 1.02 ⇒ 20 lb, 1.10 ⇒ 25 lb; sotto 0.80 nessun core a catalogo).
@@ -777,7 +777,7 @@ dove la linea è grossa conta il compound.
   - **nel PDF (dal 18/11/2026)**: va chiesta esplicitamente. A ogni ⬇ Export PDF una domanda chiede
     *"Include the sink speed map in the PDF?"* (Sì / No / Annulla, predefinito **No**); non dipende più
     dal pulsante Sink Map sullo schermo. Con Sì il documento finisce con una **sezione a parte**,
-    *"3 · SINK SPEED MAP — local sink speed along the line"* nei file C (dopo le tabelle 1 e 2), senza
+    *"3 · SINK SPEED MAP — local sink speed along the line"* nei file IsoSink (dopo le tabelle 1 e 2), senza
     numero negli NC (dopo la tabella dei segmenti). È un grafico separato, per non mescolare i colori
     con quello dei materiali: il profilo colorato per velocità locale (blu = più lenta, rosso = più
     veloce su questa linea), con sotto la barra dei colori e la scala in in/s (minimo, centro,
@@ -899,30 +899,35 @@ copiano solo scan, densità misurata, acqua e note: **i .flp non vengono modific
 
 ---
 
-## 7. Compensazione del Profilo (NC → C)
+## 7. Compensazione del Profilo (NC → IsoSink)
 
-La compensazione risolve il problema fisico: sezioni di diametri diversi affondano a velocità diverse. Il profilo Compensato (C) modifica i diametri affinché ogni sezione affondi alla stessa velocità target.
+La compensazione risolve il problema fisico: sezioni di diametri diversi affondano a velocità diverse. Il profilo compensato, chiamato **IsoSink**, modifica i diametri affinché ogni sezione affondi alla stessa velocità target.
 
-**Non esiste una "vista C" nella finestra di lavoro.** Compensare non trasforma il progetto aperto: calcola il profilo e lo **scrive subito in un file separato**, esattamente come fanno i generatori di famiglia. Il design NC aperto resta identico a prima (nemmeno il flag di modifica cambia). I toggle "Show C" / "Show NC" e lo slider Target in toolbar non esistono più.
+> **Nome (dal 28/12/2026):** tutto ciò che riguarda una linea compensata si chiama **IsoSink** (prima "C"):
+> file, pulsante di creazione, messaggi, grafico e PDF. I file già salvati col vecchio nome `… C X.XXips.flp`
+> si aprono e si rigenerano come prima; non vengono rinominati, e rigenerarli scrive un file nuovo col nome
+> `… IsoSink X.XXips.flp` accanto al vecchio.
+
+**Non esiste una "vista IsoSink" nella finestra di lavoro.** Compensare non trasforma il progetto aperto: calcola il profilo e lo **scrive subito in un file separato**, esattamente come fanno i generatori di famiglia. Il design NC aperto resta identico a prima (nemmeno il flag di modifica cambia). I toggle "Show C" / "Show NC" e lo slider Target in toolbar non esistono più.
 
 ### Workflow
 1. Impostare la densità del materiale (sezione 6)
 2. Verificare che la linea sia classificata come "Sinking"
-3. **Salvare il progetto** — il file C prende il nome da quello del progetto
+3. **Salvare il progetto** — il file IsoSink prende il nome da quello del progetto
 4. Cliccare **⚖ Compensate…**
-5. Nel dialogo, scegliere la velocità target con lo slider (min/max mostrati come numeri ai lati) e il **numero di ugelli** (2, 3 o 4), poi premere **Create C file**
-6. Il messaggio finale riporta **nome e cartella** del file C scritto e chiede se aprirlo (dal
-   16/11/2026). **Yes**: il file C si apre in una **nuova scheda** accanto all'NC, che resta aperto
-   così com'era. Se quel file C è già aperto in una scheda, viene mostrata quella e ricaricata da
+5. Nel dialogo, scegliere la velocità target con lo slider (min/max mostrati come numeri ai lati) e il **numero di ugelli** (2, 3 o 4), poi premere **Create IsoSink file**
+6. Il messaggio finale riporta **nome e cartella** del file IsoSink scritto e chiede se aprirlo (dal
+   16/11/2026). **Yes**: il file IsoSink si apre in una **nuova scheda** accanto all'NC, che resta aperto
+   così com'era. Se quel file IsoSink è già aperto in una scheda, viene mostrata quella e ricaricata da
    disco, perché il file è appena stato riscritto; se ha modifiche non salvate, prima chiede.
-   **No**: resta sull'NC, e il file C si apre quando serve con Open o Recent
+   **No**: resta sull'NC, e il file IsoSink si apre quando serve con Open o Recent
 
 ### Dialogo Compensate
 - Il range dello slider è la velocità di affondamento più lenta e più veloce già raggiunta dalle sezioni attuali: qualsiasi target al suo interno è ottenibile cambiando solo la densità
 - **Nozzles (materials): 2 / 3 / 4**: quanti materiali reali può usare la compensazione (dal 16/11/2026; prima sempre 4). Accanto a ogni scelta lo scarto di velocità dal target della linea che verrebbe scritta: **worst** (slice peggiore, ±in/s) e **mean** (media), ricalcolati quando lo slider si ferma. Meno ugelli = estrusione più semplice, scarto maggiore. L'ultima scelta viene ricordata
-- Il nome del file che verrà scritto è mostrato dal vivo: `NomeProgetto C X.XXips.flp` con 4 ugelli, `NomeProgetto C X.XXips 3noz.flp` / `… 2noz.flp` con meno, così file alla stessa velocità con ugelli diversi non si sovrascrivono
+- Il nome del file che verrà scritto è mostrato dal vivo: `NomeProgetto IsoSink X.XXips.flp` con 4 ugelli, `NomeProgetto IsoSink X.XXips 3noz.flp` / `… 2noz.flp` con meno, così file alla stessa velocità con ugelli diversi non si sovrascrivono
 - Se il file esiste già viene chiesta conferma di sovrascrittura
-- Se il design ha **zone con materiale proprio** (sezione 5), il dialogo avvisa prima: la compensazione fisica risolve tutta la linea a partire dal materiale base M1 e dai diametri disegnati, quindi i materiali di zona **non** finiscono nel file C
+- Se il design ha **zone con materiale proprio** (sezione 5), il dialogo avvisa prima: la compensazione fisica risolve tutta la linea a partire dal materiale base M1 e dai diametri disegnati, quindi i materiali di zona **non** finiscono nel file IsoSink
 
 ### Compensazione vincolata a 2–4 materiali reali (non un continuo teorico)
 La soluzione fisica pura vorrebbe una densità diversa a ogni centimetro — impossibile da
@@ -947,7 +952,7 @@ diametro intatto il taper resta continuo ovunque, confine tra materiali compreso
    cambio (in estrusione un ugello si chiude mentre l'altro si apre). Una transizione prende al
    massimo metà di ciascun tratto vicino, quindi anche un tratto più corto di 30 cm conserva un
    pezzo di materiale puro. Il diametro non cambia; la velocità nella transizione sta fra quelle
-   dei due materiali. Nel file C:
+   dei due materiali. Nel file IsoSink:
    - **disegni (dal 16/11/2026)**: la transizione **non è disegnata**. Grafico e PDF mostrano un
      cambio d'ugello netto, tratteggiato, a metà della rampa: la prima metà va all'ugello prima,
      la seconda all'ugello dopo (fascia NOZZLE, tabella NOZZLES, colore del profilo). Nel PDF,
@@ -965,17 +970,17 @@ l'errore di discretizzazione. Lo scostamento peggiore viene mostrato nel messagg
 dopo il salvataggio. È il compromesso scelto deliberatamente: si accetta uno scarto di velocità
 maggiore pur di non avere mai un salto di diametro.
 
-### Ugelli nel file C
-- M1–M4 del file C vengono popolati con le densità reali usate (più gli ugelli colore, vedi sotto);
+### Ugelli nel file IsoSink
+- M1–M4 del file IsoSink vengono popolati con le densità reali usate (più gli ugelli colore, vedi sotto);
   gli ugelli in più restano vuoti (ρ = 0)
 - **Colori (dal 16/11/2026)**: ogni ugello è un compound, cioè **una densità in un colore**. Se il
-  progetto NC ha zone colore (ugello di colore diverso da M1), il file C le conserva **quando ci
+  progetto NC ha zone colore (ugello di colore diverso da M1), il file IsoSink le conserva **quando ci
   stanno in 4 ugelli**: servono tanti ugelli quante coppie (densità, colore) distinte ci sono lungo
   la linea. Una zona colore che cade tutta su una densità costa un ugello, una che ne attraversa due
   ne costa due. Per questo, con zone colore, il dialogo parla di **densità** (2/3/4) e la colonna
   **colors** dice quanti ugelli servirebbero: `✓ 4 nozzles`, oppure `✗ needs 5`, e in quel caso il
-  file C viene di un colore solo (M1), con un avviso prima di scriverlo
-  - ordine degli ugelli nel C: prima le densità del colore base (M1 = la più leggera), poi quelle
+  file IsoSink viene di un colore solo (M1), con un avviso prima di scriverlo
+  - ordine degli ugelli nel file IsoSink: prima le densità del colore base (M1 = la più leggera), poi quelle
     colorate, nell'ordine in cui compaiono lungo la linea
   - due ugelli possono avere la stessa densità e differire solo nel colore; il cambio di colore è
     netto, al confine della zona NC (al cm); le rampe di densità prendono il colore della zona in
@@ -984,7 +989,7 @@ maggiore pur di non avere mai un salto di diametro.
     servono 4 (colore conservato), con 4 ne servirebbero 5 (un colore solo)
 - **Densità degli ugelli a 2 decimali (dal 18/11/2026)**: è la precisione con cui le densità vanno
   date al produttore del compound. I centri del k-means vengono arrotondati a 2 decimali **alla
-  sorgente**, quindi slice, file C, ugelli, legenda, PDF e anteprima degli scarti nel dialogo usano
+  sorgente**, quindi slice, file IsoSink, ugelli, legenda, PDF e anteprima degli scarti nel dialogo usano
   tutti la densità che verrà davvero estrusa. Ovunque le densità sono mostrate a 2 decimali (label
   `ρ X.XX`). Le rampe di transizione restano valori intermedi, non sono materiali
 - **Densità che coincidono a 2 decimali**: se due materiali, arrotondati, hanno la stessa densità
@@ -993,27 +998,27 @@ maggiore pur di non avere mai un salto di diametro.
     `⚠ 4 densities chosen, but at 2 decimals only 3 are distinct (1.02 / 1.03 / 1.04 g/cm³)…` —
     cioè quella scelta costa una coda multidensità ma rende come una con meno densità — e quanti
     ugelli restano **liberi, utilizzabili per differenziare i colori**
-  - lo stesso avviso nel **messaggio finale** dopo il salvataggio del file C
-  - **aprendo un file C** generato prima del 18/11/2026 (densità a 3 decimali), se due ugelli hanno
+  - lo stesso avviso nel **messaggio finale** dopo il salvataggio del file IsoSink
+  - **aprendo un file IsoSink** generato prima del 18/11/2026 (densità a 3 decimali), se due ugelli hanno
     densità diverse che a 2 decimali risultano uguali (es. 1.016 e 1.020 → 1.02) compare l'avviso
     "Nozzles with the same density", che chiede **"Regenerate it now?"**. Con **Sì** il progetto NC
     si apre in una nuova scheda e parte ⚖ Compensate… già impostato con la velocità e il numero di
-    densità del file C; si conferma nel dialogo e si sovrascrive il file C. Il progetto NC è
-    ricavato dal nome del file C (`<progetto> C 0.50ips[ 3noz].flp` → `<progetto>.flp` nella stessa
+    densità del file IsoSink; si conferma nel dialogo e si sovrascrive il file IsoSink (o se ne crea uno nuovo, se il vecchio si chiama ancora ` C `). Il progetto NC è
+    ricavato dal nome del file IsoSink (`<progetto> IsoSink 0.50ips[ 3noz].flp`, o ` C ` al posto di ` IsoSink ` nei file precedenti al 28/12/2026, → `<progetto>.flp` nella stessa
     cartella); se non c'è (rinominato o spostato) viene chiesto di sceglierlo.
     Due ugelli con densità **esattamente** uguale e colore diverso sono invece voluti (vedi Colori)
-- Le **zone del file C** vengono ricostruite da dove sta davvero ciascun materiale (M2–M4; M1 è la
+- Le **zone del file IsoSink** vengono ricostruite da dove sta davvero ciascun materiale (M2–M4; M1 è la
   base dove non c'è zona). Le zone del progetto NC **non** vengono copiate: il grafico colora per
   zona, e una zona NC rimasta lì dipingeva un materiale sbagliato
 - Gli ugelli del progetto NC aperto non vengono toccati: colori, label e densità tornano esattamente com'erano
-- I file C generati prima del 3/11/2026 possono avere ancora zone NC copiate; quelli fra il
+- I file IsoSink generati prima del 3/11/2026 possono avere ancora zone NC copiate; quelli fra il
   3/11 e il 18/11/2026 hanno densità a 3 decimali: rigenerarli con ⚖ Compensate… dal file NC
 
 ### Nomi dei taper
 I nomi automatici `S1`, `S2`, … seguono sempre l'ordine lungo la linea: inserendo o togliendo un
 nodo vengono rinumerati, senza buchi né doppioni. Un nome scritto a mano nella colonna Name (per
 esempio "Belly") viene mantenuto. Due tratti consecutivi con lo stesso nome scritto a mano vengono
-trattati come un solo taper nel file C: evitarlo.
+trattati come un solo taper nel file IsoSink: evitarlo.
 
 ### Foglio di progetto: forma, ugello e colore separati
 Il documento per il produttore (PDF, in inglese) e il grafico del profilo compensato tengono
@@ -1047,8 +1052,8 @@ La traduzione dei termini tecnici è una prima stesura: va fatta rivedere dal pr
 Massa e testa del PDF vengono calcolate dalle fette a piena precisione: le righe raggruppate della
 tabella Segments (una per tratto di materiale **e** di taper) servono solo a schermo.
 
-### C e NC sono due file distinti
-- Il file C ha la **propria geometria indipendente**, salvata alla **piena risoluzione di calcolo**
+### IsoSink e NC sono due file distinti
+- Il file IsoSink ha la **propria geometria indipendente**, salvata alla **piena risoluzione di calcolo**
   (un nodo ogni ~1cm), ciascun nodo con la propria densità reale in `SegmentMetadata` — non la
   geometria NC con una "ricetta" da rieseguire. Riaprirlo non richiede il file NC di origine né
   alcun ricalcolo. La geometria salvata è esattamente quella calcolata: non viene mai semplificata
@@ -1058,7 +1063,7 @@ tabella Segments (una per tratto di materiale **e** di taper) servono solo a sch
   un'unica riga), quindi restano leggibili come una tabella NC normale invece di elencare centinaia
   di righe da 1cm. Il grafico, i totali e ogni calcolo continuano a leggere i dati completi
 - Il file NC salva solo il proprio profilo, a densità unica (più le eventuali zone a materiale
-  proprio) — resta sempre "puro" e ricompensabile. Salvare l'NC **non** genera più alcun file C
+  proprio) — resta sempre "puro" e ricompensabile. Salvare l'NC **non** genera più alcun file IsoSink
 - Il file compensato è **bloccato** (`IsCompensatedDerivative`): il pulsante "⚖ Compensate…", i
   controlli densità e la cella densità di M1 sono disabilitati. Per cambiare la compensazione si
   torna al file NC originale e si ricompensa da lì
@@ -1103,7 +1108,7 @@ Dato un profilo disegnato (o ricostruito da scan), è possibile generare automat
 > Speed), dal 16/11/2026: elenca i file scritti, riporta **la cartella** e chiede se aprirli. Con
 > **Yes** ogni file si apre in una propria **nuova scheda**, nell'ordine di generazione, e il design
 > di partenza resta aperto. Un file già aperto in una scheda viene mostrato e ricaricato da disco
-> invece di essere aperto una seconda volta. Lo stesso vale per il file C di ⚖ Compensate.
+> invece di essere aperto una seconda volta. Lo stesso vale per il file IsoSink di ⚖ Compensate.
 
 ### Come funziona
 - Il pulsante **Generate Family…** (toolbar Design Tools) apre un dialogo con una checkbox per ciascuna classe #1–#14; la classe corrente del progetto è disabilitata
@@ -1220,7 +1225,7 @@ progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posi
 
 ### Libreria pezzi
 - Pannello a sinistra: tutti i `.flp` con una scansione nella cartella libreria **e nelle sottocartelle**
-  (i derivati C e i file senza scan sono esclusi). Ogni pezzo mostra sagoma, lunghezza, Ø min–max e ρ
+  (i derivati IsoSink e i file senza scan sono esclusi). Ogni pezzo mostra sagoma, lunghezza, Ø min–max e ρ
   se il progetto sorgente ne ha una.
 - La cartella si imposta in **Settings → Prototipi** oppure con **Folder…** nella finestra stessa.
   Vuota = cartella progetti predefinita (`Documenti\FlyLineProfiler\Projects`). **↻** la rilegge.
@@ -1361,7 +1366,7 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 | Export PDF | `.pdf` | Menu File → Export PDF |
 
 ### Export PDF — Contenuto
-1. **Header**: nome progetto, data, tipo profilo (NC o C)
+1. **Header**: nome progetto, data, tipo profilo (`IsoSink profile`, `NC — Original profile` o, con zone a materiale proprio, `NC — Multi-material profile`)
 2. **Grafico profilo** (3200×600 px) con etichette nodi e segmenti
 3. **Tabella segmenti** completa
 4. **Card informazioni**: tipo core, laser mark, **Note**
@@ -1378,7 +1383,7 @@ Era "Color note" ed era limitata al colore. Adesso è una **nota libera per il p
 
 > Nel file `.flp` la chiave resta **`ColorNote`**: rinominarla avrebbe reso illeggibile la nota di tutti i progetti già salvati e delle spec CLI esistenti. È solo il nome della chiave — il campo è a tutti gli effetti generico.
 
-Non viene più chiesto se esportare NC o C: il PDF documenta **quello che il file aperto è davvero**. Un file C (o un design NC con zone a materiale proprio) esporta il profilo per-slice con densità reali; un design NC a materiale unico esporta il profilo disegnato. Il nome del file include automaticamente il suffisso `_NC` o `_C`.
+Non viene più chiesto se esportare NC o IsoSink: il PDF documenta **quello che il file aperto è davvero**. Un file IsoSink (o un design NC con zone a materiale proprio) esporta il profilo per-slice con densità reali; un design NC a materiale unico esporta il profilo disegnato. Il nome del file include automaticamente il suffisso `_NC` o `_IsoSink` (quest'ultimo solo se il nome del progetto non contiene già "IsoSink"). Un design con zone a materiale proprio è un NC, non un IsoSink: prende `_NC` (prima `_C`).
 
 ---
 
@@ -1439,10 +1444,10 @@ Un'annotazione contestuale appare anche sul grafico (soppressa durante Draw mode
 ### Drag Etichette
 In Design Mode è possibile trascinare il box dell'etichetta di ogni nodo. La posizione viene salvata nel file `.flp`.
 
-Vale anche sul **profilo compensato** (file C, o NC con zone a materiale proprio), dove le etichette
+Vale anche sul **profilo compensato** (file IsoSink, o NC con zone a materiale proprio), dove le etichette
 sono solo ai cambi di pendenza: dal 16/11/2026 si trascinano anche lì, e il PDF usa la posizione
 scelta. Prima nel profilo compensato restavano ferme, perché il clic veniva confrontato con i nodi
-da ~1 cm del file C invece che con le etichette disegnate, e il disegno ignorava la posizione salvata.
+da ~1 cm del file IsoSink invece che con le etichette disegnate, e il disegno ignorava la posizione salvata.
 
 Un'etichetta si prende cliccando **in qualunque punto del suo riquadro**. Quando due riquadri si
 sovrappongono (es. nodi a 0 e 30 cm in punta) vince quello col centro più vicino al clic, quindi
@@ -1702,7 +1707,7 @@ Position cm,Diameter mm
 | Termine | Significato |
 |---|---|
 | **NC** | Non Compensato — profilo originale di design |
-| **C** | Compensato — profilo modificato per velocità uniforme |
+| **IsoSink** | Linea compensata — profilo modificato per velocità di affondamento uniforme (fino al 28/12/2026 indicata con "C") |
 | **CoM** | Centro di Massa (% dalla punta della testa) |
 | **Rg** | Raggio di Girabilità (% della lunghezza testa) |
 | **AFTMA LW** | Line Weight AFTMA (classe standard peso linea da mosca) |

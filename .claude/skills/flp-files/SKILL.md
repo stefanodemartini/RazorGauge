@@ -38,7 +38,7 @@ Reading the file directly is often the fastest way to settle a question. It has 
 | `NozzleDefinitions` | exactly 4 slots. **Index 0 = M1 = the base material**, used everywhere no zone covers. |
 | `NozzleZones` | `[{StartCm, EndCm, NozzleIndex}]` — hand-authored material zones. M1 never appears here (it's the implicit default). Zones must not overlap. |
 | `ZoneDensityAdaptDiameters` | `true` = diameters get the mass-conserving adaptation; `false` = drawn diameters kept as-is (mass changes instead). Model default is `true`. |
-| `IsCompensatedDerivative` | this file is a baked "C" snapshot: hundreds of ~1cm segments, each carrying its own real density in `SegmentMetadata.SpecWeight`, `UseSharedDensity` false. |
+| `IsCompensatedDerivative` | this file is a baked "IsoSink" snapshot: hundreds of ~1cm segments, each carrying its own real density in `SegmentMetadata.SpecWeight`, `UseSharedDensity` false. |
 | `ScanPoints` | raw caliper scan. A file can have scan data and **no** design yet (`DesignNodes: []`) — check before assuming there's a taper to work on. |
 
 ## Gotchas that cost time

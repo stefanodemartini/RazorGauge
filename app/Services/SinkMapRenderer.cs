@@ -27,7 +27,7 @@ public static class SinkMapRenderer
     }
 
     /// <summary>Slices of the line with their local sink speed (m/s): a segment's own compensation
-    /// slices when it has them (C file, zoned design), else the drawn taper sampled every ~12 cm.</summary>
+    /// slices when it has them (IsoSink file, zoned design), else the drawn taper sampled every ~12 cm.</summary>
     public static List<(double X0, double X1, double D0, double D1, double V)> Slices(
         IEnumerable<ProjectSegment> segments, bool isSalt, double tempC)
     {

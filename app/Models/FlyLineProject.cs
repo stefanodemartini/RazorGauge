@@ -112,7 +112,7 @@ public class FlyLineProject
     /// <summary>Zone assignments: each zone uses one nozzle for its entire length.</summary>
     public List<NozzleZone>       NozzleZones       { get; set; } = new();
 
-    /// <summary>Target sink speed (m/s) for the compensated profile. 0 = no C profile saved.</summary>
+    /// <summary>Target sink speed (m/s) for the compensated profile. 0 = no IsoSink profile saved.</summary>
     public double CompTargetSpeedMs  { get; set; } = 0.0;
     /// <summary>Whether the compensated view was active when the project was last saved.</summary>
     public bool   ShowCompProfile    { get; set; } = false;
@@ -121,7 +121,7 @@ public class FlyLineProject
     /// <summary>
     /// When a zone was given its own density (rather than a whole-line target-speed compensation),
     /// whether its diameters were mass-adjusted (true, the default) or left as drawn (false).
-    /// Re-applied silently on load so a zone-derived C profile doesn't need re-confirming every time.
+    /// Re-applied silently on load so a zone-derived profile doesn't need re-confirming every time.
     /// </summary>
     public bool   ZoneDensityAdaptDiameters { get; set; } = true;
 }

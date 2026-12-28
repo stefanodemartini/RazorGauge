@@ -36,9 +36,17 @@ public static class SheetText
 
     public static readonly HashSet<string> Missing = new();
 
-    /// <summary>The compensation note under the chart — uniform target speed, or per-zone materials.</summary>
-    public static string CompNote(SheetLanguage lang, double? uniformSinkIns) => uniformSinkIns is double v
-        ? T(lang, "Compensated profile — target sink {0} in/s. Diameters are mass-preserving compensated values. Manufacture each section at the exact density shown.", $"{v:0.00}")
+    /// <summary>Suffix of the PDF's file name: "_IsoSink" for a compensated line (nothing when the
+    /// name already says it), "_NC" for every other design.</summary>
+    public static string FileSuffix(string projectName, bool isIsoSink) =>
+        !isIsoSink ? "_NC"
+        : projectName.Contains("IsoSink", StringComparison.OrdinalIgnoreCase) ? "" : "_IsoSink";
+
+    /// <summary>The note under the chart — uniform target speed, IsoSink line, or per-zone materials.</summary>
+    public static string CompNote(SheetLanguage lang, double? uniformSinkIns, bool isIsoSink) => isIsoSink && uniformSinkIns is double v
+        ? T(lang, "IsoSink profile — target sink {0} in/s. Diameters are mass-preserving compensated values. Manufacture each section at the exact density shown.", $"{v:0.00}")
+        : isIsoSink
+        ? T(lang, "IsoSink profile. Diameters are mass-preserving compensated values. Manufacture each section at the exact density shown.")
         : T(lang, "Multi-material design — each zone uses its own material. Diameters are mass-preserving values. Manufacture each section at the exact density shown.");
 
     private static string Render(SheetLanguage lang, string en, object[] args, string sep)
@@ -54,7 +62,8 @@ public static class SheetText
         // ── heading, notes ─────────────────────────────────────────────────
         ["This document and its contents are the property of the designer. All dimensions are confidential and must not be disclosed without written consent."]
             = "本文件及其内容归设计者所有。所有尺寸均属机密，未经书面同意不得泄露。",
-        ["Compensated profile"] = "补偿轮廓",
+        ["IsoSink profile"] = "IsoSink 轮廓（均匀下沉）",
+        ["Multi-material profile"] = "多材料轮廓",
         ["Original profile"]    = "原始轮廓",
         ["Floating"] = "浮水",
         ["Neutral"]  = "中性",
@@ -65,12 +74,12 @@ public static class SheetText
         ["Fresh water"]   = "淡水",
         ["All dimensions are in millimeters. Diameters shown are compensated values."]
             = "所有尺寸单位均为毫米。所示直径为补偿后的数值。",
-        ["Compensated profile — uniform sink speed {0} in/s. Density varies along the line ({1}) — each zone must be produced at the exact specified density."]
-            = "补偿轮廓 — 均匀下沉速度 {0} in/s。密度沿线变化（{1}）— 每一段必须严格按规定密度生产。",
+        ["IsoSink profile — uniform sink speed {0} in/s. Density varies along the line ({1}) — each zone must be produced at the exact specified density."]
+            = "IsoSink 轮廓 — 均匀下沉速度 {0} in/s。密度沿线变化（{1}）— 每一段必须严格按规定密度生产。",
         ["Multi-material profile — each zone sinks at its own speed (see table). Density varies along the line ({0}) — each zone must be produced at the exact specified density."]
             = "多材料轮廓 — 每一段以各自的速度下沉（见表）。密度沿线变化（{0}）— 每一段必须严格按规定密度生产。",
-        ["Compensated profile. Density varies along the line ({0})."]
-            = "补偿轮廓。密度沿线变化（{0}）。",
+        ["IsoSink profile. Density varies along the line ({0})."]
+            = "IsoSink 轮廓。密度沿线变化（{0}）。",
         ["Do not alter diameters. Each section must be manufactured at the exact density shown — the density is calculated and fixed."]
             = "请勿更改直径。每一段必须按所示密度精确生产 — 密度为计算所得的固定值。",
         ["All dimensions are in millimeters, unless otherwise indicated."]
@@ -79,8 +88,10 @@ public static class SheetText
             = "按所示直径和目标重量，线的密度为 {0}。",
         ["Line density: {0}."] = "线密度：{0}。",
         ["Do not change length and diameters of segments."] = "请勿更改各段的长度和直径。",
-        ["Compensated profile — target sink {0} in/s. Diameters are mass-preserving compensated values. Manufacture each section at the exact density shown."]
-            = "补偿轮廓 — 目标下沉速度 {0} in/s。直径为保持质量不变的补偿值。每一段须按所示密度精确生产。",
+        ["IsoSink profile — target sink {0} in/s. Diameters are mass-preserving compensated values. Manufacture each section at the exact density shown."]
+            = "IsoSink 轮廓 — 目标下沉速度 {0} in/s。直径为保持质量不变的补偿值。每一段须按所示密度精确生产。",
+        ["IsoSink profile. Diameters are mass-preserving compensated values. Manufacture each section at the exact density shown."]
+            = "IsoSink 轮廓。直径为保持质量不变的补偿值。每一段须按所示密度精确生产。",
         ["Multi-material design — each zone uses its own material. Diameters are mass-preserving values. Manufacture each section at the exact density shown."]
             = "多材料设计 — 每一段使用各自的材料。直径为保持质量不变的数值。每一段须按所示密度精确生产。",
 
@@ -98,7 +109,7 @@ public static class SheetText
         ["Water"]        = "水域",
         ["Warning"]      = "警告",
         ["(per zone)"] = "（分段）",
-        ["Compensated — uniform sink"]     = "补偿 — 均匀下沉",
+        ["IsoSink — uniform sink"]         = "IsoSink — 均匀下沉",
         ["Multi-material — per-zone sink"] = "多材料 — 分段下沉",
         ["⚠ sections at ρ min (0.88)"]     = "⚠ 部分段处于最低密度 (0.88)",
         ["Front-loaded · power"]   = "前重 · 力量型",
@@ -146,7 +157,8 @@ public static class SheetText
         ["color"] = "颜色",
         ["Core"]      = "芯线",
         ["full line"] = "全线",
-        ["Compensated profile:"] = "补偿轮廓：",
+        ["IsoSink profile:"] = "IsoSink 轮廓：",
+        ["Multi-material profile:"] = "多材料轮廓：",
         ["Density zones"] = "密度区段",
         ["Laser mark:"]   = "激光标记：",
         ["Note"]          = "备注",

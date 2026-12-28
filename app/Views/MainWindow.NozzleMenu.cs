@@ -15,7 +15,7 @@ public partial class MainWindow
     /// <summary>Why this nozzle can't be removed, or null when it can.</summary>
     private string? WhyNozzleNotRemovable(int index)
     {
-        if (_isCompensatedDerivative) return "a C file is locked";
+        if (_isCompensatedDerivative) return "an IsoSink file is locked";
         if (index <= 0) return "M1 is the base material of the line";
         if (index >= Nozzles.Count) return "no such nozzle";
         int zones = NozzleZones.Count(z => z.NozzleIndex == index);

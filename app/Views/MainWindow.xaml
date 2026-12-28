@@ -540,7 +540,7 @@
                                     Content="⚖ Compensate"
                                     Style="{StaticResource BtnSecondary}"
                                     Click="Compensate_Click"
-                                    ToolTip="Solve the compensated (C) profile for a uniform sink speed and write it to its own separate file — this design is left untouched"/>
+                                    ToolTip="Solve the IsoSink (compensated) profile for a uniform sink speed and write it to its own separate file — this design is left untouched"/>
                             <Separator Style="{StaticResource ToolSep}"/>
                             <ToggleButton x:Name="SinkMapToggle"
                                           Content="Sink Map"

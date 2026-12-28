@@ -54,7 +54,7 @@ public partial class CompensateDialog : Window
             ColorCol.Width = GridLength.Auto;
             NozzleNote.Text = "Sink speed deviation from the target (in/s). Colors: nozzles the line needs " +
                               "with this design's color zones kept (one per density per color) — " +
-                              "over 4, the C line gets one color only.";
+                              "over 4, the IsoSink line gets one color only.";
         }
 
         // The solve runs on every slider stop, not on every pixel of a drag.

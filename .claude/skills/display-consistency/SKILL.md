@@ -77,7 +77,7 @@ zone. When adding derived state, check whether load needs to reproduce it explic
 
 ## 9. Grouping for display must never touch saved data
 
-`DisplaySegments` groups a loaded C snapshot's hundreds of ~1cm segments into one row per material
+`DisplaySegments` groups a loaded IsoSink snapshot's hundreds of ~1cm segments into one row per material
 zone, purely for the table and the PDF. `ProjectSegments` and the saved geometry stay full-precision.
 *"Devi mantenere quello che già avevi calcolato — devi solo riportare i dati in tabella e nei pdf."*
 

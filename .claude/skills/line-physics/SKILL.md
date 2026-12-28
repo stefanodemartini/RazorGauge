@@ -53,8 +53,8 @@ Three speed models, deliberately different — don't swap them:
 ## Two independent compensation systems
 
 **1. Compensate button (physics-driven).** Continuous per-slice solve for a target speed, then
-quantised to at most 4 real materials, then written as a **separate "C" file** with its own
-full-precision geometry (~1 node per cm). *"C e NC sono due file distinti, completamente"* — a C file
+quantised to at most 4 real materials, then written as a **separate "IsoSink" file** with its own
+full-precision geometry (~1 node per cm). *"C e NC sono due file distinti, completamente"* — an IsoSink file
 is never a recipe recomputed on load; its geometry **is** the answer.
 
 In the quantisation, **diameter is left exactly at the ideal continuous value** — no mass-conserving

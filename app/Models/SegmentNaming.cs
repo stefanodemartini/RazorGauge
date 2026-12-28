@@ -6,7 +6,7 @@ namespace DiametroLineaDesktop.Models;
 /// Taper names. A segment's name is keyed by its start X, so inserting a node used to give the new
 /// segment "S{index}" while every other segment kept its old name — leaving gaps (no S6, no S9)
 /// and duplicates (two different slopes both "S10"). Two adjacent tapers with one name are one
-/// taper as far as a C file is concerned (its shape boundaries are Name changes), so the slope
+/// taper as far as an IsoSink file is concerned (its shape boundaries are Name changes), so the slope
 /// change between them vanished from the design sheet. Automatic names are therefore always
 /// renumbered by position; a name the user typed is theirs and is kept.
 /// </summary>

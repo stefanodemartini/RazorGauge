@@ -10,7 +10,7 @@ namespace DiametroLineaDesktop.Views;
 /// <summary>
 /// Right-click menu of the Zones table. On a zone: change nozzle, edit start/end, extend to a
 /// neighbour or a line end, split, merge with the next zone, show on chart, remove. On an M1 row
-/// (base material between zones): make it a zone, show on chart. A C file is locked: only "show".
+/// (base material between zones): make it a zone, show on chart. An IsoSink file is locked: only "show".
 /// </summary>
 public partial class MainWindow
 {

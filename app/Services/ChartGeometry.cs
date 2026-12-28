@@ -83,8 +83,8 @@ public static class ChartGeometry
     /// <summary>
     /// Whether a density is a nozzle-to-nozzle transition (the ramp a physics compensation lays
     /// between two materials) rather than a material itself: strictly between two nozzles and equal
-    /// to none. The nozzles hold the exact material densities of a C file, so this is exact.
-    /// Older C files stored them rounded (2 or 3 decimals) — no slice matches a nozzle exactly
+    /// to none. The nozzles hold the exact material densities of an IsoSink file, so this is exact.
+    /// Older IsoSink files stored them rounded (2 or 3 decimals) — no slice matches a nozzle exactly
     /// there, and every slice would read as a transition — so when not every nozzle density is
     /// found among the slices, nothing is a transition (those files have no ramps anyway).
     /// </summary>
@@ -145,7 +145,7 @@ public static class ChartGeometry
     }
 
     /// <summary>
-    /// The colour to paint at one slice of a C profile: if a real Nozzle Zone covers this position,
+    /// The colour to paint at one slice of an IsoSink profile: if a real Nozzle Zone covers this position,
     /// its own user-chosen colour (or M1's, outside any zone) — otherwise (no zones defined at all,
     /// e.g. a plain physics target-speed compensation) the auto density gradient. Used for both the
     /// live preview and a loaded baked snapshot alike.
@@ -156,7 +156,7 @@ public static class ChartGeometry
     {
         if (isTransition != null && isTransition(density))
         {
-            // A C file with fewer densities than nozzles spends the spare ones on colour: two
+            // An IsoSink file with fewer densities than nozzles spends the spare ones on colour: two
             // nozzles share a density and differ only in pigment. There colour follows the zones,
             // not the density, so a ramp keeps the pigment of the zone it lies in — mixing by
             // density would pick whichever same-density nozzle came first.
@@ -449,7 +449,7 @@ public static class ChartGeometry
     /// Fills a compensated profile: one shaded body per run of slices sharing a colour, never one
     /// per slice. Per-slice fills (21 translucent layers each, overlapped to hide gaps) stacked
     /// their alpha where neighbours met and drew a dark seam at every slice edge — and cost ~84k
-    /// polygons for a C file. A single-colour line is now one fill.
+    /// polygons for an IsoSink file. A single-colour line is now one fill.
     /// </summary>
     public static void DrawCompensatedProfile(ScottPlot.Plot plot, IEnumerable<ProjectSegment> compSegs,
         Func<double, double, ScottColor> colorAt)

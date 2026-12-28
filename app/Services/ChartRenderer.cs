@@ -224,7 +224,7 @@ public static class ChartRenderer
             }
 
             // Segment labels S1, S2… for PDF — SEMPRE e SOLO i tapers fisici reali, mai i cambi di
-            // materiale (stesso principio mandatorio del grafico a schermo). Per un file C caricato
+            // materiale (stesso principio mandatorio del grafico a schermo). Per un file IsoSink caricato
             // segments ha un "segmento" trivial per ogni ~1cm slice — molti consecutivi condividono
             // lo stesso Name (vengono dallo stesso taper originale) — quindi si raggruppano con
             // GetTaperShapeBoundaries invece di iterarli uno a uno, altrimenti la stessa etichetta

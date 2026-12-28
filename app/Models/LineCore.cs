@@ -14,7 +14,7 @@ public readonly record struct CoreModel(double DiameterMm, double DensityGCm3);
 /// Core + coating model (19/11/2026, Stefano's decision: "compound per tutti").
 ///
 /// Every density the app stores or edits — nozzles M1–M4, the shared density, a segment's Sp. W.,
-/// a C file's per-slice values — is the density of the <b>compound</b> (what the nozzle extrudes).
+/// an IsoSink file's per-slice values — is the density of the <b>compound</b> (what the nozzle extrudes).
 /// The line itself is core + coating, so a section of outer diameter D has
 ///
 ///   ρ_eff(D) = ρ_coat + (ρ_core − ρ_coat) · (d_core / D)²
@@ -122,7 +122,7 @@ public static class LineCore
     /// Each distinct material (a distinct density value) is converted to ONE compound that keeps
     /// the total mass of everywhere that material is used — the same reading as
     /// strumenti/stima_affondamento_core_misurate.py — so the number of distinct materials, the
-    /// zones and a C file's ≤ 4 nozzles are all preserved. Inside each material the real density now
+    /// zones and an IsoSink file's ≤ 4 nozzles are all preserved. Inside each material the real density now
     /// varies with D: thin parts move towards the core's density, thick parts towards the compound's.
     /// A project with no known core is only marked: compound and line are the same thing there.
     /// </summary>

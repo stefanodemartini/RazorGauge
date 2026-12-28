@@ -126,7 +126,7 @@ int Pdf(string[] a)
         throw new InvalidDataException("This project has no design segments to export.");
 
     // Same trigger the GUI uses (_inCompMode || _zoneDerivedComp): a live zone-derived design or a
-    // baked C snapshot renders the per-slice coloured profile; a plain single-material design does
+    // baked IsoSink snapshot renders the per-slice coloured profile; a plain single-material design does
     // not, even though ToProjectSegments bakes trivial per-segment compensation into every segment
     // either way (RenderPdfChart is gated on this flag, not on HasCompensation alone).
     bool useComp = project.NozzleZones.Any(z => z.EndCm > z.StartCm) || project.IsCompensatedDerivative;
@@ -155,11 +155,11 @@ int Pdf(string[] a)
     var segSpeedsIns = segments.Where(s => s.HasCompensation)
         .Select(s => s.CompensatedTargetSpeedMs * 39.3701).Where(v => v > 0).ToList();
     bool uniformSegSpeed = segSpeedsIns.Count > 0 && (segSpeedsIns.Max() - segSpeedsIns.Min()) < 0.001;
-    string compNote = !useComp ? "" : SheetText.CompNote(language, uniformSegSpeed ? segSpeedsIns[0] : null);
+    string compNote = !useComp ? "" : SheetText.CompNote(language, uniformSegSpeed ? segSpeedsIns[0] : null, project.IsCompensatedDerivative);
 
     string outPath = Opt(a, "-o")
         ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".",
-                        Sanitize(project.Name) + (useComp ? "_C" : "_NC") + ".pdf");
+                        Sanitize(project.Name) + SheetText.FileSuffix(project.Name, project.IsCompensatedDerivative) + ".pdf");
 
     FlyLinePdfExporter.Export(outPath, project.Name, chartBytes, segments,
         // Older files carry no LineType, so fall back to the flag they do have.
@@ -172,7 +172,8 @@ int Pdf(string[] a)
         project.CoreDiameterMm,
         project.LaserMark, useComp, compNote, language,
         // --sinkmap: the sink speed map under the profile, as the GUI adds when its Sink Map is on.
-        a.Contains("--sinkmap") ? SinkMapRenderer.Render(segments, project.WaterType == "salt", project.WaterTempC, language) : null);
+        a.Contains("--sinkmap") ? SinkMapRenderer.Render(segments, project.WaterType == "salt", project.WaterTempC, language) : null,
+        isIsoSink: project.IsCompensatedDerivative);
 
     Console.WriteLine($"Saved: {outPath}");
     return 0;

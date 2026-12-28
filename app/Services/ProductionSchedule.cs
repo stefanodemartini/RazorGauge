@@ -38,7 +38,7 @@ public sealed class ProductionSchedule
     public double StartCm => Tapers.Count > 0 ? Tapers[0].StartCm : 0;
     public double EndCm   => Tapers.Count > 0 ? Tapers[^1].EndCm   : 0;
 
-    /// <param name="segments">Segments with compensation slices (a C file, or a live zone design).</param>
+    /// <param name="segments">Segments with compensation slices (an IsoSink file, or a live zone design).</param>
     /// <param name="profile">The profile actually drawn (compensated nodes), for diameters.</param>
     public static ProductionSchedule Build(IReadOnlyList<ProjectSegment> segments, List<(double X, double Y)> profile,
         IReadOnlyList<NozzleZone> zones, IReadOnlyList<NozzleDefinition> nozzles)
@@ -47,7 +47,7 @@ public sealed class ProductionSchedule
         var ordered = segments.OrderBy(x => x.StartCm).ToList();
         if (ordered.Count == 0 || profile.Count < 2) return s;
 
-        // SHAPE — a Name change marks a real taper change (every slice of a C file inherits the
+        // SHAPE — a Name change marks a real taper change (every slice of an IsoSink file inherits the
         // Name of the NC segment it was cut from).
         var bounds = ChartGeometry.GetTaperShapeBoundaries(ordered, profile);
         for (int i = 0; i + 1 < bounds.Count; i++)

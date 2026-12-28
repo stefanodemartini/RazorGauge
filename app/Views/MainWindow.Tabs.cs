@@ -36,7 +36,7 @@ public partial class MainWindow
 
     /// <summary>Raised when this view wants to be the visible tab (e.g. "Open in Profiler").</summary>
     public event Action<MainWindow>? ActivateRequested;
-    /// <summary>Raised when a file this view produced (a C file) should be opened in a tab.</summary>
+    /// <summary>Raised when a file this view produced (an IsoSink file) should be opened in a tab.</summary>
     public event Action<MainWindow, string>? OpenInNewTabRequested;
     /// <summary>Raised by the Exit menu item: closes the whole application.</summary>
     public event Action<MainWindow>? ExitRequested;
@@ -105,7 +105,7 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Reloads this tab's file from disk (a C file just regenerated over the one shown here).
+    /// Reloads this tab's file from disk (an IsoSink file just regenerated over the one shown here).
     /// Asks first if this tab has unsaved changes.
     /// </summary>
     public void ReloadFromDisk(string path)

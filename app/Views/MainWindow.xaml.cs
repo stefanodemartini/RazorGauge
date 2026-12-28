@@ -38,15 +38,15 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private bool _showDesignLayer  = true;
     private bool _showSinkSpeedMap = false;
     private bool _inCompMode          = false;
-    private bool _isCompensatedDerivative = false; // true when the loaded file is itself a forked C snapshot
+    private bool _isCompensatedDerivative = false; // true when the loaded file is itself a forked IsoSink snapshot
     // True when the segments carry real per-slice materials that are NOT a live target-speed
-    // compensation: a design whose zones have their own density, or a loaded C snapshot whose baked
+    // compensation: a design whose zones have their own density, or a loaded IsoSink snapshot whose baked
     // materials are already stated in its own Nozzles/Zones (so SyncNozzleDensitiesFromComp must
     // not overwrite them). Either way the coloured per-slice profile is what gets drawn.
     private bool _zoneDerivedComp     = false;
     private double[]? _compMaterialDensities; // the real materials of the compensation being written — ramps excluded
     private CompCompound[]? _compCompounds;   // its nozzles: (material, colour) pairs, see CompoundsOf
-    private Func<double, string>? _compColorAt; // NC colour zones carried into the C file being written; null = one colour
+    private Func<double, string>? _compColorAt; // NC colour zones carried into the IsoSink file being written; null = one colour
     private bool _lastZoneAdaptChoice = true; // "adjust diameters to preserve mass" — sticky across edits
 
     // Segment drawing — node.Y stores FULL DIAMETER in mm (not radius)
@@ -1178,7 +1178,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _segmentMetadata.Clear();
         ProjectSegments.Clear();
         // The segments table (and the PDF built from it) binds to DisplaySegments, not
-        // ProjectSegments directly (see RefreshDisplaySegments — it groups a loaded C snapshot's
+        // ProjectSegments directly (see RefreshDisplaySegments — it groups a loaded IsoSink snapshot's
         // fine slices into zone rows). Clearing only ProjectSegments left the table showing the
         // previous project's rows after Close, since nothing ever told DisplaySegments to empty too.
         DisplaySegments.Clear();
@@ -1375,7 +1375,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     /// <summary>
-    /// The C file's zones, rebuilt from where each real material actually is. Copying the NC
+    /// The IsoSink file's zones, rebuilt from where each real material actually is. Copying the NC
     /// design's own zones instead (BuildProjectObject's default) put them on a profile whose
     /// materials the physics solve chose from scratch: the chart and the M{n} tags colour by zone,
     /// so a stale NC zone painted M2 where the slice is really M4, and every other material showed
@@ -1438,7 +1438,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 seriesToSave = new List<ImportedSeries>();
         }
 
-        // No C fork here any more. A C profile is only ever produced by the Compensate button,
+        // No IsoSink fork here any more. An IsoSink profile is only ever produced by the Compensate button,
         // which writes its own file immediately ("C e NC sono due file distinti, completamente"),
         // and zone materials are part of the design, so they belong in this very file.
         //
@@ -1669,7 +1669,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             _isDirty = wasDirty;
         }
         WarnIfZonesOverlap(); // a hand-edited or older file could carry an invalid overlap
-        WarnIfNozzleDensitiesCollide(); // a C file from before the 2-decimal rounding
+        WarnIfNozzleDensitiesCollide(); // an IsoSink file from before the 2-decimal rounding
 
         RefreshStatusBar();
         UpdateProjectTitle();
@@ -1960,7 +1960,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         string mode;
         if (_designMode)
             mode = _inCompMode
-                 ? $"Compensated  {_compTargetSpeedIns:0.00} in/s — density gradient"
+                 ? $"IsoSink  {_compTargetSpeedIns:0.00} in/s — density gradient"
                  : _zoneDerivedComp ? "Design — zone materials"
                  : "Design";
         else
@@ -2443,7 +2443,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                         double minDens = compSegs.SelectMany(s => s.CompSliceDensities).DefaultIfEmpty(0).Min();
                         double maxDens = compSegs.SelectMany(s => s.CompSliceDensities).DefaultIfEmpty(1).Max();
                         double densRng = Math.Max(maxDens - minDens, 1e-9);
-                        // Once per render, not per slice — a C file has thousands of slices.
+                        // Once per render, not per slice — an IsoSink file has thousands of slices.
                         var zonesNow = CurrentZonesForChart(); var nozzlesNow = CurrentNozzlesForChart();
                         var isTransition = CurrentTransitionTest();
 
@@ -2451,17 +2451,17 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                             ChartGeometry.GetSliceColor(x, d, minDens, densRng, zonesNow, nozzlesNow, isTransition));
 
                         // No colour legend for the materials: nozzles are told apart by the NOZZLE
-                        // strip under the profile (pattern + density), and a C file's nozzles all
+                        // strip under the profile (pattern + density), and an IsoSink file's nozzles all
                         // share the line's one colour — a legend of four identical swatches said nothing.
                     }
 
                     // Outline del profilo compensato sopra il gradiente
                     var ctl = plot.Add.Scatter(cxs, cyts);
                     // A zone-material design has no single target speed — each zone reaches its own
-                    // A loaded C file carries no target speed (it was baked away) — naming one here
+                    // A loaded IsoSink file carries no target speed (it was baked away) — naming one here
                     // showed whatever value happened to be left in memory.
-                    ctl.LegendText = _isCompensatedDerivative ? "Compensated profile"
-                        : _inCompMode ? $"Comp. {_compTargetSpeedIns:0.00} in/s"
+                    ctl.LegendText = _isCompensatedDerivative ? "IsoSink profile"
+                        : _inCompMode ? $"IsoSink {_compTargetSpeedIns:0.00} in/s"
                         : "Zone materials";
                     ctl.Color = designColor; ctl.LineWidth = 2.5f; ctl.MarkerSize = 0;
                     var cbl = plot.Add.Scatter(cxs, cybs);
@@ -2520,7 +2520,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             // etichette Ø/posizione ma non i tapers, a differenza del PDF (RenderPdfChart, ramo
             // else) che le disegna sempre. Un nodo design = un vertice di taper reale, quindi qui
             // basta iterare `sorted` direttamente, senza passare da GetTaperShapeBoundaries (serve
-            // solo per raggruppare le tante slice da 1cm di un file C caricato in modalità comp).
+            // solo per raggruppare le tante slice da 1cm di un file IsoSink caricato in modalità comp).
             var segLabelColorNc = new ScottColor(40, 40, 40);
             for (int si = 0; si < sorted.Count - 1; si++)
             {
@@ -2572,7 +2572,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 double chartYBottom = -node.Y / 2.0;
                 double gap = node.Y * 0.40;
                 // A dragged label keeps its place here too (same offsets the PDF already honours);
-                // before, this branch always redrew the default spot, so a C file's labels looked
+                // before, this branch always redrew the default spot, so an IsoSink file's labels looked
                 // stuck. FindLabelAt uses the same nodes and defaults (NodeLabelAnchors).
                 var (lx, ly) = _nodeLabelOffsets.TryGetValue(node.X, out var savedC)
                                ? savedC : (node.X, chartYBottom - gap * (ni % 2 == 0 ? 1.0 : 2.2));
@@ -2743,7 +2743,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             if (_segmentMetadata.TryGetValue(startCm, out var meta))
             {
                 // Automatic names follow position (no gaps, no duplicates); a typed name is kept.
-                // A C file's slices carry their NC taper's name on purpose — never renumbered.
+                // An IsoSink file's slices carry their NC taper's name on purpose — never renumbered.
                 seg.Name           = _isCompensatedDerivative ? meta.Name : SegmentNaming.For(meta.Name, i);
                 seg.SpecWeightGCm3 = _useSharedDensity ? _sharedDensity : meta.SpecWeight;
                 seg.IsHead         = meta.IsHead;
@@ -3221,10 +3221,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// visible in the grid to fix directly.
     /// </summary>
     /// <summary>
-    /// A C file written before nozzle densities were rounded at the source (18/11/2026) can hold
+    /// An IsoSink file written before nozzle densities were rounded at the source (18/11/2026) can hold
     /// two materials that differ only in the 3rd decimal — e.g. 1.016 and 1.020 — which now both
     /// read "1.02": two nozzles of a multi-density line with what is, at the spec's precision, the
-    /// same density. Said on opening, with a way out: a C file is locked, so "regenerate" means
+    /// same density. Said on opening, with a way out: an IsoSink file is locked, so "regenerate" means
     /// opening its NC design and running Compensate there — offered as one click (see
     /// <see cref="RegenerateCompFile"/>). Nozzles with exactly the same density (a colour split,
     /// one material in two pigments) are fine.
@@ -3262,16 +3262,16 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private static (string NcPath, double Ips, int Densities, DateTime At)? s_pendingRegenerate;
 
     /// <summary>
-    /// Regenerates a C file from its NC design. A C file doesn't record its design, but its name
-    /// does: "&lt;design&gt; C 0.50ips[ 3noz].flp" next to "&lt;design&gt;.flp". When that file isn't
+    /// Regenerates an IsoSink file from its NC design. An IsoSink file doesn't record its design, but its name
+    /// does: "&lt;design&gt; IsoSink 0.50ips[ 3noz].flp" ("C" instead of "IsoSink" before 28/12/2026) next to "&lt;design&gt;.flp". When that file isn't
     /// there (renamed, moved) the design is asked for. The design opens in a tab of its own and,
-    /// once loaded, Compensate starts preset to the C file's speed and density count.
+    /// once loaded, Compensate starts preset to the IsoSink file's speed and density count.
     /// </summary>
     private void RegenerateCompFile(string cPath)
     {
         string folder = Path.GetDirectoryName(cPath) ?? "";
         var m = System.Text.RegularExpressions.Regex.Match(Path.GetFileNameWithoutExtension(cPath),
-            @"^(?<base>.+) C (?<ips>\d+(?:[.,]\d+)?)ips(?: (?<n>[234])noz)?$");
+            @"^(?<base>.+) (?:IsoSink|C) (?<ips>\d+(?:[.,]\d+)?)ips(?: (?<n>[234])noz)?$");
         double ips = _compTargetSpeedIns > 0 ? _compTargetSpeedIns : 0;
         int densities = Nozzles.Count(n => n.DensityGCm3 > 0) is var k && k >= 2 ? Math.Min(k, 4) : 4;
         string? ncPath = null;
@@ -3285,7 +3285,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
         if (ncPath == null)
         {
-            MessageBox.Show("The design this C file was made from was not found next to it.\n\nChoose it.",
+            MessageBox.Show("The design this IsoSink file was made from was not found next to it.\n\nChoose it.",
                             "Regenerate", MessageBoxButton.OK, MessageBoxImage.Information);
             var dlg = new OpenFileDialog
             {
@@ -3432,13 +3432,13 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     /// <summary>
     /// Decides whether the current Nozzle Zones imply a real (non-cosmetic) density difference from
-    /// the base material, and if so (re-)applies it as a C profile — see <see cref="ApplyZoneDensities"/>.
+    /// the base material, and if so (re-)applies it as a per-slice profile — see <see cref="ApplyZoneDensities"/>.
     /// When <paramref name="forcePrompt"/> is true and a real difference exists, asks once whether to
     /// mass-adjust the affected diameters; otherwise silently reuses the last answer given.
     /// </summary>
     private void MaybeApplyZoneDensityChange(bool forcePrompt)
     {
-        // A loaded C snapshot's segments already carry their own baked materials — they are not
+        // A loaded IsoSink snapshot's segments already carry their own baked materials — they are not
         // zone-derived and must never be cleared or re-solved from the zone grid.
         if (_isCompensatedDerivative) return;
 
@@ -3502,7 +3502,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     /// <summary>
-    /// Builds a C profile straight from the manually-assigned zone densities: outside any zone,
+    /// Builds a per-slice profile straight from the manually-assigned zone densities: outside any zone,
     /// slices keep the base (M1) density and the drawn diameter; inside a zone, slices use that
     /// zone's density, with the diameter mass-conserved from the original taper
     /// (ρ_new·d_new² = ρ_orig·d_orig², same convention as the physics Compensate button) unless
@@ -3694,7 +3694,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
         // A zone with its own material is part of the DESIGN, not a compensation: the window stays
         // in NC mode (grids editable, density panel visible) and only the drawn profile shows the
-        // real per-slice materials. Saving keeps it in this same NC file — no C fork.
+        // real per-slice materials. Saving keeps it in this same NC file — no IsoSink fork.
         _zoneDerivedComp = true;
         UpdateSinkingSpeeds();
         UpdateCompModeUI();
@@ -3834,7 +3834,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// </summary>
     private void MaybeRescaleDiametersForDensityChange(double previousDensity, double newDensity)
     {
-        if (_isCompensatedDerivative) return;             // baked C file: its geometry is the answer
+        if (_isCompensatedDerivative) return;             // baked IsoSink file: its geometry is the answer
         if (previousDensity <= 0 || newDensity <= 0) return;
         if (DesignNodes.Count == 0) return;
         // Core + coating: each section keeps its mass with the core inside, so the factor depends
@@ -4035,7 +4035,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         if (_zoneDerivedComp && _isCompensatedDerivative)
         {
             BakeLoadedSegmentsAsCompensation();
-            // A C file's table shows grouped rows built apart from ProjectSegments, each with its
+            // An IsoSink file's table shows grouped rows built apart from ProjectSegments, each with its
             // own speed solved at build time — rebuild them or the table keeps the old water's.
             RefreshDisplaySegments();
         }
@@ -4146,20 +4146,20 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// <summary>
     /// Re-applies the zone materials after something that changes the underlying geometry or the
     /// base density. There is no live physics compensation to refresh any more — pressing
-    /// "Compensate" writes a C file and leaves this design in pure NC state — so the only
+    /// "Compensate" writes an IsoSink file and leaves this design in pure NC state — so the only
     /// derived profile a normal design can carry is the zone-material one.
     /// </summary>
     private void TriggerCompRecompute()
     {
-        if (_isCompensatedDerivative) return; // a loaded C snapshot is frozen — its geometry IS the result
+        if (_isCompensatedDerivative) return; // a loaded IsoSink snapshot is frozen — its geometry IS the result
         if (_zoneDerivedComp) MaybeApplyZoneDensityChange(forcePrompt: false);
     }
 
     /// <summary>
     /// Solves the mass-preserving per-slice compensation for <paramref name="targetSpeedMs"/> and
     /// stores it on the segments. Pure computation: it does not switch the window into any kind of
-    /// "compensated view" — the caller either saves the result to a C file and then clears it, or
-    /// (legacy recipe files) is loading a C file that owns this state permanently.
+    /// "compensated view" — the caller either saves the result to an IsoSink file and then clears it, or
+    /// (legacy recipe files) is loading an IsoSink file that owns this state permanently.
     /// </summary>
     private (int Count, bool AnyClamped) ComputeCompensationSlices(double targetSpeedMs)
     {
@@ -4254,7 +4254,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
     /// <summary>
     /// Length of the passage from one nozzle to the next, in cm. An extruder can't switch material
-    /// at a point — one nozzle closes while the other opens — so the C file says so: across this
+    /// at a point — one nozzle closes while the other opens — so the IsoSink file says so: across this
     /// band the density goes linearly from one material to the other.
     /// </summary>
     private const double NozzleTransitionCm = 30.0;
@@ -4297,11 +4297,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         return dens;
     }
 
-    /// <summary>One nozzle of a C file: a material (density) in one pigment.</summary>
+    /// <summary>One nozzle of an IsoSink file: a material (density) in one pigment.</summary>
     private sealed record CompCompound(double Rho, string Hex);
 
     /// <summary>
-    /// The nozzles a C line needs: every distinct (material, colour) pair along it, the colour
+    /// The nozzles an IsoSink line needs: every distinct (material, colour) pair along it, the colour
     /// coming from the NC design's colour zones (<paramref name="colorAt"/>; null = one colour).
     /// A colour zone lying on one material costs one nozzle, one crossing two materials costs two.
     /// Order: the base colour's materials by density (M1 = the lightest — the base wherever no zone
@@ -4330,7 +4330,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// <summary>
     /// The NC design's colour zones as a colour-at-X function (the zone nozzle's own pigment, M1's
     /// elsewhere), or null when the design has none. Only colour matters here: a zone's own density
-    /// never reaches a C file (the physics re-solves the whole line).
+    /// never reaches an IsoSink file (the physics re-solves the whole line).
     /// </summary>
     private Func<double, string>? NcColorAt()
     {
@@ -4345,7 +4345,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     /// <summary>
-    /// For the Compensate dialog: the speed deviation a C file at <paramref name="targetSpeedMs"/>
+    /// For the Compensate dialog: the speed deviation an IsoSink file at <paramref name="targetSpeedMs"/>
     /// would have with 2, 3 and 4 densities (index 0 = 2), and how many nozzles that line needs
     /// once the NC colour zones are kept (&gt; 4 = the colours don't fit). Solved on local copies —
     /// the design's segments are not touched.
@@ -4424,7 +4424,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     /// <summary>
-    /// Legacy path only: a pre-snapshot C file stored a target speed instead of its own geometry,
+    /// Legacy path only: a pre-snapshot IsoSink file stored a target speed instead of its own geometry,
     /// so opening it has to re-run the solve and then stay in compensated view.
     /// </summary>
     private void ComputeCompensationForLegacyFile()
@@ -4453,7 +4453,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         if (compSegs.Count == 0) return;
 
         // The real materials — never the ramp densities between them (a 30 cm transition holds a
-        // different density every cm). Set by QuantizeCompensationToRealMaterials while a C file
+        // different density every cm). Set by QuantizeCompensationToRealMaterials while an IsoSink file
         // is being written; any other caller has no ramps, so its distinct densities are the materials.
         double[] qDens = (_compMaterialDensities ?? compSegs.SelectMany(s => s.CompSliceDensities).Distinct().ToArray())
             .Where(d => d > 0).OrderBy(d => d).ToArray();
@@ -4514,13 +4514,13 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         bool hasComp = ProjectSegments.Any(s => s.HasCompensation);
         bool c       = _inCompMode && hasComp;
 
-        // "Compensate" always writes a fresh C file — there is no in-window C state to recompute
+        // "Compensate" always writes a fresh IsoSink file — there is no in-window IsoSink state to recompute
         CompensateBtn.Content = "⚖ Compensate…";
         // A compensated snapshot file can't be compensated again — edit the original design instead
         CompensateBtn.IsEnabled = !_isCompensatedDerivative;
         CompensateBtn.ToolTip = _isCompensatedDerivative
-            ? "This file is already a compensated snapshot — edit the original design instead"
-            : "Solve the compensated (C) profile for a uniform sink speed and write it to its own separate file — this design is left untouched";
+            ? "This file is already an IsoSink line — edit the original design instead"
+            : "Solve the IsoSink (compensated) profile for a uniform sink speed and write it to its own separate file — this design is left untouched";
         NcDensityPanel.IsEnabled = !_isCompensatedDerivative;
 
         // Sink Map applies to both NC and C — a compensated profile should show as one uniform
@@ -4528,7 +4528,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // the target (e.g. clamped at RhoFloor), so it stays available as a sanity check.
         NcDensityPanel.Visibility     = c ? Visibility.Collapsed : Visibility.Visible;
 
-        // Nozzle densities: a zone-derived C profile already has real, user-authored materials in
+        // Nozzle densities: a zone-derived profile already has real, user-authored materials in
         // Nozzles/NozzleZones — leave them untouched. Only the physics (target-speed) path invents
         // materials from the density gradient and needs to sync/restore them here.
         if (!_zoneDerivedComp)
@@ -4794,7 +4794,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     // ── Label hit-test helper ────────────────────────────────────────────────
     /// <summary>
     /// The Ø labels RefreshPlot actually draws, with their default spot: every design node, or —
-    /// on a compensated profile (C file, zones with their own material) — only the taper-shape
+    /// on a compensated profile (IsoSink file, zones with their own material) — only the taper-shape
     /// boundaries, read off the compensated diameters. Hit-test and drag start must use exactly
     /// this list, or a click lands on labels that are not there.
     /// </summary>
@@ -5227,7 +5227,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
         if (_inCompMode)
         {
-            MessageBox.Show("This is the compensated (C) profile. Fit from Scan writes the design nodes: open the design (N) file.",
+            MessageBox.Show("This is an IsoSink profile. Fit from Scan writes the design nodes: open the design (NC) file.",
                             "Fit from Scan", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -5346,7 +5346,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
 
         // No NC-or-C question any more: a file is one or the other, and the sheet documents what
-        // this file actually is — the per-slice materials of a C snapshot or of a zoned design.
+        // this file actually is — the per-slice materials of an IsoSink snapshot or of a zoned design.
         bool exportComp = (_inCompMode || _zoneDerivedComp)
                           && ProjectSegments.Any(s => s.HasCompensation);
 
@@ -5369,7 +5369,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             Filter      = "PDF — English (*.pdf)|*.pdf|PDF — 中文 (*.pdf)|*.pdf|PDF — English + 中文 (*.pdf)|*.pdf",
             FilterIndex = Array.IndexOf(languages, lastLang) + 1,
             DefaultExt  = ".pdf",
-            FileName    = $"{_projectName}_{(exportComp ? "C" : "NC")}.pdf"
+            FileName    = _projectName + SheetText.FileSuffix(_projectName, _isCompensatedDerivative) + ".pdf"
         };
         if (dlg.ShowDialog() != true) return;
         var language = languages[Math.Clamp(dlg.FilterIndex - 1, 0, languages.Length - 1)];
@@ -5397,7 +5397,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             // The on-screen chart already renders exactly what this file is — no mode switch needed
             byte[] chartBytes = RenderPdfChart(language);
             // Read the real per-segment speed straight off the data being exported, not the
-            // window's own _compTargetSpeedIns — that field is never restored when a C snapshot is
+            // window's own _compTargetSpeedIns — that field is never restored when an IsoSink snapshot is
             // freshly loaded (self-contained files carry no "recipe" to read it back from) and can
             // otherwise hold a stale value left over from a different design compensated earlier in
             // the same session (see task 10). A uniform physics compensation gives every segment
@@ -5406,14 +5406,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 .Select(s => s.CompensatedTargetSpeedMs * 39.3701).Where(v => v > 0).ToList();
             bool uniformSegSpeed = segSpeedsIns.Count > 0 && (segSpeedsIns.Max() - segSpeedsIns.Min()) < 0.001;
             string compNote = !exportComp ? ""
-                : SheetText.CompNote(language, uniformSegSpeed ? segSpeedsIns[0] : null);
+                : SheetText.CompNote(language, uniformSegSpeed ? segSpeedsIns[0] : null, _isCompensatedDerivative);
             // DisplaySegments — grouped into material zones for a loaded compensated snapshot, so
             // the PDF table shows the handful of real materials a producer needs, not one row per
             // ~1cm slice. Identical to ProjectSegments for a normal design (see RefreshDisplaySegments).
             // A compensated export computes everything (taper table, nozzle table, masses, head)
             // from the full-precision slices: a grouped DisplaySegments row spans several tapers,
             // and its two end diameters alone lost the belly in between — the head and total
-            // weight of every C sheet came out wrong that way.
+            // weight of every IsoSink sheet came out wrong that way.
             FlyLinePdfExporter.Export(dlg.FileName, _projectName, chartBytes,
                 exportComp ? ProjectSegments.ToList() : DisplaySegments.ToList(),
                 _lineType, _isFullLine, _waterIsSalt, _waterTempC, AfftaBadge, _colorNote,
@@ -5423,7 +5423,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 _coreType,
                 _coreDiameterMm,
                 laserMarkText, exportComp, compNote, language,
-                includeSinkMap ? SinkMapRenderer.Render(ProjectSegments, _waterIsSalt, _waterTempC, language) : null);
+                includeSinkMap ? SinkMapRenderer.Render(ProjectSegments, _waterIsSalt, _waterTempC, language) : null,
+                isIsoSink: _isCompensatedDerivative);
             UiStatus = $"PDF exported: {System.IO.Path.GetFileName(dlg.FileName)}" + (includeSinkMap ? " (with sink speed map)" : "");
         }
         catch (Exception ex)
@@ -6503,8 +6504,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// <summary>
     /// "C e NC sono due file distinti, completamente": compensating no longer switches this window
     /// into a preview of the result. It asks for a target speed, solves the profile, writes it to
-    /// its own sibling C file and restores this design exactly as it was — same flow as the family
-    /// generators, so a C profile only ever exists as a file on disk.
+    /// its own sibling IsoSink file and restores this design exactly as it was — same flow as the family
+    /// generators, so an IsoSink profile only ever exists as a file on disk.
     /// </summary>
     private void Compensate_Click(object sender, RoutedEventArgs e) => RunCompensate(null, null);
 
@@ -6528,7 +6529,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
         if (_currentProjectPath == null)
         {
-            MessageBox.Show("Save the project first — the compensated file is named after it.",
+            MessageBox.Show("Save the project first — the IsoSink file is named after it.",
                             title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -6548,14 +6549,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             var proceed = MessageBox.Show(
                 "This design has zones with their own material.\n\n" +
                 "A target-speed compensation re-solves the whole line from the base material (M1) " +
-                "and the drawn diameters, so the zone materials will NOT appear in the C file.\n\n" +
+                "and the drawn diameters, so the zone materials will NOT appear in the IsoSink file.\n\n" +
                 "Continue anyway?",
                 title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (proceed != MessageBoxResult.Yes) return;
         }
 
         // Every nozzle is one compound (density + colour). The design's colour zones are kept in
-        // the C file when (material, colour) pairs fit in 4 nozzles — the dialog shows, per density
+        // the IsoSink file when (material, colour) pairs fit in 4 nozzles — the dialog shows, per density
         // count, how many nozzles the line would need; checked again below, after the choice.
         var colorZones = NozzleZones
             .Where(z => z.EndCm > z.StartCm && z.NozzleIndex > 0 && z.NozzleIndex < Nozzles.Count
@@ -6568,8 +6569,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // "ips" everywhere — same suffix Generate by Sink Speed uses for the same unit (in/s),
         // so a folder of generated files doesn't carry two different abbreviations for one thing.
         // Fewer than 4 nozzles adds " 3noz" / " 2noz", so files at the same speed don't overwrite
-        // each other; the 4-nozzle name stays as it always was.
-        static string Suffix(double ips, int n) => $"C {ips:0.00}ips" + (n < 4 ? $" {n}noz" : "");
+        // each other; the 4-nozzle name carries no count.
+        static string Suffix(double ips, int n) => $"IsoSink {ips:0.00}ips" + (n < 4 ? $" {n}noz" : "");
 
         var dlg = new CompensateDialog(
             _compMinSpeedMs * 39.3701,
@@ -6588,7 +6589,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _vm.Settings.Design.CompNozzleCount = nozzleCount;
         _vm.SaveSettings();
 
-        // Colour zones: kept when the (material, colour) pairs fit in 4 nozzles, else the C line
+        // Colour zones: kept when the (material, colour) pairs fit in 4 nozzles, else the IsoSink line
         // falls back to one colour (M1's) — said, never silent.
         bool keepColors = false;
         if (colorZones.Count > 0)
@@ -6602,7 +6603,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 var proceed = MessageBox.Show(
                     "This design has color zones:\n" + list + "\n\n" +
                     $"With {nozzleCount} densities they would need {needed} nozzles (each nozzle is one density in one color, " +
-                    "and a color zone crossing two densities needs two). Only 4 exist, so the whole C line " +
+                    "and a color zone crossing two densities needs two). Only 4 exist, so the whole IsoSink line " +
                     $"will be #{Nozzles[0].ColorHex.ToUpperInvariant()} (M1).\n\n" +
                     "Choose fewer nozzles in the dialog to keep the colors.\n\nContinue with one color?",
                     title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
@@ -6678,7 +6679,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                         if (double.IsNaN(minWallMm) || w < minWallMm) { minWallMm = w; minWallAtCm = seg.StartCm + seg.CompSliceXsCm[i]; }
                     }
 
-            // The C file's material list is the quantized density gradient, not this design's
+            // The IsoSink file's material list is the quantized density gradient, not this design's
             // nozzles — sync it in so BuildProjectObject picks it up, then restore below.
             SyncNozzleDensitiesFromComp();
 
@@ -6688,7 +6689,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Could not write the compensated file:\n{ex.Message}",
+            MessageBox.Show($"Could not write the IsoSink file:\n{ex.Message}",
                             title, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
@@ -6740,18 +6741,18 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             ? $"\n\n⚠ Thinnest coating wall {minWallMm:0.000} mm per side at {minWallAtCm:0} cm (core {LineCore.Current?.DiameterMm:0.00} mm) — " +
               $"below {LineCore.MinCoatWallMm:0.00} mm it may not be buildable. Use a thinner core or a slower target."
             : string.Empty;
-        UiStatus = $"Compensated file saved: {Path.GetFileName(compPath)}  ({targetIns:0.000} in/s, worst deviation {worstSpeedErrIns:0.000} in/s)";
+        UiStatus = $"IsoSink file saved: {Path.GetFileName(compPath)}  ({targetIns:0.000} in/s, worst deviation {worstSpeedErrIns:0.000} in/s)";
         var openIt = MessageBox.Show(
-            $"Compensated file saved.\n\n" +
+            $"IsoSink file saved.\n\n" +
             $"Name:    {Path.GetFileName(compPath)}\n" +
             $"Folder:  {Path.GetDirectoryName(compPath)}\n\n" +
             $"{compCount} section(s) compensated toward {targetIns:0.000} in/s, using at most 4 real materials, " +
             $"with a {NozzleTransitionCm:0} cm transition wherever one nozzle hands over to the next.\n" +
             $"Diameters stay close to the original taper (mass-conserving, same rule as a zone) — actual " +
             $"sink speed is an approximation, worst deviation {worstSpeedErrIns:0.000} in/s.\n" +
-            "This design is unchanged — open the C file to see or print the compensated profile." +
+            "This design is unchanged — open the IsoSink file to see or print the IsoSink profile." +
             clampWarn + mergeWarn + wallWarn +
-            "\n\nOpen the C file now? (it opens in a new tab, this design stays open)",
+            "\n\nOpen the IsoSink file now? (it opens in a new tab, this design stays open)",
             title, MessageBoxButton.YesNo,
             anyClamped || mergeWarn.Length > 0 || wallWarn.Length > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
         if (openIt == MessageBoxResult.Yes) OpenInNewTabRequested?.Invoke(this, compPath);

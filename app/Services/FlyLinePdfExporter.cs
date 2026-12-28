@@ -242,7 +242,10 @@ public static class FlyLinePdfExporter
         bool showCompensation = false,
         string compensationNote = "",
         SheetLanguage language = SheetLanguage.English,
-        SinkMapRenderer.Result? sinkMap = null)
+        SinkMapRenderer.Result? sinkMap = null,
+        // An IsoSink (compensated) file — as opposed to an NC design whose zones have their own
+        // material, which also sets showCompensation but is not a compensated line.
+        bool isIsoSink = false)
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
@@ -260,7 +263,7 @@ public static class FlyLinePdfExporter
 
         // A segment's own compensated slices are the source of truth for its real mass and real
         // sink speed whenever it has them — never a value passed in from outside. A caller-supplied
-        // "target speed" field can go stale (a loaded C snapshot has nothing to restore it from —
+        // "target speed" field can go stale (a loaded IsoSink snapshot has nothing to restore it from —
         // see task 10) or simply not apply (a zone-derived profile has no single shared target), so
         // this document reads every number straight off the segments it's already printing.
         double EffectiveMassG(ProjectSegment s)
@@ -341,13 +344,13 @@ public static class FlyLinePdfExporter
         if (showCompensation)
         {
             dimNote    = T("All dimensions are in millimeters. Diameters shown are compensated values.");
-            weightNote = uniformCompSpeed
-                ? T("Compensated profile — uniform sink speed {0} in/s. Density varies along the line ({1}) — each zone must be produced at the exact specified density.",
+            weightNote = isIsoSink && uniformCompSpeed
+                ? T("IsoSink profile — uniform sink speed {0} in/s. Density varies along the line ({1}) — each zone must be produced at the exact specified density.",
                     $"{compSpeedsIns[0]:0.00}", densityRange)
-                : compSpeedsIns.Count > 0
+                : !isIsoSink
                     ? T("Multi-material profile — each zone sinks at its own speed (see table). Density varies along the line ({0}) — each zone must be produced at the exact specified density.",
                         densityRange)
-                    : T("Compensated profile. Density varies along the line ({0}).", densityRange);
+                    : T("IsoSink profile. Density varies along the line ({0}).", densityRange);
             changeNote = T("Do not alter diameters. Each section must be manufactured at the exact density shown — the density is calculated and fixed.");
         }
         else
@@ -359,7 +362,7 @@ public static class FlyLinePdfExporter
             changeNote = T("Do not change length and diameters of segments.");
         }
 
-        // ── Production schedule (C): shape, nozzles and color kept apart ───────
+        // ── Production schedule (IsoSink / zones): shape, nozzles and color kept apart ───────
         // The same model the chart strips are drawn from (ProductionSchedule), so the tables
         // below and the strips in the chart image above cannot disagree.
         ProductionSchedule? schedule = null;
@@ -376,7 +379,7 @@ public static class FlyLinePdfExporter
             {
                 int n = seg.CompSliceXsCm.Length;
                 if (n == 0) continue;
-                // A segment wrapped as a trivial two-point "compensation" (a baked C slice, a CLI
+                // A segment wrapped as a trivial two-point "compensation" (a baked IsoSink slice, a CLI
                 // or grouped row) only carries its end diameters: two end-diameter cylinders
                 // misjudge a long taper's mass, so it is re-cut into ~1 cm pieces along its
                 // straight line. A real per-slice compensation is used slice by slice.
@@ -475,7 +478,8 @@ public static class FlyLinePdfExporter
                         {
                             tc.Item().Text(projectName)
                                 .FontSize(16).Bold().FontColor(ColText).AlignCenter();
-                            tc.Item().Text((showCompensation ? "C  —  " : "NC  —  ") + Ti(showCompensation ? "Compensated profile" : "Original profile"))
+                            tc.Item().Text(isIsoSink ? Ti("IsoSink profile")
+                                    : "NC  —  " + Ti(showCompensation ? "Multi-material profile" : "Original profile"))
                                 .FontSize(7.5f).FontColor(ColMuted).Italic().AlignCenter();
                         });
 
@@ -531,7 +535,7 @@ public static class FlyLinePdfExporter
                         {
                             SpecBlock(T("Target sink"),  targetSinkText, ColAccent2);
                             SpecBlock(T("Water"),        water,  ColText);
-                            SpecBlock(T("Type"),         Ti(uniformCompSpeed ? "Compensated — uniform sink" : "Multi-material — per-zone sink"),  ColAccent);
+                            SpecBlock(T("Type"),         Ti(isIsoSink ? "IsoSink — uniform sink" : "Multi-material — per-zone sink"),  ColAccent);
                             if (hasClampedSection)
                                 SpecBlock(T("Warning"), Ti("⚠ sections at ρ min (0.88)"), ColRed);
                         }
@@ -797,7 +801,7 @@ public static class FlyLinePdfExporter
                             .Border(0.5f).BorderColor(C("5BAD8A"))
                             .Padding(4).Text(t =>
                             {
-                                t.Span(Ti("Compensated profile:") + "  ").FontSize(7.5f).Bold().FontColor(C("0F6B50"));
+                                t.Span(Ti(isIsoSink ? "IsoSink profile:" : "Multi-material profile:") + "  ").FontSize(7.5f).Bold().FontColor(C("0F6B50"));
                                 t.Span(compensationNote).FontSize(7.5f).FontColor(ColText); // already in the sheet's language (SheetText.CompNote)
                             });
                     }

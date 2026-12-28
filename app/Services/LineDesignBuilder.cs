@@ -430,13 +430,13 @@ public static class LineDesignBuilder
     /// way for the same reason).
     /// Each piece also gets a trivial one-slice "compensation" baked in (<see cref="ProjectSegment.HasCompensation"/>
     /// true, <see cref="ProjectSegment.SetCompensation"/>), exactly as <c>BakeLoadedSegmentsAsCompensation</c>
-    /// does for a freshly loaded C snapshot — the chart renderer colours a segment by its real
+    /// does for a freshly loaded IsoSink snapshot — the chart renderer colours a segment by its real
     /// material only when this is set, the same rule the GUI itself follows.
     /// </summary>
     public static List<ProjectSegment> ToProjectSegments(FlyLineProject p)
     {
         var nodes = p.DesignNodes.OrderBy(n => n.X).ToList();
-        // A C snapshot's own per-segment density IS the result — its zones only say which nozzle
+        // An IsoSink snapshot's own per-segment density IS the result — its zones only say which nozzle
         // colours a stretch. Letting a zone override the density here flattened every 30 cm
         // nozzle-to-nozzle ramp back to the zone's plain material (BakeLoadedSegmentsAsCompensation
         // likewise reads the saved density, never the zone's).
