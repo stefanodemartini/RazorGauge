@@ -28,8 +28,9 @@ rigenerata da `Nautilus 0.50ips #9` via harness, .flp e PDF sostituiti, vecchio 
 20 lb 0.82 mm dell'NC (prima nessuno), 4 densita' chieste ma 3 distinte (0.99/1.00/1.01, M4 libero), 0.592-0.718 in/s, massa +0.11 %
 (811.1 gr), peggior 30 cm +0.36 %, coating >= 0.11 mm per lato. "Full Line" conservato dal vecchio IsoSink (l'NC dice Shooting Head).
 **Corretto (28/12, Stefano: e' una linea intera):** `Nautilus 0.50ips #9` ora Full Line, con running line da 1670 cm (era tutta testa);
-IsoSink 0.65 e PDF rigenerati, profilo e densita' invariati, testa separata dalla running line. Le IsoSink 0.50 e 0.60 dello stesso NC
-sono ancora quelle convertite il 19/11, da rigenerare.
+IsoSink 0.65 e PDF rigenerati, profilo e densita' invariati, testa separata dalla running line. Rigenerate anche le
+IsoSink 0.50 (0.95/0.97/0.99/1.00; 0.420-0.574 in/s; massa +0.04 %) e 0.60 (0.98/0.99/1.00, M4 libero; 0.557-0.635 in/s; massa -0.03 %),
+entrambe a 13 C (la 0.60 era a 20 C), con PDF; nessun avviso sul coating. Restano convertite il 19/11 le tre IsoSink ST27 - 60 V.2.
 
 | Prima (da Projects) | Dopo |
 |---|---|
