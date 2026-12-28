@@ -67,7 +67,8 @@ public partial class WeightToDensityDialog : Window
     /// <param name="headEndGuess">Existing line: the head boundary already known, to prefill.</param>
     public WeightToDensityDialog(IReadOnlyList<ProjectSegment> segments,
                                  IEnumerable<(double X, double D)> scanPoints,
-                                 bool existingLine, double? headEndGuess = null)
+                                 bool existingLine, double? headEndGuess = null,
+                                 MeasuredLineData? previous = null)
     {
         _segments = segments;
         _existingLine = existingLine;
@@ -104,7 +105,48 @@ public partial class WeightToDensityDialog : Window
             ResultLabel.Text = LineCore.Current is null ? "Density (m / V):" : "Compound density:";
         }
         BuildSegmentList();
+        if (_existingLine && HasScan && previous is { HasDensity: true }) Prefill(previous);
         Recalculate();
+        Loaded += (_, _) =>
+        {
+            var box = TwoRadio.IsChecked == true ? HeadWeightBox : WeightBox;
+            box.Focus();
+            box.CaretIndex = box.Text.Length;   // ready to correct a digit, not to retype
+        };
+    }
+
+    /// <summary>The weight the line already has, when it was taken on another stretch than the analysed one.</summary>
+    private (string Text, double From, double To)? _oldWeight;
+
+    /// <summary>Reopens on what is already there (Stefano 28/12/2026: change the weight without rewriting it):
+    /// same kind of weighing, same stretches, same weights.</summary>
+    private void Prefill(MeasuredLineData m)
+    {
+        static string N(double v, string f) => v.ToString(f, CultureInfo.InvariantCulture);
+        double a = _scan[0].X, b = _scan[^1].X;
+        var w = m.Weighings;
+        if (w.Count == 2 && w[0].Piece == "Head")
+        {
+            TwoRadio.IsChecked = true;
+            HeadFromBox.Text = N(Math.Max(a, w[0].FromCm), "0.#"); HeadToBox.Text = N(w[0].ToCm, "0.#");
+            RunFromBox.Text = N(w[1].FromCm, "0.#");               RunToBox.Text = N(Math.Min(b, w[1].ToCm), "0.#");
+            HeadWeightBox.Text = N(w[0].WeightG, "0.###");         RunWeightBox.Text = N(w[1].WeightG, "0.###");
+            return;
+        }
+        if (w.Count == 1)
+        {
+            WeightBox.Text = N(w[0].WeightG, "0.###");
+            if (w[0].Piece == "Stretch")
+            {
+                RangeRadio.IsChecked = true;
+                RangeFromBox.Text = N(w[0].FromCm, "0.#"); RangeToBox.Text = N(w[0].ToCm, "0.#");
+            }
+            else if (Math.Abs(w[0].FromCm - a) > 0.5 || Math.Abs(w[0].ToCm - b) > 0.5)
+                _oldWeight = (WeightBox.Text, w[0].FromCm, w[0].ToCm);
+            return;
+        }
+        // No weighing on record (older file), one density: the mass it stands for.
+        if (!m.IsTwoMaterials) WeightBox.Text = N(ScanVolume(a, b, out _, out _) * m.DensityGCm3, "0.##");
     }
 
     private void BuildSegmentList()
@@ -331,6 +373,9 @@ public partial class WeightToDensityDialog : Window
                 warnings.Add($"The scan covers only {covered:0} of the {rangeLen:0} cm selected.");
             if (gaps > 0)
                 warnings.Add($"{gaps:0} cm of the stretch is in scan gaps (> {ScanGapCm:0} cm), interpolated.");
+            if (_oldWeight is { } old && WholeLineRadio.IsChecked == true && WeightBox.Text.Trim() == old.Text)
+                warnings.Add($"This weight was taken on {old.From:0}–{old.To:0} cm, now the line analysed is {_scan[0].X:0}–{_scan[^1].X:0} cm: " +
+                             "enter the weight without the part left out.");
 
             // Check: nodes vs scan, over the part both cover.
             double lo = Math.Max(_scan[0].X, NodesStartCm), hi = Math.Min(_scan[^1].X, NodesEndCm);

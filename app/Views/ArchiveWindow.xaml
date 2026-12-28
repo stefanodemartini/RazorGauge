@@ -62,7 +62,7 @@
                     <DataGridTextColumn Header="30 ft gr" Binding="{Binding Grains30, StringFormat=0}" Width="58"/>
                     <DataGridTextColumn Header="AFTMA"   Binding="{Binding Affta}"   Width="50"/>
                     <DataGridTextColumn Header="Sink (ips)" Binding="{Binding SinkText}" Width="150" SortMemberPath="SinkSort"/>
-                    <DataGridTextColumn Header="Scanned" Binding="{Binding Scanned, StringFormat=dd/MM/yy}" Width="66"/>
+                    <DataGridTextColumn x:Name="ScannedColumn" Header="Scanned" Binding="{Binding Scanned, StringFormat=dd/MM/yy}" Width="66"/>
                 </DataGrid.Columns>
             </DataGrid>
 

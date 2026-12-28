@@ -807,6 +807,8 @@ oltre ±2%). Scelte:
   (pezzi staccati). Per ciascun pezzo tratto dello scan (la testa per prima dalla punta) e peso; il confine è la fine
   del tratto della testa. Se le due densità differiscono di ≤ 0.02 g/cm³ diventano un materiale solo.
   Massimo due materiali: le linee con più tratti di densità sono linee compensate, cioè progetto.
+**Cambiare un peso (28/12/2026):** riaprendo **⚖ From weight…** ci sono già tipo di pesata, tratti e pesi registrati: si corregge la
+cifra e Apply. Se il peso era stato preso su un tratto diverso da quello analizzato ora (nodo tolto dopo), un avviso lo ricorda.
 Avvisi: scan che non copre il tratto, buchi > 3 cm. Le pesate (tratto, peso, volume, differenza coi nodi) vengono
 registrate e compaiono nella fotografia e nel PDF.
 
@@ -877,7 +879,8 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
 
 **Finestra Line Archive** (pulsante 🗄 Line Archive nella barra del progetto):
 - lista con ricerca (marca, modello, taglia, tipo, colore, fornitore, lotto, note…) e filtro per provenienza; colonne
-  ordinabili (lunghezza, ρ, massa, 30 ft, AFTMA, affondamento — "floating" se galleggia);
+  ordinabili (lunghezza, ρ, massa, 30 ft, AFTMA, affondamento — "floating" se galleggia). All'apertura l'ordine è per
+  **data di scansione, dalla più recente**; anche nella scelta della linea di riferimento di un progetto;
 - a destra la **fotografia** della linea selezionata: riquadri densità e velocità teorica, profilo, **Sink Map**
   (il profilo ± Ø/2 colorato per velocità locale come nel progetto: blu = più lenta, rosso = più veloce su quella
   linea, barra in in/s; i tratti che galleggiano in grigio con la scritta *floating*), confronto con i valori dichiarati (es. "weight 330 gr (measured head 335 gr, +5)"); selezionando

@@ -127,12 +127,12 @@ public static class LineArchive
         "length_m, d_min_mm, d_max_mm, density, density_running, head_end_cm, mass_g, grains_30ft, affta, " +
         "sink_whole_ips, sink_head_ips, sink_running_ips";
 
-    /// <summary>All lines WITHOUT profile and weighings (fast, for the list). Use <see cref="Get"/> for one line.</summary>
+    /// <summary>All lines, latest scan first (dates are stored as UTC ISO text), WITHOUT profile and weighings (fast, for the list). Use <see cref="Get"/> for one line.</summary>
     public static List<ArchivedLine> ListAll()
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = $"SELECT {ListColumns} FROM lines ORDER BY brand COLLATE NOCASE, model COLLATE NOCASE, size COLLATE NOCASE";
+        cmd.CommandText = $"SELECT {ListColumns} FROM lines ORDER BY scanned_at DESC, id DESC";
         var list = new List<ArchivedLine>();
         using var r = cmd.ExecuteReader();
         while (r.Read()) list.Add(ReadHeader(r));

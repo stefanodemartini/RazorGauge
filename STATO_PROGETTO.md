@@ -50,6 +50,7 @@ scan mai tagliato, `RangeFromCm/RangeToCm` in `MeasuredLineData`, densita' invar
 L'archivio vero NON e' stato modificato: la fine a 2743 la imposta Stefano. Trascinamento col mouse vero da provare.
 **Poi (Stefano):** la parte esclusa sparisce dal grafico come nei pezzi dei prototipi (maniglie agli estremi, originale tratteggiato
 solo mentre si trascina, tasto destro "Cut here"); vista riadattata, scan sempre intero in archivio.
+**Poi (Stefano):** From weight riapre con pesate e pesi gia' inseriti; archivio ordinato per data di scansione, piu' recenti in alto.
 Nel PDF la tabella TAPER non si spezza piu' fra due pagine (fino a 20 tratti). **Aperto:** `Bellaria Special Opt.2 1.00ips IsoSink #7` non ha PDF.
 
 | Prima (da Projects) | Dopo |

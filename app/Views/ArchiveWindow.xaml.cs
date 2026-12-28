@@ -89,7 +89,19 @@ public partial class ArchiveWindow : Window
         string src = SourceFilter.SelectedItem as string ?? "All";
         var rows = _all.Where(r => (src == "All" || r.Line.Source == src) && r.Matches(q)).ToList();
         _loading = true;
+        // Latest scan first (Stefano 28/12/2026), until a column is clicked: that order then survives
+        // a search or a save, which replace the list.
+        var sorts = LinesGrid.Items.SortDescriptions.ToList();
+        var arrows = LinesGrid.Columns.Select(c => c.SortDirection).ToList();
         LinesGrid.ItemsSource = rows;
+        if (sorts.Count == 0)
+        {
+            sorts.Add(new(nameof(ArchiveRow.Scanned), System.ComponentModel.ListSortDirection.Descending));
+            arrows[LinesGrid.Columns.IndexOf(ScannedColumn)] = System.ComponentModel.ListSortDirection.Descending;
+        }
+        LinesGrid.Items.SortDescriptions.Clear();
+        foreach (var s in sorts) LinesGrid.Items.SortDescriptions.Add(s);
+        for (int i = 0; i < arrows.Count; i++) LinesGrid.Columns[i].SortDirection = arrows[i];
         foreach (var r in rows.Where(r => keep.Contains(r.Line.Id))) LinesGrid.SelectedItems.Add(r);
         _loading = false;
         CountText.Text = rows.Count == _all.Count ? $"{_all.Count} lines" : $"{rows.Count} of {_all.Count} lines";

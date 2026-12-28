@@ -297,7 +297,7 @@ public partial class MainWindow
             return;
         }
         var segs = ProjectSegments.OrderBy(s => s.StartCm).ToList();   // only the nodes check
-        var dlg = new WeightToDensityDialog(segs, scan, existingLine: true, headEndGuess: _measuredLine?.HeadEndCm)
+        var dlg = new WeightToDensityDialog(segs, scan, existingLine: true, headEndGuess: _measuredLine?.HeadEndCm, previous: _measuredLine)
             { Owner = Window.GetWindow(this) };
         try { if (dlg.ShowDialog() != true) return; }
         finally { dlg.Close(); }
