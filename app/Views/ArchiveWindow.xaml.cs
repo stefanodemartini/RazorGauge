@@ -425,20 +425,14 @@ public sealed class ArchiveRow
         : "";
     public double DensitySort => Line.Stats.DensityGCm3 ?? -1;
 
-    public string SinkText
-    {
-        get
-        {
-            var s = Line.Stats;
-            if (s.SinkWholeIns is not double w) return "";
-            string t = MeasuredLineAnalysis.SinkText(w);
-            if (s.SinkHeadIns is double h && s.SinkRunningIns is double r)
-                t += $"  (H {Short(h)} · R {Short(r)})";
-            return t;
-        }
-    }
-    private static string Short(double v) => v < 0 ? "float" : v.ToString("0.00");
-    public double SinkSort => Line.Stats.SinkWholeIns ?? -99;
+    // Theoretical sink speed: two densities → head and running line in two fields; one density → one field, the whole line.
+    private bool TwoDensities => Line.Stats.RunningDensityGCm3 is not null && Line.Stats.SinkHeadIns is not null;
+    private double? SinkFirst => TwoDensities ? Line.Stats.SinkHeadIns : Line.Stats.SinkWholeIns;
+    private double? SinkRunning => TwoDensities ? Line.Stats.SinkRunningIns : null;
+    public string SinkText => SinkFirst is double v ? MeasuredLineAnalysis.SinkText(v) : "";
+    public string SinkRunningText => SinkRunning is double v ? MeasuredLineAnalysis.SinkText(v) : "";
+    public double SinkSort => SinkFirst ?? -99;
+    public double SinkRunningSort => SinkRunning ?? -99;
 
     public bool Matches(string q)
     {

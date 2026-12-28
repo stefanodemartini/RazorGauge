@@ -358,8 +358,10 @@ public static class LineArchive
                 s.Grains30Ft = r.Grains30Ft;
                 s.Affta = r.AfftaLw > 0 ? r.AfftaLw : null;
                 s.SinkWholeIns = r.WholeSinkIns;
-                s.SinkHeadIns = r.HeadEndCm is null ? null : r.HeadSinkIns;
-                s.SinkRunningIns = r.HeadEndCm is null ? null : r.RunningSinkIns;
+                // Head and running line only with two densities; a uniform line has one speed (Stefano 28/12/2026).
+                bool two = m.IsTwoMaterials && r.HeadEndCm is not null;
+                s.SinkHeadIns = two ? r.HeadSinkIns : null;
+                s.SinkRunningIns = two ? r.RunningSinkIns : null;
             }
         }
         return s;

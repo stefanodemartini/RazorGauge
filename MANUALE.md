@@ -885,7 +885,9 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
 
 **Finestra Line Archive** (pulsante 🗄 Line Archive nella barra del progetto):
 - lista con ricerca (marca, modello, taglia, tipo, colore, fornitore, lotto, note…) e filtro per provenienza; colonne
-  ordinabili (lunghezza, ρ, massa, 30 ft, AFTMA, affondamento — "floating" se galleggia). All'apertura l'ordine è per
+  ordinabili (lunghezza, ρ, massa, 30 ft, AFTMA, affondamento — "floating" se galleggia). L'affondamento teorico ha due
+  campi (dal 28/12/2026): con due densità **Sink line/head** è la testa e **Sink running** la running line; con densità
+  uniforme è compilato solo il primo, per la linea intera. All'apertura l'ordine è per
   **data di scansione, dalla più recente**; anche nella scelta della linea di riferimento di un progetto;
 - a destra la **fotografia** della linea selezionata: riquadri densità e velocità teorica, profilo, **Sink Map**
   (il profilo ± Ø/2 colorato per velocità locale come nel progetto: blu = più lenta, rosso = più veloce su quella

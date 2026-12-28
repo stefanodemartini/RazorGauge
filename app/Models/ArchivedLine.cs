@@ -93,6 +93,7 @@ public class ArchivedLineStats
     public int?    Affta       { get; set; }
     /// <summary>Theoretical rigid-body sink speed, in/s; negative = floating.</summary>
     public double? SinkWholeIns   { get; set; }
+    /// <summary>Head and running line: only for a line with two densities, null when uniform.</summary>
     public double? SinkHeadIns    { get; set; }
     public double? SinkRunningIns { get; set; }
 }

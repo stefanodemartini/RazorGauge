@@ -4,7 +4,7 @@
         xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
         Title="Line Archive — scanned existing lines"
         Icon="pack://application:,,,/RazorGauge;component/Assets/icon.ico"
-        Height="900" Width="1500" MinHeight="600" MinWidth="1000"
+        Height="900" Width="1780" MinHeight="600" MinWidth="1000"
         Background="#12151C" FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -44,25 +44,27 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="420"/>
                 <ColumnDefinition Width="6"/>
-                <ColumnDefinition Width="640" MinWidth="420"/>
+                <ColumnDefinition Width="600" MinWidth="420"/>
             </Grid.ColumnDefinitions>
 
             <DataGrid x:Name="LinesGrid" Grid.Column="0" Style="{StaticResource DarkGrid}" SelectionMode="Extended"
                       IsReadOnly="True" SelectionChanged="LinesGrid_SelectionChanged" MouseDoubleClick="LinesGrid_MouseDoubleClick">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Brand"   Binding="{Binding Brand}"   Width="110"/>
+                    <DataGridTextColumn Header="Brand"   Binding="{Binding Brand}"   Width="100" MinWidth="100"/>
                     <DataGridTextColumn Header="Model"   Binding="{Binding Model}"   Width="*" MinWidth="140"/>
-                    <DataGridTextColumn Header="Size"    Binding="{Binding Size}"    Width="50"/>
-                    <DataGridTextColumn Header="Type"    Binding="{Binding Type}"    Width="80"/>
-                    <DataGridTextColumn Header="Source"  Binding="{Binding SourceShort}" Width="80"/>
-                    <DataGridTextColumn Header="Lot"     Binding="{Binding Lot}"     Width="60"/>
-                    <DataGridTextColumn Header="m"       Binding="{Binding LengthM, StringFormat=0.00}" Width="50"/>
-                    <DataGridTextColumn Header="ρ g/cm³" Binding="{Binding DensityText}" Width="90" SortMemberPath="DensitySort"/>
-                    <DataGridTextColumn Header="g"       Binding="{Binding MassG, StringFormat=0.00}" Width="50"/>
-                    <DataGridTextColumn Header="30 ft gr" Binding="{Binding Grains30, StringFormat=0}" Width="58"/>
-                    <DataGridTextColumn Header="AFTMA"   Binding="{Binding Affta}"   Width="50"/>
-                    <DataGridTextColumn Header="Sink (ips)" Binding="{Binding SinkText}" Width="150" SortMemberPath="SinkSort"/>
-                    <DataGridTextColumn x:Name="ScannedColumn" Header="Scanned" Binding="{Binding Scanned, StringFormat=dd/MM/yy}" Width="66"/>
+                    <DataGridTextColumn Header="Size"    Binding="{Binding Size}"    Width="44" MinWidth="44"/>
+                    <DataGridTextColumn Header="Type"    Binding="{Binding Type}"    Width="76" MinWidth="76"/>
+                    <DataGridTextColumn Header="Source"  Binding="{Binding SourceShort}" Width="78" MinWidth="78"/>
+                    <DataGridTextColumn Header="Lot"     Binding="{Binding Lot}"     Width="40" MinWidth="40"/>
+                    <DataGridTextColumn Header="m"       Binding="{Binding LengthM, StringFormat=0.00}" Width="46" MinWidth="46"/>
+                    <DataGridTextColumn Header="ρ g/cm³" Binding="{Binding DensityText}" Width="90" MinWidth="90" SortMemberPath="DensitySort"/>
+                    <DataGridTextColumn Header="g"       Binding="{Binding MassG, StringFormat=0.00}" Width="46" MinWidth="46"/>
+                    <DataGridTextColumn Header="30 ft gr" Binding="{Binding Grains30, StringFormat=0}" Width="60" MinWidth="60"/>
+                    <DataGridTextColumn Header="AFTMA"   Binding="{Binding Affta}"   Width="58" MinWidth="58"/>
+                    <!-- Two densities: head and running line, each its own field. One density: only the first (28/12/2026). -->
+                    <DataGridTextColumn Header="Sink line/head" Binding="{Binding SinkText}" Width="102" MinWidth="102" SortMemberPath="SinkSort"/>
+                    <DataGridTextColumn Header="Sink running" Binding="{Binding SinkRunningText}" Width="94" MinWidth="94" SortMemberPath="SinkRunningSort"/>
+                    <DataGridTextColumn x:Name="ScannedColumn" Header="Scanned" Binding="{Binding Scanned, StringFormat=dd/MM/yy}" Width="68" MinWidth="68"/>
                 </DataGrid.Columns>
             </DataGrid>
 
