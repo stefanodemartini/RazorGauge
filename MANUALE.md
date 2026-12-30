@@ -831,6 +831,8 @@ materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il co
 **Analyse from … to … [cm] (28/12/2026)** — quale tratto dello scan **è la linea**: serve a lasciare fuori un nodo di giunzione o
 un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiviata, in tre modi: scrivendo le due posizioni
 (Invio), **trascinando la maniglia** di un estremo sul grafico (scatto di 1 cm), o col **tasto destro → ✂ Cut here, keep the left/right part**.
+- Con **RX acceso** maniglie e *Cut here* non ci sono e il grafico mostra lo scan intero: un avviso arancione accanto alle caselle
+  e nel menu del tasto destro lo ricorda (30/12/2026). Premere **RX OFF** a scan finito
 - La parte in eccesso **sparisce dal grafico**, come nei pezzi dei prototipi (§13), e la vista si riadatta alla linea (se si è ingrandito
   un estremo lo zoom resta). Mentre si trascina, la forma originale compare tratteggiata: tirando indietro la maniglia si recupera
 - Lo scan **non viene tagliato**: i punti esclusi restano salvati (ed *Export CSV* li contiene); **↔ Whole scan** li rimette

@@ -44,6 +44,11 @@ public partial class MainWindow
         => ScanExtent() is not { } s ? null
          : (Math.Max(s.A, _measuredLine?.RangeFromCm ?? s.A), Math.Min(s.B, _measuredLine?.RangeToCm ?? s.B));
 
+    private const string RxOnRangeHint = "RX is ON: turn it off to set start and end on the chart";
+
+    /// <summary>RX still on over a scan: no handles and no cuts, and the user must be told why.</summary>
+    private bool RangeBlockedByRx => !_designMode && _kind == TabKind.Analysis && _vm.ScanReceiving && ScanExtent() is not null;
+
     private bool CanSetRange => !_designMode && _kind == TabKind.Analysis && !_vm.ScanReceiving && ScanExtent() is not null;
 
     private void UpdateRangeUi()
@@ -54,7 +59,16 @@ public partial class MainWindow
         AnalysisToBox.Text   = r is { } y ? y.B.ToString("0.#", CultureInfo.InvariantCulture) : "";
         bool cut = _measuredLine is { HasRange: true };
         AnalysisWholeBtn.IsEnabled = cut;
-        AnalysisRangeInfo.Text = cut && r is { } c && ScanExtent() is { } s
+        ShowRangeInfo(cut, r);
+    }
+
+    /// <summary>The note beside the boxes; alone, it leaves a half-typed box untouched.</summary>
+    private void ShowRangeInfo(bool cut, (double A, double B)? r)
+    {
+        bool rx = RangeBlockedByRx;
+        AnalysisRangeInfo.Foreground = rx ? System.Windows.Media.Brushes.Orange : (System.Windows.Media.Brush)FindResource("TextMuted");
+        AnalysisRangeInfo.Text = rx ? "⚠ " + RxOnRangeHint
+            : cut && r is { } c && ScanExtent() is { } s
             ? $"excluded: {c.A - s.A:0.#} cm at the start, {s.B - c.B:0.#} cm at the end"
             : "whole scan";
     }
@@ -267,6 +281,7 @@ public partial class MainWindow
     /// <summary>Right-click on the chart: cut here, as in the Prototype window (analysis only).</summary>
     private void AddRangeMenu(IPlotMenu menu, double x)
     {
+        if (RangeBlockedByRx) { menu.Add("⚠ " + RxOnRangeHint, _ => UiStatus = RxOnRangeHint); return; }
         if (!CanSetRange || AnalysisExtent() is not { } r) return;
         x = Math.Round(x);
         if (x > r.A + 1e-6 && x < r.B - 1e-6)

@@ -41,6 +41,7 @@ public partial class MainWindow
         if (_measuredLine is not { HasDensity: true })
         {
             if (!_vm.ScanReceiving) UpdateRangeUi();
+            else if (AnalysisRangeInfo != null) ShowRangeInfo(_measuredLine is { HasRange: true }, null);
             return;
         }
         _measuredRefreshTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background,

@@ -10,7 +10,15 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 28 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 30 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 30/12/2026: avviso "RX is ON" nell'analisi
+
+**Segnalato da Stefano:** sul grafico dell'analisi non vedeva le maniglie di inizio/fine perche' RX era acceso (voluto: scan
+considerato in corso), ma l'app non lo diceva. **Fatto:** con RX acceso e uno scan presente, avviso arancione accanto a "Analyse
+from ... to ..." e nel menu del tasto destro al posto di "Cut here"; spento RX, maniglie e tagli tornano. RX non si spegne da solo.
+**Provato** via harness sulla finestra vera (RX acceso/spento, con e senza tagli, punti in arrivo); non col RazorGauge collegato.
+Le prove a mano e i punti aperti del 28/12 qui sotto restano validi.
 
 ## PUNTO DI RIPRESA — 28/12/2026 (2): regola unica per i nomi dei file
 

@@ -421,7 +421,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 {
                     RefreshStatusBar();
                     if (e.PropertyName == nameof(MainViewModel.ScanReceiving))
+                    {
                         RefreshPlot();
+                        UpdateRangeUi();
+                    }
                     if (e.PropertyName == nameof(MainViewModel.GaugeScanPoints))
                         UpdateGaugeScanUi();
                     if (e.PropertyName is nameof(MainViewModel.PositionCursorCm) or nameof(MainViewModel.GotoTargetCm))
