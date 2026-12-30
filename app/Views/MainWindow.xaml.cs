@@ -7104,11 +7104,16 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _sensorWindow.Show();
     }
 
-    private PrototypeWindow? _prototypeWindow;
+    /// <summary>One for all tabs (30/12/2026): lines from several analyses end up in the same prototype.</summary>
+    private static PrototypeWindow? _prototypeWindow;
+
+    private void Prototype_Click(object sender, RoutedEventArgs e) => ShowPrototypeWindow();
 
     /// <summary>Opens (or brings back) the separate prototype-assembly window.</summary>
-    private void Prototype_Click(object sender, RoutedEventArgs e)
+    private void ShowPrototypeWindow()
     {
+        // The tab that opened it may be closed before it: then any other open tab answers.
+        MainWindow Host() => s_openViews.Contains(this) ? this : s_openViews.LastOrDefault() ?? this;
         if (_prototypeWindow is { IsLoaded: true })
         {
             if (_prototypeWindow.WindowState == WindowState.Minimized) _prototypeWindow.WindowState = WindowState.Normal;
@@ -7117,17 +7122,19 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
 
         _prototypeWindow = new PrototypeWindow(
-            getLibraryFolder: () => _vm.Settings.Prototype.LibraryFolder,
+            getLibraryFolder: () => Host()._vm.Settings.Prototype.LibraryFolder,
             setLibraryFolder: folder =>
             {
-                var s = _vm.CloneSettings();
+                var vm = Host()._vm;
+                var s = vm.CloneSettings();
                 s.Prototype.LibraryFolder = folder;
-                _vm.ApplySettings(s);
+                vm.ApplySettings(s);
             },
             openInProfiler: path =>
             {
-                ActivateRequested?.Invoke(this);
-                OpenFileInTab(path);
+                var host = Host();
+                host.ActivateRequested?.Invoke(host);
+                host.OpenFileInTab(path);
             });
         // Not owned: an owned window always floats above this one, which hides the line just
         // opened here with "Open in Profiler". Closing is chained by hand instead (below).
@@ -7135,10 +7142,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _prototypeWindow.Show();
     }
 
-    /// <summary>Closes the prototype window with this one; if it refuses (unsaved, Cancel), so do we.</summary>
+    /// <summary>Closes the prototype window with the last tab; if it refuses (unsaved, Cancel), so do we.</summary>
     private void MainWindow_ClosingPrototype(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (e.Cancel || _prototypeWindow == null) return;
+        if (e.Cancel || _prototypeWindow == null || s_openViews.Any(v => v != this)) return;
         _prototypeWindow.Close();
         if (_prototypeWindow != null) e.Cancel = true;
     }

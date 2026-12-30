@@ -18,6 +18,12 @@ Aggiornato: 30 dicembre 2026 (punto di ripresa sotto).
 considerato in corso), ma l'app non lo diceva. **Fatto:** con RX acceso e uno scan presente, avviso arancione accanto a "Analyse
 from ... to ..." e nel menu del tasto destro al posto di "Cut here"; spento RX, maniglie e tagli tornano. RX non si spegne da solo.
 **Provato** via harness sulla finestra vera (RX acceso/spento, con e senza tagli, punti in arrivo); non col RazorGauge collegato.
+**Analisi come pezzo di prototipo (Stefano, 30/12):** Export -> "Prototype - use this line as a piece": la linea va nella finestra
+Prototype dopo l'ultimo pezzo, scan intero gia' tagliato su inizio/fine dell'analisi (`PieceLibrary.FromScan`, `ExportToPrototype_Click`).
+Prima non si poteva: la libreria legge solo i .flp e gli scan stanno nell'archivio. La finestra Prototype ora e' una sola per tutte le
+schede e si chiude con l'ultima. Due densita': rho vuota (un pezzo ne ha una) e avviso con punto di divisione e valori; niente media.
+**Provato** via harness su copia dell'archivio: T.L.T. #3 0-2743 cm = 20.11 g come nell'analisi; seconda scheda, due densita', RX acceso,
+annulla, salva/rileggi .flproto, chiusura schede. Non provato a mano. La libreria a sinistra NON elenca ancora le linee d'archivio.
 Le prove a mano e i punti aperti del 28/12 qui sotto restano validi.
 
 ## PUNTO DI RIPRESA — 28/12/2026 (2): regola unica per i nomi dei file

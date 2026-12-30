@@ -395,6 +395,30 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>
+    /// This line as a piece of a prototype (Stefano, 30/12/2026): added to the Prototype window, after the
+    /// pieces already there. The whole scan goes, already cut to the analysis' start and end, so a cut
+    /// can still be taken back there. A copy: neither the analysis nor the archive changes.
+    /// </summary>
+    private void ExportToPrototype_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.ScanReceiving || AnalysisExtent() is not { } r) { UiStatus = "No finished scan to export"; return; }
+        string name = string.IsNullOrWhiteSpace(_projectName) ? "Scanned line" : _projectName.Trim();
+        // A piece has one density: with two materials it is left to the user, never averaged.
+        bool two = _measuredLine?.IsTwoMaterials == true;
+        var piece = PieceLibrary.FromScan(_vm.Points, name, two ? 0 : _measuredLine?.DensityGCm3 ?? 0);
+        if (piece is null) { UiStatus = "The scan is too short to be a piece of a prototype"; return; }
+
+        double x0 = _vm.Points.Where(p => p.FilteredY >= ScanCleaner.MinValidDiameterMm).Min(p => p.X);
+        double cutStart = Math.Max(0, r.A - x0), cutEnd = Math.Max(0, x0 + piece.LengthCm - r.B);
+        string? hint = two
+            ? string.Create(CultureInfo.InvariantCulture, $"{name}: two densities — split it {_measuredLine!.HeadEndCm!.Value - x0:0} cm from the scan start, then type ρ {_measuredLine.HeadDensityGCm3:0.000} (head) and {_measuredLine.RunningDensityGCm3:0.000} (running line).")
+            : null;
+        ShowPrototypeWindow();
+        _prototypeWindow!.AddPiece(piece, cutStart, cutEnd, hint);
+        UiStatus = $"{name} added to the prototype";
+    }
+
     // ── Bridge to the design: copy an existing line ─────────────────────────────────────────
 
     /// <summary>Measured mass over [a, b]: the scan's cross-section × the measured density.</summary>

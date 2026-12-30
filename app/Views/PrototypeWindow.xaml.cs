@@ -84,9 +84,11 @@ public partial class PrototypeWindow : Window
         string folder = LibraryFolder;
         LibraryFolderText.Text = folder;
         LibraryFolderText.ToolTip = folder;
-        StatusText.Text = "Scanning library…";
+        const string scanning = "Scanning library…";
+        StatusText.Text = scanning;
         _library = await Task.Run(() => PieceLibrary.Load(folder));
         ApplyLibraryFilter();
+        if (StatusText.Text != scanning) return;   // something was added meanwhile: its message stays
         StatusText.Text = Directory.Exists(folder)
             ? $"{_library.Count} scanned pieces in the library"
             : $"Library folder not found: {folder}";
@@ -118,15 +120,28 @@ public partial class PrototypeWindow : Window
 
     private void AddSelectedLibraryPiece()
     {
-        if (LibraryList.SelectedItem is not LibraryPiece lib) return;
+        if (LibraryList.SelectedItem is LibraryPiece lib) AddPiece(lib);
+    }
+
+    /// <summary>What to type as ρ, by source scan; shown with the warnings until every part has its ρ
+    /// (the status bar is overwritten as soon as the mouse is on the chart).</summary>
+    private readonly Dictionary<string, string> _densityHints = new();
+
+    /// <summary>Adds a piece after the last one, optionally already cut at its two ends (cm).</summary>
+    public void AddPiece(LibraryPiece lib, double trimStartCm = 0, double trimEndCm = 0, string? densityHint = null)
+    {
+        if (densityHint != null) _densityHints[lib.Path] = densityHint;
         PushUndo();
         var piece = PrototypeAssembler.CreatePiece(lib, _project);
+        piece.TrimStartCm = trimStartCm;
+        piece.TrimEndCm   = trimEndCm;
+        piece.OffsetCm   -= trimStartCm;   // the kept part, not the cut one, starts where the last piece ends
         _project.Pieces.Add(piece);
         _selected = piece;
         _fitPending = true;
         MarkDirty();
         Recompute();
-        StatusText.Text = $"Added {lib.Name} ({lib.LengthCm:0} cm)";
+        StatusText.Text = $"Added {lib.Name} ({lib.LengthCm - trimStartCm - trimEndCm:0} cm)";
     }
 
     // ── Recompute + render ─────────────────────────────────────────────────
@@ -137,7 +152,9 @@ public partial class PrototypeWindow : Window
         RenderChart();
         RefreshTable();
         CutListBox.Text = _result.Pieces.Count == 0 ? "Add pieces from the library on the left." : PrototypeAssembler.CutList(_result, _project.JointAllowanceCm);
-        WarningsText.Text = string.Join("\n", _result.Warnings);
+        WarningsText.Text = string.Join("\n", _result.Warnings.Concat(_project.Pieces
+            .Where(p => p.DensityGCm3 <= 0 && _densityHints.ContainsKey(p.SourcePath))
+            .Select(p => _densityHints[p.SourcePath]).Distinct()));
         TotalsText.Text = _result.Pieces.Count == 0 ? string.Empty
             : Inv($"{_result.Pieces.Count} pieces   length {_result.LengthCm / 100.0:0.00} m")
               + (_result.MassG.HasValue ? Inv($"   mass {_result.MassG:0.00} g  ({_result.MassGrains:0} gr)") : "   mass: density missing");

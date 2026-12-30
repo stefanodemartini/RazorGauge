@@ -155,6 +155,9 @@ public partial class MainWindow
                 scan ? "set the density first: ⚖ From weight" : "no scan yet");
             Add("CSV — scan points…", ExportCsv_Click, scan, "no scan yet");
             Add("PNG — chart…", ExportPng_Click, scan, "no scan yet");
+            m.Items.Add(new Separator());
+            Add("🧩 Prototype — use this line as a piece…", ExportToPrototype_Click, scan && !_vm.ScanReceiving,
+                scan ? "RX is ON: turn it off first" : "no scan yet");
         }
         m.IsOpen = true;
     }

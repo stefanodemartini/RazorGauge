@@ -117,6 +117,27 @@ public static class PieceLibrary
         };
     }
 
+    /// <summary>
+    /// A piece straight from an analysis (Stefano, 30/12/2026): the whole scan, no file behind it. The
+    /// path is a key made from the scan itself, so the same line sent twice is still recognised as one
+    /// physical piece (parts, cut list, "both use the same scan"). The measured density already
+    /// includes the core, so the piece carries none. Null when the scan is too short to be a piece.
+    /// </summary>
+    public static LibraryPiece? FromScan(IEnumerable<MeasurementPoint> points, string name, double densityGCm3)
+    {
+        var (xs, ds) = ScanCleaner.Clean(points);
+        if (xs.Length < MinPoints) return null;
+        var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes<double>(xs.Concat(ds).ToArray());
+        return new LibraryPiece
+        {
+            Name        = name,
+            Path        = "scan-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))[..16],
+            Xs          = xs,
+            Ds          = ds,
+            DensityGCm3 = densityGCm3,
+        };
+    }
+
     /// <summary>Copies a library piece's core onto a prototype piece.</summary>
     internal static void SetCore(PrototypePiece piece, LibraryPiece lib)
     {

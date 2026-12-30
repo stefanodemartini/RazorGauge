@@ -222,7 +222,7 @@ l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.8
 
 ### Esportare i Dati Scan
 Dal 28/12/2026 tutte le esportazioni stanno in un solo pulsante, **⬇ Export ▾**, in alto accanto a Save:
-- in un'**analisi**: PDF (scheda dell'analisi), CSV (punti cm, mm), PNG (grafico);
+- in un'**analisi**: PDF (scheda dell'analisi), CSV (punti cm, mm), PNG (grafico), **🧩 Prototype** (la linea diventa un pezzo di prototipo, §13);
 - in un **progetto**: PDF (foglio di progetto), CSV dei segmenti, CSV dello scan di riferimento se c'è, PNG (grafico).
 
 Le voci non ancora disponibili sono in grigio e dicono cosa manca (es. la densità per il PDF dell'analisi).
@@ -1289,6 +1289,11 @@ progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posi
   Vuota = cartella progetti predefinita (`Documenti\FlyLineProfiler\Projects`). **↻** la rilegge.
 - Casella sopra la lista: filtro per nome o sottocartella.
 - **Doppio clic** o **Add to prototype →**: il pezzo viene aggiunto subito dopo l'ultimo sul grafico.
+- **Da un'analisi (30/12/2026)**: nella scheda dell'analisi **⬇ Export ▾ → 🧩 Prototype — use this line as a piece…** aggiunge
+  quella linea dopo l'ultimo pezzo, già tagliata su *Analyse from … to …* (lo scan arriva intero: il taglio si può riprendere con
+  la maniglia). Si ripete da altre analisi per unire più linee: la finestra Prototype è **una sola per tutte le schede** e si chiude
+  con l'ultima. È una copia: analisi e archivio non cambiano. Con due densità (testa e running line) la ρ resta vuota e un avviso
+  sotto la lista di taglio dice dove dividere il pezzo e quali ρ scrivere. Con RX acceso la voce è disattivata
 - Pulizia automatica minima della scansione: si scartano solo le letture "senza linea" (< 0.10 mm) e le
   X ripetute (mediate). Loop saldati, picchi e punte sfilacciate alle estremità **restano** — si tagliano.
 
@@ -1422,6 +1427,7 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 | Load Nodes | `.nodes.csv/.csv` | Menu File → Load Nodes |
 | Export Chart PNG | `.png` | ⬇ Export ▾ → PNG — chart |
 | Export PDF | `.pdf` | ⬇ Export ▾ → PDF |
+| Analisi come pezzo di prototipo | `.flproto` (Save nella finestra Prototype) | ⬇ Export ▾ → 🧩 Prototype |
 
 ### Export PDF — Contenuto
 1. **Header**: nome progetto, data, tipo profilo (`IsoSink profile`, `NC — Original profile` o, con zone a materiale proprio, `NC — Multi-material profile`)
