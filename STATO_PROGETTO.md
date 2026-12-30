@@ -22,6 +22,12 @@ e PDF leggono lo stesso calcolo (`PrototypeAssembler.CuttingPlan`). Aggiunta ris
 **Provato:** i 5 .flproto di Stefano (copie): testo a schermo identico a prima, PDF controllati; Open via harness. Non provati a mano:
 pulsante PDF e finestra Salva. Le prove a mano e i punti aperti del 28 e 30/12 restano validi.
 
+**DA FARE ALLA PROSSIMA SESSIONE (Stefano, 31/12) - prototipi compensati con pezzi di linea:** nella gestione dei prototipi va conservata
+l'informazione della densita', e quindi della velocita' di affondamento, per realizzare profili compensati (IsoSink) unendo pezzi di linea.
+Come sta oggi il codice: ogni pezzo ha UNA densita' (`PrototypePiece.DensityGCm3`), usata solo per la massa; la finestra Prototype e il PDF
+non mostrano velocita'; con due densita' (testa/running line) dall'analisi la rho resta vuota; "Export .flp" conserva la densita' solo se
+e' uguale in tutti i pezzi (`ToFlyLineProject`), altrimenti si perde. Da definire con Stefano prima di scrivere codice.
+
 ## PUNTO DI RIPRESA — 30/12/2026: avviso "RX is ON" nell'analisi
 
 **Segnalato da Stefano:** sul grafico dell'analisi non vedeva le maniglie di inizio/fine perche' RX era acceso (voluto: scan
