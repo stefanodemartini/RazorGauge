@@ -184,6 +184,7 @@
                               Click="OriginalShape_Click" ToolTip="Show each piece's full original shape as a dashed outline — split parts included"/>
                 <Separator Style="{StaticResource ToolSep}"/>
                 <Button Content="Copy cut list"   Style="{StaticResource BtnGhost}" Click="CopyCutList_Click"/>
+                <Button Content="🖨 Cut list PDF…" Style="{StaticResource BtnBase}" Click="CutListPdf_Click" ToolTip="Save the cut list as a PDF with drawings of the cuts, and open it to print"/>
                 <Button Content="Export .flp…"    Style="{StaticResource BtnBase}"  Click="ExportFlp_Click" ToolTip="Save the finished line as an ordinary project (its scan = the assembled profile)"/>
                 <Button Content="Open in Profiler" Style="{StaticResource BtnPrimary}" Click="OpenInProfiler_Click" ToolTip="Export and open the finished line in the main window"/>
             </WrapPanel>

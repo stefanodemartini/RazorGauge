@@ -935,11 +935,21 @@ public partial class PrototypeWindow : Window
             Filter = PrototypeAssembler.FileFilter,
             InitialDirectory = _path != null ? Path.GetDirectoryName(_path) : PrototypeAssembler.DefaultFolder,
         };
-        if (dlg.ShowDialog(this) != true) return;
+        if (dlg.ShowDialog(this) == true) LoadFile(dlg.FileName);
+    }
+
+    /// <summary>Opens a .flproto chosen elsewhere (Open in the main window); asks about unsaved changes first.</summary>
+    public void OpenPrototype(string path)
+    {
+        if (ConfirmDiscard()) LoadFile(path);
+    }
+
+    private void LoadFile(string path)
+    {
         try
         {
-            _project = PrototypeAssembler.Load(dlg.FileName);
-            _path = dlg.FileName;
+            _project = PrototypeAssembler.Load(path);
+            _path = path;
             _selected = null;
             _undo.Clear();
             _dirty = false;
@@ -994,6 +1004,29 @@ public partial class PrototypeWindow : Window
         if (_result.Pieces.Count == 0) return;
         Clipboard.SetText(PrototypeAssembler.CutList(_result, _project.JointAllowanceCm));
         StatusText.Text = "Cut list copied to the clipboard.";
+    }
+
+    /// <summary>The bench sheet as a PDF, opened at once in the system's viewer: that is where it is printed.</summary>
+    private void CutListPdf_Click(object sender, RoutedEventArgs e)
+    {
+        if (_result.Pieces.Count == 0) { StatusText.Text = "Nothing to print — add pieces first."; return; }
+        Directory.CreateDirectory(PrototypeAssembler.DefaultFolder);
+        var dlg = new SaveFileDialog
+        {
+            Filter = "PDF|*.pdf",
+            InitialDirectory = _path != null ? Path.GetDirectoryName(_path) : PrototypeAssembler.DefaultFolder,
+            FileName = $"{(_path != null ? Path.GetFileNameWithoutExtension(_path) : Sanitize(_project.Name))} - cut list.pdf",
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try { CutListPdfExporter.Export(dlg.FileName, _project, _result, Path.GetFileNameWithoutExtension(_path)); }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"PDF export failed:\n{ex.Message}", "Cut list PDF", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        StatusText.Text = $"Saved {dlg.FileName}";
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); }
+        catch { /* no PDF viewer: the file is saved all the same */ }
     }
 
     private string? ExportFlp()

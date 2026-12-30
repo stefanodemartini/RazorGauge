@@ -1381,7 +1381,12 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
      coda e **da che parte va l'estremità marcata** (`at tip` / `at back`). Tra un pezzo e l'altro la riga
      `↓ splice` con i due Ø e il gradino (⚠ oltre 0.03 mm, *big step* oltre 0.08 mm).
   3. **FINISHED LINE** — lunghezza, numero di pezzi e di splice, massa (se tutte le ρ sono note).
-  la copia negli appunti.
+  **Copy cut list** la copia negli appunti.
+- **🖨 Cut list PDF… (31/12/2026)** salva la stessa lista in un foglio A4 (in inglese) e lo apre nel lettore PDF, da cui si stampa. In più:
+  il disegno di ogni pezzo fisico visto dall'estremità marcata ▼, con i tagli in rosso, lo scarto in grigio e il numero di posizione;
+  il disegno della linea finita con le giunzioni; una casella da spuntare per ogni taglio e ogni splice; in testa, in rosso, gli
+  avvisi ancora aperti (*CHECK BEFORE CUTTING*). Lunghezze in scala, spessore esagerato. Se il prototipo si chiama ancora "Prototype"
+  il titolo è il nome del file. Dopo ogni taglio va rimarcata l'estremità più vicina a quella marcata: il montaggio si riferisce a quella
 - La massa totale compare solo se tutti i pezzi hanno una densità (ρ = 0 → "density missing").
   Nota: la massa è calcolata sul diametro scansionato — la verifica vera è la bilancia.
 - Dal 23/11/2026 ogni pezzo porta con sé il **core** del suo file: la ρ è quella del compound e la massa
@@ -1398,6 +1403,8 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
 | S | Split del pezzo sotto il cursore, nel punto del cursore |
 
 ### Salvare ed esportare
+- **Riaprire un `.flproto`**: **Open** in alto nella finestra principale, da qualsiasi scheda (dal 31/12/2026; i prototipi stanno in
+  `Documenti\FlyLineProfiler\Prototypes`), oppure **Open…** nella finestra Prototype
 - **Save / Save As…** → file `.flproto` (default `Documenti\FlyLineProfiler\Prototypes`). Contiene una
   copia di ogni scansione usata, quindi resta modificabile anche se il `.flp` sorgente viene spostato.
 - **Close gaps** → fa scorrere i pezzi verso sinistra in modo che ognuno inizi dove finisce il precedente.
@@ -1411,7 +1418,7 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
   finirebbero due volte nella linea.
 
 ### CLI
-`flyline assemble <in.flproto> [-o <out.flp>]` stampa la lista di taglio e, con `-o`, scrive il `.flp`
+`flyline assemble <in.flproto> [-o <out.flp>] [--pdf <out.pdf>]` stampa la lista di taglio (`--pdf`: il foglio da stampare) e, con `-o`, scrive il `.flp`
 assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `SourcePath`, `Flipped`,
 `TrimStartCm`, `TrimEndCm`, `OffsetCm` per pezzo.
 

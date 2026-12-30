@@ -10,7 +10,17 @@
 >
 > Indici: `README.md` per la struttura, `FIRMWARE.md` per firmware/versioni, `MANUALE.md` per l'app.
 
-Aggiornato: 30 dicembre 2026 (punto di ripresa sotto).
+Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
+
+## PUNTO DI RIPRESA — 31/12/2026: lista di taglio dei prototipi in PDF
+
+**Richiesta di Stefano:** stampare la cutting list dei prototipi, con schema e istruzioni dal testo gia' nell'app. **Fatto:** pulsante
+"Cut list PDF..." nella finestra Prototype (`CutListPdfExporter`, A4, inglese; si apre da solo per la stampa) e `flyline assemble --pdf`.
+Disegno di ogni pezzo dall'estremita' marcata coi tagli, disegno della linea finita, caselle da spuntare, avvisi in testa. Lista a schermo
+e PDF leggono lo stesso calcolo (`PrototypeAssembler.CuttingPlan`). Aggiunta rispetto al testo dell'app: rimarcare ogni pezzo tagliato.
+**Open** della finestra principale apre anche i `.flproto`, da ogni scheda (nell'analisi il pulsante Prototype e' nascosto).
+**Provato:** i 5 .flproto di Stefano (copie): testo a schermo identico a prima, PDF controllati; Open via harness. Non provati a mano:
+pulsante PDF e finestra Salva. Le prove a mano e i punti aperti del 28 e 30/12 restano validi.
 
 ## PUNTO DI RIPRESA — 30/12/2026: avviso "RX is ON" nell'analisi
 

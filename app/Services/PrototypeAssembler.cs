@@ -513,6 +513,49 @@ public static class PrototypeAssembler
         }
     }
 
+    /// <summary>One stretch of a physical piece, measured from its marked end. Piece null = discard.</summary>
+    public sealed record CutRow(double From, double To, PrototypePieceResult? Piece, string Use, List<string> Problems);
+    /// <summary>A physical piece (split parts together) and how it is cut up.</summary>
+    public sealed record CutGroup(PrototypePiece Piece, double LengthCm, List<CutRow> Rows);
+
+    /// <summary>The cutting part of the bench sheet, read by both the on-screen list and the PDF.</summary>
+    public static List<CutGroup> CuttingPlan(AssemblyResult r)
+    {
+        var plan = new List<CutGroup>();
+        var groups = r.Pieces
+            .GroupBy(p => p.Piece.SourcePath, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => g.Min(p => p.Number));
+        foreach (var g in groups)
+        {
+            double len = g.First().Piece.LengthCm;
+            var rows = new List<CutRow>();
+            double pos = 0;
+            foreach (var p in g.OrderBy(p => p.BenchCutStartCm))
+            {
+                double from = p.BenchCutStartCm, to = len - p.BenchCutEndCm;
+                if (from > pos + 0.05) rows.Add(new(pos, from, null, "discard", new()));
+
+                string use = (p.Piece.PartNumber > 0 ? $"part #{p.Piece.PartNumber} " : "") + $"→ position {p.Number}";
+                double splice = p.CutLengthCm - p.KeptCm;
+                if (splice > 0.05) use += Inv($"  ({p.KeptCm:0.#} + {splice:0.#} splice)");
+
+                // Problems the cutter must see right here, not only in the warnings panel.
+                var problems = new List<string>();
+                if (from < pos - 0.05)
+                    problems.Add(Inv($"overlaps the stretch above by {pos - from:0.#} cm — not enough line"));
+                if (p.ShortAtStartCm > 0.05)
+                    problems.Add(Inv($"{p.ShortAtStartCm:0.#} cm short for the splice at the marked end"));
+                if (p.ShortAtEndCm > 0.05)
+                    problems.Add(Inv($"{p.ShortAtEndCm:0.#} cm short for the splice at the far end"));
+                rows.Add(new(from, to, p, use, problems));
+                pos = Math.Max(pos, to);
+            }
+            if (len - pos > 0.05) rows.Add(new(pos, len, null, "discard", new()));
+            plan.Add(new(g.First().Piece, len, rows));
+        }
+        return plan;
+    }
+
     /// <summary>
     /// The bench sheet, in the order the work is done:
     ///  1. CUTTING — per physical piece (split parts grouped under their piece), a ruler measured from
@@ -534,38 +577,16 @@ public static class PrototypeAssembler
         if (r.Joints.Count > 0 && jointAllowanceCm > 0)
             Line(Inv($"   Includes {jointAllowanceCm:0.#} cm for the splice at every joined end."));
 
-        var groups = r.Pieces
-            .GroupBy(p => p.Piece.SourcePath, StringComparer.OrdinalIgnoreCase)
-            .OrderBy(g => g.Min(p => p.Number));
-        foreach (var g in groups)
+        foreach (var g in CuttingPlan(r))
         {
-            var piece = g.First().Piece;
-            double len = piece.LengthCm;
             Line();
-            Line(Inv($"   {piece.Name.ToUpperInvariant()}   ({len:0.#} cm)"));
+            Line(Inv($"   {g.Piece.Name.ToUpperInvariant()}   ({g.LengthCm:0.#} cm)"));
             Line("        from      to    length");
-
-            double pos = 0;
-            foreach (var p in g.OrderBy(p => p.BenchCutStartCm))
+            foreach (var row in g.Rows)
             {
-                double from = p.BenchCutStartCm, to = len - p.BenchCutEndCm;
-                if (from > pos + 0.05) Line(Row(pos, from, "discard"));
-
-                string use = (p.Piece.PartNumber > 0 ? $"part #{p.Piece.PartNumber} " : "") + $"→ position {p.Number}";
-                double splice = p.CutLengthCm - p.KeptCm;
-                if (splice > 0.05) use += Inv($"  ({p.KeptCm:0.#} + {splice:0.#} splice)");
-                Line(Row(from, to, use));
-
-                // Problems the cutter must see right here, not only in the warnings panel.
-                if (from < pos - 0.05)
-                    Line(Inv($"        ⚠ overlaps the stretch above by {pos - from:0.#} cm — not enough line"));
-                if (p.ShortAtStartCm > 0.05)
-                    Line(Inv($"        ⚠ {p.ShortAtStartCm:0.#} cm short for the splice at the marked end"));
-                if (p.ShortAtEndCm > 0.05)
-                    Line(Inv($"        ⚠ {p.ShortAtEndCm:0.#} cm short for the splice at the far end"));
-                pos = Math.Max(pos, to);
+                Line(Row(row.From, row.To, row.Use));
+                foreach (var problem in row.Problems) Line($"        ⚠ {problem}");
             }
-            if (len - pos > 0.05) Line(Row(pos, len, "discard"));
         }
 
         // ── 2. Assembly ─────────────────────────────────────────────────────

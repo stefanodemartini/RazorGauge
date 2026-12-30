@@ -269,6 +269,12 @@ public partial class MainWindow
     /// </summary>
     private void OpenFileInTab(string path)
     {
+        if (path.EndsWith(PrototypeAssembler.FileExtension, StringComparison.OrdinalIgnoreCase))
+        {
+            ShowPrototypeWindow();
+            _prototypeWindow!.OpenPrototype(path);
+            return;
+        }
         FlyLineProject project;
         try { project = ProjectService.Load(path); }
         catch (Exception ex)

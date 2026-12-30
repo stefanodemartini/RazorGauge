@@ -1799,7 +1799,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         var dlg = new OpenFileDialog
         {
-            Filter      = ProjectService.FileFilter,
+            Filter      = "Projects and prototypes (*.flp, *.flproto)|*.flp;*.flproto|" + ProjectService.FileFilter + "|" + PrototypeAssembler.FileFilter,
             Title       = "Open FlyLine Project",
             InitialDirectory = ProjectService.DefaultProjectFolder
         };

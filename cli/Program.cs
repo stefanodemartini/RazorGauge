@@ -72,6 +72,7 @@ int Help()
         -a only scales Π's level, never the shape of ρ·d or the taper rates, so it does not need
         to be right for the per-segment readout to be.
           flyline assemble <in.flproto> [-o <out.flp>] prototype from scanned pieces: cut list (+ .flp)
+                                      [--pdf <out.pdf>]       cut list as a printable sheet
 
         Without -o, build/pdf write next to the input file and inspect prints to stdout.
         """);
@@ -320,6 +321,11 @@ int Assemble(string[] a)
     {
         ProjectService.Save(PrototypeAssembler.ToFlyLineProject(proto, result), outPath);
         Console.WriteLine($"\nSaved: {outPath}");
+    }
+    if (Opt(a, "--pdf") is { } pdf)
+    {
+        CutListPdfExporter.Export(pdf, proto, result, Path.GetFileNameWithoutExtension(path));
+        Console.WriteLine($"\nSaved: {pdf}");
     }
     return 0;
 }
