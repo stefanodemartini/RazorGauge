@@ -63,7 +63,7 @@ public partial class MainWindow
     }
 
     /// <summary>This tab's scan as it is now (saved or not) against others of the archive.</summary>
-    private void CompareScans_Click(object sender, RoutedEventArgs e)
+    private void CompareScans()
     {
         if (_vm.Points.Count(p => p.FilteredY > 0) < 2) { UiStatus = "No scan yet: scan the line first, or select several lines in the Line Archive and Compare"; return; }
         var ids = ArchivePickDialog.PickMany(Window.GetWindow(this), ArchiveLineId is long own ? new[] { own } : Array.Empty<long>());
@@ -123,34 +123,17 @@ public partial class MainWindow
     /// <summary>Reads the linked analyses when the tab's project file changes, or always with <paramref name="force"/>.</summary>
     private void RefreshLinkedAnalyses(bool force = false)
     {
-        if (LinkedAnalysesBtn == null) return;
         string? path = _kind == TabKind.Project ? _currentProjectPath : null;
         if (!force && path == _linkedAnalysesFor) return;
         _linkedAnalysesFor = path;
         try { _linkedAnalyses = path == null ? new() : LineArchive.LinkedTo(path); }
         catch { _linkedAnalyses = new(); }   // archive unreadable: the project opens all the same
+        // Compare ▾ lists them; the button says there are some.
         int n = _linkedAnalyses.Count;
-        LinkedAnalysesBtn.Content = $"🔬 {n} linked {(n == 1 ? "analysis" : "analyses")} ▾";
-        LinkedAnalysesBtn.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void LinkedAnalyses_Click(object sender, RoutedEventArgs e)
-    {
-        var m = new ContextMenu { PlacementTarget = LinkedAnalysesBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        foreach (var l in _linkedAnalyses)
-        {
-            var s = l.Stats;
-            var parts = new List<string> { l.DisplayName, $"scanned {l.ScannedAt.ToLocalTime():dd/MM/yyyy}" };
-            if (s.Grains30Ft is double g) parts.Add($"{g:0} gr (30 ft)");
-            if (s.SinkHeadIns is double h) parts.Add($"head {MeasuredLineAnalysis.SinkText(h)}");
-            else if (s.SinkWholeIns is double w) parts.Add(MeasuredLineAnalysis.SinkText(w));
-            else parts.Add("not weighed");
-            var i = new MenuItem { Header = new TextBlock { Text = string.Join("  ·  ", parts) } };   // TextBlock: "_" is not an access key
-            long id = l.Id;
-            i.Click += (_, _) => ShellWindow.OpenArchiveLine(id);
-            m.Items.Add(i);
-        }
-        m.IsOpen = true;
+        CompareBtn.Content = n > 0 ? $"Compare · {n} 🔬 ▾" : "Compare ▾";
+        CompareBtn.ToolTip = n > 0
+            ? $"{n} linked {(n == 1 ? "analysis" : "analyses")} of this project in the Line Archive: overlay or open"
+            : "Lay a project, an archived line or a CSV file over this one, or remove them";
     }
 
     // The archive changed under an open tab: every tab follows, or its next Save would undo the link
@@ -278,8 +261,8 @@ public partial class MainWindow
     /// <summary>
     /// "New project from this line" (template): a new RazorBlade project whose scan is a copy of the
     /// archived line, design nodes traced from it (Fit from Scan, automatic), the measured density
-    /// kept in the scan view for the bridge. The compound is NOT set here: it depends on the core
-    /// chosen for the project — pick the core, then ⇐ From existing line.
+    /// kept with the reference for the bridge. The compound is NOT set here: it depends on the core
+    /// chosen for the project — pick the core, then Reference ▾ → Copy its density.
     /// </summary>
     public void NewProjectFromLine(long id)
     {
@@ -308,7 +291,7 @@ public partial class MainWindow
         string msg = $"New project from \"{line.DisplayName}\": " +
                      (fit != null ? $"{fit.Segments} segments traced from the scan (rms {fit.RmsMm:0.00} mm). " : "no nodes (scan too short). ") +
                      (line.Measured is { HasDensity: true }
-                         ? "Next: pick the core, then ⇐ From existing line to turn the measured density into the compound. "
+                         ? "Next: pick the core, then Reference ▾ → Copy its density to turn the measured density into the compound. "
                          : "The line was not weighed: set the compound by hand. ") +
                      "Save to keep it as a project file.";
         Dispatcher.InvokeAsync(() => UiStatus = msg, DispatcherPriority.ContextIdle);

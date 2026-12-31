@@ -314,9 +314,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     public string ImportedSeriesStatus   => $"Serie importate: {_importedSeries.Count}";
-    public string SmoothingAlphaStatus   => $"Alpha: {_vm.Settings.Chart.SmoothingAlpha:0.00}";
-    public string LineWidthStatus        => $"Spessore: {_vm.Settings.Chart.LineWidth}";
-    public string FilteredOpacityStatus  => $"Filtro: {_vm.Settings.Chart.FilteredOpacity:0.00}";
+    public string SmoothingAlphaStatus   => $"{_vm.Settings.Chart.SmoothingAlpha:0.00}";
+    public string LineWidthStatus        => $"{_vm.Settings.Chart.LineWidth}";
+    public string FilteredOpacityStatus  => $"{_vm.Settings.Chart.FilteredOpacity:0.00}";
     public string DrawModeStatus         => _segmentDrawMode ? "DISEGNO SEGMENTI ATTIVO" : string.Empty;
 
     /// <summary>
@@ -666,7 +666,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
 
         // Imported comparison series.  Design overlays are always visible; scan-type
-        // series (imported CSVs and "(scan)" overlays) follow the Show/Hide Scan button.
+        // series (imported CSVs and "(scan)" overlays) follow the scan layer (View ▾).
         foreach (var series in _importedSeries)
         {
             bool isScanSeries = !series.Name.EndsWith("(design)", StringComparison.OrdinalIgnoreCase);
@@ -1759,7 +1759,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         RefreshPlot();
         RefreshStatusBar();
         UpdateProjectTitle();
-        UiStatus = $"New project: {_projectName} — 📎 Reference line… to start from an archived line, or Draw Segments";
+        UiStatus = $"New project: {_projectName} — Reference ▾ to start from an archived line, or Draw Segments";
         return true;
     }
 
@@ -1911,19 +1911,18 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
         // A project shows its reference line (magenta outline): it is why it is there. 23/12/2026,
         // was hidden on entering design mode, when the scan could be anything.
-        SetShowScanLayer(true, updateToggle: true);
+        SetShowScanLayer(true);
 
         ApplyKindUi();
         RefreshPlot();
         RefreshAnalysisPlot();
     }
 
-    private void SetShowScanLayer(bool show, bool updateToggle)
+    private void SetShowScanLayer(bool show)
     {
         _showScanLayer = show;
-        string what = _kind == TabKind.Project ? "Reference" : "Scan";
-        if (updateToggle && ShowScanBtn != null)
-            ShowScanBtn.Content = show ? $"Hide {what}" : $"Show {what}";
+        ShowScanToggle.IsChecked = show;
+        ShowScanToggle.Content = _kind == TabKind.Project ? "Reference line" : "Scan";
     }
 
     private string GetChartTitle()
@@ -4488,13 +4487,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         bool hasComp = ProjectSegments.Any(s => s.HasCompensation);
         bool c       = _inCompMode && hasComp;
 
-        // "Compensate" always writes a fresh IsoSink file — there is no in-window IsoSink state to recompute
-        CompensateBtn.Content = "⚖ Compensate…";
-        // A compensated snapshot file can't be compensated again — edit the original design instead
-        CompensateBtn.IsEnabled = !_isCompensatedDerivative;
-        CompensateBtn.ToolTip = _isCompensatedDerivative
-            ? "This file is already an IsoSink line — edit the original design instead"
-            : "Solve the IsoSink (compensated) profile for a uniform sink speed and write it to its own separate file — this design is left untouched";
+        // Generate ▾ → IsoSink always writes a fresh file: there is no in-window IsoSink state to
+        // recompute, and the menu greys it on a file that is already one.
         NcDensityPanel.IsEnabled = !_isCompensatedDerivative;
 
         // Sink Map applies to both NC and C — a compensated profile should show as one uniform
@@ -4621,9 +4615,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void UpdateLineTypeUI()
     {
         if (!IsLoaded) return;
-        // Hide compensation tools for floating lines
+        // A floating line has no sink map (nor compensation: greyed in Generate ▾)
         bool hasAnyDensity = ProjectSegments.Any(s => s.SpecWeightGCm3 > 0);
-        SinkingToolsPanel.Visibility = (hasAnyDensity && _lineType == LineDensityClass.Floating)
+        SinkMapToggle.Visibility = (hasAnyDensity && _lineType == LineDensityClass.Floating)
             ? Visibility.Collapsed : Visibility.Visible;
         HeadColumn.Visibility = _isFullLine ? Visibility.Visible : Visibility.Collapsed;
 
@@ -5193,7 +5187,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void UndoLastNode_Click(object sender, RoutedEventArgs e) => UndoChange();
 
     /// <summary>
-    /// "Fit from Scan": traces the scan's tapers with straight segments (<see cref="ScanTaperFit"/>)
+    /// "Fit from Scan" (Reference ▾ → Trace its tapers): traces the scan's tapers with straight segments (<see cref="ScanTaperFit"/>)
     /// and makes them the design nodes — an ordinary design from then on, edited by hand like any
     /// other. Undoable. The scan itself is not touched.
     /// </summary>
@@ -5201,37 +5195,37 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     {
         if (_vm.Points.Count < 10)
         {
-            MessageBox.Show("No scan to fit: acquire or import a scan first.", "Fit from Scan",
+            MessageBox.Show("No reference line to trace: choose one first (Reference ▾).", "Trace the reference line",
                             MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (_inCompMode)
         {
-            MessageBox.Show("This is an IsoSink profile. Fit from Scan writes the design nodes: open the design (NC) file.",
-                            "Fit from Scan", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("This is an IsoSink profile. Tracing the reference writes the design nodes: open the design (NC) file.",
+                            "Trace the reference line", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         var input = Microsoft.VisualBasic.Interaction.InputBox(
             "Number of straight segments (0 = automatic: adds segments while each one still improves the fit by 5% or more).",
-            "Fit from Scan", "0");
+            "Trace the reference line", "0");
         if (string.IsNullOrWhiteSpace(input)) return;
         if (!int.TryParse(input.Trim(), out int segs) || segs < 0 || segs > ScanTaperFit.MaxSegments)
         {
-            MessageBox.Show($"Enter a whole number from 0 to {ScanTaperFit.MaxSegments}.", "Fit from Scan",
+            MessageBox.Show($"Enter a whole number from 0 to {ScanTaperFit.MaxSegments}.", "Trace the reference line",
                             MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         var fit = ScanTaperFit.Fit(ScanForMeasure(), segs);
-        if (fit is null) { UiStatus = "Fit from Scan: not enough valid scan points"; return; }
+        if (fit is null) { UiStatus = "Not enough valid points in the reference line"; return; }
 
         if (_segmentNodes.Count > 0)
         {
             var answer = MessageBox.Show(
-                $"Replace the current design ({_segmentNodes.Count} nodes) with {fit.Nodes.Count} nodes traced from the scan?\n\n" +
+                $"Replace the current design ({_segmentNodes.Count} nodes) with {fit.Nodes.Count} nodes traced from the reference line?\n\n" +
                 "Undo brings the old design back.",
-                "Fit from Scan", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "Trace the reference line", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return;
         }
 
@@ -5242,7 +5236,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         RefreshPlot();
         TriggerCompRecompute();
         MarkDirty();
-        UiStatus = $"Fit from Scan: {fit.Segments} segments, rms {fit.RmsMm * 1000:0.0} µm, worst {fit.MaxErrMm * 1000:0} µm — edit the nodes as usual";
+        UiStatus = $"Reference traced: {fit.Segments} segments, rms {fit.RmsMm:0.00} mm, worst {fit.MaxErrMm:0.00} mm — edit the nodes as usual";
     }
 
     private void ClearSegments_Click(object sender, RoutedEventArgs e)
@@ -6287,7 +6281,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         MessageBox.Show($"PNG exported to:\n{dlg.FileName}");
     }
 
-    private void ImportCsv_Click(object sender, RoutedEventArgs e)
+    private void ImportCsv()
     {
         var dlg = new OpenFileDialog
         {
@@ -6300,12 +6294,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         try
         {
             var series = LoadImportedSeries(dlg.FileName);
-            _importedSeries.Add(series);
-            UiStatus = $"CSV imported: {series.Name} ({series.Xs.Length} points)";
-            RefreshPlot();
-            FitAfterRefresh();
-            MarkDirty();
-            MessageBox.Show($"CSV imported: {series.Name} ({series.Xs.Length} points)", "Import CSV");
+            AddOverlays($"{series.Name}, {series.Xs.Length} points", series);
         }
         catch (Exception ex)
         {
@@ -6319,7 +6308,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// (from nodes) and/or its scan trace are added to _importedSeries, so they
     /// render, list in the legend and clear exactly like imported CSVs.
     /// </summary>
-    private void OverlayProject_Click(object sender, RoutedEventArgs e)
+    private void PickOverlayProject()
     {
         var dlg = new OpenFileDialog
         {
@@ -6327,11 +6316,15 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             Title            = "Overlay project for comparison",
             InitialDirectory = ProjectService.DefaultProjectFolder
         };
-        if (dlg.ShowDialog() != true) return;
+        if (dlg.ShowDialog() == true) OverlayProjectFile(dlg.FileName);
+    }
 
+    /// <param name="designIfAny">Production check against the linked project: its design, without asking.</param>
+    private void OverlayProjectFile(string path, bool designIfAny = false)
+    {
         try
         {
-            var proj      = ProjectService.Load(dlg.FileName);
+            var proj      = ProjectService.Load(path);
             bool hasDesign = proj.DesignNodes.Count >= 2;
             bool hasScan   = proj.ScanPoints.Count > 0;
 
@@ -6343,7 +6336,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             }
 
             var selection = OverlaySelection.Both;
-            if (hasDesign && hasScan)
+            if (hasDesign && hasScan && !designIfAny)
             {
                 var choiceDlg = new OverlaySelectDialog(proj.Name) { Owner = Window.GetWindow(this) };
                 if (choiceDlg.ShowDialog() != true) return;
@@ -6354,39 +6347,31 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 selection = hasDesign ? OverlaySelection.Design : OverlaySelection.Scan;
             }
 
-            int added = 0;
+            var added = new List<ImportedSeries>();
 
             if (hasDesign && selection is OverlaySelection.Design or OverlaySelection.Both)
             {
                 var sorted = proj.DesignNodes.OrderBy(n => n.X).ToList();
-                _importedSeries.Add(new ImportedSeries
+                added.Add(new ImportedSeries
                 {
                     Name  = $"{proj.Name} (design)",
                     Xs    = sorted.Select(n => n.X).ToArray(),
-                    Ys    = sorted.Select(n => n.Y).ToArray(),
-                    Color = PickImportColor(_importedSeries.Count)
+                    Ys    = sorted.Select(n => n.Y).ToArray()
                 });
-                added++;
             }
 
             if (hasScan && selection is OverlaySelection.Scan or OverlaySelection.Both)
             {
                 var pts = proj.ScanPoints.Where(p => proj.MeasuredLine?.InRange(p.X) ?? true).OrderBy(p => p.X).ToList();
-                _importedSeries.Add(new ImportedSeries
+                added.Add(new ImportedSeries
                 {
                     Name  = $"{proj.Name} (scan)",
                     Xs    = pts.Select(p => p.X).ToArray(),
-                    Ys    = pts.Select(p => p.FilteredY).ToArray(),
-                    Color = PickImportColor(_importedSeries.Count)
+                    Ys    = pts.Select(p => p.FilteredY).ToArray()
                 });
-                added++;
             }
 
-            RefreshPlot();
-            FitAfterRefresh();
-            RefreshStatusBar();
-            MarkDirty();
-            UiStatus = $"Overlay loaded: {proj.Name}  ({added} series)";
+            AddOverlays(proj.Name, added.ToArray());
         }
         catch (Exception ex)
         {
@@ -6397,7 +6382,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     // Chart controls
-    private void ClearImported_Click(object sender, RoutedEventArgs e)
+    private void ClearOverlays()
     {
         if (_importedSeries.Count == 0)
         {
@@ -6411,7 +6396,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             string names = string.Join("\n", _importedSeries.Select(s => "  • " + s.Name));
             var answer = MessageBox.Show(
                 $"Remove all {_importedSeries.Count} overlays?\n\n{names}",
-                "Clear Overlays", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "Remove overlays", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return;
         }
 
@@ -6420,13 +6405,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         RefreshPlot();
         MarkDirty();
         UiStatus = $"Removed {removed} overlay(s)";
-    }
-
-    private void ShowScanBtn_Click(object sender, RoutedEventArgs e)
-    {
-        SetShowScanLayer(!_showScanLayer, updateToggle: true);
-        RefreshPlot();
-        UiStatus = _showScanLayer ? "Scan layer visible" : "Scan layer hidden";
     }
 
     private void ShowDesignLayer_Click(object sender, RoutedEventArgs e)
@@ -6450,8 +6428,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// its own sibling IsoSink file and restores this design exactly as it was — same flow as the family
     /// generators, so an IsoSink profile only ever exists as a file on disk.
     /// </summary>
-    private void Compensate_Click(object sender, RoutedEventArgs e) => RunCompensate(null, null);
-
     /// <param name="presetIns">Initial target speed (in/s); null = the fastest section's.</param>
     /// <param name="presetDensities">Initial density count; null = the last one chosen.</param>
     private void RunCompensate(double? presetIns, int? presetDensities)

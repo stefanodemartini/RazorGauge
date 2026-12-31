@@ -414,11 +414,88 @@
                             Style="{StaticResource BtnSecondary}"
                             Click="FitView_Click"
                             ToolTip="Fit chart to all visible data"/>
-                    <ToggleButton x:Name="AutoFitToggle"
-                                  Content="Auto-Fit"
-                                  Style="{StaticResource ToggleBase}"
-                                  IsChecked="True"
-                                  Click="AutoFitToggle_Click"/>
+                    <!-- What the chart shows, in one place (31/12/2026) -->
+                    <Grid>
+                        <Button x:Name="ViewBtn"
+                                Content="View ▾"
+                                Style="{StaticResource BtnSecondary}"
+                                Click="ViewBtn_Click"
+                                ToolTip="What the chart shows, and auto-fit"/>
+                        <Popup x:Name="ViewPopup"
+                               StaysOpen="False"
+                               Placement="Bottom"
+                               PlacementTarget="{Binding ElementName=ViewBtn}"
+                               Opened="ViewPopup_Opened"
+                               Closed="ViewPopup_Closed">
+                            <Border Background="#1C2030"
+                                    BorderBrush="#2E3548" BorderThickness="1"
+                                    Padding="14,10" MinWidth="230">
+                                <StackPanel>
+                                    <StackPanel.Resources>
+                                        <Style TargetType="CheckBox">
+                                            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                            <Setter Property="FontSize" Value="12"/>
+                                            <Setter Property="Margin" Value="0,4"/>
+                                        </Style>
+                                    </StackPanel.Resources>
+                                    <CheckBox x:Name="AutoFitToggle" Content="Auto-fit" IsChecked="True"
+                                              Click="AutoFitToggle_Click"
+                                              ToolTip="Keep the chart fitted to the data as it changes"/>
+                                    <CheckBox x:Name="ShowScanToggle" Content="Scan" IsChecked="True"
+                                              Click="ShowScanToggle_Click"
+                                              ToolTip="Also shows / hides the scans and CSV files laid over it"/>
+                                    <StackPanel x:Name="ViewProjectPanel">
+                                        <CheckBox x:Name="ShowDesignToggle" Content="Design" IsChecked="True"
+                                                  Click="ShowDesignLayer_Click"/>
+                                        <CheckBox Content="Core"
+                                                  IsChecked="{Binding ElementName=MainWin, Path=ShowCore}"
+                                                  ToolTip="Draw the core in the design chart (the PDF always lists the picked core)"/>
+                                        <CheckBox x:Name="SinkMapToggle" Content="Sink map" IsChecked="False"
+                                                  Click="ShowSinkMap_Click"
+                                                  ToolTip="Colour the design by sinking speed (blue = slow, red = fast)"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="ViewScanPanel">
+                                        <Border Height="1" Background="#2E3548" Margin="0,6"/>
+                                        <CheckBox x:Name="SmoothingToggle" Content="EMA smoothing" IsChecked="False"
+                                                  Click="SmoothingToggle_Click"/>
+                                        <StackPanel Orientation="Horizontal" Margin="20,2,0,4"
+                                                    IsEnabled="{Binding ElementName=SmoothingToggle, Path=IsChecked}">
+                                            <TextBlock Text="alpha" Width="50" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                            <Slider x:Name="SmoothingAlphaSlider" Width="110"
+                                                    Minimum="0.01" Maximum="1.00" TickFrequency="0.01"
+                                                    SmallChange="0.01" LargeChange="0.05"
+                                                    ValueChanged="SmoothingAlphaSlider_ValueChanged"
+                                                    VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding ElementName=MainWin, Path=SmoothingAlphaStatus}" Width="34"
+                                                       FontSize="11" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            <Button Content="Reset" Style="{StaticResource BtnGhost}"
+                                                    Height="24" Padding="8,0" FontSize="11"
+                                                    Click="ResetSmoothingAlpha_Click"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                                            <TextBlock Text="Line width" Width="70" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                            <Slider x:Name="LineWidthSlider" Width="110"
+                                                    Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                    ValueChanged="LineWidthSlider_ValueChanged"
+                                                    VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding ElementName=MainWin, Path=LineWidthStatus}" Width="34"
+                                                       FontSize="11" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                                            <TextBlock Text="Opacity" Width="70" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                            <Slider x:Name="FilteredOpacitySlider" Width="110"
+                                                    Minimum="0.05" Maximum="1.00" TickFrequency="0.05"
+                                                    SmallChange="0.05" LargeChange="0.10"
+                                                    ValueChanged="FilteredOpacitySlider_ValueChanged"
+                                                    VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding ElementName=MainWin, Path=FilteredOpacityStatus}" Width="34"
+                                                       FontSize="11" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
                     <!-- Position only, data kept: this is the one to press before every measured
                          run, and "Reset All" would throw the scan away doing it. -->
                     <Button x:Name="ResetPositionBtn"
@@ -438,47 +515,32 @@
 
                     <Separator Style="{StaticResource ToolSep}"/>
 
-                    <Button Content="Import CSV"
+                    <Button x:Name="CompareBtn"
+                            Content="Compare ▾"
                             Style="{StaticResource BtnSecondary}"
-                            Click="ImportCsv_Click"/>
-                    <Button x:Name="OverlayProjectBtn"
-                            Content="Overlay Project"
-                            Style="{StaticResource BtnSecondary}"
-                            Click="OverlayProject_Click"
-                            ToolTip="Load another .flp project as a comparison overlay (design profile + scan)"/>
+                            Click="CompareMenu_Click"
+                            ToolTip="Lay a project, an archived line or a CSV file over this one, or remove them"/>
                     <Button x:Name="PrototypeBtn"
                             Content="🧩 Prototype…"
                             Style="{StaticResource BtnSecondary}"
                             Click="Prototype_Click"
                             ToolTip="Assemble a prototype line from scanned pieces in the library (separate window)"/>
-                    <Button Content="Clear Overlays"
-                            Style="{StaticResource BtnGhost}"
-                            Click="ClearImported_Click"
-                            ToolTip="Remove all comparison overlays (imported CSVs and overlaid projects)"/>
-
                     <!-- Design-mode-only toolbar items — collapsed in scan mode -->
                     <StackPanel x:Name="DesignToolsPanel" Orientation="Horizontal">
                         <Separator Style="{StaticResource ToolSep}"/>
 
                         <!-- The project's reference line (23/12/2026): a copy of an archived line, read-only.
                              Scanning happens only in an Analysis tab. -->
-                        <Button x:Name="ReferenceLineBtn"
-                                Content="📎 Reference line…"
+                        <Button x:Name="ReferenceBtn"
+                                Content="Reference ▾"
                                 Style="{StaticResource BtnSecondary}"
-                                Click="ReferenceLine_Click"
-                                ToolTip="Pick the reference line of this project from the Line Archive (shown in magenta, read-only; Fit from reference and ⇐ From existing line use it)"/>
-                        <Button x:Name="ArchiveReferenceBtn"
-                                Content="🗄 Archive reference…"
+                                Click="ReferenceMenu_Click"
+                                ToolTip="The existing line this project starts from (magenta, read-only): choose it, trace its tapers, copy its density"/>
+                        <Button x:Name="GenerateBtn"
+                                Content="Generate ▾"
                                 Style="{StaticResource BtnSecondary}"
-                                Click="ArchiveReference_Click"
-                                Visibility="Collapsed"
-                                ToolTip="This project's reference scan is not in the Line Archive yet (older project file): put it there"/>
-                        <!-- Analyses linked to this project in the archive (28/12/2026); hidden when there are none. -->
-                        <Button x:Name="LinkedAnalysesBtn"
-                                Style="{StaticResource BtnSecondary}"
-                                Click="LinkedAnalyses_Click"
-                                Visibility="Collapsed"
-                                ToolTip="Analyses linked to this project in the Line Archive: click to open one"/>
+                                Click="GenerateMenu_Click"
+                                ToolTip="New files from this design: IsoSink, or a family by line class, sink speed or density"/>
                         <Separator Style="{StaticResource ToolSep}"/>
 
                         <ToggleButton x:Name="MenuDrawSegments"
@@ -489,10 +551,6 @@
                                 Style="{StaticResource BtnGhost}"
                                 Click="UndoLastNode_Click"
                                 ToolTip="Undo last node change (Ctrl+Z) — add, move, delete, edit, reverse, clear"/>
-                        <Button Content="📐 Fit from reference…"
-                                Style="{StaticResource BtnGhost}"
-                                Click="FitFromScan_Click"
-                                ToolTip="Trace the reference line's tapers with straight segments and make them the design nodes (editable as usual, undoable)"/>
                         <Button Content="Clear Nodes"
                                 Style="{StaticResource BtnGhost}"
                                 Click="ClearSegments_Click"/>
@@ -500,48 +558,8 @@
                                 Style="{StaticResource BtnGhost}"
                                 Click="ReverseNodes_Click"
                                 ToolTip="Flip the profile so the other end becomes the fly tip (position 0)"/>
-                        <Button Content="Generate Family…"
-                                Style="{StaticResource BtnGhost}"
-                                Click="GenerateLineFamily_Click"
-                                ToolTip="Generate sibling designs for other AFTMA line weights (#1–#14) — same taper shape and material, scaled to hit each class's grain weight"/>
-                        <Button Content="Generate by Sink Speed…"
-                                Style="{StaticResource BtnGhost}"
-                                Click="GenerateSinkSpeedFamily_Click"
-                                ToolTip="Generate sibling designs at different target sink speeds — same geometry, only the uniform material density changes"/>
-                        <Button Content="Generate by Density…"
-                                Style="{StaticResource BtnGhost}"
-                                Click="GenerateDensityFamily_Click"
-                                ToolTip="Generate sibling designs from the materials you actually have — pick the densities, the diameters follow and the sink speed each one reaches is computed"/>
-                        <!-- Sinking-only tools — hidden for floating lines -->
-                        <StackPanel x:Name="SinkingToolsPanel" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button x:Name="CompensateBtn"
-                                    Content="⚖ Compensate"
-                                    Style="{StaticResource BtnSecondary}"
-                                    Click="Compensate_Click"
-                                    ToolTip="Solve the IsoSink (compensated) profile for a uniform sink speed and write it to its own separate file — this design is left untouched"/>
-                            <Separator Style="{StaticResource ToolSep}"/>
-                            <ToggleButton x:Name="SinkMapToggle"
-                                          Content="Sink Map"
-                                          Style="{StaticResource ToggleBase}"
-                                          IsChecked="False"
-                                          Click="ShowSinkMap_Click"
-                                          ToolTip="Show sinking speed heat-map overlay (blue=slow, red=fast)"/>
-                        </StackPanel>
-
-                        <ToggleButton x:Name="ShowDesignToggle"
-                                      Content="Show Design"
-                                      Style="{StaticResource ToggleBase}"
-                                      IsChecked="True"
-                                      Click="ShowDesignLayer_Click"/>
-
-                        <Separator Style="{StaticResource ToolSep}"/>
                     </StackPanel>
 
-                    <Button x:Name="ShowScanBtn"
-                            Content="Hide Scan"
-                            Style="{StaticResource BtnGhost}"
-                            Click="ShowScanBtn_Click"
-                            Margin="10,0,0,0"/>
                     <Button x:Name="ClearScanBtn"
                             Content="Clear Scan"
                             Style="{StaticResource BtnDanger}"
@@ -721,62 +739,6 @@
                                Foreground="{StaticResource TextMuted}"
                                VerticalAlignment="Center"
                                Margin="0,0,24,0"/>
-                    <ToggleButton x:Name="SmoothingToggle"
-                                  Content="EMA Smoothing"
-                                  Style="{StaticResource ToggleBase}"
-                                  IsChecked="False"
-                                  Height="28"
-                                  FontSize="11"
-                                  Click="SmoothingToggle_Click"/>
-                    <TextBlock Text="alpha"
-                               FontSize="11" Foreground="{StaticResource TextMuted}"
-                               VerticalAlignment="Center" Margin="12,0,6,0"/>
-                    <Slider x:Name="SmoothingAlphaSlider"
-                            Width="100"
-                            Minimum="0.01" Maximum="1.00"
-                            TickFrequency="0.01"
-                            SmallChange="0.01" LargeChange="0.05"
-                            IsEnabled="{Binding ElementName=SmoothingToggle, Path=IsChecked}"
-                            ValueChanged="SmoothingAlphaSlider_ValueChanged"
-                            VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding ElementName=MainWin, Path=SmoothingAlphaStatus}"
-                               FontSize="11" Foreground="{StaticResource Accent}"
-                               VerticalAlignment="Center" Margin="6,0,0,0" Width="34"/>
-                    <Button Content="Reset"
-                            Style="{StaticResource BtnGhost}"
-                            Height="26" Padding="8,0"
-                            FontSize="11"
-                            IsEnabled="{Binding ElementName=SmoothingToggle, Path=IsChecked}"
-                            Click="ResetSmoothingAlpha_Click"/>
-                    <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
-                    <TextBlock Text="Line W"
-                               FontSize="11" Foreground="{StaticResource TextMuted}"
-                               VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <Slider x:Name="LineWidthSlider"
-                            Width="80"
-                            Minimum="1" Maximum="8"
-                            TickFrequency="1"
-                            IsSnapToTickEnabled="True"
-                            ValueChanged="LineWidthSlider_ValueChanged"
-                            VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding ElementName=MainWin, Path=LineWidthStatus}"
-                               FontSize="11" Foreground="{StaticResource Accent}"
-                               VerticalAlignment="Center" Margin="6,0,0,0" Width="20"/>
-                    <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
-                    <TextBlock Text="Opacity"
-                               FontSize="11" Foreground="{StaticResource TextMuted}"
-                               VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <Slider x:Name="FilteredOpacitySlider"
-                            Width="80"
-                            Minimum="0.05" Maximum="1.00"
-                            TickFrequency="0.05"
-                            SmallChange="0.05" LargeChange="0.10"
-                            ValueChanged="FilteredOpacitySlider_ValueChanged"
-                            VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding ElementName=MainWin, Path=FilteredOpacityStatus}"
-                               FontSize="11" Foreground="{StaticResource Accent}"
-                               VerticalAlignment="Center" Margin="6,0,0,0" Width="34"/>
-                    <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
                     <CheckBox x:Name="ChkAutoScroll"
                               Content="Auto-scroll"
                               IsChecked="True"
@@ -871,11 +833,6 @@
                             Content="🔗 Link to project…"
                             Click="LinkProject_Click"
                             FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"/>
-                    <Button x:Name="CompareScansBtn"
-                            Content="📊 Compare scans…"
-                            Click="CompareScans_Click"
-                            FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
-                            ToolTip="Lay other scans from the Line Archive over this one, with their differences (separate window)"/>
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
                     <Button Content="📐 New project from this line…"
                             Click="NewProjectFromThisLine_Click"
@@ -1072,14 +1029,6 @@
                                 VerticalAlignment="Center"
                                 Cursor="Hand"
                                 ToolTip="Back-calculate density from a desired sink speed"/>
-                        <Button Content="⇐ From existing line…"
-                                Click="FromMeasuredLine_Click"
-                                FontSize="11"
-                                Padding="6,2"
-                                Margin="6,0,0,0"
-                                VerticalAlignment="Center"
-                                Cursor="Hand"
-                                ToolTip="Copy an existing line: turn its measured density (scan view, whole line incl. core) into the compound for this design's core, keeping the measured mass. Head and running line become M1 + a head zone."/>
                     </StackPanel>
                     <!-- Water settings for sinking speed -->
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
@@ -1460,12 +1409,6 @@
                                  BorderThickness="1" FontSize="11" Padding="4,2"
                                  VerticalAlignment="Center"
                                  ToolTip="Filled from the picked core; override it to use a different point of the supplier's range"/>
-                        <CheckBox DockPanel.Dock="Right"
-                                  Content="Show"
-                                  IsChecked="{Binding ElementName=MainWin, Path=ShowCore}"
-                                  FontSize="10" Foreground="{StaticResource TextMuted}"
-                                  VerticalAlignment="Center" Margin="6,0,0,0"
-                                  ToolTip="Draw the core in the design chart (the PDF always lists the picked core)"/>
                         <TextBlock Text="{Binding ElementName=MainWin, Path=CoreSpecText}"
                                    FontSize="10" Foreground="{StaticResource TextMuted}"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"

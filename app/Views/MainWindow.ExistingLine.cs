@@ -468,13 +468,13 @@ public partial class MainWindow
     {
         if (_measuredLine is not { HasDensity: true })
         {
-            UiStatus = "No measured line: weigh it in the scan view first (Existing Line panel, ⚖ From weight)";
+            UiStatus = "The reference line was not weighed: weigh it in its analysis, then choose it again";
             return;
         }
         var scan = ScanForMeasure();
         if (scan.Count < 2 || ProjectSegments.Count == 0)
         {
-            UiStatus = "Needs the scan and the design nodes (e.g. Fit from Scan…) to copy the line";
+            UiStatus = "Needs the reference line and the design nodes (Reference ▾ → Trace its tapers)";
             return;
         }
         double nodeStart = ProjectSegments.Min(s => s.StartCm), nodeEnd = ProjectSegments.Max(s => s.EndCm);

@@ -98,18 +98,12 @@ public partial class MainWindow
         SaveAsBtn.Visibility        = analysis ? Visibility.Collapsed : Visibility.Visible;
         PrototypeBtn.Visibility     = analysis ? Visibility.Collapsed : Visibility.Visible;
 
-        OverlayProjectBtn.Content = analysis ? "Compare with project…" : "Overlay Project";
-        OverlayProjectBtn.ToolTip = analysis
-            ? "Production check: lay a RazorBlade project (.flp) over this line to compare design and measured profile"
-            : "Load another .flp project as a comparison overlay (design profile + reference line)";
-        ClearScanBtn.Content = analysis ? "Clear Scan" : "Remove reference";
-        ClearScanBtn.ToolTip = analysis
-            ? "Discard the scan data in the app only — the master and the position are not touched"
-            : "Remove the reference line from this project (the design is kept; the archived line is not touched)";
-        SetShowScanLayer(_showScanLayer, updateToggle: true);
-
-        ArchiveReferenceBtn.Visibility = !analysis && _vm.Points.Count > 1 && !_referenceArchived
-            ? Visibility.Visible : Visibility.Collapsed;
+        // The reference is removed from Reference ▾: the scan button is of the analysis only.
+        ClearScanBtn.Visibility     = analysis ? Visibility.Visible : Visibility.Collapsed;
+        CompareBtn.Visibility       = _kind == TabKind.None ? Visibility.Collapsed : Visibility.Visible;
+        ViewProjectPanel.Visibility = analysis ? Visibility.Collapsed : Visibility.Visible;
+        ViewScanPanel.Visibility    = analysis ? Visibility.Visible : Visibility.Collapsed;
+        SetShowScanLayer(_showScanLayer);
     }
 
     // ── Start page and New ───────────────────────────────────────────────────
@@ -356,7 +350,7 @@ public partial class MainWindow
         SetKind(k);
         if (k == TabKind.Project && _vm.Points.Count > 1 && !_referenceArchived)
             Dispatcher.InvokeAsync(() => UiStatus =
-                "This project's reference scan is not in the Line Archive — 🗄 Archive reference… to put it there",
+                "This project's reference scan is not in the Line Archive — Reference ▾ → Put it in the Line Archive",
                 System.Windows.Threading.DispatcherPriority.ContextIdle);
         else if (k == TabKind.Analysis && path != null)
             Dispatcher.InvokeAsync(() => UiStatus =
@@ -384,14 +378,14 @@ public partial class MainWindow
         _measuredLine = line.Measured;
         _templateLineUid = line.Uid;
         _referenceArchived = true;
-        SetShowScanLayer(true, updateToggle: true);
+        SetShowScanLayer(true);
         MarkDirty();
         RefreshMeasuredLine();
         ApplyKindUi();
         RefreshPlot();
         UiStatus = $"Reference line: {line.DisplayName}" +
-                   (_segmentNodes.Count == 0 ? " — 📐 Fit from reference to trace its tapers" : "") +
-                   (line.Measured is { HasDensity: true } ? "; ⇐ From existing line for its density" : " (not weighed)");
+                   (_segmentNodes.Count == 0 ? " — Reference ▾ to trace its tapers" : "") +
+                   (line.Measured is { HasDensity: true } ? "; Reference ▾ → Copy its density for the compound" : " (not weighed)");
     }
 
     private void ArchiveReference_Click(object sender, RoutedEventArgs e)

@@ -35,7 +35,7 @@ public sealed class ArchivePickDialog : Window
         return dlg.ShowDialog() == true ? dlg._ticked! : new();
     }
 
-    public ArchivePickDialog(string title, bool many = false, IEnumerable<long>? exclude = null)
+    public ArchivePickDialog(string title, bool many = false, IEnumerable<long>? exclude = null, string? prompt = null)
     {
         if (many) _ticked = new();
         Title = title;
@@ -53,8 +53,8 @@ public sealed class ArchivePickDialog : Window
 
         var head = new TextBlock
         {
-            Text = many ? "Tick the scans to lay over each other."
-                : "Pick the archived line this project starts from (its reference: magenta outline, read-only).",
+            Text = prompt ?? (many ? "Tick the scans to lay over each other."
+                : "Pick the archived line this project starts from (its reference: magenta outline, read-only)."),
             Foreground = B("#E2E8F4"), FontSize = 12, Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap,
         };
         DockPanel.SetDock(head, Dock.Top);

@@ -27,22 +27,22 @@ scheda è di un tipo solo e non cambia.
 |---|---|---|
 | Colore | azzurro (badge in alto a destra, bordo dell'intestazione, linguetta) | arancio |
 | Serve a | scansionare, pesare, leggere densità e affondamento teorico | disegnare profilo, materiali, ugelli, compensazione, foglio PDF |
-| Strumenti | SCAN/STOP/FAST/GOTO, Reset Position/All, pannello **Existing Line** | Draw Segments, nodi, segmenti, ugelli, zone, Compensate, Generate… |
+| Strumenti | SCAN/STOP/FAST/GOTO, Reset Position/All, pannello **Existing Line** | Draw Segments, nodi, segmenti, ugelli, zone, **Reference ▾**, **Generate ▾** |
 | **Save** | nell'**archivio delle linee** (mai un file .flp) | file **.flp** (Save As per una copia) |
 | La scansione | è la linea analizzata | è la **linea di riferimento**: copia in sola lettura di una linea dell'archivio, contorno magenta |
-| Ponte | **📐 New project from this line…** → nuova scheda progetto con questa linea come riferimento | **📎 Reference line…** (sceglie dall'archivio), **📐 Fit from reference…**, **⇐ From existing line…** |
+| Ponte | **📐 New project from this line…** → nuova scheda progetto con questa linea come riferimento | **Reference ▾**: scegli dall'archivio, traccia i taper, copia la densità |
 
 - **New ▾** chiede quale dei due (o un nuovo prototipo, che si apre nella finestra Prototype). Se la scheda contiene già l'altro tipo, il nuovo si apre in un'altra scheda.
 - **Open** apre un .flp. Un file con nodi di progetto si apre come **progetto**. Un vecchio file con **solo la
   scansione** si apre come **analisi**: Save la mette nell'archivio, il file non viene toccato. Se la scheda
   contiene l'altro tipo, il file si apre in un'altra scheda.
 - **Vecchi progetti con scansione e nodi**: si aprono come progetto, la scansione diventa la linea di riferimento.
-  Se quella scansione è già nell'archivio (stessi punti), il progetto si collega da solo. Se non c'è, compare
-  **🗄 Archive reference…** per metterla nell'archivio.
+  Se quella scansione è già nell'archivio (stessi punti), il progetto si collega da solo. Se non c'è, in
+  **Reference ▾** compare **🗄 Put it in the Line Archive…**.
 - **Si scansiona solo in un'analisi.** Una scheda progetto non si collega al RazorGauge. Una nuova analisi si
   collega da sola, se nessun'altra scheda lo tiene.
-- **Verifica dopo la produzione** = un'analisi della linea prodotta. **Compare with project…** sovrappone il
-  progetto .flp per il confronto.
+- **Verifica dopo la produzione** = un'analisi della linea prodotta. **Compare ▾** sovrappone il
+  progetto per il confronto, senza cercare il file se l'analisi è collegata (§12).
 - Un'analisi con modifiche non archiviate chiede sempre prima di chiudere o scartare, anche se si chiama
   "Untitled".
 - Dove più avanti il manuale dice "Design Mode" si intende la **scheda progetto**. "Modalità SCAN" e
@@ -221,7 +221,9 @@ rossa **⚠ Offset**, e un clic lo azzera (chiede conferma). Se non si vede, l'o
 
 ### Smoothing
 
-- **EMA ON/OFF**: abilita/disabilita il filtro Exponential Moving Average (solo visualizzazione: i dati salvati non cambiano). **OFF all'avvio** (dal 9/12/2026); la scelta non viene ricordata tra una sessione e l'altra
+In **View ▾** (scheda analisi), con spessore e opacità della linea.
+
+- **EMA smoothing**: abilita/disabilita il filtro Exponential Moving Average (solo visualizzazione: i dati salvati non cambiano). **OFF all'avvio** (dal 9/12/2026); la scelta non viene ricordata tra una sessione e l'altra
 - **Alpha slider**: `0.00` = nessun filtro (raw), `1.00` = massimo livellamento; default `0.10`
 
 ### Esportare i Dati Scan
@@ -240,7 +242,7 @@ Tre pulsanti diversi (9/12/2026):
 | **Reset Position** | `resetpos`: posizione a 0, dati intatti | niente | no |
 | **Reset All** | `reset`: posizione a 0 **e** dati del master cancellati | cancella la scansione, il design resta | sì |
 
-Clear Scan c'è una volta sola, accanto a Hide Scan. In una scheda progetto lo stesso pulsante è **Remove reference**:
+Clear Scan c'è solo nella scheda analisi. In un progetto **Reference ▾ → Remove the reference**
 toglie la linea di riferimento dal progetto, non dall'archivio.
 Reset All era "Clear Chart" e cancellava senza chiedere.
 
@@ -283,10 +285,10 @@ ci sono; la scansione del progetto è la linea di riferimento, in sola lettura.
 
 #### Undo
 - **Ctrl+Z** — annulla l'ultima modifica ai nodi (max 100 step)
-- Funziona per: aggiunta, rimozione, drag, edit, reverse, clear, Fit from Scan
+- Funziona per: aggiunta, rimozione, drag, edit, reverse, clear, traccia dei taper
 
 #### Fit from Scan — tracciare i taper dalla scansione (9/12/2026)
-- **📐 Fit from Scan…** (toolbar Design) traccia la scansione con tratti dritti e li mette come nodi del
+- **Reference ▾ → 📐 Trace its tapers as design nodes…** (prima *Fit from reference* / *Fit from Scan*) traccia la scansione con tratti dritti e li mette come nodi del
   design. Da lì è un design normale: si modifica a mano come sempre (drag, tabella, doppio clic), e
   **Ctrl+Z** riporta il design di prima. La scansione non viene toccata.
 - Chiede il numero di tratti: **0 = automatico** (aggiunge tratti finché ognuno migliora lo scarto di
@@ -496,13 +498,13 @@ transizione:
 > **Scan = linea esistente, Design = progetto (decisione di Stefano, 21/12/2026).** Qui (Design Mode) ogni densità
 > è quella del **compound** per il core scelto. La densità **reale** di una linea esistente (assieme compound + core)
 > si misura nella **vista Scan**, pannello *Existing Line* (sezione 6b): sono due cose indipendenti nello stesso
-> file, collegate solo dal pulsante *From existing line…* qui sotto.
+> file, collegate solo da *Reference ▾ → Copy its density into the design…* qui sotto.
 > (Per qualche ora, il 21/12, c'era un interruttore "Existing line / Design" in questa barra: tolto. Un file salvato
 > con l'interruttore attivo viene convertito all'apertura: le densità misurate passano nella vista Scan e la zona
 > "Head" creata da From weight viene tolta dal progetto.)
 
-La barra *Design Project* è su due righe: nella seconda ci sono **Compound ρ**, From weight, From sink speed,
-From existing line e l'acqua.
+La barra *Design Project* è su due righe: nella seconda ci sono **Compound ρ**, From weight, From sink speed
+e l'acqua.
 
 **Metodo 1 — Dalla pesatura (⚖ From weight):**
 1. Pulsante **From Weight** → dialog
@@ -513,10 +515,10 @@ From existing line e l'acqua.
    dell'assieme m/V come confronto. Senza core il risultato è m/V.
 5. Apply per applicare
 
-**Metodo 1b — ⇐ From existing line… (copiare una linea esistente):** porta nel progetto la densità misurata nella
+**Metodo 1b — Reference ▾ → ⇐ Copy its density into the design… (copiare una linea esistente; prima *From existing line…*):** porta nel progetto la densità misurata nella
 vista Scan, trasformata in **compound per il core del progetto, a massa misurata conservata**:
 compound = (m − ρ_core·V_core)/(V − V_core), con m = massa misurata (scan × densità misurata) e V dai nodi, sul tratto
-dove scan e nodi si sovrappongono. Servono lo scan, la densità misurata e i nodi (es. *Fit from Scan…*).
+dove scan e nodi si sovrappongono. Servono lo scan, la densità misurata e i nodi (es. *Trace its tapers*).
 - Un materiale: diventa la densità condivisa (Compound ρ).
 - Testa + running line: la running line va su **M1**, la testa su una **zona M2 "Head"** dall'inizio della linea alla
   fine della testa, **senza adattare i diametri** (i nodi copiano la geometria); le zone del progetto vengono sostituite.
@@ -783,10 +785,10 @@ dove la linea è grossa conta il compound.
 - Il CoM e i calcoli AFTMA usano solo i segmenti testa quando attivo
 
 ### Mappa Velocità Affondamento
-- **Sink Map** toggle → sovrappone una heatmap colorata al profilo
+- **View ▾ → Sink map** → sovrappone una heatmap colorata al profilo
   - **nel PDF (dal 18/11/2026)**: va chiesta esplicitamente. A ogni ⬇ Export ▾ → PDF una domanda chiede
     *"Include the sink speed map in the PDF?"* (Sì / No / Annulla, predefinito **No**); non dipende più
-    dal pulsante Sink Map sullo schermo. Con Sì il documento finisce con una **sezione a parte**,
+    dalla spunta Sink map sullo schermo. Con Sì il documento finisce con una **sezione a parte**,
     *"3 · SINK SPEED MAP — local sink speed along the line"* nei file IsoSink (dopo le tabelle 1 e 2), senza
     numero negli NC (dopo la tabella dei segmenti). È un grafico separato, per non mescolare i colori
     con quello dei materiali: il profilo colorato per velocità locale (blu = più lenta, rosso = più
@@ -903,15 +905,15 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
   in vista è vuota, usa quella): si pesa (⚖ From
   weight), si cambia la testa o l'acqua, si fa il PDF; **Save** (o Ctrl+S) riscrive nell'archivio;
 - **📐 New project from this line…** — nuova scheda progetto con la linea come riferimento: copia dello scan (contorno
-  magenta, sola lettura), nodi tracciati in automatico (Fit from reference), densità misurata a disposizione del ponte.
-  Poi: scegliere il core, quindi **⇐ From existing line** (§6, metodo 1b) per avere il compound; Save per salvarlo. Il progetto ricorda da
+  magenta, sola lettura), nodi tracciati in automatico, densità misurata a disposizione del ponte.
+  Poi: scegliere il core, quindi **Reference ▾ → Copy its density** (§6, metodo 1b) per avere il compound; Save per salvarlo. Il progetto ricorda da
   quale linea è nato (`TemplateLineUid` nel .flp); la linea in archivio non cambia;
 - **🔗 Link to project…** (dal 28/12/2026) — collega in qualsiasi momento una o più analisi a un progetto (.flp): la colonna
   **Project** ne mostra il nome e la ricerca lo trova. Se il legame c'è già, il pulsante diventa **🔗 Project ▾**: apri il
   progetto, scegline un altro, togli il legame. Lo stesso pulsante è nell'analisi aperta, accanto a *Details…*. Il legame sta
   solo nell'archivio (il .flp non cambia) e usa il percorso del file: se il progetto viene spostato o rinominato va ricollegato.
-  Nel **progetto aperto** il pulsante **🔬 N linked analyses ▾** (barra in alto, accanto a *Reference line…*) elenca le analisi
-  collegate con data, peso e affondamento: un clic ne apre una. Senza analisi collegate il pulsante non c'è;
+  Nel **progetto aperto** il pulsante diventa **Compare · N 🔬 ▾** ed elenca le analisi collegate con data, peso e
+  affondamento: ognuna si può sovrapporre al disegno o aprire nella sua scheda (§12);
 - **🗑 Delete…** (o tasto **Canc**, o tasto destro) — cancella le righe selezionate, anche più di una (Ctrl/Maiusc + clic), dopo
   conferma. Una copia di ogni linea va in `Archive\Deleted`: **Import line…** la rimette in archivio. Se la linea è aperta in una
   scheda, lo scan resta lì e si può salvare di nuovo;
@@ -963,7 +965,7 @@ La compensazione risolve il problema fisico: sezioni di diametri diversi affonda
 1. Impostare la densità del materiale (sezione 6)
 2. Verificare che la linea sia classificata come "Sinking"
 3. **Salvare il progetto** — il file IsoSink prende il nome da quello del progetto
-4. Cliccare **⚖ Compensate…**
+4. **Generate ▾ → ⚖ IsoSink…** (nel resto del manuale: *Compensate*)
 5. Nel dialogo, scegliere la velocità target con lo slider (min/max mostrati come numeri ai lati) e il **numero di ugelli** (2, 3 o 4), poi premere **Create IsoSink file**
 6. Il messaggio finale riporta **nome e cartella** del file IsoSink scritto e chiede se aprirlo (dal
    16/11/2026). **Yes**: il file IsoSink si apre in una **nuova scheda** accanto all'NC, che resta aperto
@@ -1113,7 +1115,7 @@ tabella Segments (una per tratto di materiale **e** di taper) servono solo a sch
   di righe da 1cm. Il grafico, i totali e ogni calcolo continuano a leggere i dati completi
 - Il file NC salva solo il proprio profilo, a densità unica (più le eventuali zone a materiale
   proprio) — resta sempre "puro" e ricompensabile. Salvare l'NC **non** genera più alcun file IsoSink
-- Il file compensato è **bloccato** (`IsCompensatedDerivative`): il pulsante "⚖ Compensate…", i
+- Il file compensato è **bloccato** (`IsCompensatedDerivative`): la voce IsoSink di Generate ▾, i
   controlli densità e la cella densità di M1 sono disabilitati. Per cambiare la compensazione si
   torna al file NC originale e si ricompensa da lì
 
@@ -1160,7 +1162,7 @@ Dato un profilo disegnato (o ricostruito da scan), è possibile generare automat
 > invece di essere aperto una seconda volta. Lo stesso vale per il file IsoSink di ⚖ Compensate.
 
 ### Come funziona
-- Il pulsante **Generate Family…** (toolbar Design Tools) apre un dialogo con una checkbox per ciascuna classe #1–#14; la classe corrente del progetto è disabilitata
+- **Generate ▾ → Family by line class (#)…** apre un dialogo con una checkbox per ciascuna classe #1–#14; la classe corrente del progetto è disabilitata
 - Per ogni classe selezionata, **tutti** i diametri della linea (testa, transizione e running line) vengono scalati con lo stesso fattore, a parità di lunghezza — è quello che preserva la "forma" del profilo, running line inclusa
 - Il fattore di scala si ricava in forma chiusa (la massa nei primi 30 ft scala esattamente come il quadrato del fattore, a parità di lunghezze), quindi **ogni classe è sempre raggiungibile**, per costruzione
 - Nessuna posizione cambia (le lunghezze dei segmenti restano identiche), quindi zone ugello e laser mark non hanno bisogno di essere riposizionati
@@ -1176,7 +1178,7 @@ Ogni classe selezionata produce un nuovo file `Nome [X.XXips] #N.flp` accanto al
 L'opposto della generazione per peso linea (§10): stessa geometria (stesso taper, stessa classe AFTMA), densità uniforme diversa per ogni velocità di affondamento target.
 
 ### Come funziona
-- Il pulsante **Generate by Sink Speed…** (toolbar Design Tools) apre un dialogo con uno slider da **Floating** a **10.0 in/s**
+- **Generate ▾ → Family by sink speed…** apre un dialogo con uno slider da **Floating** a **10.0 in/s**
 - Si trascina lo slider sulla velocità desiderata e si preme **+ Add to list**; si ripete per ogni variante voluta, poi **Generate**
 - Dal 16/11/2026 lo slider scatta a **passi di 0.05 in/s**: prima era continuo e su 0–10 in/s ogni pixel valeva circa 0.03, quindi un valore tondo come 0.70 non si centrava. Sotto lo slider c'è una **casella** dove scrivere la velocità esatta (es. 0.72, accetta anche la virgola, 0 = Floating); con Invio la velocità viene aggiunta alla lista
 - Per ogni velocità, densità (uniforme) e diametro (fattore di scala uniforme su tutta la linea) vengono risolti **insieme**: la densità si ricava con lo stesso metodo del pulsante "⏬ From sink speed…" (`SinkingSpeedCalc.DensityForTargetSinkSpeed`), il diametro si scala per compensarla in modo che la **massa nei primi 30 ft resti identica a quella della linea sorgente** — nessuna compensazione per-slice, ma nemmeno densità libera di far variare il peso
@@ -1202,7 +1204,7 @@ Ogni velocità produce un file `Nome X.XXips #N.flp` (o `Nome Floating #N.flp` p
 Lo specchio della §11: lì la **velocità** è l'ingresso e la densità viene risolta; qui le **densità sono l'ingresso** — i materiali che hai davvero in magazzino — e la velocità di affondamento è il risultato.
 
 ### Come funziona
-- Il pulsante **Generate by Density…** (toolbar Design Tools) apre un dialogo con uno slider da **0.88** a **2.50 g/cm³**
+- **Generate ▾ → Family by density…** apre un dialogo con uno slider da **0.88** a **2.50 g/cm³**
 - **+ Add to list** aggiunge la densità corrente; **+ Add my M1–M4** aggiunge in un colpo le densità degli ugelli già definiti nel progetto
 - Si sceglie **cosa resta fisso**:
   - **la classe di peso** (default) — tutti i diametri vengono riscalati di `√(ρ_vecchia/ρ_nuova)` perché la massa dei primi 30 ft resti identica. Materiale più denso ⇒ linea più sottile, stesso peso. È la logica di famiglia: una WF6 resta WF6
@@ -1238,14 +1240,24 @@ Differenze dalle zone ugello (§5):
 
 ## 12. Confronto e Overlay
 
+Dal 31/12/2026 tutti i confronti stanno in **Compare ▾**. Quello che non si può ancora fare è in grigio e dice cosa manca.
+
+| Scheda | Voci di Compare ▾ |
+|---|---|
+| Analisi | il **progetto collegato** (se c'è: sovrappone subito il suo disegno), un altro progetto, altre scansioni dell'archivio, un CSV, togli |
+| Progetto | le **analisi collegate** (sovrapponi al disegno, o apri nella loro scheda), una linea dell'archivio, un altro progetto, un CSV, togli |
+
+- Una linea dell'archivio si sovrappone nel solo tratto analizzato. La stessa serie non viene aggiunta due volte
+- **Reference ▾** è un'altra cosa: la linea da cui il progetto nasce, salvata nel progetto e usata per taper e densità
+
 ### Importare una Serie di Confronto
-- **Import CSV** → selezionare file (2 colonne cm/mm, o formato Dataset)
+- **Compare ▾ → Overlay a CSV file…** → selezionare file (2 colonne cm/mm, o formato Dataset)
 - La serie appare sul grafico in colore diverso
 
 ### Confrontare due o più scansioni (dal 28/12/2026)
 - Dal **Line Archive**: selezionare le righe (Ctrl/Maiusc + clic) → **📊 Compare scans…** (anche col tasto destro). Con una
   sola riga selezionata chiede quali altre aggiungere
-- Dall'**analisi aperta**: **📊 Compare scans…** (accanto a *Link to project…*) → spuntare le scansioni. Quella della scheda
+- Dall'**analisi aperta**: **Compare ▾ → Compare with other scans of the archive…** → spuntare le scansioni. Quella della scheda
   entra com'è in quel momento, anche se non salvata
 - Grafico in alto: i **diametri misurati** sovrapposti, un colore per scansione. Grafico in basso: la **differenza di Ø**
   da quella di riferimento (**Set as reference** per cambiarla). Zoom e spostamento valgono per tutti e due
@@ -1256,7 +1268,7 @@ Differenze dalle zone ugello (§5):
 - **➕ Add scans…** ne aggiunge altre, **⬇ PNG…** salva i due grafici in un'immagine. L'archivio non viene modificato
 
 ### Overlay di un Progetto Esterno
-- **Overlay Project** → selezionare un file `.flp`
+- **Compare ▾ → Overlay another project (.flp)…** → selezionare un file `.flp`
 - Se il progetto contiene sia design nodes sia scan points, viene chiesto quale/i importare: **Design profile only**, **Scan profile only** o **Both profiles**
 - Se il progetto ha solo uno dei due tipi di dati, viene importato direttamente senza chiedere
 - Le serie importate appaiono in legenda
@@ -1268,12 +1280,14 @@ Differenze dalle zone ugello (§5):
 - In Scan Mode l'overlay resta com'era (riempimento + contorno)
 
 ### Gestire le Overlay
-- **Clear Overlays** → rimuove tutte le serie importate (con conferma se più di una)
-- In Design Mode le overlay restano visibili anche quando il layer scan è nascosto
+- **Compare ▾ → Remove the overlay / Remove all** → toglie tutte le serie (con conferma se più di una)
 
-### Show/Hide Scan
-- **Show Scan / Hide Scan** → alterna la visibilità del layer scan
-- Nella scheda progetto la linea di riferimento è visibile (dal 23/12/2026; prima la scansione era nascosta di default)
+### View ▾ — cosa si vede nel grafico
+- **Auto-fit**; **Scan** (in un progetto **Reference line**): nasconde la scansione e con lei le scansioni e i CSV sovrapposti, non i
+  disegni. Una nuova sovrapposizione la riaccende
+- Solo progetto: **Design**, **Core** (prima nel riquadro Core), **Sink map** (assente nelle linee floating)
+- Solo analisi: **EMA smoothing** con alpha, **spessore** e **opacità** (prima nella riga del Diagnostic Log)
+- **Fit** resta un pulsante a sé. Nella scheda progetto la linea di riferimento è visibile all'apertura
 
 ---
 
@@ -1514,7 +1528,7 @@ Non viene più chiesto se esportare NC o IsoSink: il PDF documenta **quello che 
 | Load Motor Status on Connect | ON | Legge `motor status` alla connessione |
 
 ### Grafico
-Auto-Fit è nella toolbar; smoothing, spessore e opacità nella riga del Diagnostic Log: vengono ricordati. La scheda "Grafico" di Settings è
+Auto-fit, smoothing, spessore e opacità sono in **View ▾** (§12) e vengono ricordati (lo smoothing no: è spento a ogni avvio). La scheda "Grafico" di Settings è
 stata tolta (31/12/2026): ripeteva questi comandi, e tema e unità dell'asse non avevano effetto.
 
 ### Prototipi
@@ -1809,4 +1823,4 @@ JSON: `Name`, `Notes`, `JointAllowanceCm` (margine splice per estremità unita, 
 | **EMA** | Exponential Moving Average — filtro digitale smoothing |
 | **Frustum** | Tronco di cono — forma geometrica di un segmento conico |
 | **ρ (rho)** | Densità del materiale in g/cm³ |
-| **Snapshot compensato** | File `.flp` scritto dal pulsante ⚖ Compensate…, con geometria e densità proprie — non ricompensabile |
+| **Snapshot compensato** | File `.flp` scritto da Generate ▾ → ⚖ IsoSink…, con geometria e densità proprie — non ricompensabile |

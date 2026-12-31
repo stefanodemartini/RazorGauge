@@ -12,7 +12,18 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 31/12/2026 (3): PROTOTYPE, terza scelta all'apertura
+## PUNTO DI RIPRESA — 31/12/2026 (4): menu Compare, Generate, Reference, View
+
+**Richiesta di Stefano:** procedere coi quattro menu dell'analisi (B1-B4). **Fatto** (`Views/MainWindow.Menus.cs`): **Compare ▾**, **Generate ▾**,
+**Reference ▾**, **View ▾** al posto dei comandi sparsi in toolbar, pannelli e riga del log; le voci non possibili sono grigie col motivo. **Nuovo:**
+dall'analisi collegata il disegno del progetto si sovrappone senza cercare il file; dal progetto si sovrappone un'analisi collegata o una linea
+d'archivio qualsiasi; niente doppioni; una sovrapposizione riaccende le scansioni nascoste. Corretti anche i valori tagliati accanto ai cursori;
+scarti della traccia dei taper in mm (erano micron). Toolbar senza scorrimento a 1400 px per progetto (11 pulsanti) e analisi (13). **Provato** via
+harness nell'app vera su copia dell'archivio: voci e stato su linee sinking, floating, da archivio e analisi; sovrapposizioni; View. ogni voce apre
+la sua finestra. **Non provato:** scelta di un .flp o di un CSV da Windows, uso col mouse. **Da fare, se Stefano conferma:** B5 (Use this line ▾),
+B6 (Reset All/Clear Scan in Gauge ▾), poi gruppi 3 e 4.
+
+## 31/12/2026 (3): PROTOTYPE, terza scelta all'apertura
 
 **Richiesta di Stefano:** all'apertura una terza scelta per creare prototipi da pezzi di flyline esistenti. **Fatto:** scheda
 **🧩 PROTOTYPE** nella pagina iniziale (New prototype, Open prototype...) e voce in **New ▾**. Il prototipo resta nella sua finestra, unica per
@@ -27,7 +38,7 @@ pulsante solo; RX ON/OFF e Status in **Gauge ▾**; `.flproto` da Esplora file. 
 Trovati e corretti altri tre difetti: salvare Settings riportava lingua del PDF e numero di ugelli ai valori iniziali; LED verde anche da
 "Disconnesso"; una scheda chiusa o diventata progetto mentre ritentava la connessione continuava a ritentare. **Provato** via harness, anche con un
 finto master locale (collega, offset, RX, scollega). **Non provato** col RazorGauge vero. Toolbar: analisi 1880 px (era 2055), progetto 2415 (era
-2490): si risolve col **gruppo 2 (menu), da fare**, poi gruppi 3 e 4 (lingua unica).
+2490): risolto coi menu, vedi (4).
 
 ## 31/12/2026 (2): densita' e velocita' di affondamento nei prototipi
 
