@@ -1429,8 +1429,12 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
   un tratto senza, la densità non viene scritta e le Notes lo dicono.
   Il file si apre come **progetto**: la scansione assemblata è la linea di riferimento e i **nodi** sono già tracciati su di essa (come
   *Fit from Scan*), con un nodo a ogni giunzione e a ogni cambio di densità; il gradino di una giunzione è disegnato in 0.1 cm.
-  Le densità restano **esatte** anche se vicine (es. 1.018 e 1.022): sono pezzi reali. Negli altri progetti, e nelle famiglie e negli
-  IsoSink generati da qui, una zona a meno di 0.02 g/cm³ da M1 vale come M1 (stesso materiale in produzione).
+  Le densità restano **esatte** anche se vicine (es. 1.018 e 1.022): sono pezzi reali. Negli altri progetti una zona a meno di
+  0.02 g/cm³ da M1 vale come M1 (stesso materiale in produzione).
+  **Famiglie e IsoSink da un prototipo**: la famiglia per classe tiene zone e densità esatte e scala i diametri; quelle per velocità e
+  per densità diventano un materiale solo; Compensate conserva la massa che ogni tratto ha davvero, con materiali nuovi a 2 decimali. I
+  gradini delle giunzioni restano anche nell'IsoSink: vanno raccordati a mano nel progetto prima di Compensate. Tagliare prima i cappi
+  alle estremità dei pezzi, altrimenti finiscono nel profilo.
 - **Open in Profiler** → esporta e apre subito il risultato nella finestra principale (chiede prima di
   salvare il progetto aperto, se modificato).
 - Se al momento dell'export ci sono ancora sovrapposizioni viene chiesta conferma: le parti sovrapposte

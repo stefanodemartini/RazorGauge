@@ -30,7 +30,15 @@ riapri. Provati anche un prototipo a una densita' e uno senza. Corretta anche la
 prima fetta, non quello del nodo (fino a 0.06 mm su un gradino). Finestra di salvataggio non provata.
 **Densita' esatte (decisione di Stefano, 31/12):** nei progetti nati da un prototipo la soglia di 0.02 (`DensityMergeThreshold`, regola di
 produzione) non vale: contrassegno `ExactDensities` nel .flp, conservato dal salvataggio. Li' non compare neanche l'avviso "stessa densita' a 2
-decimali". Altri progetti invariati; famiglie e IsoSink generati da un prototipo tornano alla soglia, perche' sono per la produzione.
+decimali". Altri progetti invariati.
+**Famiglie e IsoSink da un prototipo (Stefano, 31/12), provati via harness: tre difetti trovati e corretti.** (1) Famiglia per classe: non
+salvava "diametri come disegnati" (`ZoneDensityAdaptDiameters`), alla riapertura i diametri cambiavano: #10 = 318.7 gr invece di 280, #8 = 239.0
+invece di 210; ora 280.0 e 210.0, densita' esatte conservate (`ClassFamilyMember`), anche con core. (2) Compensate usava la densita' di M1 su tutta
+la linea: 156.7 g contro 141.95 del progetto; ora 142.55 g, massa giusta quarto per quarto (`CompSourceDensity`). (3) Dopo Compensate il
+progetto aperto con zone restava calcolato con le densita' dell'IsoSink (128.3 g invece di 141.95), solo a schermo, anche nei progetti normali;
+corretto. (1) e (2) valevano per ogni progetto con zone e diametri lasciati come disegnati; nessun .flp Razorblade di Stefano ha zone oltre 0.02.
+Controlli: ST27 V.2 identica a prima. Famiglie per velocita' e densita': gia' giuste. Non provati: le finestre di scelta (velocita', classi).
+Nell'IsoSink restano i gradini delle giunzioni (0.11-0.24 mm nella prova): e' la geometria dei pezzi.
 Provato via harness: pezzi a 1.018/1.022/1.030 distinti, anche dopo salva e riapri; `Phantom ExtraHover V.2 0.30ips #9` si comporta come prima.
 **Da sapere:** in 4 dei 5 .flproto di Stefano le rho sono 0: la velocita' compare scrivendole in tabella. Non fatto: velocita' obiettivo con
 scostamento per pezzo; velocita' nel PDF della lista di taglio.

@@ -4188,6 +4188,23 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     /// <summary>
+    /// The density that gives a section its present mass on the drawn diameters. With adapted zones that
+    /// is the base material (they hold M1's mass by construction); with zones on diameters kept as drawn
+    /// — a prototype — it is the zones' own, volume-weighted when an edge falls inside the section.
+    /// </summary>
+    private double CompSourceDensity(ProjectSegment seg)
+    {
+        if (_lastZoneAdaptChoice || seg.ProducedPieces is not { Count: > 0 } pieces) return seg.SpecWeightGCm3;
+        double vol = 0, sum = 0;
+        foreach (var p in pieces)
+        {
+            double v = (p.StartDiamMm * p.StartDiamMm + p.StartDiamMm * p.EndDiamMm + p.EndDiamMm * p.EndDiamMm) * (p.EndCm - p.StartCm);
+            vol += v; sum += v * p.DensityGCm3;
+        }
+        return vol > 0 ? sum / vol : seg.SpecWeightGCm3;
+    }
+
+    /// <summary>
     /// Solves the mass-preserving per-slice compensation for <paramref name="targetSpeedMs"/> and
     /// stores it on the segments. Pure computation: it does not switch the window into any kind of
     /// "compensated view" — the caller either saves the result to an IsoSink file and then clears it, or
@@ -4208,7 +4225,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 _waterIsSalt, _waterTempC,
                 seg.StartDiameterMm, seg.EndDiameterMm,
                 seg.LengthCm,
-                seg.SpecWeightGCm3,
+                CompSourceDensity(seg),
                 targetSpeedMs);
 
             seg.SetCompensation(seg.StartCm, sliceXs, sliceDiams, sliceDens, clamped, targetSpeedMs);
@@ -4393,7 +4410,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             if (seg.SpecWeightGCm3 <= 0 || seg.LengthCm <= 0) continue;
             var (xs, d, rho, _) = SinkingSpeedCalc.CompensateProfile(
                 _waterIsSalt, _waterTempC, seg.StartDiameterMm, seg.EndDiameterMm,
-                seg.LengthCm, seg.SpecWeightGCm3, targetSpeedMs);
+                seg.LengthCm, CompSourceDensity(seg), targetSpeedMs);
             if (xs.Length == 0) continue;
             runs.Add(new CompSliceRun(seg.StartCm, seg.EndCm, xs, rho));
             diams.Add(d);
@@ -5496,16 +5513,32 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // Mass from the effective segments (zones split in, each piece at its real density); shape
         // from the drawn ones. Using the split pieces as geometry wrote every zone boundary into the
         // new profile as a node — two stray 5 cm segments where a zone started/ended (18/11/2026).
-        var (_, sourceGrams) = LineWeightFamilyCalc.PrepareSource(BuildEffectiveSegmentsForFamilySource());
-        var sorted = DrawnSegmentsForFamily();
         var variants = dlg.SelectedWeights.Select(lw =>
-        {
-            double targetGr = LineWeightFamilyCalc.Targets.First(t => t.Lw == lw).Gr;
-            var result = LineWeightFamilyCalc.GenerateFamilyMember(sorted, sourceGrams, targetGr);
-            return ($"#{lw}", result, "target not reachable by scaling this profile", (string?)null);
-        }).ToList();
+            ($"#{lw}", ClassFamilyMember(lw), "target not reachable by scaling this profile", (string?)null)).ToList();
 
         SaveFamilyVariants("Generate Family", variants);
+    }
+
+    /// <summary>This design scaled to an AFTMA class, its zones and materials kept.</summary>
+    private LineWeightFamilyCalc.FamilyGenerationResult ClassFamilyMember(int lw)
+    {
+        double targetGr = LineWeightFamilyCalc.Targets.First(t => t.Lw == lw).Gr;
+        var (effective, sourceGrams) = LineWeightFamilyCalc.PrepareSource(BuildEffectiveSegmentsForFamilySource());
+        var drawn  = DrawnSegmentsForFamily();
+        var result = LineWeightFamilyCalc.GenerateFamilyMember(drawn, sourceGrams, targetGr);
+        if (!result.Achieved || _lastZoneAdaptChoice || !_zoneDerivedComp) return result;
+
+        // Zones on diameters kept as drawn: the factor is solved on the real materials (with a core it
+        // depends on them), then applied to the drawn taper.
+        var real = LineWeightFamilyCalc.GenerateFamilyMember(effective, sourceGrams, targetGr);
+        double s = real.Segments[0].StartDiameterMm / effective[0].StartDiameterMm;
+        for (int i = 0; i < drawn.Count; i++)
+        {
+            result.Segments[i].StartDiameterMm = drawn[i].StartDiameterMm * s;
+            result.Segments[i].EndDiameterMm   = drawn[i].EndDiameterMm   * s;
+        }
+        result.AchievedGrains = real.AchievedGrains;
+        return result;
     }
 
     /// <summary>
@@ -5570,6 +5603,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             double newDensity = result.Segments.Count > 0 ? result.Segments[0].SpecWeightGCm3 : 0;
             SingleMaterialNozzles(project, newDensity);
             project.NozzleZones.Clear();
+            project.ExactDensities = false;   // one material to extrude, no longer the pieces
+            project.ZoneDensityAdaptDiameters = true;
         });
     }
 
@@ -5636,6 +5671,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             // place would show a still-coloured "zone" pointing at a material that is now
             // identical to the rest of the line — a stale, confusing leftover, not a real one.
             project.NozzleZones.Clear();
+            project.ExactDensities = false;   // one material to extrude, no longer the pieces
+            project.ZoneDensityAdaptDiameters = true;
         });
     }
 
@@ -5806,6 +5843,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             CompTargetSpeedMs       = 0.0,
             ShowCompProfile         = false,
             IsCompensatedDerivative = false,
+            // The variant keeps the zones, so also how they are read: without these a prototype's
+            // diameters were reshaped on opening and the class came out wrong (31/12/2026).
+            ZoneDensityAdaptDiameters = _lastZoneAdaptChoice,
+            ExactDensities            = _exactDensities,
         };
     }
 
@@ -6639,8 +6680,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         {
             var proceed = MessageBox.Show(
                 "This design has zones with their own material.\n\n" +
-                "A target-speed compensation re-solves the whole line from the base material (M1) " +
-                "and the drawn diameters, so the zone materials will NOT appear in the IsoSink file.\n\n" +
+                (_lastZoneAdaptChoice
+                    ? "A target-speed compensation re-solves the whole line from the base material (M1) " +
+                      "and the drawn diameters, so the zone materials will NOT appear in the IsoSink file.\n\n"
+                    : "A target-speed compensation keeps the mass each section has now, but with new materials and " +
+                      "diameters: the zone materials will NOT appear in the IsoSink file.\n\n") +
                 "Continue anyway?",
                 title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (proceed != MessageBoxResult.Yes) return;
@@ -6802,6 +6846,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             _compColorAt        = null;
             _compTargetSpeedMs  = savedTargetMs;
             _compTargetSpeedIns = savedTargetIns;
+            // The zone profile is rebuilt from the nozzle densities: put the design's own back first, or
+            // it is solved with the IsoSink file's (wrong masses on screen until the next edit).
+            for (int i = 0; i < savedNozzles.Count && i < Nozzles.Count; i++)
+                Nozzles[i].DensityGCm3 = savedNozzles[i].DensityGCm3;
             if (savedZoneComp) MaybeApplyZoneDensityChange(forcePrompt: false);
             UpdateSinkingSpeeds();
             UpdateCompModeUI();
