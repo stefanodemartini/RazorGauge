@@ -23,6 +23,10 @@ public static class PrototypeSink
     public static double LocalIns(PrototypePiece p, double sourceX, bool isSalt, double tempC)
         => WithoutGlobalCore(() => Local(p.DiameterAtSource(sourceX), p.DensityAtSource(sourceX), p.Core, isSalt, tempC));
 
+    /// <summary>Speed (in/s) of a section of a given diameter and density around a core.</summary>
+    public static double SectionIns(double dMm, double rho, CoreModel? core, bool isSalt, double tempC)
+        => WithoutGlobalCore(() => Local(dMm, rho, core, isSalt, tempC));
+
     public static Result Compute(AssemblyResult r, bool isSalt, double tempC)
         => WithoutGlobalCore(() => ComputeCore(r, isSalt, tempC));
 

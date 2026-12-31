@@ -113,7 +113,8 @@ public static class PieceLibrary
             density = project.SharedDensityGCm3 > 0 ? project.SharedDensityGCm3
                     : project.NozzleDefinitions.FirstOrDefault()?.DensityGCm3 ?? 0;
             zones = new();
-            // Only zones of another material than M1: the others are colours (same rule as the design).
+            // Only zones of another material than M1: the others are colours. Unlike the
+            // design (0.02 = one material in production) small differences count: this is a real line.
             double m1 = project.NozzleDefinitions.FirstOrDefault()?.DensityGCm3 ?? 0;
             foreach (var z in project.NozzleZones.OrderBy(z => z.StartCm))
             {
@@ -674,8 +675,8 @@ public static class PrototypeAssembler
         Inv($"      {from,6:0.#}  {to,6:0.#}  {to - from,6:0.#} cm   {what}");
 
     /// <summary>
-    /// The finished line as an ordinary project: its scan is the assembled profile, so it opens in
-    /// the main window like any scanned line (draw a design over it, weigh it, export it).
+    /// The finished line as an ordinary project: its scan is the assembled profile, its design the same
+    /// profile traced with straight tapers, its materials the pieces' densities.
     /// </summary>
     public static FlyLineProject ToFlyLineProject(PrototypeProject proto, AssemblyResult r)
     {
@@ -697,7 +698,67 @@ public static class PrototypeAssembler
             project.CoreDensityGCm3 = cores[0].CoreDensityGCm3;
         }
         SetDensities(project, r, sameCore: cores.Count == 1);
+        foreach (var (x, d) in DesignNodes(r))
+            project.DesignNodes.Add(new ProjectDesignNode { X = x, Y = d });
+        SetLineType(project, proto.WaterType == "salt");
         return project;
+    }
+
+    /// <summary>Floating / neutral / sinking by the fastest taper, the main window's own rule: written here,
+    /// or the file would be corrected — and marked as changed — the moment it is opened.</summary>
+    private static void SetLineType(FlyLineProject p, bool isSalt)
+    {
+        if (p.SharedDensityGCm3 <= 0) return;
+        var core = LineCore.FromProject(p);
+        double fastest = double.NaN;
+        for (int i = 0; i + 1 < p.DesignNodes.Count; i++)
+        {
+            var (a, b) = (p.DesignNodes[i], p.DesignNodes[i + 1]);
+            double mid = (a.X + b.X) / 2, d = Math.Sqrt((a.Y * a.Y + b.Y * b.Y) / 2);
+            var zone = p.NozzleZones.FirstOrDefault(z => mid >= z.StartCm && mid < z.EndCm);
+            double rho = zone != null ? p.NozzleDefinitions[zone.NozzleIndex].DensityGCm3 : p.SharedDensityGCm3;
+            double v = PrototypeSink.SectionIns(d, rho, core, isSalt, p.WaterTempC);
+            if (double.IsNaN(fastest) || v > fastest) fastest = v;
+        }
+        var type = SinkingSpeedCalc.ClassifyIns(fastest);
+        p.LineType  = type.ToLabel();
+        p.IsSinking = type != LineDensityClass.Floating;
+    }
+
+    /// <summary>
+    /// The finished line traced with straight tapers ("Fit from Scan", automatic), one stretch at a time:
+    /// every joint and density change is a node. Without nodes a file opens as an analysis, where zones —
+    /// so the pieces' densities — do not exist. A joint's step is drawn over 0.1 cm.
+    /// </summary>
+    private static List<(double X, double D)> DesignNodes(AssemblyResult r)
+    {
+        const double stepCm = 0.1;
+        var nodes = new List<(double X, double D)>();
+        foreach (var pr in r.Pieces)
+        {
+            var p = pr.Piece;
+            var spans = p.KeptDensitySpans();
+            if (p.Flipped) spans.Reverse();
+            foreach (var s in spans)
+            {
+                var pts = p.Xs.Where(x => x > s.From && x < s.To).Prepend(s.From).Append(s.To)
+                    .Select(x => (X: pr.StartInLineCm + (p.Flipped ? p.SourceTo - x : x - p.SourceFrom), Y: p.DiameterAtSource(x)))
+                    .OrderBy(q => q.X).ToList();
+                var traced = ScanTaperFit.Fit(pts)?.Nodes ?? new() { pts[0], pts[^1] };
+                if (s != spans[0])
+                {
+                    // Same piece, other material: the line is continuous here, one shared node.
+                    nodes[^1] = (nodes[^1].X, Math.Round((nodes[^1].D + traced[0].Y) / 2, 3));
+                    traced = traced.Skip(1).ToList();
+                }
+                foreach (var (x, d) in traced)
+                {
+                    double nx = nodes.Count > 0 && x < nodes[^1].X + stepCm ? nodes[^1].X + stepCm : x;
+                    nodes.Add((Math.Round(nx, 1), Math.Round(Math.Max(d, ScanCleaner.MinValidDiameterMm), 3)));
+                }
+            }
+        }
+        return nodes;
     }
 
     /// <summary>

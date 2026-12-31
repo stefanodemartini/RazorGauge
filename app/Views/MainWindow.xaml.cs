@@ -2944,13 +2944,13 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 DesignNodes.Add(new DesignNode
                 {
                     PositionCm = segs[i].StartCm,
-                    DiameterMm = segs[i].CompSliceDiamsMm[0]
+                    DiameterMm = segs[i].EffectiveBoundaryStartDiamMm   // the node itself, not the first slice's centre
                 });
             if (segs.Count > 0)
                 DesignNodes.Add(new DesignNode
                 {
                     PositionCm = segs[^1].EndCm,
-                    DiameterMm = segs[^1].CompSliceDiamsMm[^1]
+                    DiameterMm = segs[^1].EffectiveBoundaryEndDiamMm
                 });
         }
         finally { _syncingNodes = false; }

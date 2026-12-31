@@ -22,8 +22,14 @@ modello dell'analisi). La libreria legge la densita' misurata se c'e', altriment
 4 densita' diventano M1 + zone, diametri non toccati. `flyline assemble` stampa anche la velocita'.
 **Provato** via harness su copie: Di3 (1.241/0.781) = analisi (36.05 g, 0.21 ips linea intera), identica anche girata e divisa; prototipo di
 3 pezzi salvato/riletto ed esportato/riletto (141.92 g, 1.28 ips); finestra vera con acqua, temperatura e rho scritta in tabella; liste di
-taglio dei 5 .flproto di Stefano identiche a prima. **Non provato a mano:** mouse sulla mappa, Export da un'analisi a due densita', aspetto a schermo;
-l'.flp a piu' zone non e' stato aperto nella finestra principale.
+taglio dei 5 .flproto di Stefano identiche a prima. **Non provato a mano:** mouse sulla mappa, Export da un'analisi a due densita', aspetto a schermo.
+**Open in Profiler con piu' densita' (Stefano, 31/12), provato nell'app vera via harness: non andava, corretto.** L'.flp aveva solo lo scan,
+quindi si apriva come ANALISI e le densita' non contavano (valeva gia' per ogni prototipo esportato). Ora l'export scrive anche i nodi, tracciati
+tratto per tratto (`DesignNodes`), e il tipo di linea: si apre come progetto. 3 pezzi, 4 densita': 141.95 g contro 141.92, invariato dopo salva e
+riapri. Provati anche un prototipo a una densita' e uno senza. Corretta anche la tabella nodi dei profili a zone: mostrava il diametro a meta' della
+prima fetta, non quello del nodo (fino a 0.06 mm su un gradino). Finestra di salvataggio non provata.
+**Aperto:** nei progetti densita' a meno di 0.02 da M1 valgono come M1 (`DensityMergeThreshold`, regola di produzione): un prototipo con pezzi
+cosi' vicini perde la differenza in Open in Profiler, non nella finestra Prototype. Decidere con Stefano se per i prototipi va bene.
 **Da sapere:** in 4 dei 5 .flproto di Stefano le rho sono 0: la velocita' compare scrivendole in tabella. Non fatto: velocita' obiettivo con
 scostamento per pezzo; velocita' nel PDF della lista di taglio.
 

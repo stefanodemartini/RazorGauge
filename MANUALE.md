@@ -1427,6 +1427,10 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
   densità del progetto; da 2 a 4 diventano M1 (la più lunga) e zone, coi diametri lasciati come misurati. Se i pezzi hanno core
   diversi ogni tratto prende la densità della sezione intera (stessa massa) e il progetto resta senza core. Con più di 4 densità, o
   un tratto senza, la densità non viene scritta e le Notes lo dicono.
+  Il file si apre come **progetto**: la scansione assemblata è la linea di riferimento e i **nodi** sono già tracciati su di essa (come
+  *Fit from Scan*), con un nodo a ogni giunzione e a ogni cambio di densità; il gradino di una giunzione è disegnato in 0.1 cm.
+  Attenzione: nella finestra principale due densità a meno di 0.02 g/cm³ da M1 valgono come M1 (stesso materiale in produzione);
+  la finestra Prototype invece usa sempre i valori esatti.
 - **Open in Profiler** → esporta e apre subito il risultato nella finestra principale (chiede prima di
   salvare il progetto aperto, se modificato).
 - Se al momento dell'export ci sono ancora sovrapposizioni viene chiesta conferma: le parti sovrapposte
