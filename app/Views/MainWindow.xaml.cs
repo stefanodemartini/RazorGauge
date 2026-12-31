@@ -81,7 +81,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private int _activeNozzleIndex = 0;
     // Two densities closer than this are treated as the same material (same nozzle) —
     // below the practical resolution of blending/extrusion in production.
-    private const double DensityMergeThreshold = 0.02;
+    // A project made from a prototype holds real pieces, not materials to extrude: exact there
+    // (0.0005 = the same density typed or rounded differently).
+    private double DensityMergeThreshold => _exactDensities ? 0.0005 : 0.02;
+    private bool _exactDensities;
 
     /// <summary>M1 never appears as a row in NozzleZones — it's the implicit base material, not an
     /// explicit zone (same reasoning as the chart legend and the PDF materials card). Shown as a
@@ -1172,6 +1175,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         SetActiveNozzle(0);
         _zoneDerivedComp     = false;
         _lastZoneAdaptChoice = true;
+        _exactDensities      = false;
         UpdateNozzleBadge();
         _colorNote = string.Empty;
         OnPropertyChanged(nameof(ColorNote));
@@ -1305,6 +1309,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             ShowCompProfile         = showCompProfile,
             IsCompensatedDerivative = isCompensatedDerivative,
             ZoneDensityAdaptDiameters = zoneDensityAdaptDiameters,
+            ExactDensities          = _exactDensities && !isCompensatedDerivative,   // an IsoSink file is for production
         };
     }
 
@@ -1655,6 +1660,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
         // Restore compensated profile if one was saved.
         _lastZoneAdaptChoice = project.ZoneDensityAdaptDiameters;
+        _exactDensities      = project.ExactDensities;
         if (project.CompTargetSpeedMs > 0 && _lineType != LineDensityClass.Floating && ProjectSegments.Any(s => s.SpecWeightGCm3 > 0))
         {
             // Legacy recipe-based fork (files saved before compensated snapshots became
@@ -3251,6 +3257,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     /// </summary>
     private void WarnIfNozzleDensitiesCollide()
     {
+        if (_exactDensities) return;   // real pieces: 1.018 and 1.022 are two lines, nothing to regenerate
         var used = Nozzles.Select((n, i) => (Idx: i, Rho: n.DensityGCm3)).Where(n => n.Rho > 0).ToList();
         var pairs = new List<string>();
         for (int i = 0; i < used.Count; i++)

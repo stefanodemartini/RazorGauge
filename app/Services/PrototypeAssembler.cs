@@ -687,6 +687,7 @@ public static class PrototypeAssembler
 
         project.WaterType  = proto.WaterType;
         project.WaterTempC = proto.WaterTempC;
+        project.ExactDensities = true;
 
         // The density is a compound: without its core the finished line would weigh and sink as a
         // homogeneous body. Carried over only when every piece has the same core.

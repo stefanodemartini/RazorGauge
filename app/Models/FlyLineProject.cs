@@ -124,6 +124,12 @@ public class FlyLineProject
     /// Re-applied silently on load so a zone-derived profile doesn't need re-confirming every time.
     /// </summary>
     public bool   ZoneDensityAdaptDiameters { get; set; } = true;
+    /// <summary>
+    /// Project made from a prototype (Stefano, 31/12/2026): its materials are real pieces of line, not
+    /// compounds to extrude, so densities closer than the production threshold (0.02) stay distinct.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool   ExactDensities { get; set; }
 }
 
 /// <summary>One nozzle = one material: a fixed (colour, density) compound.</summary>

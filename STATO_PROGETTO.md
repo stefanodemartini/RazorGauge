@@ -28,8 +28,10 @@ quindi si apriva come ANALISI e le densita' non contavano (valeva gia' per ogni 
 tratto per tratto (`DesignNodes`), e il tipo di linea: si apre come progetto. 3 pezzi, 4 densita': 141.95 g contro 141.92, invariato dopo salva e
 riapri. Provati anche un prototipo a una densita' e uno senza. Corretta anche la tabella nodi dei profili a zone: mostrava il diametro a meta' della
 prima fetta, non quello del nodo (fino a 0.06 mm su un gradino). Finestra di salvataggio non provata.
-**Aperto:** nei progetti densita' a meno di 0.02 da M1 valgono come M1 (`DensityMergeThreshold`, regola di produzione): un prototipo con pezzi
-cosi' vicini perde la differenza in Open in Profiler, non nella finestra Prototype. Decidere con Stefano se per i prototipi va bene.
+**Densita' esatte (decisione di Stefano, 31/12):** nei progetti nati da un prototipo la soglia di 0.02 (`DensityMergeThreshold`, regola di
+produzione) non vale: contrassegno `ExactDensities` nel .flp, conservato dal salvataggio. Li' non compare neanche l'avviso "stessa densita' a 2
+decimali". Altri progetti invariati; famiglie e IsoSink generati da un prototipo tornano alla soglia, perche' sono per la produzione.
+Provato via harness: pezzi a 1.018/1.022/1.030 distinti, anche dopo salva e riapri; `Phantom ExtraHover V.2 0.30ips #9` si comporta come prima.
 **Da sapere:** in 4 dei 5 .flproto di Stefano le rho sono 0: la velocita' compare scrivendole in tabella. Non fatto: velocita' obiettivo con
 scostamento per pezzo; velocita' nel PDF della lista di taglio.
 

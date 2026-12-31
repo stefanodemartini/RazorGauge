@@ -1429,8 +1429,8 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
   un tratto senza, la densità non viene scritta e le Notes lo dicono.
   Il file si apre come **progetto**: la scansione assemblata è la linea di riferimento e i **nodi** sono già tracciati su di essa (come
   *Fit from Scan*), con un nodo a ogni giunzione e a ogni cambio di densità; il gradino di una giunzione è disegnato in 0.1 cm.
-  Attenzione: nella finestra principale due densità a meno di 0.02 g/cm³ da M1 valgono come M1 (stesso materiale in produzione);
-  la finestra Prototype invece usa sempre i valori esatti.
+  Le densità restano **esatte** anche se vicine (es. 1.018 e 1.022): sono pezzi reali. Negli altri progetti, e nelle famiglie e negli
+  IsoSink generati da qui, una zona a meno di 0.02 g/cm³ da M1 vale come M1 (stesso materiale in produzione).
 - **Open in Profiler** → esporta e apre subito il risultato nella finestra principale (chiede prima di
   salvare il progetto aperto, se modificato).
 - Se al momento dell'export ci sono ancora sovrapposizioni viene chiesta conferma: le parti sovrapposte
