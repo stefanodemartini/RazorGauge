@@ -34,7 +34,7 @@ public partial class MainWindow
 
     public string? ProjectPath => _currentProjectPath ?? PendingOpenPath;
 
-    /// <summary>Raised when this view wants to be the visible tab (e.g. "Open in Profiler").</summary>
+    /// <summary>Raised when this view wants to be the visible tab (e.g. a line just exported from the prototype).</summary>
     public event Action<MainWindow>? ActivateRequested;
     /// <summary>Raised when a file this view produced (an IsoSink file) should be opened in a tab.</summary>
     public event Action<MainWindow, string>? OpenInNewTabRequested;

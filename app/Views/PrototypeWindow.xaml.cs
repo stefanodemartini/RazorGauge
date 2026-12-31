@@ -1174,12 +1174,12 @@ public partial class PrototypeWindow : Window
         catch { /* no PDF viewer: the file is saved all the same */ }
     }
 
-    private string? ExportFlp()
+    private void ExportFlp_Click(object sender, RoutedEventArgs e)
     {
         if (_result.Pieces.Count == 0)
         {
             StatusText.Text = "Nothing to export — add pieces first.";
-            return null;
+            return;
         }
         if (_result.Joints.Any(j => j.OverlapCm > PrototypeAssembler.TouchToleranceCm))
         {
@@ -1187,7 +1187,7 @@ public partial class PrototypeWindow : Window
                 "Some pieces still overlap on the chart. The finished line joins every piece end to end " +
                 "exactly as trimmed, so the overlapping parts will be in the line twice.\n\nExport anyway?",
                 "Prototype", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return null;
+            if (r != MessageBoxResult.Yes) return;
         }
 
         var dlg = new SaveFileDialog
@@ -1196,19 +1196,13 @@ public partial class PrototypeWindow : Window
             InitialDirectory = ProjectService.DefaultProjectFolder,
             FileName = Sanitize(_project.Name) + ProjectService.FileExtension,
         };
-        if (dlg.ShowDialog(this) != true) return null;
+        if (dlg.ShowDialog(this) != true) return;
 
         ProjectService.Save(PrototypeAssembler.ToFlyLineProject(_project, _result), dlg.FileName);
         StatusText.Text = $"Exported {dlg.FileName}";
-        return dlg.FileName;
-    }
-
-    private void ExportFlp_Click(object sender, RoutedEventArgs e) => ExportFlp();
-
-    private void OpenInProfiler_Click(object sender, RoutedEventArgs e)
-    {
-        string? path = ExportFlp();
-        if (path != null) _openInProfiler(path);
+        if (MessageBox.Show(this, $"Saved: {System.IO.Path.GetFileName(dlg.FileName)}\n\nOpen it now as a project?", "Prototype",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            _openInProfiler(dlg.FileName);
     }
 
     private static string Sanitize(string name)

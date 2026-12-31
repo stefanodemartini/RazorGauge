@@ -305,7 +305,8 @@ public static class FlyLinePdfExporter
         double headLenMm    = headSegs.Count > 0
             ? (headSegs[^1].EndCm - headSegs[0].StartCm) * 10.0 : 0;
 
-        string lineType   = Ti(lineClass.ToLabel());
+        // The type comes from the densities: with none set there is nothing to state.
+        string lineType   = segments.Any(s => s.SpecWeightGCm3 > 0 || s.HasCompensation) ? Ti(lineClass.ToLabel()) : "—";
         string lineFormat = Ti(isFullLine ? "Full Line"  : "Shooting Head");
         string water      = Ti(isSalt     ? "Salt water" : "Fresh water");
 

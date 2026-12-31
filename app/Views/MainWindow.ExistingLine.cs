@@ -55,9 +55,10 @@ public partial class MainWindow
         _measuredResult = MeasuredLineAnalysis.Compute(WholeScan(), _measuredLine, _waterIsSalt, _waterTempC);
 
         MeasuredHeadEndBox.Text = _measuredLine?.HeadEndCm is double he ? he.ToString("0.#", CultureInfo.InvariantCulture) : "";
-        bool two = _measuredLine?.IsTwoMaterials == true;
-        MeasuredHeadEndBox.IsReadOnly = two;
-        MeasuredHeadEndBox.Opacity = two ? 0.6 : 1.0;
+        // Two densities with no weighing on record (imported): nothing to recompute them from.
+        bool locked = _measuredLine is { IsTwoMaterials: true, IsWeighedInTwo: false };
+        MeasuredHeadEndBox.IsReadOnly = locked;
+        MeasuredHeadEndBox.Opacity = locked ? 0.6 : 1.0;
 
         UpdateRangeUi();
         BuildMeasuredFields();
@@ -99,7 +100,7 @@ public partial class MainWindow
             ? "No scan yet. Scan the line (or open a file with a scan), then ⚖ From weight."
             : _measuredLine is not { HasDensity: true }
                 ? $"Scan: {nScan} points.\n\nNo density yet: weigh the line and press ⚖ From weight " +
-                  "(whole line, or head and running line weighed separately)."
+                  "(whole line; or write where the head ends, then weigh head and running line separately)."
                 : _measuredResult is null ? "Cannot compute the photograph." : null;
         MeasuredSummaryText.Text = empty ?? "";
         MeasuredSummaryText.Visibility = empty is null ? Visibility.Collapsed : Visibility.Visible;
@@ -298,36 +299,39 @@ public partial class MainWindow
             return;
         }
         var segs = ProjectSegments.OrderBy(s => s.StartCm).ToList();   // only the nodes check
-        var dlg = new WeightToDensityDialog(segs, scan, existingLine: true, headEndGuess: _measuredLine?.HeadEndCm, previous: _measuredLine)
+        var dlg = new WeightToDensityDialog(segs, scan, existingLine: true, headEnd: _measuredLine?.HeadEndCm, previous: _measuredLine)
             { Owner = Window.GetWindow(this) };
         try { if (dlg.ShowDialog() != true) return; }
         finally { dlg.Close(); }
 
         var range = (From: _measuredLine?.RangeFromCm, To: _measuredLine?.RangeToCm);   // survives a new weighing
+        double? headEnd = _measuredLine?.HeadEndCm;
+        _measuredLine = new MeasuredLineData();
         if (dlg.IsTwoMaterials)
         {
-            bool one = Math.Abs(dlg.HeadDensity - dlg.RunningDensity) <= WeightToDensityDialog.MergeThreshold;
-            _measuredLine = one
-                ? new MeasuredLineData { DensityGCm3 = dlg.CombinedDensity, HeadEndCm = dlg.HeadEndCm }
-                : new MeasuredLineData
-                  {
-                      HeadDensityGCm3 = dlg.HeadDensity, RunningDensityGCm3 = dlg.RunningDensity, HeadEndCm = dlg.HeadEndCm,
-                  };
-            UiStatus = one
-                ? $"Existing line: head {dlg.HeadDensity:0.000} and running {dlg.RunningDensity:0.000} differ by ≤ {WeightToDensityDialog.MergeThreshold:0.00} — one material ρ {dlg.CombinedDensity:0.000} g/cm³"
-                : $"Existing line: head ρ {dlg.HeadDensity:0.000} (to {dlg.HeadEndCm:0} cm) · running line ρ {dlg.RunningDensity:0.000} g/cm³";
+            _measuredLine.SetFromTwoWeighings(dlg.Weighings);
+            UiStatus = TwoWeighingsText(_measuredLine);
         }
         else
         {
-            _measuredLine = new MeasuredLineData { DensityGCm3 = dlg.ResultDensity, HeadEndCm = _measuredLine?.HeadEndCm };
+            _measuredLine.DensityGCm3 = dlg.ResultDensity;
+            _measuredLine.HeadEndCm = headEnd;
+            _measuredLine.Weighings = dlg.Weighings;
             UiStatus = $"Existing line: ρ {dlg.ResultDensity:0.000} g/cm³ (whole line, core included) — V {dlg.UsedVolumeCm3:0.000} cm³ from the scan";
         }
         _measuredLine.RangeFromCm = range.From;
         _measuredLine.RangeToCm = range.To;
-        _measuredLine.Weighings = dlg.Weighings;
         _measuredLine.MeasuredAt = DateTime.UtcNow;
         MarkDirty();
         RefreshMeasuredLine();
+    }
+
+    private static string TwoWeighingsText(MeasuredLineData m)
+    {
+        double h = m.Weighings[0].WeightG / m.Weighings[0].VolumeCm3, r = m.Weighings[1].WeightG / m.Weighings[1].VolumeCm3;
+        return m.IsTwoMaterials
+            ? $"Existing line: head ρ {h:0.000} (to {m.HeadEndCm:0.#} cm) · running line ρ {r:0.000} g/cm³"
+            : $"Existing line: head {h:0.000} and running {r:0.000} differ by ≤ {MeasuredLineData.MergeThreshold:0.00} — one material ρ {m.DensityGCm3:0.000} g/cm³";
     }
 
     private void MeasuredHeadEndBox_KeyDown(object sender, KeyEventArgs e)
@@ -339,22 +343,57 @@ public partial class MainWindow
 
     private void MeasuredHeadEndBox_LostFocus(object sender, RoutedEventArgs e) => ApplyMeasuredHeadEnd();
 
+    /// <summary>The only place where the head end is set (Stefano 31/12/2026), before or after the weighing.
+    /// Pieces weighed separately were cut there: same weights, new volumes, new densities.</summary>
     private void ApplyMeasuredHeadEnd()
     {
-        if (_measuredLine is null || _measuredLine.IsTwoMaterials) return;   // two: set by the weighings
+        if (MeasuredHeadEndBox.IsReadOnly) return;
+        void Refuse(string why) { UiStatus = why; MeasuredHeadEndBox.Text = _measuredLine?.HeadEndCm?.ToString("0.#", CultureInfo.InvariantCulture) ?? ""; }
+
         string t = MeasuredHeadEndBox.Text.Trim().Replace(',', '.');
-        double? v = null;
+        double? old = _measuredLine?.HeadEndCm, v = null;
         if (t.Length > 0)
         {
-            if (!double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out double x) || x <= 0)
+            if (!double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out double x) || !double.IsFinite(x) || x <= 0)
             {
-                UiStatus = "Head end: a position in cm, or empty for no head";
+                Refuse("Head end: a position in cm, or empty for no head");
                 return;
             }
             v = x;
         }
-        if (Nullable.Equals(v, _measuredLine.HeadEndCm)) return;
-        _measuredLine.HeadEndCm = v;
+        // The box shows one decimal: an untouched one must not move the boundary.
+        if (v is null && old is null || v is double n && old is double o && Math.Abs(n - o) < 0.051) return;
+        if (v is double p && AnalysisExtent() is { } ext && (p <= ext.A || p >= ext.B))
+        {
+            Refuse($"Head end: it must fall inside the line analysed ({ext.A:0.#}–{ext.B:0.#} cm)");
+            return;
+        }
+
+        if (_measuredLine is { IsWeighedInTwo: true } m && v is double end)
+        {
+            var (head, run) = (m.Weighings[0], m.Weighings[1]);
+            var scan = WholeScan().OrderBy(q => q.X).ToList();
+            double vh = WeightToDensityDialog.ScanVolume(scan, head.FromCm, end, out _, out _);
+            double vr = WeightToDensityDialog.ScanVolume(scan, end, run.ToCm, out _, out _);
+            if (vh <= 0 || vr <= 0) { Refuse("Head end: outside the pieces that were weighed"); return; }
+            m.SetFromTwoWeighings(new()
+            {
+                new() { Piece = head.Piece, FromCm = head.FromCm, ToCm = end, WeightG = head.WeightG, VolumeCm3 = vh },
+                new() { Piece = run.Piece, FromCm = end, ToCm = run.ToCm, WeightG = run.WeightG, VolumeCm3 = vr },
+            });
+            UiStatus = TwoWeighingsText(m) + ", recomputed";
+        }
+        else if (v is null && _measuredLine is { IsTwoMaterials: true })
+        {
+            Refuse("Two materials: the head end is where they meet. Weigh the line whole to have a single one");
+            return;
+        }
+        else
+        {
+            _measuredLine ??= new MeasuredLineData();
+            _measuredLine.HeadEndCm = v;
+            if (!_measuredLine.HasData) _measuredLine = null;
+        }
         MarkDirty();
         RefreshMeasuredLine();
     }
@@ -364,8 +403,9 @@ public partial class MainWindow
         if (_measuredLine is null) return;
         if (MessageBox.Show("Forget the measured densities and weighings of the existing line?\n\nThe scan stays; the design is not touched.",
                 "Existing line", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        _measuredLine = _measuredLine.HasRange
-            ? new MeasuredLineData { RangeFromCm = _measuredLine.RangeFromCm, RangeToCm = _measuredLine.RangeToCm } : null;
+        var kept = new MeasuredLineData   // the ends and the head end belong to the scan, not to the scale
+            { RangeFromCm = _measuredLine.RangeFromCm, RangeToCm = _measuredLine.RangeToCm, HeadEndCm = _measuredLine.HeadEndCm };
+        _measuredLine = kept.HasData ? kept : null;
         MarkDirty();
         RefreshMeasuredLine();
         UiStatus = "Existing line: measured densities cleared";

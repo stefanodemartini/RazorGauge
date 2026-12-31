@@ -319,48 +319,9 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     public string FilteredOpacityStatus  => $"{_vm.Settings.Chart.FilteredOpacity:0.00}";
     public string DrawModeStatus         => _segmentDrawMode ? "DISEGNO SEGMENTI ATTIVO" : string.Empty;
 
-    /// <summary>
-    /// The line's declared behaviour in the water. Kept in sync with the physics by
-    /// UpdateSinkingSpeeds once any density is set, the way the two-way flag always was.
-    /// </summary>
-    public LineDensityClass LineType
-    {
-        get => _lineType;
-        set
-        {
-            if (_lineType == value) return;
-            _lineType = value;
-            OnPropertyChanged(nameof(LineType));
-            OnPropertyChanged(nameof(IsFloatingType));
-            OnPropertyChanged(nameof(IsNeutralType));
-            OnPropertyChanged(nameof(IsSinkingType));
-            OnPropertyChanged(nameof(IsSinking));
-            UpdateLineTypeUI();
-            MarkDirty();
-        }
-    }
-
-    // One per radio button. A setter only acts on being checked: WPF also fires the unchecked
-    // sibling, and acting on that would write the type twice per click, the second time wrongly.
-    public bool IsFloatingType
-    {
-        get => _lineType == LineDensityClass.Floating;
-        set { if (value) LineType = LineDensityClass.Floating; }
-    }
-    public bool IsNeutralType
-    {
-        get => _lineType == LineDensityClass.Neutral;
-        set { if (value) LineType = LineDensityClass.Neutral; }
-    }
-    public bool IsSinkingType
-    {
-        get => _lineType == LineDensityClass.Sinking;
-        set { if (value) LineType = LineDensityClass.Sinking; }
-    }
-
-    /// <summary>"Anything but floating" — what the compensation tools and the saved file care
-    /// about. A neutral line is density-engineered, so it keeps them.</summary>
-    public bool IsSinking => _lineType != LineDensityClass.Floating;
+    /// <summary>What the header shows: the behaviour computed by UpdateSinkingSpeeds. Without a density
+    /// there is nothing to compute, so nothing is claimed.</summary>
+    public string LineTypeText => ProjectSegments.Any(s => s.SpecWeightGCm3 > 0) ? _lineType.ToLabel() : "—";
     public bool IsFullLine
     {
         get => _isFullLine;
@@ -576,8 +537,12 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             if (_kind == TabKind.None && e.Action == NotifyCollectionChangedAction.Add && _plotInitialized)
                 SetKind(TabKind.Analysis);
             // Scan thrown away: its analysed stretch means nothing on the next one.
-            if (e.Action == NotifyCollectionChangedAction.Reset && _measuredLine is { HasRange: true })
-                _measuredLine.RangeFromCm = _measuredLine.RangeToCm = null;
+            if (e.Action == NotifyCollectionChangedAction.Reset && _measuredLine is { } ml)
+            {
+                ml.RangeFromCm = ml.RangeToCm = null;
+                if (!ml.HasDensity) { ml.HeadEndCm = null; MeasuredHeadEndBox.Text = ""; }   // nor does a head end not weighed yet
+                if (!ml.HasData) _measuredLine = null;
+            }
             JoinScanInProgress();
             if (_vm.Points.Count <= 1) UpdateGaugeScanUi();
             RefreshPlot();
@@ -1589,11 +1554,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _waterTempC       = project.WaterTempC;
         OnPropertyChanged(nameof(UseSharedDensity));
         OnPropertyChanged(nameof(SharedDensity));
-        OnPropertyChanged(nameof(IsSinking));
-        OnPropertyChanged(nameof(LineType));   // the three radios: they stayed on Floating (31/12/2026)
-        OnPropertyChanged(nameof(IsFloatingType));
-        OnPropertyChanged(nameof(IsNeutralType));
-        OnPropertyChanged(nameof(IsSinkingType));
         OnPropertyChanged(nameof(IsFullLine));
         OnPropertyChanged(nameof(WaterIsSalt));
         OnPropertyChanged(nameof(WaterTempC));
@@ -4053,7 +4013,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
 
         // Auto-sync the line type to the physics — only when at least one segment has a density
-        // set (don't override the choice when nothing is computed). The fastest section decides:
+        // set (nothing computed: the file's own value stays). The fastest section decides:
         // a line with one sinking section is not a floating line, which is also why a sink tip
         // reads as sinking here while the per-section column keeps showing the sections apart.
         if (anyComputed)
@@ -4064,15 +4024,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             if (_lineType != solved)
             {
                 _lineType = solved;
-                OnPropertyChanged(nameof(LineType));
-                OnPropertyChanged(nameof(IsFloatingType));
-                OnPropertyChanged(nameof(IsNeutralType));
-                OnPropertyChanged(nameof(IsSinkingType));
-                OnPropertyChanged(nameof(IsSinking));
-                UpdateLineTypeUI();
                 MarkDirty();
             }
         }
+        UpdateLineTypeUI();   // always: a file opened as floating kept the Sink Map button
+        OnPropertyChanged(nameof(LineTypeText));
 
         // NC min/max sink speeds — the achievable range offered by the Compensate dialog. Pulls
         // in both local extremes (Start and End) of every uniform-density segment, not just one
@@ -6964,7 +6920,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 host.OpenFileInTab(path);
             });
         // Not owned: an owned window always floats above this one, which hides the line just
-        // opened here with "Open in Profiler". Closing is chained by hand instead (below).
+        // opened here from "Export .flp…". Closing is chained by hand instead (below).
         _prototypeWindow.Closed += (_, _) => _prototypeWindow = null;
         _prototypeWindow.Show();
     }

@@ -12,15 +12,25 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 31/12/2026 (7): densità del progetto e Set from (C1, C2)
+## PUNTO DI RIPRESA — 31/12/2026 (8): indicatore, tratti in cm, finestra Prototype (C3, C4, A7)
+
+**Richiesta di Stefano:** procedere con indicatore, tratti in cm e finestra Prototype. **Fatto:** (C3) Floating/Neutral/Sinking è un indicatore
+**In water:**, "—" senza densità, anche nel PDF; (C4) inizio, fine e *Head ends at* solo nel pannello Existing Line, la finestra del peso chiede
+solo che cosa si è pesato e i grammi. *Head ends at* si scrive anche prima della pesata e, con due pesate, spostarlo ricalcola le densità. Tolto
+*Stretch of the scan* (mai usato in 65 linee d'archivio; al suo posto Analyse from/to, pesata, Whole scan); (A7) nel Prototype un solo **Export .flp…**, che
+poi chiede se aprire il progetto. **Corretto:** aprendo una linea floating il pulsante Sink Map restava visibile. **Provato** via harness su copia
+dell'archivio: Airflo 40+ con le stesse densità di prima (1.058/0.793), confine 1080→1200→1080 torna identico, pesate vecchie con avviso, linee
+importate, linea mai pesata, Clear, scan cancellato, export con e senza apertura. **Non provato:** uso col mouse.
+**Da fare, se Stefano conferma:** gruppo 4 (finestra unica per le tre famiglie, testi tutti in inglese).
+
+## 31/12/2026 (7): densità del progetto e Set from (C1, C2)
 
 **Richiesta di Stefano:** procedere con la densità del progetto e Set from. **Fatto** (`Views/MainWindow.Density.cs`): la casella si chiama
 **Compound ρ (M1)**; **Set from ▾** riunisce From weight e From sink speed (la densità della linea di riferimento resta in Reference ▾); M1 in grigio
 nella tabella Nozzles; doppio clic su una densità di segmenti, ugelli o zone = si va dove si imposta. **Corretti:** nei file IsoSink si potevano
 riscrivere le densità di M2-M4 (il profilo restava quello di prima); in un progetto nuovo la colonna Sp.W. era modificabile fino al primo
 salvataggio e riapertura. **Provato** via harness: doppi clic su linea a 4 materiali, a uno e su file bloccato, voci del menu e i due dialoghi, il
-progetto non risulta modificato. **Non provato:** uso col mouse. **Da fare, se Stefano conferma:** C3 (Floating/Neutral/Sinking come
-indicatore), C4 (tratti in cm dell'analisi), A7 (Export .flp e Open in Profiler), poi gruppo 4.
+progetto non risulta modificato. **Non provato:** uso col mouse.
 
 ## 31/12/2026 (6): l'archivio nella libreria dei prototipi (B7)
 

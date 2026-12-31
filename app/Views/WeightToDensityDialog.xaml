@@ -25,6 +25,11 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="0,4,0,0"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
@@ -68,16 +73,6 @@
                          Checked="Scope_Changed"/>
             <RadioButton x:Name="CustomRadio" Content="Custom segment selection"
                          Checked="Scope_Changed"/>
-            <RadioButton x:Name="RangeRadio" Content="Stretch of the scan (from – to)"
-                         Checked="Scope_Changed"/>
-            <StackPanel x:Name="RangePanel" Orientation="Horizontal" Visibility="Collapsed" Margin="20,6,0,0">
-                <TextBlock Text="from" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <TextBox x:Name="RangeFromBox" Width="64" TextChanged="RangeBox_TextChanged"/>
-                <TextBlock Text="to" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="8,0,6,0"/>
-                <TextBox x:Name="RangeToBox" Width="64" TextChanged="RangeBox_TextChanged"/>
-                <TextBlock Text=" cm" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
-            </StackPanel>
-
             <!-- Segment checklist (shown for Custom scope) -->
             <Border x:Name="SegmentListBorder" Visibility="Collapsed"
                     BorderBrush="#2E3548" BorderThickness="1"
@@ -90,48 +85,35 @@
 
             <RadioButton x:Name="TwoRadio" Content="Head and running line weighed separately (two materials)"
                          Checked="Scope_Changed" Visibility="Collapsed"/>
+            <TextBlock x:Name="TwoHint" Visibility="Collapsed" FontSize="11" Foreground="{StaticResource TextMuted}"
+                       TextWrapping="Wrap" Margin="20,3,0,0"/>
 
             <!-- Divider -->
             <Rectangle Height="1" Fill="#2E3548" Margin="0,18,0,14"/>
 
-            <!-- Two materials: each piece its own stretch of the scan and its own weight -->
+            <!-- Two materials: the pieces, cut where the panel says the head ends, and their weights -->
             <StackPanel x:Name="TwoPanel" Visibility="Collapsed">
-                <TextBlock FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"
-                           Text="Each piece: its stretch of the scan (head first, from the tip) and its weight on the scale. The head material is applied from the start of the line to the end of the head stretch, the running line material after it."/>
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="96"/>
-                        <ColumnDefinition Width="56"/>
-                        <ColumnDefinition Width="20"/>
-                        <ColumnDefinition Width="56"/>
-                        <ColumnDefinition Width="30"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="18"/>
+                        <ColumnDefinition Width="88"/>
+                        <ColumnDefinition Width="26"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Column="1" Text="from cm" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center"/>
-                    <TextBlock Grid.Column="3" Text="to cm" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center"/>
-                    <TextBlock Grid.Column="5" Text="weight" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="HeadLabel" Text="Head" FontSize="12" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" x:Name="HeadWeightBox" TextChanged="WeightBox_TextChanged" Margin="0,3"/>
+                    <TextBlock Grid.Column="2" Text=" g" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" x:Name="HeadInfo" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
-                    <TextBlock Grid.Row="1" Text="Head" FontSize="12" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="HeadFromBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
-                    <TextBox Grid.Row="1" Grid.Column="3" x:Name="HeadToBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
-                    <TextBox Grid.Row="1" Grid.Column="5" x:Name="HeadWeightBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
-                    <TextBlock Grid.Row="1" Grid.Column="6" Text=" g" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="2" Grid.ColumnSpan="7" x:Name="HeadInfo" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-
-                    <TextBlock Grid.Row="3" Text="Running line" FontSize="12" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
-                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="RunFromBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
-                    <TextBox Grid.Row="3" Grid.Column="3" x:Name="RunToBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
-                    <TextBox Grid.Row="3" Grid.Column="5" x:Name="RunWeightBox" TextChanged="RangeBox_TextChanged" Margin="0,3"/>
-                    <TextBlock Grid.Row="3" Grid.Column="6" Text=" g" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="4" Grid.ColumnSpan="7" x:Name="RunInfo" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Grid.Row="2" x:Name="RunLabel" Text="Running line" FontSize="12" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="RunWeightBox" TextChanged="WeightBox_TextChanged" Margin="0,3"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text=" g" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Grid.ColumnSpan="3" x:Name="RunInfo" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                 </Grid>
                 <TextBlock x:Name="TwoWarning" Visibility="Collapsed" FontSize="11" Foreground="{StaticResource Warn}"
                            TextWrapping="Wrap" Margin="0,0,0,8"/>

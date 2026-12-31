@@ -544,7 +544,8 @@ dove scan e nodi si sovrappongono. Servono lo scan, la densità misurata e i nod
 
 ### Floating / Neutral / Sinking
 
-Tre tipi, non più due. Il selettore in testa al pannello Design Project ha ora anche **Neutral**.
+In testa al pannello Design Project, **In water:** dice come si comporta la linea. Dal 31/12/2026 è un **indicatore, non una scelta**: lo
+calcola l'app dalle densità e dall'acqua (prima il selettore veniva comunque riscritto dal calcolo). Senza densità mostra **—**, e così il PDF.
 
 **Il neutro non è un terzo stato fisico.** Sotto la densità dell'acqua una linea galleggia, sopra
 affonda: non c'è altro. "Neutral" è una **banda di affondamento molto lento**, abbastanza lenta da
@@ -563,8 +564,7 @@ più lenta che hai davvero progettato come sinking esce a **0.23 in/s** (`ST27 -
 la banda neutra le sta sotto senza toccarla. In archivio c'è anche un buco coerente: le floating
 arrivano a ρ 0.972, le sinking partono da 1.006 — il neutro sta esattamente nel mezzo.
 
-- Il tipo **si aggiorna automaticamente in base alla fisica** appena una densità è impostata, come
-  faceva il flag a due stati. **Decide la sezione più veloce**: una linea con un tratto affondante
+- Il tipo **si aggiorna da solo** a ogni cambio di densità, diametri o acqua. **Decide la sezione più veloce**: una linea con un tratto affondante
   non è una linea floating
 - Per linee floating gli strumenti di compensazione restano nascosti; per le **neutre no** — una
   neutra è ingegnerizzata in densità, è semmai il caso in cui servono di più
@@ -576,7 +576,7 @@ dalla velocità già calcolata per essa. Su un taper decide l'estremo più veloc
 "Floating" solo se non affonda in nessun punto.
 
 Serve perché **un sink tip è esattamente una linea le cui sezioni non concordano** — la cosa che un
-tipo unico per tutta la linea non può dire. Il selettore in alto resta la sintesi (e per un sink tip
+tipo unico per tutta la linea non può dire. L'indicatore in alto resta la sintesi (e per un sink tip
 dirà "Sinking", perché la punta affonda); la colonna mostra com'è fatta davvero.
 
 ### RX ON / OFF — cosa ferma davvero
@@ -814,14 +814,14 @@ core, ugelli e zone del Design Mode non vengono toccati, e viceversa).
 non entra. I nodi del progetto, se ci sono, servono solo come **controllo** (volume dai nodi e differenza in %, avviso
 oltre ±2%). Scelte:
 - **Whole line analysed** — tutta la linea pesata intera (il tratto *Analyse from … to …*, di norma tutto lo scan);
-- **Stretch of the scan (from–to)** — un pezzo tagliato, o per escludere un'asola (l'ombra del tratto doppio falsa
-  il volume);
 - **Head and running line weighed separately (two materials)** — per le linee con testa di densità diversa dalla
   running line. Una sola pesata dà solo la **media** (una equazione, due incognite): servono **due pesate separate**
-  (pezzi staccati). Per ciascun pezzo tratto dello scan (la testa per prima dalla punta) e peso; il confine è la fine
-  del tratto della testa. Se le due densità differiscono di ≤ 0.02 g/cm³ diventano un materiale solo.
+  (pezzi staccati). **Prima** si scrive nel pannello dove finisce la testa (*Head ends at*), poi nella finestra si danno solo i due pesi:
+  la testa va dall'inizio al confine, la running line dal confine alla fine. Senza *Head ends at* la scelta è spenta e lo dice. Se le due densità differiscono di ≤ 0.02 g/cm³ diventano un materiale solo.
   Massimo due materiali: le linee con più tratti di densità sono linee compensate, cioè progetto.
-**Cambiare un peso (28/12/2026):** riaprendo **⚖ From weight…** ci sono già tipo di pesata, tratti e pesi registrati: si corregge la
+**Inizio, fine e confine della testa si indicano solo nel pannello** (31/12/2026); la finestra chiede solo che cosa si è pesato e quanto. Per un
+solo spezzone pesato (prima *Stretch of the scan*): *Analyse from … to …* sullo spezzone, pesata, poi **↔ Whole scan** (la densità resta).
+**Cambiare un peso (28/12/2026):** riaprendo **⚖ From weight…** ci sono già tipo di pesata e pesi registrati: si corregge la
 cifra e Apply. Se il peso era stato preso su un tratto diverso da quello analizzato ora (nodo tolto dopo), un avviso lo ricorda.
 Avvisi: scan che non copre il tratto, buchi > 3 cm. Le pesate (tratto, peso, volume, differenza coi nodi) vengono
 registrate e compaiono nella fotografia e nel PDF.
@@ -833,8 +833,10 @@ raggruppati per sezione: *Profile* (lunghezza, Ø min–max, volume, baricentro,
 testa, running line), *Density* (per tratto e pesate), *Sink speed* (corpo rigido intero/testa/running, intervallo
 locale). Un asterisco sui 30 ft = scan più corto di 30 ft (classe calcolata su tutto lo scan).
 
-**Head ends at [cm]** — con un materiale solo dice quale parte riportare come testa (vuoto = nessuna testa); con due
-materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il confine è una linea arancione tratteggiata.
+**Head ends at [cm]** — dove finisce la testa; si può scrivere anche prima della pesata. Con un materiale solo dice quale parte riportare come
+testa (vuoto = nessuna testa). Se testa e running line sono state pesate separate è il punto del taglio: spostandolo le due densità
+**si ricalcolano** dagli stessi pesi. Di sola lettura solo se le due densità non hanno pesate registrate (linee importate). **✕ Clear** toglie
+densità e pesate, non il confine né inizio e fine. Sul grafico dello scan il confine è una linea arancione tratteggiata.
 
 **Analyse from … to … [cm] (28/12/2026)** — quale tratto dello scan **è la linea**: serve a lasciare fuori un nodo di giunzione o
 un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiviata, in tre modi: scrivendo le due posizioni
@@ -1450,7 +1452,8 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
 - **Close gaps** → fa scorrere i pezzi verso sinistra in modo che ognuno inizi dove finisce il precedente.
 - **Export .flp…** → la linea finita come progetto normale: la sua *scansione* è il profilo assemblato
   (pezzi uniti testa-a-testa da X = 0; a ogni giunzione il salto di Ø è registrato con due punti alla
-  stessa X). Le Notes contengono la lista di taglio. Una sola ρ diventa la
+  stessa X). Le Notes contengono la lista di taglio. Dopo il salvataggio chiede **se aprirla subito** come progetto
+  (dal 31/12/2026; prima c'era un secondo pulsante, *Open in Profiler*). Una sola ρ diventa la
   densità del progetto; da 2 a 4 diventano M1 (la più lunga) e zone, coi diametri lasciati come misurati. Se i pezzi hanno core
   diversi ogni tratto prende la densità della sezione intera (stessa massa) e il progetto resta senza core. Con più di 4 densità, o
   un tratto senza, la densità non viene scritta e le Notes lo dicono.
@@ -1462,8 +1465,6 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
   per densità diventano un materiale solo; Compensate conserva la massa che ogni tratto ha davvero, con materiali nuovi a 2 decimali. I
   gradini delle giunzioni restano anche nell'IsoSink: vanno raccordati a mano nel progetto prima di Compensate. Tagliare prima i cappi
   alle estremità dei pezzi, altrimenti finiscono nel profilo.
-- **Open in Profiler** → esporta e apre subito il risultato nella finestra principale (chiede prima di
-  salvare il progetto aperto, se modificato).
 - Se al momento dell'export ci sono ancora sovrapposizioni viene chiesta conferma: le parti sovrapposte
   finirebbero due volte nella linea.
 

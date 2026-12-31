@@ -46,6 +46,28 @@ public class MeasuredLineData
     public bool InRange(double xCm) => xCm >= (RangeFromCm ?? double.MinValue) - 1e-6 && xCm <= (RangeToCm ?? double.MaxValue) + 1e-6;
     public bool HasDensity => IsTwoMaterials || DensityGCm3 > 0;
 
+    /// <summary>Head and running line on the scale one at a time, cut where the head ends (also when the two
+    /// densities came out equal and the line is one material).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsWeighedInTwo => Weighings.Count == 2 && Weighings[0].Piece == "Head"
+                               && Math.Abs(Weighings[0].ToCm - Weighings[1].FromCm) < 0.5;
+
+    /// <summary>Below this difference two materials are one (same as MainWindow.DensityMergeThreshold).</summary>
+    public const double MergeThreshold = 0.02;
+
+    /// <summary>Densities from the two weighings (head first): ρ = m / V each; within the threshold, one
+    /// material with (m₁ + m₂) / (V₁ + V₂).</summary>
+    public void SetFromTwoWeighings(List<MeasuredWeighing> w)
+    {
+        double head = w[0].WeightG / w[0].VolumeCm3, run = w[1].WeightG / w[1].VolumeCm3;
+        bool one = Math.Abs(head - run) <= MergeThreshold;
+        DensityGCm3 = one ? (w[0].WeightG + w[1].WeightG) / (w[0].VolumeCm3 + w[1].VolumeCm3) : 0;
+        HeadDensityGCm3 = one ? null : head;
+        RunningDensityGCm3 = one ? null : run;
+        HeadEndCm = w[0].ToCm;
+        Weighings = w;
+    }
+
     /// <summary>Density at a point of the line (cm from the tip).</summary>
     public double DensityAt(double xCm)
         => IsTwoMaterials ? (xCm < HeadEndCm!.Value ? HeadDensityGCm3!.Value : RunningDensityGCm3!.Value) : DensityGCm3;
@@ -54,7 +76,7 @@ public class MeasuredLineData
 /// <summary>One weighing: a stretch of the scan and its weight; V is the scan volume of that stretch.</summary>
 public class MeasuredWeighing
 {
-    public string Piece { get; set; } = string.Empty;   // "Whole line", "Head", "Running line", "Stretch"
+    public string Piece { get; set; } = string.Empty;   // "Whole line", "Head", "Running line" ("Stretch": before 31/12/2026)
     public double FromCm { get; set; }
     public double ToCm { get; set; }
     public double WeightG { get; set; }
