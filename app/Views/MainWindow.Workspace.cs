@@ -117,6 +117,25 @@ public partial class MainWindow
     private void StartAnalysis_Click(object sender, RoutedEventArgs e) => NewOfKind(TabKind.Analysis);
     private void StartProject_Click(object sender, RoutedEventArgs e) => NewOfKind(TabKind.Project);
 
+    /// <summary>Third choice of the start page (Stefano 31/12/2026). A prototype is not a kind of tab: it lives
+    /// in its own window, so this tab stays as it is.</summary>
+    private void StartPrototype_Click(object sender, RoutedEventArgs e)
+    {
+        ShowPrototypeWindow();
+        _prototypeWindow!.NewPrototype();
+    }
+
+    private void OpenPrototype_Click(object sender, RoutedEventArgs e)
+    {
+        System.IO.Directory.CreateDirectory(PrototypeAssembler.DefaultFolder);
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = PrototypeAssembler.FileFilter,
+            InitialDirectory = PrototypeAssembler.DefaultFolder,
+        };
+        if (dlg.ShowDialog() == true) OpenFileInTab(dlg.FileName);
+    }
+
     private void NewMenu_Click(object sender, RoutedEventArgs e)
     {
         var m = new ContextMenu { PlacementTarget = NewBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
@@ -126,6 +145,9 @@ public partial class MainWindow
         p.Click += (_, _) => NewOfKind(TabKind.Project);
         m.Items.Add(a);
         m.Items.Add(p);
+        var t = new MenuItem { Header = "🧩  New prototype — from pieces of existing lines" };
+        t.Click += StartPrototype_Click;
+        m.Items.Add(t);
         m.IsOpen = true;
     }
 

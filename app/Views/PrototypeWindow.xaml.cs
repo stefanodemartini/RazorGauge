@@ -1020,7 +1020,10 @@ public partial class PrototypeWindow : Window
         if (!ConfirmDiscard()) e.Cancel = true;
     }
 
-    private void New_Click(object sender, RoutedEventArgs e)
+    private void New_Click(object sender, RoutedEventArgs e) => NewPrototype();
+
+    /// <summary>Starts an empty prototype; asks about unsaved changes first.</summary>
+    public void NewPrototype()
     {
         if (!ConfirmDiscard()) return;
         _project = new PrototypeProject();

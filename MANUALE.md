@@ -9,9 +9,10 @@
 
 Aprire `RazorGauge.exe` oppure fare doppio-clic su un file `.flp` per aprire direttamente un progetto.
 
-La scheda vuota mostra la **pagina iniziale** con le due scelte: **🔬 ANALYSIS** (linea esistente) o
-**📐 PROJECT** (progetto RazorBlade). Dal 28/12/2026 l'app parte **sempre** da qui: se il RazorGauge ha ancora uno scan in
-memoria non lo apre da sola, ma mostra sotto le due scelte **↻ Last scan in the gauge (N points)**, per recuperare uno scan
+La scheda vuota mostra la **pagina iniziale** con tre scelte: **🔬 ANALYSIS** (linea esistente),
+**📐 PROJECT** (progetto RazorBlade) o **🧩 PROTOTYPE** (linea costruita con pezzi di linee esistenti, dal 31/12/2026). Le prime
+due decidono il tipo della scheda; il prototipo si apre nella sua finestra (§13) e la scheda resta vuota. Dal 28/12/2026 l'app parte **sempre** da qui: se il RazorGauge ha ancora uno scan in
+memoria non lo apre da sola, ma mostra sotto le scelte **↻ Last scan in the gauge (N points)**, per recuperare uno scan
 non salvato. Lo stesso pulsante c'è nella toolbar di un'analisi vuota. Premendo **SCAN** da zero con uno scan ancora in memoria
 l'app chiede se cancellarlo (Yes), vederlo (No) o fermarsi. Se l'app viene riaperta mentre il RazorGauge sta scansionando,
 lo scan in corso si apre da solo, compresi i cm già misurati.
@@ -31,7 +32,7 @@ scheda è di un tipo solo e non cambia.
 | La scansione | è la linea analizzata | è la **linea di riferimento**: copia in sola lettura di una linea dell'archivio, contorno magenta |
 | Ponte | **📐 New project from this line…** → nuova scheda progetto con questa linea come riferimento | **📎 Reference line…** (sceglie dall'archivio), **📐 Fit from reference…**, **⇐ From existing line…** |
 
-- **New ▾** chiede quale dei due. Se la scheda contiene già l'altro tipo, il nuovo si apre in un'altra scheda.
+- **New ▾** chiede quale dei due (o un nuovo prototipo, che si apre nella finestra Prototype). Se la scheda contiene già l'altro tipo, il nuovo si apre in un'altra scheda.
 - **Open** apre un .flp. Un file con nodi di progetto si apre come **progetto**. Un vecchio file con **solo la
   scansione** si apre come **analisi**: Save la mette nell'archivio, il file non viene toccato. Se la scheda
   contiene l'altro tipo, il file si apre in un'altra scheda.
@@ -1275,11 +1276,15 @@ Differenze dalle zone ugello (§5):
 
 ## 13. Prototipo da Pezzi Scansionati
 
-Finestra separata (**🧩 Prototype…** nella toolbar) per costruire un prototipo di linea usando solo
+Finestra separata (**🧩 New prototype** / **Open prototype…** nella pagina iniziale, **New ▾ → New prototype**, o
+**🧩 Prototype…** nella toolbar di un progetto) per costruire un prototipo di linea usando solo
 pezzi reali già scansionati: si prendono dalla libreria, si sovrappongono sul grafico per confrontare
 i diametri, si tagliano a una o entrambe le estremità e si ruotano di 180°. **Dove tagliare lo decide
 l'utente** — la finestra mostra solo i diametri e segnala come combaciano le giunzioni. Non è una
 progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posizionano soltanto.
+
+**New prototype** parte sempre da un prototipo vuoto: se nella finestra ce n'è già uno non salvato chiede prima se salvarlo.
+**🧩 Prototype…** nella toolbar riporta invece in primo piano quello aperto.
 
 ### Libreria pezzi
 - Pannello a sinistra: tutti i `.flp` con una scansione nella cartella libreria **e nelle sottocartelle**

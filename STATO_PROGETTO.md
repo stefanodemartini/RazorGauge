@@ -12,7 +12,15 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 31/12/2026 (2): densita' e velocita' di affondamento nei prototipi
+## PUNTO DI RIPRESA — 31/12/2026 (3): PROTOTYPE, terza scelta all'apertura
+
+**Richiesta di Stefano:** all'apertura una terza scelta per creare prototipi da pezzi di flyline esistenti. **Fatto:** scheda
+**🧩 PROTOTYPE** nella pagina iniziale (New prototype, Open prototype...) e voce in **New ▾**. Il prototipo resta nella sua finestra, unica per
+tutte le schede, e la scheda resta vuota; New parte da un prototipo vuoto e chiede prima di scartarne uno non salvato. **Provato** via harness
+nell'app vera: pagina a 1600, 1200 e 900 px (la larghezza minima), nuovo, apri, nuovo con prototipo non salvato, voci del menu. **Non provata a
+mano:** la scelta del file in Open prototype. Da fare: le prove a mano aperte qui sotto.
+
+## 31/12/2026 (2): densita' e velocita' di affondamento nei prototipi
 
 **Richiesta di Stefano:** i pezzi conservano la densita', per vedere nella finestra la sink speed del prototipo assemblato.
 **Fatto:** un pezzo puo' avere piu' densita' (`PrototypePiece.DensityZones`), quindi testa + running line resta un pezzo solo, senza
