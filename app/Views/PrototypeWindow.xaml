@@ -210,20 +210,28 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <DockPanel Grid.Row="0">
-                        <Button DockPanel.Dock="Right" Content="↻" Style="{StaticResource BtnGhost}" Height="24" Padding="8,0" Click="RefreshLibrary_Click" ToolTip="Rescan the library folder"/>
-                        <Button DockPanel.Dock="Right" Content="Folder…" Style="{StaticResource BtnGhost}" Height="24" Padding="8,0" Click="ChangeLibrary_Click" ToolTip="Choose the library folder (also in Settings)"/>
+                        <Button DockPanel.Dock="Right" Content="↻" Style="{StaticResource BtnGhost}" Height="24" Padding="8,0" Click="RefreshLibrary_Click" ToolTip="Read the archive and the folder again"/>
+                        <Button x:Name="FolderBtn" DockPanel.Dock="Right" Content="Folder…" Style="{StaticResource BtnGhost}" Height="24" Padding="8,0" Click="ChangeLibrary_Click" ToolTip="Choose the library folder (also in Settings)"/>
                         <TextBlock Text="PIECE LIBRARY" Foreground="{StaticResource TextMuted}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center"/>
                     </DockPanel>
-                    <TextBlock Grid.Row="1" x:Name="LibraryFolderText" Foreground="{StaticResource TextMuted}" FontSize="10" TextTrimming="CharacterEllipsis" Margin="0,2,0,6"/>
-                    <TextBox Grid.Row="2" x:Name="LibraryFilterBox" Style="{StaticResource DarkBox}" Margin="0,0,0,6" TextChanged="LibraryFilter_TextChanged" ToolTip="Filter by name or folder"/>
+                    <StackPanel Grid.Row="1" Margin="0,4,0,6">
+                        <UniformGrid Columns="2">
+                            <ToggleButton x:Name="ArchiveSourceBtn" Content="🗄 Archive" IsChecked="True" Style="{StaticResource ToggleBase}" Height="26" Padding="4,0" Margin="0,0,2,0"
+                                          Click="LibrarySource_Click" ToolTip="The lines of the Line Archive, latest scan first"/>
+                            <ToggleButton x:Name="FilesSourceBtn" Content="📐 Files" Style="{StaticResource ToggleBase}" Height="26" Padding="4,0" Margin="2,0,0,0"
+                                          Click="LibrarySource_Click" ToolTip="The project files (.flp) with a scan in the library folder"/>
+                        </UniformGrid>
+                        <TextBlock x:Name="LibraryFolderText" Foreground="{StaticResource TextMuted}" FontSize="10" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <TextBox Grid.Row="2" x:Name="LibraryFilterBox" Style="{StaticResource DarkBox}" Margin="0,0,0,6" TextChanged="LibraryFilter_TextChanged" ToolTip="Search both lists: name, brand, size, source, colour, lot, notes, date, folder"/>
                     <ListBox Grid.Row="3" x:Name="LibraryList" Background="#161922" BorderBrush="{StaticResource BorderBrush2}"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              MouseDoubleClick="LibraryList_MouseDoubleClick">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="2,3" ToolTip="{Binding Path}">
+                                <StackPanel Margin="2,3" ToolTip="{Binding Tip}">
                                     <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding Folder}" Foreground="{StaticResource TextMuted}" FontSize="10"/>
+                                    <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextMuted}" FontSize="10"/>
                                     <Path Data="{Binding Thumbnail}" Fill="#3A5A8A" Stroke="#6FA0E0" StrokeThickness="0.8" Margin="0,3,0,1" Width="200" Height="28" Stretch="None" HorizontalAlignment="Left"/>
                                     <TextBlock Text="{Binding Summary}" Foreground="{StaticResource TextMuted}" FontSize="10" FontFamily="Consolas"/>
                                 </StackPanel>

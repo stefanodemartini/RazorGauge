@@ -402,16 +402,14 @@ public partial class MainWindow
     /// </summary>
     private void ExportToPrototype_Click(object sender, RoutedEventArgs e)
     {
-        if (_vm.ScanReceiving || AnalysisExtent() is not { } r) { UiStatus = "No finished scan to export"; return; }
+        if (_vm.ScanReceiving || AnalysisExtent() is null) { UiStatus = "No finished scan to export"; return; }
         string name = string.IsNullOrWhiteSpace(_projectName) ? "Scanned line" : _projectName.Trim();
         // Head and running line of two materials stay one piece, each with its own density.
         var piece = PieceLibrary.FromScan(_vm.Points, name, _measuredLine);
         if (piece is null) { UiStatus = "The scan is too short to be a piece of a prototype"; return; }
 
-        double x0 = _vm.Points.Where(p => p.FilteredY >= ScanCleaner.MinValidDiameterMm).Min(p => p.X);
-        double cutStart = Math.Max(0, r.A - x0), cutEnd = Math.Max(0, x0 + piece.LengthCm - r.B);
         ShowPrototypeWindow();
-        _prototypeWindow!.AddPiece(piece, cutStart, cutEnd);
+        _prototypeWindow!.AddPiece(piece);
         UiStatus = $"{name} added to the prototype";
     }
 

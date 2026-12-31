@@ -33,7 +33,7 @@ public static class ScanCleaner
     }
 }
 
-/// <summary>A scanned piece available in the library folder.</summary>
+/// <summary>A scanned piece of the library: a line of the Line Archive or a project file.</summary>
 public class LibraryPiece
 {
     public string   Name          { get; init; } = string.Empty;
@@ -48,12 +48,24 @@ public class LibraryPiece
     public string     CoreType    { get; init; } = string.Empty;
     public CoreModel? Core        { get; init; }
 
+    /// <summary>Left out of the analysis at the two ends (its start and end): the piece arrives already
+    /// cut there, and the whole scan goes along so the cut can be taken back.</summary>
+    public double TrimStartCm { get; init; }
+    public double TrimEndCm   { get; init; }
+    /// <summary>Second row in the library list: folder of the file, or date and source of the archived line.</summary>
+    public string Detail      { get; init; } = string.Empty;
+    /// <summary>What the library filter looks in.</summary>
+    public string SearchText  { get; init; } = string.Empty;
+    public string Tip         { get; init; } = string.Empty;
+
     public double LengthCm => Xs.Length > 0 ? Xs[^1] : 0;
-    public double MinD     => Ds.Length > 0 ? Ds.Min() : 0;
-    public double MaxD     => Ds.Length > 0 ? Ds.Max() : 0;
+    public double KeptCm   => LengthCm - TrimStartCm - TrimEndCm;
+    private IEnumerable<double> KeptDs => Ds.Where((_, i) => Xs[i] >= TrimStartCm - 1e-6 && Xs[i] <= LengthCm - TrimEndCm + 1e-6);
+    public double MinD     => KeptDs.DefaultIfEmpty(0).Min();
+    public double MaxD     => KeptDs.DefaultIfEmpty(0).Max();
 
     public string Summary =>
-        string.Create(CultureInfo.InvariantCulture, $"{LengthCm / 100.0:0.00} m   Ø {MinD:0.00}–{MaxD:0.00} mm")
+        string.Create(CultureInfo.InvariantCulture, $"{KeptCm / 100.0:0.00} m   Ø {MinD:0.00}–{MaxD:0.00} mm")
         + (DensityGCm3 > 0 || DensityZones.Count > 0
             ? "   ρ " + string.Join(" / ", DensityZones.Select(z => z.DensityGCm3).Append(DensityGCm3).Where(d => d > 0).Distinct()
                 .Select(d => d.ToString("0.00", CultureInfo.InvariantCulture)))
@@ -135,6 +147,9 @@ public static class PieceLibrary
             Name        = System.IO.Path.GetFileNameWithoutExtension(path).Trim(),
             Path        = path,
             Folder      = folder,
+            Detail      = folder,
+            SearchText  = $"{System.IO.Path.GetFileNameWithoutExtension(path)} {folder}",
+            Tip         = path,
             Xs          = xs,
             Ds          = ds,
             DensityGCm3 = density,
@@ -146,18 +161,39 @@ public static class PieceLibrary
     }
 
     /// <summary>
+    /// The lines of the Line Archive as pieces, latest scan first (Stefano, 31/12/2026: analyses live
+    /// there, the folder of .flp files no longer holds them). Same key as a piece sent from its analysis.
+    /// </summary>
+    public static List<LibraryPiece> LoadArchive()
+        => LineArchive.ListAllWithScan().Select(FromArchive).OfType<LibraryPiece>().ToList();
+
+    private static LibraryPiece? FromArchive(ArchivedLine l)
+    {
+        string date = l.ScannedAt.ToLocalTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        return FromScan(l.ScanPoints, l.DisplayName, l.Measured,
+            detail: string.Join("  ·  ", new[] { date, l.Source, l.Color }.Where(t => t.Length > 0)),
+            search: $"{l.Brand} {l.Model} {l.Size} {l.LineType} {l.Source} {l.Color} {l.Supplier} {l.Lot} {l.Notes} {date}",
+            tip: $"{l.DisplayName}\nscanned {date}" + (l.Lot.Length > 0 ? $"\nlot {l.Lot}" : "") + (l.Notes.Length > 0 ? $"\n{l.Notes}" : ""));
+    }
+
+    /// <summary>
     /// A piece straight from an analysis (Stefano, 30/12/2026): the whole scan, no file behind it. The
     /// path is a key made from the scan itself, so the same line sent twice is still recognised as one
     /// physical piece (parts, cut list, "both use the same scan"). The measured density already
     /// includes the core, so the piece carries none. Null when the scan is too short to be a piece.
     /// </summary>
-    public static LibraryPiece? FromScan(IReadOnlyCollection<MeasurementPoint> points, string name, MeasuredLineData? measured)
+    public static LibraryPiece? FromScan(IReadOnlyCollection<MeasurementPoint> points, string name, MeasuredLineData? measured,
+                                         string detail = "", string search = "", string tip = "")
     {
         var (xs, ds) = ScanCleaner.Clean(points);
         if (xs.Length < MinPoints) return null;
         var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes<double>(xs.Concat(ds).ToArray());
         double x0 = points.Where(p => p.FilteredY >= ScanCleaner.MinValidDiameterMm).Min(p => p.X);
         var (density, zones) = MeasuredDensities(measured, x0);
+        // Start and end of the analysis (a loop or a knot left out).
+        double from = Math.Max(0, (measured?.RangeFromCm ?? x0) - x0);
+        double to   = Math.Min(xs[^1], (measured?.RangeToCm ?? double.MaxValue) - x0);
+        if (to - from < 1) (from, to) = (0, xs[^1]);
         return new LibraryPiece
         {
             Name        = name,
@@ -166,6 +202,12 @@ public static class PieceLibrary
             Ds          = ds,
             DensityGCm3 = density,
             DensityZones = zones,
+            TrimStartCm = from,
+            TrimEndCm   = xs[^1] - to,
+            Detail      = detail,
+            SearchText  = search,
+            Tip         = tip,
+            Thumbnail   = BuildThumbnail(xs, ds, from, to),
         };
     }
 
@@ -196,8 +238,10 @@ public static class PieceLibrary
     /// Silhouette in a 200×28 box. X is scaled to the piece's own length (every thumbnail is full
     /// width); Y uses a fixed 2.5 mm scale so thicknesses compare across pieces at a glance.
     /// </summary>
-    private static System.Windows.Media.Geometry BuildThumbnail(double[] xs, double[] ds)
+    private static System.Windows.Media.Geometry BuildThumbnail(double[] xs, double[] ds, double from = 0, double to = double.MaxValue)
     {
+        var kept = Enumerable.Range(0, xs.Length).Where(i => xs[i] >= from - 1e-6 && xs[i] <= to + 1e-6).ToArray();
+        (xs, ds) = (kept.Select(i => xs[i] - from).ToArray(), kept.Select(i => ds[i]).ToArray());
         const double W = 200, H = 28, FullScaleMm = 2.5;
         double len = Math.Max(1, xs[^1]);
         int step = Math.Max(1, xs.Length / 200);

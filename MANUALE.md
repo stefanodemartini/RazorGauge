@@ -1303,15 +1303,18 @@ progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posi
 **🧩 Prototype…** nella toolbar riporta invece in primo piano quello aperto.
 
 ### Libreria pezzi
-- Pannello a sinistra: tutti i `.flp` con una scansione nella cartella libreria **e nelle sottocartelle**
-  (i derivati IsoSink e i file senza scan sono esclusi). Ogni pezzo mostra sagoma, lunghezza, Ø min–max e ρ
-  se il progetto sorgente ne ha una.
+- Pannello a sinistra, due elenchi (dal 31/12/2026):
+  - **🗄 Archive** (quello che si apre): le linee del **Line Archive**, dalla scansione più recente, con data, provenienza e colore. Un pezzo
+    arriva già tagliato su *Analyse from … to …* e con le densità pesate. L'elenco si aggiorna da solo quando l'archivio cambia
+  - **📐 Files**: i `.flp` con una scansione nella cartella libreria **e nelle sottocartelle** (esclusi i derivati IsoSink e i file senza scan)
+- Ogni pezzo mostra sagoma, lunghezza, Ø min–max e ρ se c'è. Una linea importata nell'archivio da un `.flp` può comparire in tutti e due.
 - La cartella si imposta in **Settings → Prototipi** oppure con **Folder…** nella finestra stessa.
   Vuota = cartella progetti predefinita (`Documenti\FlyLineProfiler\Projects`). **↻** la rilegge.
-- Casella sopra la lista: filtro per nome o sottocartella.
+- Casella sopra la lista: cerca in tutti e due gli elenchi (più parole insieme: marca, modello, classe, colore, lotto, note, data, sottocartella);
+  il numero di risultati è sui due pulsanti.
 - **Doppio clic** o **Add to prototype →**: il pezzo viene aggiunto subito dopo l'ultimo sul grafico.
 - **Da un'analisi (30/12/2026)**: nella scheda dell'analisi **Use this line ▾ → 🧩 Use it as a piece of a prototype…** aggiunge
-  quella linea dopo l'ultimo pezzo, già tagliata su *Analyse from … to …* (lo scan arriva intero: il taglio si può riprendere con
+  quella linea dopo l'ultimo pezzo (utile per una linea non ancora archiviata), già tagliata su *Analyse from … to …* (lo scan arriva intero: il taglio si può riprendere con
   la maniglia). Si ripete da altre analisi per unire più linee: la finestra Prototype è **una sola per tutte le schede** e si chiude
   con l'ultima. È una copia: analisi e archivio non cambiano. Con due densità (testa e running line) il pezzo resta **uno solo** e le
   porta entrambe, ognuna sul suo tratto (dal 31/12/2026). Con RX acceso la voce è disattivata

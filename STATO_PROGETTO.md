@@ -12,15 +12,23 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 31/12/2026 (5): Use this line e Gauge, gruppo dei menu chiuso
+## PUNTO DI RIPRESA — 31/12/2026 (6): l'archivio nella libreria dei prototipi (B7)
+
+**Richiesta di Stefano:** l'archivio nella libreria dei prototipi. **Fatto:** nella finestra Prototype la libreria ha due elenchi, **🗄 Archive** (quello
+iniziale) e **📐 Files** (i .flp della cartella, come prima). Un pezzo d'archivio arriva tagliato su inizio e fine dell'analisi, con le densità pesate, e ha
+la stessa chiave del pezzo mandato dall'analisi: riconosciuto come lo stesso pezzo fisico. Ricerca a più parole nei due elenchi; aggiornamento
+automatico quando l'archivio cambia. **Provato** via harness su copia dell'archivio: 65 linee in 0.12 s, pezzo con tratto scelto (100-1500 cm = 14.00 m),
+pezzo a due densità (41.20 g come in archivio), ricerca, linea archiviata a finestra aperta, salva/riapri. **Non provato:** uso col mouse.
+**Da fare, se Stefano conferma:** resto del gruppo 3 (C1-C4, A7), poi gruppo 4 (finestra unica delle famiglie, lingua unica).
+
+## 31/12/2026 (5): Use this line e Gauge, gruppo dei menu chiuso
 
 **Richiesta di Stefano:** procedere con B5 e B6. **Fatto:** nell'analisi **Use this line ▾** riunisce nuovo progetto, pezzo di prototipo (tolto da
 Export ▾, che ora fa solo PDF/CSV/PNG) e legame col progetto; se la linea è collegata il pulsante mostra il nome del progetto. In **Gauge ▾**
 *Clear the scan here* (era Clear Scan) e *Clear the scan here and in the gauge* (era Reset All); in vista resta solo Reset Position. **Corretto:**
 Reset All cancellava la scansione nell'app anche quando il comando non arrivava al master; ora serve il collegamento e, se il comando non parte,
 non si cancella niente. **Provato** via harness col finto master locale: voci e stato, `reset` inviato, pezzo di prototipo, legame tolto.
-**Non provato:** RazorGauge vero, comando non consegnato, uso col mouse. **Da fare, se Stefano conferma:** gruppo 3 (B7 archivio nella libreria dei
-prototipi, C1-C4, A7), poi gruppo 4 (finestra unica delle famiglie, lingua unica).
+**Non provato:** RazorGauge vero, comando non consegnato, uso col mouse. B7: vedi (6).
 
 ## 31/12/2026 (4): menu Compare, Generate, Reference, View
 

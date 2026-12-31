@@ -156,6 +156,25 @@ public static class LineArchive
         cmd.Parameters.AddWithValue("$id", id);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return null;
+        return ReadWhole(r);
+    }
+
+    /// <summary>Every line with profile and weighings, latest scan first (the prototype piece library).
+    /// A row that cannot be read is left out: it must not hide the others.</summary>
+    public static List<ArchivedLine> ListAllWithScan()
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = $"SELECT {ListColumns}, points, measured_json FROM lines ORDER BY scanned_at DESC, id DESC";
+        var list = new List<ArchivedLine>();
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+            try { list.Add(ReadWhole(r)); } catch { /* damaged row */ }
+        return list;
+    }
+
+    private static ArchivedLine ReadWhole(SqliteDataReader r)
+    {
         var line = ReadHeader(r);
         int n = r.GetOrdinal("points");
         line.ScanPoints = UnpackPoints((byte[])r.GetValue(n));

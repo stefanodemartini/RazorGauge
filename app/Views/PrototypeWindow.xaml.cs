@@ -33,7 +33,8 @@ public partial class PrototypeWindow : Window
     private bool             _dirty;
     private AssemblyResult   _result = new();
 
-    private List<LibraryPiece> _library = new();
+    private List<LibraryPiece> _library = new();          // .flp files of the folder
+    private List<LibraryPiece> _archivePieces = new();     // Line Archive
     private PrototypePiece?    _selected;
 
     private enum DragKind { None, Move, TrimLeft, TrimRight }
@@ -66,6 +67,9 @@ public partial class PrototypeWindow : Window
         SetName(_project.Name);
         ShowAllowance();
         Loaded += async (_, _) => { Recompute(); await LoadLibraryAsync(); };
+        // A line archived, weighed or deleted while this window is open.
+        LineArchive.Changed += OnArchiveChanged;
+        Closed += (_, _) => LineArchive.Changed -= OnArchiveChanged;
     }
 
     // ── Library ─────────────────────────────────────────────────────────────
@@ -86,21 +90,51 @@ public partial class PrototypeWindow : Window
         LibraryFolderText.ToolTip = folder;
         const string scanning = "Scanning library…";
         StatusText.Text = scanning;
+        var archive = LoadArchivePiecesAsync();
         _library = await Task.Run(() => PieceLibrary.Load(folder));
+        string? archiveError = await archive;
         ApplyLibraryFilter();
         if (StatusText.Text != scanning) return;   // something was added meanwhile: its message stays
-        StatusText.Text = Directory.Exists(folder)
-            ? $"{_library.Count} scanned pieces in the library"
-            : $"Library folder not found: {folder}";
+        StatusText.Text = $"{_archivePieces.Count} lines in the archive, " +
+            (Directory.Exists(folder) ? $"{_library.Count} project files with a scan" : $"library folder not found: {folder}") +
+            (archiveError == null ? "" : $"  —  could not read the Line Archive: {archiveError}");
+    }
+
+    /// <summary>Reads the archive again; returns the error, if any (the pieces already listed stay).</summary>
+    private async Task<string?> LoadArchivePiecesAsync()
+    {
+        try { _archivePieces = await Task.Run(PieceLibrary.LoadArchive); return null; }
+        catch (Exception ex) { return ex.Message; }
+    }
+
+    private void OnArchiveChanged() => Dispatcher.InvokeAsync(async () =>
+    {
+        if (await LoadArchivePiecesAsync() == null) ApplyLibraryFilter();
+    });
+
+    private bool ShowsArchive => ArchiveSourceBtn.IsChecked == true;
+
+    private void LibrarySource_Click(object sender, RoutedEventArgs e)
+    {
+        ArchiveSourceBtn.IsChecked = sender == ArchiveSourceBtn;
+        FilesSourceBtn.IsChecked   = sender == FilesSourceBtn;
+        ApplyLibraryFilter();
     }
 
     private void ApplyLibraryFilter()
     {
-        string f = LibraryFilterBox.Text.Trim();
-        LibraryList.ItemsSource = f.Length == 0
-            ? _library
-            : _library.Where(p => p.Name.Contains(f, StringComparison.OrdinalIgnoreCase)
-                               || p.Folder.Contains(f, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (LibraryList == null) return;
+        var words = LibraryFilterBox.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        List<LibraryPiece> Match(List<LibraryPiece> all) => words.Length == 0 ? all
+            : all.Where(p => words.All(w => p.SearchText.Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+        var (lines, files) = (Match(_archivePieces), Match(_library));
+        ArchiveSourceBtn.Content = $"🗄 Archive ({lines.Count})";
+        FilesSourceBtn.Content   = $"📐 Files ({files.Count})";
+        FolderBtn.Visibility = LibraryFolderText.Visibility = ShowsArchive ? Visibility.Collapsed : Visibility.Visible;
+        string? selected = (LibraryList.SelectedItem as LibraryPiece)?.Path;
+        var shown = ShowsArchive ? lines : files;
+        LibraryList.ItemsSource = shown;
+        if (selected != null) LibraryList.SelectedItem = shown.FirstOrDefault(p => p.Path == selected);
     }
 
     private void LibraryFilter_TextChanged(object sender, TextChangedEventArgs e) => ApplyLibraryFilter();
@@ -123,20 +157,20 @@ public partial class PrototypeWindow : Window
         if (LibraryList.SelectedItem is LibraryPiece lib) AddPiece(lib);
     }
 
-    /// <summary>Adds a piece after the last one, optionally already cut at its two ends (cm).</summary>
-    public void AddPiece(LibraryPiece lib, double trimStartCm = 0, double trimEndCm = 0)
+    /// <summary>Adds a piece after the last one, already cut where its analysis starts and ends.</summary>
+    public void AddPiece(LibraryPiece lib)
     {
         PushUndo();
         var piece = PrototypeAssembler.CreatePiece(lib, _project);
-        piece.TrimStartCm = trimStartCm;
-        piece.TrimEndCm   = trimEndCm;
-        piece.OffsetCm   -= trimStartCm;   // the kept part, not the cut one, starts where the last piece ends
+        piece.TrimStartCm = lib.TrimStartCm;
+        piece.TrimEndCm   = lib.TrimEndCm;
+        piece.OffsetCm   -= lib.TrimStartCm;   // the kept part, not the cut one, starts where the last piece ends
         _project.Pieces.Add(piece);
         _selected = piece;
         _fitPending = true;
         MarkDirty();
         Recompute();
-        StatusText.Text = $"Added {lib.Name} ({lib.LengthCm - trimStartCm - trimEndCm:0} cm)";
+        StatusText.Text = $"Added {lib.Name} ({lib.KeptCm:0} cm)";
     }
 
     // ── Recompute + render ─────────────────────────────────────────────────
