@@ -12,7 +12,17 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 31/12/2026 (8): indicatore, tratti in cm, finestra Prototype (C3, C4, A7)
+## PUNTO DI RIPRESA — 31/12/2026 (9): finestra unica delle famiglie, testi in inglese (gruppo 4)
+
+**Richiesta di Stefano:** procedere con la finestra unica delle famiglie e i testi in inglese. **Fatto:** `Views/GenerateFamilyDialog` al posto delle tre
+finestre, da **Generate ▾ → Family of lines…** (Line class, Sink speed, Density); casella per il valore esatto anche per la densità. Settings, stati di
+connessione e GOTO, Diagnostic Log, errori e intestazione del CSV in inglese (il firmware non è toccato: `/export` resta com'è). **Corretti:** lo slider
+delle densità arrivava a 2.50 g/cm³ e il messaggio parlava di 2.5, ma il limite del fornitore è 2.00; taper quasi nullo scritto "-+0.000" in tabella
+e, se serve, nel PDF. **Provato** via harness: 39 file generati (3 progetti, 4 casi) identici a quelli delle finestre vecchie; cambio di scelta,
+valori fuori limite, elenchi, menu. **Non provato:** uso col mouse, messaggi del RazorGauge vero (tradotti, stessa logica).
+**La razionalizzazione (gruppi 1-4) è finita.** Restano le prove a mano di Stefano sull'app e sul RazorGauge.
+
+## 31/12/2026 (8): indicatore, tratti in cm, finestra Prototype (C3, C4, A7)
 
 **Richiesta di Stefano:** procedere con indicatore, tratti in cm e finestra Prototype. **Fatto:** (C3) Floating/Neutral/Sinking è un indicatore
 **In water:**, "—" senza densità, anche nel PDF; (C4) inizio, fine e *Head ends at* solo nel pannello Existing Line, la finestra del peso chiede
@@ -21,7 +31,6 @@ solo che cosa si è pesato e i grammi. *Head ends at* si scrive anche prima dell
 poi chiede se aprire il progetto. **Corretto:** aprendo una linea floating il pulsante Sink Map restava visibile. **Provato** via harness su copia
 dell'archivio: Airflo 40+ con le stesse densità di prima (1.058/0.793), confine 1080→1200→1080 torna identico, pesate vecchie con avviso, linee
 importate, linea mai pesata, Clear, scan cancellato, export con e senza apertura. **Non provato:** uso col mouse.
-**Da fare, se Stefano conferma:** gruppo 4 (finestra unica per le tre famiglie, testi tutti in inglese).
 
 ## 31/12/2026 (7): densità del progetto e Set from (C1, C2)
 

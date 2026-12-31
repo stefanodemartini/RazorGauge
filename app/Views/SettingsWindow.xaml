@@ -1,7 +1,7 @@
 <Window x:Class="DiametroLineaDesktop.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Impostazioni"
+        Title="Settings"
         Height="520"
         Width="520"
         WindowStartupLocation="CenterOwner"
@@ -13,7 +13,7 @@
         </Grid.RowDefinitions>
 
         <TabControl Grid.Row="0">
-            <TabItem Header="Backend">
+            <TabItem Header="Connection">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Grid Margin="12">
                         <Grid.RowDefinitions>
@@ -34,28 +34,28 @@
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Host / IP" Margin="0,0,8,8" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Backend.Host}" Margin="0,0,0,8"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Porta WebSocket" Margin="0,0,8,8" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="WebSocket port" Margin="0,0,8,8" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Backend.WebSocketPort}" Margin="0,0,0,8"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Porta HTTP" Margin="0,0,8,8" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="HTTP port" Margin="0,0,8,8" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Backend.HttpPort}" Margin="0,0,0,8"/>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Timeout connessione (s)" Margin="0,0,8,8" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Connection timeout (s)" Margin="0,0,8,8" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Backend.ConnectTimeoutSeconds}" Margin="0,0,0,8"/>
 
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Reconnect (s)" Margin="0,0,8,8" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Reconnect every (s)" Margin="0,0,8,8" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Backend.ReconnectSeconds}" Margin="0,0,0,8"/>
 
                         <CheckBox Grid.Row="6" Grid.ColumnSpan="2"
-                                  Content="Auto-connect all'avvio"
+                                  Content="Connect automatically at startup"
                                   IsChecked="{Binding Backend.AutoConnect}"
                                   Margin="0,8,0,8"/>
 
                         <StackPanel Grid.Row="7" Grid.ColumnSpan="2">
-                            <CheckBox Content="Invia getparams dopo connessione"
+                            <CheckBox Content="Read the gauge parameters after connecting"
                                       IsChecked="{Binding Backend.LoadParamsOnConnect}"
                                       Margin="0,4,0,4"/>
-                            <CheckBox Content="Invia motor status dopo connessione"
+                            <CheckBox Content="Read the motor status after connecting"
                                       IsChecked="{Binding Backend.LoadMotorStatusOnConnect}"
                                       Margin="0,4,0,4"/>
                         </StackPanel>
@@ -63,28 +63,28 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Prototipi">
+            <TabItem Header="Prototypes">
                 <StackPanel Margin="12">
-                    <TextBlock Text="Cartella libreria pezzi" Margin="0,0,0,4"/>
+                    <TextBlock Text="Piece library folder" Margin="0,0,0,4"/>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0" Text="{Binding Prototype.LibraryFolder, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Grid.Column="1" Content="Sfoglia…" Width="80" Margin="8,0,0,0" Click="BrowseLibrary_Click"/>
+                        <Button Grid.Column="1" Content="Browse…" Width="80" Margin="8,0,0,0" Click="BrowseLibrary_Click"/>
                     </Grid>
                     <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="11">
-                        Tutti i file .flp con una scansione, in questa cartella e nelle sottocartelle,
-                        compaiono come pezzi nella finestra Prototype. Vuoto = cartella progetti predefinita.
+                        Every .flp file with a scan in this folder and its subfolders is listed under Files in the
+                        Prototype window. Empty = the default projects folder.
                     </TextBlock>
                 </StackPanel>
             </TabItem>
         </TabControl>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Annulla" Width="100" Margin="0,0,8,0" Click="Cancel_Click"/>
-            <Button Content="Salva" Width="100" Click="Save_Click"/>
+            <Button Content="Cancel" Width="100" Margin="0,0,8,0" Click="Cancel_Click"/>
+            <Button Content="Save" Width="100" Click="Save_Click"/>
         </StackPanel>
     </Grid>
 </Window>

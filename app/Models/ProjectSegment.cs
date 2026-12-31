@@ -145,7 +145,7 @@ public class ProjectSegment : INotifyPropertyChanged
         IsCylinder ? 0.0 : (EndDiameterMm - StartDiameterMm) / (LengthCm / 100.0);
 
     public string TaperText =>
-        IsCylinder ? "—" : $"{TaperMmPerMeter:+0.000;-0.000} mm/m";
+        IsCylinder ? "—" : $"{Math.Round(TaperMmPerMeter, 3) + 0.0:+0.000;-0.000;0.000} mm/m";
 
     private double _sinkSpeedMs = double.NaN;
     /// <summary>

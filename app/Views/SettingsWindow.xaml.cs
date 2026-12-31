@@ -24,7 +24,7 @@ public partial class SettingsWindow : Window
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "Cartella libreria pezzi",
+            Title = "Piece library folder",
             InitialDirectory = string.IsNullOrWhiteSpace(EditableSettings.Prototype.LibraryFolder)
                 ? Services.PieceLibrary.DefaultFolder
                 : EditableSettings.Prototype.LibraryFolder,

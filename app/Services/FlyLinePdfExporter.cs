@@ -1185,7 +1185,7 @@ public static class FlyLinePdfExporter
                                 Cell($"{seg.LengthCm * 10:0}");
                                 Cell($"{d1:0.00}");
                                 Cell($"{d2:0.00}");
-                                Cell(Math.Abs(compTaper) < 0.001 ? "—" : $"{compTaper:+0.00;-0.00}");
+                                Cell(Math.Abs(compTaper) < 0.001 ? "—" : $"{Math.Round(compTaper, 2) + 0.0:+0.00;-0.00;0.00}");
                                 Cell(avgRho > 0 ? $"{avgRho:0.00}" : "—", clamped ? (PdfColor?)ColRed : null);
                                 Cell(compMassG > 0 ? $"{compMassG:0.000}" : "—");
                                 Cell(compMassG > 0 ? $"{compMassG * GramsToGrains:0.0}" : "—");
@@ -1206,7 +1206,7 @@ public static class FlyLinePdfExporter
                                 Cell($"{seg.LengthCm * 10:0}");
                                 Cell($"{seg.StartDiameterMm:0.00}");
                                 Cell($"{seg.EndDiameterMm:0.00}");
-                                Cell(seg.IsCylinder ? "—" : $"{seg.TaperMmPerMeter:+0.00;-0.00}");
+                                Cell(seg.IsCylinder ? "—" : $"{Math.Round(seg.TaperMmPerMeter, 2) + 0.0:+0.00;-0.00;0.00}");
                                 Cell(seg.EffectiveSpecWeightGCm3 > 0 ? $"{seg.EffectiveSpecWeightGCm3:0.00}" : "—");
                                 Cell(seg.MassG > 0 ? $"{seg.MassG:0.000}" : "—");
                                 Cell(seg.MassG > 0 ? $"{seg.MassG * GramsToGrains:0.0}" : "—");

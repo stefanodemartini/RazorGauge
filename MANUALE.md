@@ -175,8 +175,8 @@ i pannelli di connessione e i controlli del motore.
 | Gauge ▾ → RX ON / RX OFF | `scan_on` / `scan_off` | Solo registrazione, senza motore (linea tirata a mano) |
 
 **Fermata automatica (watchdog).** Se il motore gira ma l'encoder non conta per 5 s (linea che slitta sulla ruota,
-impuntata o finita) il master ferma il motore. Dal master 1.0.22 l'app lo scrive nel Diagnostic Log ("MOTORE FERMATO DAL
-MASTER: encoder fermo da 5 s ... a X cm") e la card del motore mostra "STOP (watchdog)". Con master precedenti la causa
+impuntata o finita) il master ferma il motore. Dal master 1.0.22 l'app lo scrive nel Diagnostic Log ("MOTOR STOPPED BY THE
+MASTER: encoder still for 5 s ... at X cm") e la card del motore mostra "STOP (watchdog)". Con master precedenti la causa
 usciva solo sulla seriale USB del master.
 
 #### GOTO POS (21/12/2026)
@@ -202,7 +202,7 @@ l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.8
   riporta indietro (servirebbe un motore di trazione dall'altra parte). Un target dietro la partenza e' rifiutato
   dall'app, dal master 1.0.21 (`reason:"behind"`) e dallo slave 0.6.11. Per tornare indietro: riportare la linea a
   mano, poi partenza **zero** (segno 0 sull'asse della ruota) o **known point**. Se l'arrivo supera il target di piu'
-  di 0.5 cm lo stato e' "Target superato di X cm — la linea va riportata indietro a mano".
+  di 0.5 cm lo stato e' "Target passed by X cm — bring the line back by hand".
 - **Tasto destro sul grafico -> "Go to here (GOTO)..."**: stesso dialogo col target gia' messo nel punto cliccato
   (non in modalita' disegno nodi, dove il tasto destro toglie un nodo).
 - Il motore parte e si ferma sull'encoder. Slave 0.6.12: frenata uniforme, la velocita' scende in modo continuo con la
@@ -211,8 +211,8 @@ l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.8
 - **Cursore nel grafico**: linea verticale magenta nel punto della linea che sta sull'asse della ruota, con etichetta "1234.56 cm (target
   1500.00)"; il target e' una linea arancione tratteggiata. Si muove durante il GOTO (ogni 200 ms col master 1.0.21,
   a cm interi coi firmware precedenti) e sparisce quando il GOTO finisce (posizione finale nello stato GoTo e nel log).
-- A fine movimento: stato **✔ Target raggiunto: 1499.98 cm** (entro 0.5 cm dal bersaglio) o **Movimento
-  interrotto a ...**; nel log posizione finale, bersaglio e scarto con due decimali.
+- A fine movimento: stato **✔ Target reached: 1499.98 cm** (entro 0.5 cm dal bersaglio) o **Movement
+  stopped at ...**; nel log posizione finale, bersaglio e scarto con due decimali.
 
 ### Calibrazione
 Si fa con la spina, nella **finestra Sensor** (§6). Set Zero, Set Offset, Reset Offset e Read Raw erano del vecchio calibro e non ci sono
@@ -635,7 +635,7 @@ dell'ombra (32..110): sporco fuori da quella zona non tocca la misura e non fa s
 
 Cosa fare in entrambi i casi: pulire il vetro del chip (alcool isopropilico 99%, lasciare asciugare), chiudere lo sportello
 e, **a gola vuota**, rifare `gauge_ref`. Il gauge_ref azzera l'avviso "Light changed" e ricontrolla il vetro. Ogni cambio di
-stato compare anche nel log ("SENSORE: ...").
+stato compare anche nel log ("SENSOR: ...").
 
 ### Finestra Sensor (la pagina /diag nell'app)
 
@@ -1159,14 +1159,17 @@ AFTMA  LW 5   142.3 gr   ✓
 
 Dato un profilo disegnato (o ricostruito da scan), è possibile generare automaticamente le varianti dello stesso profilo per le altre classi AFTMA (#1–#14), mantenendo la stessa forma di taper e lo stesso materiale.
 
-> **Messaggio finale dei tre generatori** (Generate Family, Generate by Density, Generate by Sink
-> Speed), dal 16/11/2026: elenca i file scritti, riporta **la cartella** e chiede se aprirli. Con
+> **Una finestra sola (31/12/2026):** **Generate ▾ → Family of lines…**. In alto si sceglie che cosa cambia da una linea all'altra: **Line class (#)**
+> (questa sezione), **Sink speed** (§11) o **Density** (§11b). Passando da una all'altra ogni elenco resta com'era; la finestra si riapre
+> sull'ultima scelta usata e il pulsante dice quante linee verranno generate (*Generate 3*).
+
+> **Messaggio finale** (uguale per i tre casi), dal 16/11/2026: elenca i file scritti, riporta **la cartella** e chiede se aprirli. Con
 > **Yes** ogni file si apre in una propria **nuova scheda**, nell'ordine di generazione, e il design
 > di partenza resta aperto. Un file già aperto in una scheda viene mostrato e ricaricato da disco
 > invece di essere aperto una seconda volta. Lo stesso vale per il file IsoSink di ⚖ Compensate.
 
 ### Come funziona
-- **Generate ▾ → Family by line class (#)…** apre un dialogo con una checkbox per ciascuna classe #1–#14; la classe corrente del progetto è disabilitata
+- **Generate ▾ → Family of lines… → Line class (#)**: una checkbox per ciascuna classe #1–#14; la classe corrente del progetto è disabilitata
 - Per ogni classe selezionata, **tutti** i diametri della linea (testa, transizione e running line) vengono scalati con lo stesso fattore, a parità di lunghezza — è quello che preserva la "forma" del profilo, running line inclusa
 - Il fattore di scala si ricava in forma chiusa (la massa nei primi 30 ft scala esattamente come il quadrato del fattore, a parità di lunghezze), quindi **ogni classe è sempre raggiungibile**, per costruzione
 - Nessuna posizione cambia (le lunghezze dei segmenti restano identiche), quindi zone ugello e laser mark non hanno bisogno di essere riposizionati
@@ -1182,12 +1185,12 @@ Ogni classe selezionata produce un nuovo file `Nome [X.XXips] #N.flp` accanto al
 L'opposto della generazione per peso linea (§10): stessa geometria (stesso taper, stessa classe AFTMA), densità uniforme diversa per ogni velocità di affondamento target.
 
 ### Come funziona
-- **Generate ▾ → Family by sink speed…** apre un dialogo con uno slider da **Floating** a **10.0 in/s**
+- **Generate ▾ → Family of lines… → Sink speed**: uno slider da **Floating** a **10.0 in/s**
 - Si trascina lo slider sulla velocità desiderata e si preme **+ Add to list**; si ripete per ogni variante voluta, poi **Generate**
 - Dal 16/11/2026 lo slider scatta a **passi di 0.05 in/s**: prima era continuo e su 0–10 in/s ogni pixel valeva circa 0.03, quindi un valore tondo come 0.70 non si centrava. Sotto lo slider c'è una **casella** dove scrivere la velocità esatta (es. 0.72, accetta anche la virgola, 0 = Floating); con Invio la velocità viene aggiunta alla lista
 - Per ogni velocità, densità (uniforme) e diametro (fattore di scala uniforme su tutta la linea) vengono risolti **insieme**: la densità si ricava con lo stesso metodo di "Set from ▾ → Sink speed wanted…" (`SinkingSpeedCalc.DensityForTargetSinkSpeed`), il diametro si scala per compensarla in modo che la **massa nei primi 30 ft resti identica a quella della linea sorgente** — nessuna compensazione per-slice, ma nemmeno densità libera di far variare il peso
 - Risultato: tutte le varianti generate restano nella **stessa classe AFTMA** della sorgente, esattamente come nelle linee reali in famiglia (es. WF6F / WF6I / WF6S3 / WF6S5 sono tutte "WF6"). Per andare più veloci a parità di peso, il diametro si riduce (materiale più denso, meno volume); per la variante Floating (densità fissata a `RhoFloor` = 0.88 g/cm³, che galleggia), il diametro invece aumenta
-- Se una velocità richiesta supera quella raggiungibile a ρ = 2.5 g/cm³ (limite pratico) a parità di massa, il file viene generato comunque alla densità limite e segnalato nel riepilogo come "non esattamente raggiungibile"
+- Se una velocità richiesta supera quella raggiungibile a ρ = 2.0 g/cm³ (limite pratico) a parità di massa, il file viene generato comunque alla densità limite e segnalato nel riepilogo come "non esattamente raggiungibile"
 
 ### File generati
 Ogni velocità produce un file `Nome X.XXips #N.flp` (o `Nome Floating #N.flp` per lo 0) accanto al progetto originale (che deve essere già stato salvato).
@@ -1208,7 +1211,8 @@ Ogni velocità produce un file `Nome X.XXips #N.flp` (o `Nome Floating #N.flp` p
 Lo specchio della §11: lì la **velocità** è l'ingresso e la densità viene risolta; qui le **densità sono l'ingresso** — i materiali che hai davvero in magazzino — e la velocità di affondamento è il risultato.
 
 ### Come funziona
-- **Generate ▾ → Family by density…** apre un dialogo con uno slider da **0.88** a **2.50 g/cm³**
+- **Generate ▾ → Family of lines… → Density**: uno slider da **0.88** a **2.00 g/cm³** (i limiti del fornitore; prima arrivava a 2.50) e una casella
+  per scrivere il valore esatto
 - **+ Add to list** aggiunge la densità corrente; **+ Add my M1–M4** aggiunge in un colpo le densità degli ugelli già definiti nel progetto
 - Si sceglie **cosa resta fisso**:
   - **la classe di peso** (default) — tutti i diametri vengono riscalati di `√(ρ_vecchia/ρ_nuova)` perché la massa dei primi 30 ft resti identica. Materiale più denso ⇒ linea più sottile, stesso peso. È la logica di famiglia: una WF6 resta WF6
@@ -1313,7 +1317,7 @@ progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posi
     arriva già tagliato su *Analyse from … to …* e con le densità pesate. L'elenco si aggiorna da solo quando l'archivio cambia
   - **📐 Files**: i `.flp` con una scansione nella cartella libreria **e nelle sottocartelle** (esclusi i derivati IsoSink e i file senza scan)
 - Ogni pezzo mostra sagoma, lunghezza, Ø min–max e ρ se c'è. Una linea importata nell'archivio da un `.flp` può comparire in tutti e due.
-- La cartella si imposta in **Settings → Prototipi** oppure con **Folder…** nella finestra stessa.
+- La cartella si imposta in **Settings → Prototypes** oppure con **Folder…** nella finestra stessa.
   Vuota = cartella progetti predefinita (`Documenti\FlyLineProfiler\Projects`). **↻** la rilegge.
 - Casella sopra la lista: cerca in tutti e due gli elenchi (più parole insieme: marca, modello, classe, colore, lotto, note, data, sottocartella);
   il numero di risultati è sui due pulsanti.
@@ -1518,30 +1522,31 @@ Non viene più chiesto se esportare NC o IsoSink: il PDF documenta **quello che 
 
 ## 15. Impostazioni
 
-**Settings** (pulsante ingranaggio) → finestra modale.
+**Settings** (pulsante ingranaggio) → finestra modale. Dal 31/12/2026 tutti i testi dell'app sono in inglese: Settings, stati e Diagnostic Log
+compresi, e l'intestazione del CSV esportato (`Length cm,Diameter mm`; i CSV vecchi si importano come prima).
 
-### Backend (Connessione)
+### Connection
 
 | Campo | Default | Descrizione |
 |---|---|---|
 | Host | 192.168.1.50 | IP dell'ESP32 |
-| WebSocket Port | 81 | Porta WebSocket |
-| HTTP Port | 80 | Porta HTTP |
-| Auto-Connect | ON | Connette all'avvio |
-| Reconnect (s) | 3 | Secondi tra tentativi automatici |
-| Connect Timeout (s) | 5 | Timeout connessione iniziale |
-| Load Params on Connect | ON | Legge `getparams` alla connessione |
-| Load Motor Status on Connect | ON | Legge `motor status` alla connessione |
+| WebSocket port | 81 | Porta WebSocket |
+| HTTP port | 80 | Porta HTTP |
+| Connect automatically at startup | ON | Connette all'avvio |
+| Reconnect every (s) | 3 | Secondi tra tentativi automatici |
+| Connection timeout (s) | 5 | Timeout connessione iniziale |
+| Read the gauge parameters after connecting | ON | Legge `getparams` alla connessione |
+| Read the motor status after connecting | ON | Legge `motor status` alla connessione |
 
 ### Grafico
 Auto-fit, smoothing, spessore e opacità sono in **View ▾** (§12) e vengono ricordati (lo smoothing no: è spento a ogni avvio). La scheda "Grafico" di Settings è
 stata tolta (31/12/2026): ripeteva questi comandi, e tema e unità dell'asse non avevano effetto.
 
-### Prototipi
+### Prototypes
 
 | Campo | Default | Descrizione |
 |---|---|---|
-| Cartella libreria pezzi | (vuoto) | Cartella letta, con le sottocartelle, dalla finestra Prototype. Vuoto = `Documenti\FlyLineProfiler\Projects` |
+| Piece library folder | (vuoto) | Cartella letta, con le sottocartelle, dalla finestra Prototype. Vuoto = `Documenti\FlyLineProfiler\Projects` |
 
 ---
 

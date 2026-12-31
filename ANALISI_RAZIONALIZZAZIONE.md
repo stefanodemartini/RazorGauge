@@ -2,7 +2,7 @@
 
 Richiesta di Stefano: trovare ciò che è ridondante e le sezioni che fanno cose simili in menu o posizioni diverse.
 Base: lettura di tutte le finestre, dei comandi collegati e del firmware master; toolbar e grafici misurati nell'app vera.
-**Stato (31/12/2026): gruppo 1 fatto** (F1–F5, D1–D7, A1–A6), secondo i consigli in fondo; **gruppo 2 fatto** (B1–B6: Compare, Generate, Reference, View, Use this line, Gauge); del gruppo 3 fatti B7 e il confronto col progetto collegato; C1 e C2 (densità, Set from), C3, C4 e A7; da fare il gruppo 4. I codici (A1, B2…) servono per decidere punto per punto.
+**Stato (31/12/2026): gruppo 1 fatto** (F1–F5, D1–D7, A1–A6), secondo i consigli in fondo; **gruppo 2 fatto** (B1–B6: Compare, Generate, Reference, View, Use this line, Gauge); del gruppo 3 fatti B7 e il confronto col progetto collegato; C1 e C2 (densità, Set from), C3, C4 e A7; **gruppo 4 fatto** (finestra unica delle famiglie, testi in inglese). Tutto concluso. I codici (A1, B2…) servono per decidere punto per punto.
 
 ## In sintesi
 

@@ -25,7 +25,7 @@ public class MainViewModel : ObservableObject
     public event Action? OnDataCleared;
 
     // ── Observable properties ────────────────────────────────────────────────
-    private string _connectionStatus = "Disconnesso";
+    private string _connectionStatus = "Disconnected";
     private string _motorState = "--";
     private string _currentLength = "0 cm";
     private string _currentDiameter = "0.00 mm";
@@ -142,8 +142,8 @@ public class MainViewModel : ObservableObject
         }
         SensorWarning = refDirty || dirty;
 
-        if (SensorWarning) AppendLog($"SENSORE: {SensorStatus} — {SensorDetail}");
-        else if (was)      AppendLog("SENSORE: avviso rientrato, sensore OK");
+        if (SensorWarning) AppendLog($"SENSOR: {SensorStatus} — {SensorDetail}");
+        else if (was)      AppendLog("SENSOR: warning cleared, sensor OK");
     }
     public string LogText          { get => _logText;          set => SetProperty(ref _logText, value); }
 
@@ -216,8 +216,8 @@ public class MainViewModel : ObservableObject
         {
             App.Current.Dispatcher.Invoke(() =>
             {
-                ConnectionStatus = "Connesso";
-                AppendLog("WebSocket connesso");
+                ConnectionStatus = "Connected";
+                AppendLog("WebSocket connected");
                 OnPropertyChanged(nameof(CanControl));
                 OnPropertyChanged(nameof(CanEnableScan));
                 OnConnected?.Invoke();
@@ -228,8 +228,8 @@ public class MainViewModel : ObservableObject
         {
             App.Current.Dispatcher.Invoke(() =>
             {
-                ConnectionStatus = "Disconnesso";
-                AppendLog("WebSocket disconnesso");
+                ConnectionStatus = "Disconnected";
+                AppendLog("WebSocket disconnected");
                 OnPropertyChanged(nameof(CanControl));
                 OnPropertyChanged(nameof(CanEnableScan));
                 if (_shouldReconnect && _settings.Backend.ReconnectSeconds > 0)
@@ -246,7 +246,7 @@ public class MainViewModel : ObservableObject
         _reconnectCts?.Cancel();
         _reconnectCts = new CancellationTokenSource();
         var token = _reconnectCts.Token;
-        ConnectionStatus = $"Riconnessione tra {_settings.Backend.ReconnectSeconds}s…";
+        ConnectionStatus = $"Reconnecting in {_settings.Backend.ReconnectSeconds}s…";
         Task.Delay(TimeSpan.FromSeconds(_settings.Backend.ReconnectSeconds), token)
             .ContinueWith(async t =>
             {
@@ -260,8 +260,8 @@ public class MainViewModel : ObservableObject
     {
         if (!_settings.Backend.AutoConnect)
         {
-            ConnectionStatus = "Pronto";
-            AppendLog("AutoConnect disattivato");
+            ConnectionStatus = "Ready";
+            AppendLog("Auto-connect is off");
             return;
         }
         await ConnectAsync(initiatedByUser: true);
@@ -274,8 +274,8 @@ public class MainViewModel : ObservableObject
 
         try
         {
-            ConnectionStatus = "Connessione in corso…";
-            AppendLog($"Connessione a ws://{_settings.Backend.Host}:{_settings.Backend.WebSocketPort}/");
+            ConnectionStatus = "Connecting…";
+            AppendLog($"Connecting to ws://{_settings.Backend.Host}:{_settings.Backend.WebSocketPort}/");
             await _backend.ConnectAsync(_settings.Backend);
 
             if (_settings.Backend.LoadParamsOnConnect)
@@ -285,8 +285,8 @@ public class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            ConnectionStatus = "Errore connessione";
-            AppendLog("Errore: " + ex.Message);
+            ConnectionStatus = "Connection error";
+            AppendLog("Error: " + ex.Message);
             if (_shouldReconnect && _settings.Backend.ReconnectSeconds > 0)
                 ScheduleReconnect();
         }
@@ -299,11 +299,11 @@ public class MainViewModel : ObservableObject
         try
         {
             await _backend.DisconnectAsync();
-            ConnectionStatus = "Disconnesso";
+            ConnectionStatus = "Disconnected";
         }
         catch (Exception ex)
         {
-            AppendLog("Errore disconnessione: " + ex.Message);
+            AppendLog("Disconnection error: " + ex.Message);
         }
     }
 
@@ -345,7 +345,7 @@ public class MainViewModel : ObservableObject
         var csv = await _backend.FetchExportCsvAsync(_settings.Backend);
         int n = csv is null ? 0 : ParseExport(csv).Count;
         GaugeScanPoints = n;
-        if (n > 0) AppendLog($"Il RazorGauge ha in memoria uno scan di {n} punti (non caricato)");
+        if (n > 0) AppendLog($"The RazorGauge holds a scan of {n} points (not loaded)");
         return n;
     }
 
@@ -369,7 +369,7 @@ public class MainViewModel : ObservableObject
     public async Task LoadScanInProgressAsync()
     {
         var csv = await _backend.FetchExportCsvAsync(_settings.Backend);
-        if (csv is null) { AppendLog("Scan in corso: /export non disponibile, inizio non recuperato"); return; }
+        if (csv is null) { AppendLog("Scan running: /export not available, its beginning was not recovered"); return; }
         var have = Points.Select(p => (long)Math.Round(p.X)).ToHashSet();
         var all = Points.Concat(ParseExport(csv).Where(p => !have.Contains((long)Math.Round(p.X)))
                                                 .Select(p => new MeasurementPoint { X = p.X, RawY = p.Y, FilteredY = p.Y }))
@@ -378,7 +378,7 @@ public class MainViewModel : ObservableObject
         Points.Clear();
         foreach (var p in all) Points.Add(p);
         PointsCount = Points.Count.ToString();
-        AppendLog($"Scan in corso: caricati dal master {added} cm precedenti");
+        AppendLog($"Scan running: {added} earlier cm loaded from the master");
     }
 
     public async Task LoadHistoryAsync()
@@ -389,13 +389,13 @@ public class MainViewModel : ObservableObject
             return;
         }
 
-        AppendLog("Caricamento storico da /export…");
+        AppendLog("Loading the stored scan from /export…");
         try
         {
             var csv = await _backend.FetchExportCsvAsync(_settings.Backend);
             if (csv is null)
             {
-                AppendLog("Storico non disponibile (HTTP /export fallito)");
+                AppendLog("Stored scan not available (HTTP /export failed)");
                 return;
             }
 
@@ -427,11 +427,11 @@ public class MainViewModel : ObservableObject
             }
 
             PointsCount = Points.Count.ToString();
-            AppendLog($"Storico caricato: {count} punti");
+            AppendLog($"Stored scan loaded: {count} points");
         }
         catch (Exception ex)
         {
-            AppendLog("Errore caricamento storico: " + ex.Message);
+            AppendLog("Error loading the stored scan: " + ex.Message);
         }
     }
 
@@ -450,7 +450,7 @@ public class MainViewModel : ObservableObject
             var csv = await _backend.FetchExportCsvAsync(_settings.Backend);
             if (csv is null)
             {
-                AppendLog("Riconnessione: /export non disponibile, buchi non recuperati");
+                AppendLog("Reconnection: /export not available, gaps not recovered");
                 return;
             }
 
@@ -480,12 +480,12 @@ public class MainViewModel : ObservableObject
 
             if (common < 20 || same < 0.9 * common)
             {
-                AppendLog($"Riconnessione: storico del master diverso dai punti in sessione ({same}/{common} uguali) — non unito");
+                AppendLog($"Reconnection: the master's scan differs from the points here ({same}/{common} equal) — not merged");
                 return;
             }
             if (missing.Count == 0)
             {
-                AppendLog("Riconnessione: nessun cm mancante rispetto al master");
+                AppendLog("Reconnection: no cm missing compared with the master");
                 return;
             }
 
@@ -496,11 +496,11 @@ public class MainViewModel : ObservableObject
                 Points.Insert(i, new MeasurementPoint { X = m.X, RawY = m.Y, FilteredY = m.Y });
             }
             PointsCount = Points.Count.ToString();
-            AppendLog($"Riconnessione: recuperati dal master {missing.Count} cm mancanti (da {missing.Min(m => m.X):0} a {missing.Max(m => m.X):0})");
+            AppendLog($"Reconnection: {missing.Count} missing cm recovered from the master (from {missing.Min(m => m.X):0} to {missing.Max(m => m.X):0})");
         }
         catch (Exception ex)
         {
-            AppendLog("Riconnessione: errore nel recupero dei buchi: " + ex.Message);
+            AppendLog("Reconnection: error recovering the gaps: " + ex.Message);
         }
     }
 
@@ -514,7 +514,7 @@ public class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            AppendLog("Errore invio: " + ex.Message);
+            AppendLog("Send error: " + ex.Message);
             return false;
         }
     }
@@ -530,8 +530,8 @@ public class MainViewModel : ObservableObject
 
     public void SaveSettings()
     {
-        try { _settingsService.Save(_settings); AppendLog("Impostazioni salvate"); }
-        catch (Exception ex) { AppendLog("Errore salvataggio: " + ex.Message); }
+        try { _settingsService.Save(_settings); AppendLog("Settings saved"); }
+        catch (Exception ex) { AppendLog("Save error: " + ex.Message); }
     }
 
     public AppSettings CloneSettings() => new AppSettings
@@ -569,7 +569,7 @@ public class MainViewModel : ObservableObject
     {
         _settings = newSettings;
         SaveSettings();
-        AppendLog("Nuove impostazioni applicate");
+        AppendLog("New settings applied");
     }
 
     // ── Message dispatcher ───────────────────────────────────────────────────
@@ -604,7 +604,7 @@ public class MainViewModel : ObservableObject
                                 PpcSourceText = PpcIsCalibrated ? "calibrated" : "formula";
                                 ppcLog = $", ppc={ppc:0.0000} ({PpcSourceText})";
                             }
-                            AppendLog($"Params ricevuti: zeroDisplay={dz:0.00} mm, offset={off:0.00} mm{ppcLog}");
+                            AppendLog($"Params received: zeroDisplay={dz:0.00} mm, offset={off:0.00} mm{ppcLog}");
                             break;
 
                         case "speed":
@@ -612,8 +612,8 @@ public class MainViewModel : ObservableObject
                             {
                                 var spd = spEl.GetDouble();
                                 Speed = $"{spd:0.00} cm/s";
-                                SpeedStatus = spd < 0.5  ? "Troppo lenta" :
-                                              spd > 2.5  ? "Troppo alta"  : "Ottimale";
+                                SpeedStatus = spd < 0.5  ? "Too slow" :
+                                              spd > 2.5  ? "Too fast"  : "Good";
                             }
                             break;
 
@@ -629,7 +629,7 @@ public class MainViewModel : ObservableObject
 
                         case "scan_enabled":
                             ScanReceiving = root.TryGetProperty("value", out var seEl) && seEl.GetBoolean();
-                            AppendLog("Ricezione: " + (ScanReceiving ? "ON" : "OFF"));
+                            AppendLog("Recording: " + (ScanReceiving ? "ON" : "OFF"));
                             break;
 
                         case "goto_status":
@@ -642,8 +642,8 @@ public class MainViewModel : ObservableObject
                                 IsGoToActive = false;
                                 var here = root.TryGetProperty("final_cm", out var hEl) ? Ax(hEl.GetDouble()) : double.NaN;
                                 var tb   = root.TryGetProperty("target",   out var tbEl) ? Ax(tbEl.GetDouble()) : double.NaN;
-                                GotoStatus = $"GOTO rifiutato: {tb:0.00} cm è dietro la linea ({here:0.00} cm)";
-                                AppendLog(GotoStatus + " — il motore tira solo in avanti; riportare la linea a mano");
+                                GotoStatus = $"GOTO refused: {tb:0.00} cm is behind the line ({here:0.00} cm)";
+                                AppendLog(GotoStatus + " — the motor only pulls forward; bring the line back by hand");
                                 PositionCursorCm = null;
                                 GotoTargetCm = null;
                                 break;
@@ -656,7 +656,7 @@ public class MainViewModel : ObservableObject
                                 GotoTargetCm = target;
                                 _gotoPosWithDecimals = false;
                                 PositionCursorCm = current;
-                                GotoStatus = $"GOTOPOS attivo: {current:0.00} → {target:0.00} cm";
+                                GotoStatus = $"GOTOPOS running: {current:0.00} → {target:0.00} cm";
                             }
                             else
                             {
@@ -672,15 +672,15 @@ public class MainViewModel : ObservableObject
                                     double? err = _gotoTargetCm is double tgt ? finRaw - tgt : null;
                                     if (err is double e0 && Math.Abs(e0) < 0.5) completed = true;
                                     AppendLog(err is double e1
-                                        ? $"Posizione finale: {finRaw:0.00} cm (bersaglio {finRaw - e1:0.00}, scarto {e1:+0.00;-0.00;0.00} cm)"
-                                        : $"Posizione finale: {finRaw:0.00} cm");
-                                    GotoStatus = completed ? $"✔ Target raggiunto: {finRaw:0.00} cm"
+                                        ? $"Final position: {finRaw:0.00} cm (target {finRaw - e1:0.00}, difference {e1:+0.00;-0.00;0.00} cm)"
+                                        : $"Final position: {finRaw:0.00} cm");
+                                    GotoStatus = completed ? $"✔ Target reached: {finRaw:0.00} cm"
                                                : err is double e2 && e2 > 0
-                                                   ? $"Target superato di {e2:0.00} cm — la linea va riportata indietro a mano"
-                                                   : $"Movimento interrotto a {finRaw:0.00} cm";
+                                                   ? $"Target passed by {e2:0.00} cm — bring the line back by hand"
+                                                   : $"Movement stopped at {finRaw:0.00} cm";
                                 }
                                 else
-                                    GotoStatus = completed ? "✔ Target raggiunto" : "Movimento interrotto";
+                                    GotoStatus = completed ? "✔ Target reached" : "Movement stopped";
                                 GotoTargetCm = null;
                                 AppendLog(GotoStatus);
                             }
@@ -698,7 +698,7 @@ public class MainViewModel : ObservableObject
                             var tar = root.TryGetProperty("target_cm",    out var tarEl) ? tarEl.GetDouble() : 0;
                             if (!_gotoPosWithDecimals)
                             {
-                                GotoStatus = $"GOTOPOS: {Ax(cur):0.0}/{Ax(tar):0.0} cm — mancano {rem:0.0} cm";
+                                GotoStatus = $"GOTOPOS: {Ax(cur):0.0}/{Ax(tar):0.0} cm — to go: {rem:0.0} cm";
                                 PositionCursorCm = Ax(cur);
                             }
                             SetMeasuredLength(cur);
@@ -713,7 +713,7 @@ public class MainViewModel : ObservableObject
                             _gotoPosWithDecimals = true;
                             PositionCursorCm = pos;
                             var tgt = root.TryGetProperty("target", out var gtEl) ? Ax(gtEl.GetDouble()) : _gotoTargetCm ?? pos;
-                            GotoStatus = $"GOTOPOS: {pos:0.00} → {tgt:0.00} cm — mancano {Math.Abs(tgt - pos):0.00} cm";
+                            GotoStatus = $"GOTOPOS: {pos:0.00} → {tgt:0.00} cm — to go: {Math.Abs(tgt - pos):0.00} cm";
                             break;
                         }
 
@@ -721,10 +721,10 @@ public class MainViewModel : ObservableObject
                         {
                             var why  = root.TryGetProperty("reason", out var wrEl) ? wrEl.GetString() : "";
                             var wm   = root.TryGetProperty("mode", out var wmEl) ? wmEl.GetString() : "";
-                            var wcm  = root.TryGetProperty("cm", out var wcEl) ? $" a {Ax(wcEl.GetDouble()):0.00} cm" : "";
+                            var wcm  = root.TryGetProperty("cm", out var wcEl) ? $" at {Ax(wcEl.GetDouble()):0.00} cm" : "";
                             var text = why == "encoder"
-                                ? $"MOTORE FERMATO DAL MASTER: encoder fermo da 5 s ({wm}){wcm} — la linea non avanzava (slitta sulla ruota, impuntata o finita)"
-                                : $"MOTORE FERMATO DAL MASTER ({why}){wcm}";
+                                ? $"MOTOR STOPPED BY THE MASTER: encoder still for 5 s ({wm}){wcm} — the line was not moving (slipping on the wheel, stuck or finished)"
+                                : $"MOTOR STOPPED BY THE MASTER ({why}){wcm}";
                             MotorState = "STOP (watchdog)";
                             AppendLog(text);
                             break;
@@ -736,9 +736,9 @@ public class MainViewModel : ObservableObject
                             if (ok && root.TryGetProperty("cm", out var spCm))
                             {
                                 SetMeasuredLength(spCm.GetDouble());
-                                AppendLog($"Posizione impostata: {Ax(spCm.GetDouble()):0.00} cm sull'asse della ruota");
+                                AppendLog($"Position set: {Ax(spCm.GetDouble()):0.00} cm on the wheel axis");
                             }
-                            else AppendLog("setpos rifiutato dal master (goto o scan attivo)");
+                            else AppendLog("setpos refused by the master (GOTO or scan running)");
                             break;
                         }
                     }
@@ -768,7 +768,7 @@ public class MainViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                AppendLog("Errore parsing: " + ex.Message);
+                AppendLog("Parsing error: " + ex.Message);
             }
         });
     }

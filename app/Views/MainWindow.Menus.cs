@@ -163,12 +163,8 @@ public partial class MainWindow
               : noDesign ?? (_lineType == LineDensityClass.Floating ? "floating line" : null),
               "Solves the IsoSink profile and writes it to its own file; this design is left untouched");
         m.Items.Add(new Separator());
-        AddTo(m, "Family by line class (#)…", () => GenerateLineFamily_Click(this, new RoutedEventArgs()), family,
-              "Same taper shape and material, scaled to the grain weight of each AFTMA class (#1–#14)");
-        AddTo(m, "Family by sink speed…", () => GenerateSinkSpeedFamily_Click(this, new RoutedEventArgs()), family,
-              "Same shape at other target sink speeds: the density is computed, the diameters follow");
-        AddTo(m, "Family by density…", () => GenerateDensityFamily_Click(this, new RoutedEventArgs()), family,
-              "From the materials you have: pick the densities, the diameters and the sink speed follow");
+        AddTo(m, "Family of lines…", () => GenerateFamily_Click(this, new RoutedEventArgs()), family,
+              "Other lines from this design: by line class (#), by sink speed or by density");
         m.IsOpen = true;
     }
 

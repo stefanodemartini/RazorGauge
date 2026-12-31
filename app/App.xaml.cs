@@ -39,9 +39,9 @@ public partial class App : Application
     private void ShowException(Exception? ex, string source)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Sorgente: " + source);
+        sb.AppendLine("Source: " + source);
         sb.AppendLine();
-        sb.AppendLine(ex?.ToString() ?? "Eccezione nulla");
+        sb.AppendLine(ex?.ToString() ?? "No exception details");
 
         // Write to log file FIRST (safe — no window creation)
         try
@@ -58,7 +58,7 @@ public partial class App : Application
         {
             MessageBox.Show(
                 sb.ToString(),
-                "Errore non gestito",
+                "Unhandled error",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }

@@ -313,11 +313,11 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         set { _uiStatus = value; OnPropertyChanged(nameof(UiStatus)); }
     }
 
-    public string ImportedSeriesStatus   => $"Serie importate: {_importedSeries.Count}";
+    public string ImportedSeriesStatus   => $"Overlays: {_importedSeries.Count}";
     public string SmoothingAlphaStatus   => $"{_vm.Settings.Chart.SmoothingAlpha:0.00}";
     public string LineWidthStatus        => $"{_vm.Settings.Chart.LineWidth}";
     public string FilteredOpacityStatus  => $"{_vm.Settings.Chart.FilteredOpacity:0.00}";
-    public string DrawModeStatus         => _segmentDrawMode ? "DISEGNO SEGMENTI ATTIVO" : string.Empty;
+    public string DrawModeStatus         => _segmentDrawMode ? "DRAWING SEGMENTS" : string.Empty;
 
     /// <summary>What the header shows: the behaviour computed by UpdateSinkingSpeeds. Without a density
     /// there is nothing to compute, so nothing is claimed.</summary>
@@ -5365,32 +5365,31 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
     }
 
-    private void GenerateLineFamily_Click(object sender, RoutedEventArgs e)
+    /// <summary>The three families: by line class, by sink speed, by density (one window, 31/12/2026).</summary>
+    private void GenerateFamily_Click(object sender, RoutedEventArgs e)
     {
-        if (ProjectSegments.Count == 0 || ProjectSegments.All(s => s.SpecWeightGCm3 <= 0))
-        {
-            MessageBox.Show("Set material density first — the AFTMA class can't be computed without it.",
-                            "Generate Family", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        if (_currentProjectPath == null)
-        {
-            MessageBox.Show("Save the project first — generated files are named after it.",
-                            "Generate Family", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+        // Generate ▾ is greyed with the reason in these cases.
+        if (_currentProjectPath == null || ProjectSegments.All(s => s.SpecWeightGCm3 <= 0)) return;
 
-        int currentLw = ComputeCurrentAfftaLw();
-        var dlg = new GenerateLineFamilyDialog(currentLw) { Owner = Window.GetWindow(this) };
-        if (dlg.ShowDialog() != true || dlg.SelectedWeights.Count == 0) return;
+        var dlg = new GenerateFamilyDialog(ComputeCurrentAfftaLw(), Nozzles.Select(n => n.DensityGCm3)) { Owner = Window.GetWindow(this) };
+        if (dlg.ShowDialog() != true) return;
 
         // Mass from the effective segments (zones split in, each piece at its real density); shape
         // from the drawn ones. Using the split pieces as geometry wrote every zone boundary into the
         // new profile as a node — two stray 5 cm segments where a zone started/ended (18/11/2026).
-        var variants = dlg.SelectedWeights.Select(lw =>
-            ($"#{lw}", ClassFamilyMember(lw), "target not reachable by scaling this profile", (string?)null)).ToList();
-
-        SaveFamilyVariants("Generate Family", variants);
+        switch (dlg.Kind)
+        {
+            case FamilyKind.Class:
+                SaveFamilyVariants(dlg.SelectedWeights.Select(lw =>
+                    ($"#{lw}", ClassFamilyMember(lw), "target not reachable by scaling this profile", (string?)null)).ToList());
+                break;
+            case FamilyKind.Speed:
+                SaveFamilyVariants(SpeedFamily(dlg.SelectedSpeedsIns), OneMaterial);
+                break;
+            case FamilyKind.Density:
+                SaveFamilyVariants(DensityFamily(dlg.SelectedDensities, dlg.KeepClassMass), OneMaterial);
+                break;
+        }
     }
 
     /// <summary>This design scaled to an AFTMA class, its zones and materials kept.</summary>
@@ -5415,110 +5414,34 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         return result;
     }
 
-    /// <summary>
-    /// The mirror of <see cref="GenerateSinkSpeedFamily_Click"/>: there a target speed is the input
-    /// and the density is solved for it; here the densities are the input — the materials actually
-    /// in the shop — and the speed each one reaches is the result.
-    /// </summary>
-    private void GenerateDensityFamily_Click(object sender, RoutedEventArgs e)
+    /// <summary>The densities are the input — the materials actually in the shop — and the speed each one
+    /// reaches is the result; the mirror of <see cref="SpeedFamily"/>.</summary>
+    private List<(string, LineWeightFamilyCalc.FamilyGenerationResult, string, string?)> DensityFamily(IEnumerable<double> densities, bool keepClass)
     {
-        if (ProjectSegments.Count == 0)
-        {
-            MessageBox.Show("No segments yet — add design nodes first.",
-                            "Generate Family by Density", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        if (_currentProjectPath == null)
-        {
-            MessageBox.Show("Save the project first — generated files are named after it.",
-                            "Generate Family by Density", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        if (ProjectSegments.All(s => s.SpecWeightGCm3 <= 0))
-        {
-            MessageBox.Show("Set material density first — the source line's mass can't be computed without it.",
-                            "Generate Family by Density", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        var dlg = new GenerateDensityFamilyDialog(Nozzles.Select(n => n.DensityGCm3)) { Owner = Window.GetWindow(this) };
-        if (dlg.ShowDialog() != true || dlg.SelectedDensities.Count == 0) return;
-
-        // Mass from the effective segments (zones split in, each piece at its real density); shape
-        // from the drawn ones. Using the split pieces as geometry wrote every zone boundary into the
-        // new profile as a node — two stray 5 cm segments where a zone started/ended (18/11/2026).
         var (_, sourceGrams) = LineWeightFamilyCalc.PrepareSource(BuildEffectiveSegmentsForFamilySource());
         var sorted = DrawnSegmentsForFamily();
-        double sourceGrains = sourceGrams * LineWeightFamilyCalc.GramsToGrains;
-        bool keepClass = dlg.KeepClassMass;
-
-        var variants = dlg.SelectedDensities.Select(rho =>
+        return densities.Select(rho =>
         {
             var result = LineWeightFamilyCalc.GenerateDensityFamilyMember(
-                sorted, _waterIsSalt, _waterTempC, rho, sourceGrains, keepClass);
+                sorted, _waterIsSalt, _waterTempC, rho, sourceGrams * LineWeightFamilyCalc.GramsToGrains, keepClass);
 
-            string speed = double.IsNaN(result.AchievedSpeedMs)
-                ? "floating"
-                : $"{result.AchievedSpeedMs * 39.3701:0.00}ips";
-            string label = $"{rho:0.00}gcm3 {speed}";
-
-            string? warning = !result.Achieved || !double.IsNaN(result.AchievedSpeedMs)
-                ? null
-                : "lighter than water — this variant floats at any diameter";
+            bool floats = double.IsNaN(result.AchievedSpeedMs);
+            string label = $"{rho:0.00}gcm3 " + (floats ? "floating" : $"{result.AchievedSpeedMs * 39.3701:0.00}ips");
+            string? warning = result.Achieved && floats ? "lighter than water — this variant floats at any diameter" : null;
             return (label, result, "mass could not be held at this density", warning);
         }).ToList();
-
-        SaveFamilyVariants("Generate Family by Density", variants, postProcess: (project, result, label) =>
-        {
-            project.IsSinking = !label.EndsWith("floating", StringComparison.Ordinal);
-            // Each variant is one uniform material by construction, so the source's M1-M4 would be
-            // stale: give M1 the density this variant actually uses (other nozzles emptied), and drop the
-            // source's zones, which described materials this line no longer has.
-            double newDensity = result.Segments.Count > 0 ? result.Segments[0].SpecWeightGCm3 : 0;
-            SingleMaterialNozzles(project, newDensity);
-            project.NozzleZones.Clear();
-            project.ExactDensities = false;   // one material to extrude, no longer the pieces
-            project.ZoneDensityAdaptDiameters = true;
-        });
     }
 
-    private void GenerateSinkSpeedFamily_Click(object sender, RoutedEventArgs e)
+    /// <summary>The target speed is the input; density and diameters are solved together for it.</summary>
+    private List<(string, LineWeightFamilyCalc.FamilyGenerationResult, string, string?)> SpeedFamily(IEnumerable<double> speedsIns)
     {
-        if (ProjectSegments.Count == 0)
-        {
-            MessageBox.Show("No segments yet — add design nodes first.",
-                            "Generate Family by Sink Speed", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        if (_currentProjectPath == null)
-        {
-            MessageBox.Show("Save the project first — generated files are named after it.",
-                            "Generate Family by Sink Speed", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        if (ProjectSegments.All(s => s.SpecWeightGCm3 <= 0))
-        {
-            MessageBox.Show("Set material density first — the source line's mass can't be computed without it.",
-                            "Generate Family by Sink Speed", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        var dlg = new GenerateSinkSpeedFamilyDialog { Owner = Window.GetWindow(this) };
-        if (dlg.ShowDialog() != true || dlg.SelectedSpeedsIns.Count == 0) return;
-
-        // Mass from the effective segments (zones split in, each piece at its real density); shape
-        // from the drawn ones. Using the split pieces as geometry wrote every zone boundary into the
-        // new profile as a node — two stray 5 cm segments where a zone started/ended (18/11/2026).
         var (_, sourceGrams) = LineWeightFamilyCalc.PrepareSource(BuildEffectiveSegmentsForFamilySource());
         var sorted = DrawnSegmentsForFamily();
-        double sourceGrains = sourceGrams * LineWeightFamilyCalc.GramsToGrains;
-
-        var variants = dlg.SelectedSpeedsIns.Select(ips =>
+        return speedsIns.Select(ips =>
         {
-            double targetMs = ips / 39.3701;
             string label = ips <= 0 ? "Floating" : $"{ips:0.00}ips";
             var result = LineWeightFamilyCalc.GenerateSinkSpeedFamilyMember(
-                sorted, _waterIsSalt, _waterTempC, targetMs, sourceGrains);
+                sorted, _waterIsSalt, _waterTempC, ips / 39.3701, sourceGrams * LineWeightFamilyCalc.GramsToGrains);
 
             string? warning = null;
             if (result.Achieved && !result.SpeedAchievable)
@@ -5526,39 +5449,34 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 double density = result.Segments.Count > 0 ? result.Segments[0].SpecWeightGCm3 : 0;
                 warning = density <= 1.05
                     ? "target speed too slow to reach even at the practical minimum density — speed is approximate"
-                    : "required density hit the practical 2.5 g/cm³ ceiling — speed is approximate";
+                    : $"required density hit the practical {SinkingSpeedCalc.RhoCeiling:0.0} g/cm³ ceiling — speed is approximate";
             }
             return (label, result, "target not reachable while conserving the line's mass", warning);
         }).ToList();
-
-        SaveFamilyVariants("Generate Family by Sink Speed", variants, postProcess: (project, result, label) =>
-        {
-            project.IsSinking = label != "Floating";
-            // The source's M1-M4 nozzle densities describe its OWN material — a sink-speed
-            // variant gets a newly-solved uniform density, so the material panel must follow it
-            // rather than keep showing the source's now-stale values.
-            double newDensity = result.Segments.Count > 0 ? result.Segments[0].SpecWeightGCm3 : 0;
-            SingleMaterialNozzles(project, newDensity);
-            // A source zone with its own material has no meaning any more: this variant is one
-            // new uniform density by definition (see GenerateSinkSpeedFamilyMember's own comment),
-            // so M1 just got that number and the other nozzles were emptied. Leaving the zone rows in
-            // place would show a still-coloured "zone" pointing at a material that is now
-            // identical to the rest of the line — a stale, confusing leftover, not a real one.
-            project.NozzleZones.Clear();
-            project.ExactDensities = false;   // one material to extrude, no longer the pieces
-            project.ZoneDensityAdaptDiameters = true;
-        });
     }
 
     /// <summary>
-    /// Shared save/report flow for both family generators: warns once about any files that
+    /// A variant by speed or density is one uniform material by construction: M1 takes its density, the other
+    /// nozzles are emptied and the source's zones, which described materials this line no longer has, are dropped.
+    /// </summary>
+    private static void OneMaterial(FlyLineProject project, LineWeightFamilyCalc.FamilyGenerationResult result, string label)
+    {
+        project.IsSinking = !label.EndsWith("floating", StringComparison.OrdinalIgnoreCase);
+        SingleMaterialNozzles(project, result.Segments.Count > 0 ? result.Segments[0].SpecWeightGCm3 : 0);
+        project.NozzleZones.Clear();
+        project.ExactDensities = false;   // one material to extrude, no longer the pieces
+        project.ZoneDensityAdaptDiameters = true;
+    }
+
+    /// <summary>
+    /// Shared save/report flow for the families: warns once about any files that
     /// would be overwritten, then saves each achieved variant and summarizes what happened.
     /// </summary>
     private void SaveFamilyVariants(
-        string dialogTitle,
         List<(string Label, LineWeightFamilyCalc.FamilyGenerationResult Result, string SkipReason, string? Warning)> variants,
         Action<FlyLineProject, LineWeightFamilyCalc.FamilyGenerationResult, string>? postProcess = null)
     {
+        const string dialogTitle = "Generate Family";
         string folder = Path.GetDirectoryName(_currentProjectPath)!;
         var source = LineFileName.Parse(Path.GetFileNameWithoutExtension(_currentProjectPath)!);
 
@@ -6009,7 +5927,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 _vm.GaugeScanCleared();
                 needResetPos = false;   // reset also zeroes the position
                 fromZero = false;       // nothing left to ask about
-                _vm.AppendLog("Reset All prima dello scan (scan in memoria cancellato)");
+                _vm.AppendLog("Reset All before the scan (scan held by the gauge deleted)");
             }
         }
 
@@ -6039,14 +5957,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 _vm.GaugeScanCleared();
                 MarkDirty();
                 needResetPos = false;   // reset also zeroes the position
-                _vm.AppendLog("Reset All prima dello scan (scan precedente cancellato)");
+                _vm.AppendLog("Reset All before the scan (previous scan deleted)");
             }
         }
 
         if (needResetPos)
         {
             if (!await Send("resetpos")) { UiStatus = "Reset Position not sent — scan not started"; return; }
-            _vm.AppendLog($"Reset Position prima dello scan (era a {pos:0.0} cm)");
+            _vm.AppendLog($"Reset Position before the scan (was at {pos:0.0} cm)");
         }
 
         if (!await Send("motor scan"))
@@ -6209,7 +6127,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         if (dlg.ShowDialog() != true) return;
 
         var sb = new StringBuilder();
-        sb.AppendLine("Lunghezza cm,Diametro mm");
+        sb.AppendLine("Length cm,Diameter mm");
         var orderedPoints = _vm.Points.OrderBy(p => p.X).ToList();
         var displayedYs = GetDisplayedSeries(orderedPoints);
         for (int i = 0; i < orderedPoints.Count; i++)
@@ -6956,7 +6874,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
         // Detect column layout from the first non-empty line
         // Supported formats:
-        //   Lunghezza cm,Diametro mm                     → xCol=0, yCol=1
+        //   Length cm,Diameter mm   (Lunghezza cm,Diametro mm before 31/12/2026) → xCol=0, yCol=1
         //   Dataset,Lunghezza cm,Diametro mm,Display mm  → xCol=1, yCol=2
         //   ,x,y,...  (multi-dataset, data rows)         → xCol=1, yCol=2
         int xCol = 0, yCol = 1, startRow = 0;
@@ -6995,7 +6913,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
 
         if (xs.Count == 0)
-            throw new InvalidOperationException("Nessun dato valido trovato nel file.");
+            throw new InvalidOperationException("No valid data found in the file.");
 
         return new ImportedSeries
         {
