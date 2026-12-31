@@ -406,7 +406,7 @@
                                 Content="Gauge ▾"
                                 Style="{StaticResource BtnGhost}"
                                 Click="GaugeMenu_Click"
-                                ToolTip="RX ON / OFF by hand, motor status. SCAN turns RX on and STOP turns it off."/>
+                                ToolTip="RX ON / OFF by hand, motor status, clear the scan. SCAN turns RX on and STOP turns it off."/>
                         <Separator Style="{StaticResource ToolSep}"/>
                     </StackPanel>
 
@@ -497,17 +497,12 @@
                         </Popup>
                     </Grid>
                     <!-- Position only, data kept: this is the one to press before every measured
-                         run, and "Reset All" would throw the scan away doing it. -->
+                         run. What deletes a scan is in Gauge ▾. -->
                     <Button x:Name="ResetPositionBtn"
                             Content="Reset Position"
                             Style="{StaticResource BtnSecondary}"
                             Click="ResetPosition_Click"
                             ToolTip="Zero the length to 0 without touching the scan — press this immediately before a measured run"/>
-                    <Button x:Name="ResetAllBtn"
-                            Content="Reset All"
-                            Style="{StaticResource BtnGhost}"
-                            Click="Reset_Click"
-                            ToolTip="Zero the position AND delete the scan data, in the app and on the master (asks first; design is kept)"/>
                     <Button x:Name="RecoverScanBtn" Visibility="Collapsed"
                             Style="{StaticResource BtnSecondary}"
                             Click="RecoverScan_Click"
@@ -560,11 +555,6 @@
                                 ToolTip="Flip the profile so the other end becomes the fly tip (position 0)"/>
                     </StackPanel>
 
-                    <Button x:Name="ClearScanBtn"
-                            Content="Clear Scan"
-                            Style="{StaticResource BtnDanger}"
-                            Click="ClearScan_Click"
-                            ToolTip="Discard the scan data in the app only — the master and the position are not touched (design is kept)"/>
 
                     <Separator Style="{StaticResource ToolSep}"/>
 
@@ -829,15 +819,9 @@
                             Visibility="Collapsed"
                             FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
                             ToolTip="Brand, model, source, lot, declared values, RazorBlade project of the archived line"/>
-                    <Button x:Name="LinkProjectBtn"
-                            Content="🔗 Link to project…"
-                            Click="LinkProject_Click"
-                            FontSize="11" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"/>
-                    <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
-                    <Button Content="📐 New project from this line…"
-                            Click="NewProjectFromThisLine_Click"
-                            FontSize="11" Padding="8,2" VerticalAlignment="Center" Cursor="Hand"
-                            ToolTip="Copy this line: a new RazorBlade project tab with this line as reference and its tapers traced as design nodes (the line is archived first if it is not yet)"/>
+                    <Button x:Name="UseLineBtn"
+                            Click="UseLineMenu_Click"
+                            FontSize="11" Padding="8,2" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"/>
                 </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,0">
                         <TextBlock Text="Analyse from" FontSize="11" FontWeight="SemiBold" Foreground="#2BB3C0" VerticalAlignment="Center" Margin="0,0,6,0"/>

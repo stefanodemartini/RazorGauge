@@ -6050,7 +6050,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                     "Start Scan", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
                 if (old == MessageBoxResult.No) { await RecoverGaugeScanAsync(); return; }
                 if (old != MessageBoxResult.Yes) { UiStatus = "Scan not started"; return; }
-                if (!await Send("reset")) { UiStatus = "Reset All not sent — scan not started"; return; }
+                if (!await Send("reset")) { UiStatus = "Gauge not cleared — scan not started"; return; }
                 _vm.GaugeScanCleared();
                 needResetPos = false;   // reset also zeroes the position
                 fromZero = false;       // nothing left to ask about
@@ -6079,7 +6079,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                     NewAnalysisHere();
                     if (_archiveLine != null) { UiStatus = "Scan not started"; return; }   // cancelled
                 }
-                if (!await Send("reset")) { UiStatus = "Reset All not sent — scan not started"; return; }
+                if (!await Send("reset")) { UiStatus = "Gauge not cleared — scan not started"; return; }
                 _vm.ClearAllData();
                 _vm.GaugeScanCleared();
                 MarkDirty();
@@ -6138,7 +6138,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
         var answer = MessageBox.Show(
             $"Discard the current scan ({_vm.Points.Count} points) so you can run a new one?",
-            "Clear Scan", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            "Clear the scan here", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
 
         _vm.ClearAllData();
@@ -6215,17 +6215,19 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private async void Reset_Click(object sender, RoutedEventArgs e)
     {
         var answer = MessageBox.Show(
-            "Zero the position and delete the scan data in the app AND on the master" +
+            "Zero the position and delete the scan here AND in the gauge" +
             (_vm.Points.Count > 0 ? $" ({_vm.Points.Count} points)" : "") + "?\n\n" +
-            "Your design (nodes, segments, colours) is kept.\n" +
+            "The Line Archive is not touched.\n" +
             "To zero the position only, use Reset Position.",
-            "Reset All", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            "Clear the scan here and in the gauge", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return;
 
-        if (await Send("reset")) _vm.GaugeScanCleared();
+        // Not delivered: nothing is cleared here either, or the two would no longer match.
+        if (!await Send("reset")) { UiStatus = "The gauge did not get the command — nothing cleared"; return; }
+        _vm.GaugeScanCleared();
         _vm.ClearAllData();
         MarkDirty();
-        UiStatus = "Position zeroed and chart cleared";
+        UiStatus = "Position zeroed, scan cleared here and in the gauge";
     }
 
     /// <summary>The offset card, on screen only when the master still has a caliper offset.</summary>

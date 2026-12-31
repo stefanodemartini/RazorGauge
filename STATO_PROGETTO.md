@@ -12,7 +12,17 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 31/12/2026 (4): menu Compare, Generate, Reference, View
+## PUNTO DI RIPRESA — 31/12/2026 (5): Use this line e Gauge, gruppo dei menu chiuso
+
+**Richiesta di Stefano:** procedere con B5 e B6. **Fatto:** nell'analisi **Use this line ▾** riunisce nuovo progetto, pezzo di prototipo (tolto da
+Export ▾, che ora fa solo PDF/CSV/PNG) e legame col progetto; se la linea è collegata il pulsante mostra il nome del progetto. In **Gauge ▾**
+*Clear the scan here* (era Clear Scan) e *Clear the scan here and in the gauge* (era Reset All); in vista resta solo Reset Position. **Corretto:**
+Reset All cancellava la scansione nell'app anche quando il comando non arrivava al master; ora serve il collegamento e, se il comando non parte,
+non si cancella niente. **Provato** via harness col finto master locale: voci e stato, `reset` inviato, pezzo di prototipo, legame tolto.
+**Non provato:** RazorGauge vero, comando non consegnato, uso col mouse. **Da fare, se Stefano conferma:** gruppo 3 (B7 archivio nella libreria dei
+prototipi, C1-C4, A7), poi gruppo 4 (finestra unica delle famiglie, lingua unica).
+
+## 31/12/2026 (4): menu Compare, Generate, Reference, View
 
 **Richiesta di Stefano:** procedere coi quattro menu dell'analisi (B1-B4). **Fatto** (`Views/MainWindow.Menus.cs`): **Compare ▾**, **Generate ▾**,
 **Reference ▾**, **View ▾** al posto dei comandi sparsi in toolbar, pannelli e riga del log; le voci non possibili sono grigie col motivo. **Nuovo:**
@@ -20,8 +30,7 @@ dall'analisi collegata il disegno del progetto si sovrappone senza cercare il fi
 d'archivio qualsiasi; niente doppioni; una sovrapposizione riaccende le scansioni nascoste. Corretti anche i valori tagliati accanto ai cursori;
 scarti della traccia dei taper in mm (erano micron). Toolbar senza scorrimento a 1400 px per progetto (11 pulsanti) e analisi (13). **Provato** via
 harness nell'app vera su copia dell'archivio: voci e stato su linee sinking, floating, da archivio e analisi; sovrapposizioni; View. ogni voce apre
-la sua finestra. **Non provato:** scelta di un .flp o di un CSV da Windows, uso col mouse. **Da fare, se Stefano conferma:** B5 (Use this line ▾),
-B6 (Reset All/Clear Scan in Gauge ▾), poi gruppi 3 e 4.
+la sua finestra. **Non provato:** scelta di un .flp o di un CSV da Windows, uso col mouse. B5 e B6: vedi (5).
 
 ## 31/12/2026 (3): PROTOTYPE, terza scelta all'apertura
 

@@ -27,10 +27,10 @@ scheda è di un tipo solo e non cambia.
 |---|---|---|
 | Colore | azzurro (badge in alto a destra, bordo dell'intestazione, linguetta) | arancio |
 | Serve a | scansionare, pesare, leggere densità e affondamento teorico | disegnare profilo, materiali, ugelli, compensazione, foglio PDF |
-| Strumenti | SCAN/STOP/FAST/GOTO, Reset Position/All, pannello **Existing Line** | Draw Segments, nodi, segmenti, ugelli, zone, **Reference ▾**, **Generate ▾** |
+| Strumenti | SCAN/STOP/FAST/GOTO, Gauge ▾, Reset Position, pannello **Existing Line** con **Use this line ▾** | Draw Segments, nodi, segmenti, ugelli, zone, **Reference ▾**, **Generate ▾** |
 | **Save** | nell'**archivio delle linee** (mai un file .flp) | file **.flp** (Save As per una copia) |
 | La scansione | è la linea analizzata | è la **linea di riferimento**: copia in sola lettura di una linea dell'archivio, contorno magenta |
-| Ponte | **📐 New project from this line…** → nuova scheda progetto con questa linea come riferimento | **Reference ▾**: scegli dall'archivio, traccia i taper, copia la densità |
+| Ponte | **Use this line ▾ → 📐 New project from this line…** → nuova scheda progetto con questa linea come riferimento | **Reference ▾**: scegli dall'archivio, traccia i taper, copia la densità |
 
 - **New ▾** chiede quale dei due (o un nuovo prototipo, che si apre nella finestra Prototype). Se la scheda contiene già l'altro tipo, il nuovo si apre in un'altra scheda.
 - **Open** apre un .flp. Un file con nodi di progetto si apre come **progetto**. Un vecchio file con **solo la
@@ -228,23 +228,22 @@ In **View ▾** (scheda analisi), con spessore e opacità della linea.
 
 ### Esportare i Dati Scan
 Dal 28/12/2026 tutte le esportazioni stanno in un solo pulsante, **⬇ Export ▾**, in alto accanto a Save:
-- in un'**analisi**: PDF (scheda dell'analisi), CSV (punti cm, mm), PNG (grafico), **🧩 Prototype** (la linea diventa un pezzo di prototipo, §13);
+- in un'**analisi**: PDF (scheda dell'analisi), CSV (punti cm, mm), PNG (grafico);
 - in un **progetto**: PDF (foglio di progetto), CSV dei segmenti, CSV dello scan di riferimento se c'è, PNG (grafico).
 
 Le voci non ancora disponibili sono in grigio e dicono cosa manca (es. la densità per il PDF dell'analisi).
 
-### Clear Scan, Reset Position, Reset All
-Tre pulsanti diversi (9/12/2026):
+### Azzerare: posizione e scansione
+**Reset Position** è un pulsante; quello che cancella una scansione sta in **Gauge ▾** (31/12/2026):
 
-| Pulsante | Master | App | Conferma |
+| Comando | Master | App | Conferma |
 |---|---|---|---|
-| **Clear Scan** | niente (posizione e dati del master restano) | cancella la scansione, il design resta | sì |
+| **Gauge ▾ → Clear the scan here** (era *Clear Scan*) | niente (posizione e dati del master restano) | cancella la scansione, il design resta | sì |
 | **Reset Position** | `resetpos`: posizione a 0, dati intatti | niente | no |
-| **Reset All** | `reset`: posizione a 0 **e** dati del master cancellati | cancella la scansione, il design resta | sì |
+| **Gauge ▾ → Clear the scan here and in the gauge** (era *Reset All*; serve il collegamento) | `reset`: posizione a 0 **e** dati del master cancellati | cancella la scansione, il design resta | sì |
 
-Clear Scan c'è solo nella scheda analisi. In un progetto **Reference ▾ → Remove the reference**
+Se il comando non arriva al RazorGauge non viene cancellato niente. In un progetto **Reference ▾ → Remove the reference**
 toglie la linea di riferimento dal progetto, non dall'archivio.
-Reset All era "Clear Chart" e cancellava senza chiedere.
 
 ---
 
@@ -601,7 +600,7 @@ Receiving ON at 312.0 cm — the scan starts from here. Reset Position first for
 ### Reset Position
 
 Il pulsante **Reset Position** (toolbar strumenti) azzera la lunghezza a 0 **senza toccare i dati
-della scansione** — manda `resetpos` al dispositivo. È diverso da **Reset All**, che azzera la
+della scansione** — manda `resetpos` al dispositivo. È diverso da **Clear the scan here and in the gauge**, che azzera la
 posizione *e* cancella i dati (app e master).
 
 **Premilo subito prima di ogni corsa misurata.** La posizione è il riferimento a cui la corsa viene
@@ -614,7 +613,7 @@ Verifica a vista: **se la lunghezza viva non legge 0 prima di partire, premi Res
 **Avviso a Start Scan (dal 18/12/2026).** Premendo Start Scan l'app legge la posizione dal master (`/encoder`). Se non è
 0 (scarto di 1 cm o più) chiede: **Yes** = scan da 0, **No** = scan da lì (per riprendere uno scan),
 **Cancel** = non parte. Se si parte da 0 e nell'app c'è ancora uno scan caricato, seconda domanda (dice anche se non è
-salvato): **Yes** = cancellarlo in app e master (= Reset All, azzera anche la posizione) e partire, **No** = tenerlo e
+salvato): **Yes** = cancellarlo in app e master (come *Clear the scan here and in the gauge*, azzera anche la posizione) e partire, **No** = tenerlo e
 scansionare sopra (ogni cm nuovo sostituisce quello vecchio), **Cancel** = non parte. Se la posizione non si legge, lo scan parte come prima senza domanda. Nato dallo scan del 18/12
 partito per errore a 3638 cm.
 
@@ -910,7 +909,7 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
   quale linea è nato (`TemplateLineUid` nel .flp); la linea in archivio non cambia;
 - **🔗 Link to project…** (dal 28/12/2026) — collega in qualsiasi momento una o più analisi a un progetto (.flp): la colonna
   **Project** ne mostra il nome e la ricerca lo trova. Se il legame c'è già, il pulsante diventa **🔗 Project ▾**: apri il
-  progetto, scegline un altro, togli il legame. Lo stesso pulsante è nell'analisi aperta, accanto a *Details…*. Il legame sta
+  progetto, scegline un altro, togli il legame. Nell'analisi aperta è in **Use this line ▾**, che mostra il nome del progetto collegato. Il legame sta
   solo nell'archivio (il .flp non cambia) e usa il percorso del file: se il progetto viene spostato o rinominato va ricollegato.
   Nel **progetto aperto** il pulsante diventa **Compare · N 🔬 ▾** ed elenca le analisi collegate con data, peso e
   affondamento: ognuna si può sovrapporre al disegno o aprire nella sua scheda (§12);
@@ -1311,7 +1310,7 @@ progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posi
   Vuota = cartella progetti predefinita (`Documenti\FlyLineProfiler\Projects`). **↻** la rilegge.
 - Casella sopra la lista: filtro per nome o sottocartella.
 - **Doppio clic** o **Add to prototype →**: il pezzo viene aggiunto subito dopo l'ultimo sul grafico.
-- **Da un'analisi (30/12/2026)**: nella scheda dell'analisi **⬇ Export ▾ → 🧩 Prototype — use this line as a piece…** aggiunge
+- **Da un'analisi (30/12/2026)**: nella scheda dell'analisi **Use this line ▾ → 🧩 Use it as a piece of a prototype…** aggiunge
   quella linea dopo l'ultimo pezzo, già tagliata su *Analyse from … to …* (lo scan arriva intero: il taglio si può riprendere con
   la maniglia). Si ripete da altre analisi per unire più linee: la finestra Prototype è **una sola per tutte le schede** e si chiude
   con l'ultima. È una copia: analisi e archivio non cambiano. Con due densità (testa e running line) il pezzo resta **uno solo** e le
@@ -1477,7 +1476,7 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 | Export Design Segments | `.csv` | ⬇ Export ▾ → CSV — design segments |
 | Export Chart PNG | `.png` | ⬇ Export ▾ → PNG — chart |
 | Export PDF | `.pdf` | ⬇ Export ▾ → PDF |
-| Analisi come pezzo di prototipo | `.flproto` (Save nella finestra Prototype) | ⬇ Export ▾ → 🧩 Prototype |
+| Analisi come pezzo di prototipo | `.flproto` (Save nella finestra Prototype) | Use this line ▾ → 🧩 Use it as a piece |
 
 ### Export PDF — Contenuto
 1. **Header**: nome progetto, data, tipo profilo (`IsoSink profile`, `NC — Original profile` o, con zone a materiale proprio, `NC — Multi-material profile`)

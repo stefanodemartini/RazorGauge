@@ -129,6 +129,26 @@ public partial class MainWindow
         UiStatus = added == 0 ? $"{what} is already shown" : $"Overlay loaded: {what}  ({added} series)";
     }
 
+    // ── Use this line (analysis) ─────────────────────────────────────────────
+
+    private void UseLineMenu_Click(object sender, RoutedEventArgs e)
+    {
+        var m = MenuUnder(UseLineBtn);
+        string? none = _vm.Points.Count(p => p.FilteredY > 0) >= 2 ? null : "no scan yet";
+        AddTo(m, "📐  New project from this line…", () => NewProjectFromThisLine_Click(this, new RoutedEventArgs()), none,
+              "A new project tab with this line as reference and its tapers traced as design nodes (the line is archived first if it is not yet)");
+        AddTo(m, "🧩  Use it as a piece of a prototype…", () => ExportToPrototype_Click(this, new RoutedEventArgs()),
+              none ?? (_vm.ScanReceiving ? "RX is ON: press STOP first" : null), "Adds this line to the pieces of the Prototype window");
+        m.Items.Add(new Separator());
+        string linked = _archiveLine?.ProjectPath ?? "";
+        if (linked.Length == 0)
+            AddTo(m, "🔗  Link to project…", LinkToProject, none,
+                  "Link this analysis to the RazorBlade project (.flp) it belongs to. The link is kept in the Line Archive; the project file is not changed.");
+        else
+            foreach (var i in ProjectLink.Items(linked, LinkToProject, () => SetProjectLink(""), Window.GetWindow(this))) m.Items.Add(i);
+        m.IsOpen = true;
+    }
+
     // ── Generate ─────────────────────────────────────────────────────────────
 
     private void GenerateMenu_Click(object sender, RoutedEventArgs e)

@@ -52,14 +52,13 @@ public partial class MainWindow
             : "Put this scan (with its weight, density and sink speed) in the Line Archive (Ctrl+S)";
         ArchiveDetailsBtn.Visibility = bound ? Visibility.Visible : Visibility.Collapsed;
         string project = _archiveLine?.ProjectPath ?? "";
-        LinkProjectBtn.Content = new TextBlock   // a TextBlock: "_" in a file name is not an access key
+        UseLineBtn.Content = new TextBlock   // a TextBlock: "_" in a file name is not an access key
         {
-            Text = project.Length == 0 ? "🔗 Link to project…" : $"🔗 {ProjectLink.NameOf(project)} ▾",
-            MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis,
+            Text = project.Length == 0 ? "Use this line ▾" : $"Use this line · 🔗 {ProjectLink.NameOf(project)} ▾",
+            MaxWidth = 340, TextTrimming = TextTrimming.CharacterEllipsis,
         };
-        LinkProjectBtn.ToolTip = project.Length == 0
-            ? "Link this analysis to the RazorBlade project (.flp) it belongs to. The link is kept in the Line Archive; the project file is not changed."
-            : project;
+        UseLineBtn.ToolTip = "Start a project from this line, link it to its project, use it as a piece of a prototype"
+            + (project.Length == 0 ? "" : $"\nLinked project: {project}");
     }
 
     /// <summary>This tab's scan as it is now (saved or not) against others of the archive.</summary>
@@ -84,15 +83,6 @@ public partial class MainWindow
         };
         line.Stats = LineArchive.ComputeStats(line);
         return line;
-    }
-
-    private void LinkProject_Click(object sender, RoutedEventArgs e)
-    {
-        string current = _archiveLine?.ProjectPath ?? "";
-        if (current.Length == 0) { LinkToProject(); return; }
-        var m = new ContextMenu { PlacementTarget = LinkProjectBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        foreach (var i in ProjectLink.Items(current, LinkToProject, () => SetProjectLink(""), Window.GetWindow(this))) m.Items.Add(i);
-        m.IsOpen = true;
     }
 
     private void LinkToProject()

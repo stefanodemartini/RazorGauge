@@ -93,13 +93,10 @@ public partial class MainWindow
 
         // Analysis: the gauge tools; a project has none of them.
         ResetPositionBtn.Visibility = analysis ? Visibility.Visible : Visibility.Collapsed;
-        ResetAllBtn.Visibility      = analysis ? Visibility.Visible : Visibility.Collapsed;
         // Project: Save As makes another .flp; an analysis lives in the archive.
         SaveAsBtn.Visibility        = analysis ? Visibility.Collapsed : Visibility.Visible;
         PrototypeBtn.Visibility     = analysis ? Visibility.Collapsed : Visibility.Visible;
 
-        // The reference is removed from Reference ▾: the scan button is of the analysis only.
-        ClearScanBtn.Visibility     = analysis ? Visibility.Visible : Visibility.Collapsed;
         CompareBtn.Visibility       = _kind == TabKind.None ? Visibility.Collapsed : Visibility.Visible;
         ViewProjectPanel.Visibility = analysis ? Visibility.Collapsed : Visibility.Visible;
         ViewScanPanel.Visibility    = analysis ? Visibility.Visible : Visibility.Collapsed;
@@ -149,9 +146,9 @@ public partial class MainWindow
     private void GaugeMenu_Click(object sender, RoutedEventArgs e)
     {
         var m = new ContextMenu { PlacementTarget = GaugeBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        void Add(string text, RoutedEventHandler run, bool enabled)
+        void Add(string text, RoutedEventHandler run, bool enabled, string? tip = null)
         {
-            var i = new MenuItem { Header = text, IsEnabled = enabled };
+            var i = new MenuItem { Header = text, IsEnabled = enabled, ToolTip = tip };
             i.Click += run;
             m.Items.Add(i);
         }
@@ -159,6 +156,12 @@ public partial class MainWindow
         Add("RX OFF — stop recording, the motor is not touched", ScanOff_Click, _vm.ScanReceiving);
         m.Items.Add(new Separator());
         Add("Ask the motor status", MotorStatus_Click, _vm.IsConnected);
+        m.Items.Add(new Separator());
+        bool scan = _vm.Points.Count > 0;
+        Add(scan ? "Clear the scan here — position and gauge memory stay…" : "Clear the scan here  (no scan)", ClearScan_Click, scan,
+            "Discards the scan in the app only: the gauge can still give back its last one");
+        Add(_vm.IsConnected ? "Clear the scan here and in the gauge, position to 0…" : "Clear the scan here and in the gauge  (not connected)",
+            Reset_Click, _vm.IsConnected, "Nothing left to recover. To zero the position only, use Reset Position.");
         m.IsOpen = true;
     }
 
@@ -188,9 +191,6 @@ public partial class MainWindow
                 scan ? "set the density first: ⚖ From weight" : "no scan yet");
             Add("CSV — scan points…", ExportCsv_Click, scan, "no scan yet");
             Add("PNG — chart…", ExportPng_Click, scan, "no scan yet");
-            m.Items.Add(new Separator());
-            Add("🧩 Prototype — use this line as a piece…", ExportToPrototype_Click, scan && !_vm.ScanReceiving,
-                scan ? "RX is ON: press STOP first" : "no scan yet");
         }
         m.IsOpen = true;
     }
