@@ -20,9 +20,14 @@ tutte le schede, e la scheda resta vuota; New parte da un prototipo vuoto e chie
 nell'app vera: pagina a 1600, 1200 e 900 px (la larghezza minima), nuovo, apri, nuovo con prototipo non salvato, voci del menu. **Non provata a
 mano:** la scelta del file in Open prototype. Da fare: le prove a mano aperte qui sotto.
 
-**Razionalizzazione dell'app (richiesta di Stefano, 31/12):** analisi in `ANALISI_RAZIONALIZZAZIONE.md`, nessuna modifica all'app. Toolbar oltre lo
-schermo (progetto 2490 px, analisi 2055), confronti e generazione sparsi, residui del calibro. Sei difetti, tra cui il selettore che mostra
-Floating per linee Sinking all'apertura. **In attesa delle decisioni di Stefano** (in fondo al documento).
+**Razionalizzazione dell'app (richiesta di Stefano, 31/12):** analisi in `ANALISI_RAZIONALIZZAZIONE.md`. **Gruppo 1 fatto** (difetti, residui,
+doppioni: F1-F5, D1-D7, A1-A6): selettore Floating/Neutral/Sinking giusto all'apertura, Ctrl+S, tolti Close, Fit View doppio, Save to archive (=
+Save), Set Zero, Set/Reset Offset, Read Raw, card Connection/Display/Display Zero/Offset, scheda Grafico di Settings; Connect e Disconnect sono un
+pulsante solo; RX ON/OFF e Status in **Gauge ▾**; `.flproto` da Esplora file. Se nel master resta un offset compare una card rossa, clic = azzera.
+Trovati e corretti altri tre difetti: salvare Settings riportava lingua del PDF e numero di ugelli ai valori iniziali; LED verde anche da
+"Disconnesso"; una scheda chiusa o diventata progetto mentre ritentava la connessione continuava a ritentare. **Provato** via harness, anche con un
+finto master locale (collega, offset, RX, scollega). **Non provato** col RazorGauge vero. Toolbar: analisi 1880 px (era 2055), progetto 2415 (era
+2490): si risolve col **gruppo 2 (menu), da fare**, poi gruppi 3 e 4 (lingua unica).
 
 ## 31/12/2026 (2): densita' e velocita' di affondamento nei prototipi
 

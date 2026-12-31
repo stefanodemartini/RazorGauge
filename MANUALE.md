@@ -81,24 +81,27 @@ scheda è di un tipo solo e non cambia.
 ## 1. Gestione Progetti
 
 ### Creare un nuovo progetto
-1. Menu **File → New Project**
+1. **New ▾ → New project**, oppure **📐 New project** nella pagina iniziale
 2. Inserire un nome nel dialogo
 3. Il progetto parte vuoto
 
 ### Aprire un progetto
-- **File → Open** → selezionare file `.flp`
-- **File → Recent** → lista file recenti con popup
-- **Doppio-clic** su un file `.flp` da Esplora File
+- **Open** → selezionare un file `.flp` o `.flproto`
+- **Recent ▾** → lista dei file recenti
+- **Doppio-clic** su un file `.flp` o `.flproto` da Esplora File (`.flproto` dal 31/12/2026)
 
 ### Salvare
-- **File → Save** (`Ctrl+S`): salva sul file corrente
-- **File → Save As**: sceglie un nuovo percorso; adotta il nome del file come nome del progetto
+- **Save** (`Ctrl+S`, attivo dal 31/12/2026): salva sul file corrente; in un'analisi salva nel Line Archive. Vale anche per un valore
+  che si sta ancora scrivendo (es. la densità)
+- **Save As**: sceglie un nuovo percorso; adotta il nome del file come nome del progetto
 - Al salvataggio con serie importate attive, viene chiesto se includerle nel file
 
 ### Chiudere
+- Con la **✕** della scheda, `Ctrl+W` o il tasto centrale. Il pulsante **Close** non c'è più (31/12/2026): lasciava una scheda vuota.
+  Chiudendo l'ultima scheda si chiude la finestra
 - L'app avvisa se ci sono modifiche non salvate (Yes = salva, No = scarta, Cancel = annulla)
 
-> **Bug corretto (2026-09-09)**: dopo File → Close, la tabella segmenti mostrava ancora le righe del
+> **Bug corretto (2026-09-09)**: dopo Close, la tabella segmenti mostrava ancora le righe del
 > progetto appena chiuso. La tabella è collegata a `DisplaySegments` (una vista separata da
 > `ProjectSegments`, usata per raggruppare le zone materiale di uno snapshot IsoSink — vedi
 > `RefreshDisplaySegments`), e `ClearProjectState()` svuotava solo `ProjectSegments`, mai
@@ -145,7 +148,8 @@ i pannelli di connessione e i controlli del motore.
    - Host: `192.168.1.50` (default)
    - WebSocket Port: `81`
    - HTTP Port: `80`
-2. Premere **Connect** — il LED status diventa verde
+2. Premere **Connect** — il LED diventa verde e il pulsante diventa **Disconnect**. Se il RazorGauge non risponde l'app riprova da sola e
+   il pulsante diventa **Stop trying**
 3. Se **AutoConnect** è attivo nelle impostazioni, la connessione parte automaticamente all'avvio
 4. **Riconnessione durante uno scan** (dal 18/12/2026, con master 1.0.17): il master continua a registrare ogni cm anche
    se la rete cade. Quando l'app si riconnette legge `/export` e aggiunge solo i cm che le mancano, in ordine. Lo fa
@@ -167,7 +171,8 @@ i pannelli di connessione e i controlli del motore.
 | Fast → | `motor fast_s` | Avanzamento rapido stessa direzione |
 | Fast ← | `motor fast_o` | Avanzamento rapido direzione opposta |
 | GOTO | (`resetpos` / `setpos X`) + `goto X.XX` | Porta il punto X cm della linea sotto il laser (vedi GOTO POS) |
-| Motor Status | `motor status` | Legge stato motore dal firmware |
+| Gauge ▾ → Ask the motor status | `motor status` | Legge stato motore dal firmware |
+| Gauge ▾ → RX ON / RX OFF | `scan_on` / `scan_off` | Solo registrazione, senza motore (linea tirata a mano) |
 
 **Fermata automatica (watchdog).** Se il motore gira ma l'encoder non conta per 5 s (linea che slitta sulla ruota,
 impuntata o finita) il master ferma il motore. Dal master 1.0.22 l'app lo scrive nel Diagnostic Log ("MOTORE FERMATO DAL
@@ -210,16 +215,14 @@ l'app converte (+ `MEAS_OFFSET_CM`, letto da `/encoder` come ticks/ppc - cm, 2.8
   interrotto a ...**; nel log posizione finale, bersaglio e scarto con due decimali.
 
 ### Calibrazione
-- **Set Display Zero**: azzera il valore display attuale
-- **Reset Offset**: azzera l'offset di misura
-- **Set Offset**: imposta un offset manuale in mm
-- **Read Raw**: legge il valore grezzo del sensore (output sulla seriale del dispositivo)
+Si fa con la spina, nella **finestra Sensor** (§6). Set Zero, Set Offset, Reset Offset e Read Raw erano del vecchio calibro e non ci sono
+più (31/12/2026). Il master però sottrae ancora dal diametro un eventuale **offset** rimasto in memoria: in quel caso compare una card
+rossa **⚠ Offset**, e un clic lo azzera (chiede conferma). Se non si vede, l'offset è zero.
 
 ### Smoothing
 
 - **EMA ON/OFF**: abilita/disabilita il filtro Exponential Moving Average (solo visualizzazione: i dati salvati non cambiano). **OFF all'avvio** (dal 9/12/2026); la scelta non viene ricordata tra una sessione e l'altra
 - **Alpha slider**: `0.00` = nessun filtro (raw), `1.00` = massimo livellamento; default `0.10`
-- **Raw series**: mostra/nasconde la curva non filtrata in arancione
 
 ### Esportare i Dati Scan
 Dal 28/12/2026 tutte le esportazioni stanno in un solo pulsante, **⬇ Export ▾**, in alto accanto a Save:
@@ -574,8 +577,8 @@ dirà "Sinking", perché la punta affonda); la colonna mostra com'è fatta davve
 
 ### RX ON / OFF — cosa ferma davvero
 
-Accanto ai pulsanti c'è un **badge di stato**: verde `RX ON`, grigio `RX OFF`. Prima lo stato si
-deduceva solo da quale dei due pulsanti fosse grigio.
+Accanto a STOP c'è un **badge di stato**: verde `RX ON`, rosso `RX OFF`. **SCAN** accende la ricezione e **STOP** la spegne. Per
+accenderla o spegnerla senza il motore: **Gauge ▾** (dal 31/12/2026; prima erano due pulsanti).
 
 **RX OFF ferma la registrazione, non l'encoder.** Il contatore avanza sempre: è una posizione, non
 un campionamento. Quindi la linea fatta passare a ricezione spenta **è già nella posizione**, e una
@@ -833,7 +836,7 @@ materiali viene dalle pesate ed è di sola lettura. Sul grafico dello scan il co
 un'asola a un estremo. Si regola quando si vuole, anche su una linea già archiviata, in tre modi: scrivendo le due posizioni
 (Invio), **trascinando la maniglia** di un estremo sul grafico (scatto di 1 cm), o col **tasto destro → ✂ Cut here, keep the left/right part**.
 - Con **RX acceso** maniglie e *Cut here* non ci sono e il grafico mostra lo scan intero: un avviso arancione accanto alle caselle
-  e nel menu del tasto destro lo ricorda (30/12/2026). Premere **RX OFF** a scan finito
+  e nel menu del tasto destro lo ricorda (30/12/2026). Premere **STOP** a scan finito
 - La parte in eccesso **sparisce dal grafico**, come nei pezzi dei prototipi (§13), e la vista si riadatta alla linea (se si è ingrandito
   un estremo lo zoom resta). Mentre si trascina, la forma originale compare tratteggiata: tirando indietro la maniglia si recupera
 - Lo scan **non viene tagliato**: i punti esclusi restano salvati (ed *Export CSV* li contiene); **↔ Whole scan** li rimette
@@ -917,7 +920,7 @@ poi lo **scan**, le **pesate e la densità** (come nel pannello Existing Line, �
 - **⇪ Import .flp files…** — migrazione (vedi sotto); **Import line…** — file *.rgline (stessa linea già presente:
   chiede se sostituirla).
 
-**Salvare uno scan nuovo:** nella vista Scan, pannello Existing Line, **🗄 Save to archive…** chiede i dati della linea e
+**Salvare uno scan nuovo:** in un'analisi, **Save** (o Ctrl+S) chiede i dati della linea e
 la mette in archivio; da quel momento la scheda è legata a quella linea (Save aggiorna l'archivio, **Details…** riapre i
 dati). Senza densità chiede conferma (in archivio va solo il profilo; si pesa e si salva dopo). I nodi di progetto
 eventualmente disegnati in una scheda d'archivio **non** vanno nell'archivio: un progetto si salva come .flp.
@@ -1458,8 +1461,6 @@ assemblato. Un `.flproto` scritto a mano può omettere le scansioni: basta `Sour
 |---|---|---|
 | Export Scan CSV | `.csv` | ⬇ Export ▾ → CSV — scan points |
 | Export Design Segments | `.csv` | ⬇ Export ▾ → CSV — design segments |
-| Save Nodes | `.nodes.csv` | Menu File → Save Nodes |
-| Load Nodes | `.nodes.csv/.csv` | Menu File → Load Nodes |
 | Export Chart PNG | `.png` | ⬇ Export ▾ → PNG — chart |
 | Export PDF | `.pdf` | ⬇ Export ▾ → PDF |
 | Analisi come pezzo di prototipo | `.flproto` (Save nella finestra Prototype) | ⬇ Export ▾ → 🧩 Prototype |
@@ -1503,7 +1504,6 @@ Non viene più chiesto se esportare NC o IsoSink: il PDF documenta **quello che 
 
 | Campo | Default | Descrizione |
 |---|---|---|
-| Profile Name | ESP32 Lab | Nome descrittivo del profilo |
 | Host | 192.168.1.50 | IP dell'ESP32 |
 | WebSocket Port | 81 | Porta WebSocket |
 | HTTP Port | 80 | Porta HTTP |
@@ -1513,17 +1513,9 @@ Non viene più chiesto se esportare NC o IsoSink: il PDF documenta **quello che 
 | Load Params on Connect | ON | Legge `getparams` alla connessione |
 | Load Motor Status on Connect | ON | Legge `motor status` alla connessione |
 
-### Chart
-
-| Campo | Default | Descrizione |
-|---|---|---|
-| Show Filtered Series | ON | Mostra curva filtrata (EMA) |
-| Show Raw Series | OFF | Mostra curva raw |
-| Auto Fit | ON | Adatta automaticamente gli assi |
-| Smoothing Alpha | 0.10 | Fattore EMA |
-| Line Width | 2 | Spessore linea scan |
-| Filtered Opacity | 1.0 | Opacità serie filtrata |
-| Raw Opacity | 0.65 | Opacità serie raw |
+### Grafico
+Auto-Fit è nella toolbar; smoothing, spessore e opacità nella riga del Diagnostic Log: vengono ricordati. La scheda "Grafico" di Settings è
+stata tolta (31/12/2026): ripeteva questi comandi, e tema e unità dell'asse non avevano effetto.
 
 ### Prototipi
 
@@ -1573,6 +1565,8 @@ Le etichette Ø/posizione dei nodi restano sotto il profilo — le due catene no
 
 | Shortcut | Azione |
 |---|---|
+| **Ctrl+S** | Salva (progetto nel file, analisi nel Line Archive) |
+| **Ctrl+T / Ctrl+W / Ctrl+Tab** | Nuova scheda / chiude la scheda / scheda successiva |
 | **Ctrl+Z** | Undo (solo Design Mode, non durante edit testo) |
 | **Shift + Click** | Aggiungi nodo livellato (segmento cilindrico) |
 | **Delete** su riga DataGrid | Elimina il nodo / la zona ugello selezionata |
@@ -1798,15 +1792,6 @@ JSON con i campi principali:
 JSON: `Name`, `Notes`, `JointAllowanceCm` (margine splice per estremità unita, default 4) e `Pieces`, ognuno con `Name`, `SourcePath`, `ColorHex`, `DensityGCm3`,
 `PartNumber` (0 = pezzo intero, 1…n = parte dopo uno split), `Xs`/`Ds` (copia pulita della scansione, cm/mm), `Flipped`, `TrimStartCm`, `TrimEndCm`, `OffsetCm`
 (posizione sul grafico dell'estremità sinistra del pezzo intero).
-
-### `.nodes.csv`
-
-```
-Position cm,Diameter mm
-0.0,2.850
-120.0,3.100
-...
-```
 
 ---
 

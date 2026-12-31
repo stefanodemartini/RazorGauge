@@ -30,7 +30,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private bool _autoFitEnabled = true;
     private bool _chartControlsInitialized = false;
     private readonly List<ImportedSeries> _importedSeries = new();
-    private string _lastImportedFile = "-";
     private string _uiStatus = "Ready";
 
     // Layer visibility
@@ -315,14 +314,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     public string ImportedSeriesStatus   => $"Serie importate: {_importedSeries.Count}";
-    public string LastImportedFileStatus => $"Ultimo CSV: {_lastImportedFile}";
-    public string AutoFitStatus          => $"Auto-fit: {(_autoFitEnabled ? "ON" : "OFF")}";
     public string SmoothingAlphaStatus   => $"Alpha: {_vm.Settings.Chart.SmoothingAlpha:0.00}";
     public string LineWidthStatus        => $"Spessore: {_vm.Settings.Chart.LineWidth}";
     public string FilteredOpacityStatus  => $"Filtro: {_vm.Settings.Chart.FilteredOpacity:0.00}";
-    public string RawOpacityStatus       => $"Raw: {_vm.Settings.Chart.RawOpacity:0.00}";
     public string DrawModeStatus         => _segmentDrawMode ? "DISEGNO SEGMENTI ATTIVO" : string.Empty;
-    public string SegmentNodesStatus     => _segmentNodes.Count > 0 ? $"Nodi: {_segmentNodes.Count}" : string.Empty;
 
     /// <summary>
     /// The line's declared behaviour in the water. Kept in sync with the physics by
@@ -434,11 +429,7 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                         UpdatePositionCursor();
                     if (e.PropertyName == nameof(MainViewModel.ConnectionStatus))
                     {
-                        bool connected = _vm.ConnectionStatus.Contains("Connesso", StringComparison.OrdinalIgnoreCase)
-                                      || _vm.ConnectionStatus.Contains("OK",       StringComparison.OrdinalIgnoreCase);
-                        ConnLed.Fill = connected
-                            ? new System.Windows.Media.SolidColorBrush((WpfColor)System.Windows.Media.ColorConverter.ConvertFromString("#28C996"))
-                            : new System.Windows.Media.SolidColorBrush((WpfColor)System.Windows.Media.ColorConverter.ConvertFromString("#E85454"));
+                        UpdateConnectionUi();
                     }
                 });
             };
@@ -460,18 +451,12 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
             }
             RunPendingArchive();
             RunPendingKind();
-            // Open .flp passed on the command line (double-click via file association)
+            // File passed on the command line (double-click via file association): .flp or .flproto
             var args = Environment.GetCommandLineArgs();
             if (_isPrimaryTab && args.Length > 1 && System.IO.File.Exists(args[1])
-                && args[1].EndsWith(".flp", StringComparison.OrdinalIgnoreCase))
-            {
-                try { LoadProjectFromFile(args[1]); }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Could not open project:\n{ex.Message}", "Error",
-                                    MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
+                && (args[1].EndsWith(ProjectService.FileExtension, StringComparison.OrdinalIgnoreCase)
+                    || args[1].EndsWith(PrototypeAssembler.FileExtension, StringComparison.OrdinalIgnoreCase)))
+                OpenFileInTab(args[1]);
         };
 
 
@@ -494,7 +479,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         SmoothingAlphaSlider.Value = Math.Clamp(_vm.Settings.Chart.SmoothingAlpha, SmoothingAlphaSlider.Minimum, SmoothingAlphaSlider.Maximum);
         LineWidthSlider.Value = Math.Clamp(_vm.Settings.Chart.LineWidth, (int)LineWidthSlider.Minimum, (int)LineWidthSlider.Maximum);
         FilteredOpacitySlider.Value = Math.Clamp(_vm.Settings.Chart.FilteredOpacity, FilteredOpacitySlider.Minimum, FilteredOpacitySlider.Maximum);
-        RawOpacitySlider.Value = Math.Clamp(_vm.Settings.Chart.RawOpacity, RawOpacitySlider.Minimum, RawOpacitySlider.Maximum);
         _chartControlsInitialized = true;
     }
 
@@ -504,14 +488,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private void RefreshStatusBar()
     {
         OnPropertyChanged(nameof(ImportedSeriesStatus));
-        OnPropertyChanged(nameof(LastImportedFileStatus));
-        OnPropertyChanged(nameof(AutoFitStatus));
         OnPropertyChanged(nameof(SmoothingAlphaStatus));
         OnPropertyChanged(nameof(LineWidthStatus));
         OnPropertyChanged(nameof(FilteredOpacityStatus));
-        OnPropertyChanged(nameof(RawOpacityStatus));
         OnPropertyChanged(nameof(DrawModeStatus));
-        OnPropertyChanged(nameof(SegmentNodesStatus));
     }
 
     private void SetupPlot()
@@ -639,49 +619,29 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         {
             double[] xs = pts.Select(p => p.X).ToArray();
 
-            if (_vm.Settings.Chart.ShowFilteredSeries)
-            {
-                var alpha = (float)Math.Clamp(_vm.Settings.Chart.FilteredOpacity, 0.0, 1.0);
-                // In design mode: magenta outline (9/12/2026, was yellow: unreadable on the white background).
-                var col = _designMode
-                    ? new ScottColor(220, 0, 150).WithAlpha(0.95f)
-                    : Colors.Blue.WithAlpha(alpha);
-                int lw = _designMode ? 2 : _vm.Settings.Chart.LineWidth;
+            var alpha = (float)Math.Clamp(_vm.Settings.Chart.FilteredOpacity, 0.0, 1.0);
+            // In design mode: magenta outline (9/12/2026, was yellow: unreadable on the white background).
+            var col = _designMode
+                ? new ScottColor(220, 0, 150).WithAlpha(0.95f)
+                : Colors.Blue.WithAlpha(alpha);
+            int lw = _designMode ? 2 : _vm.Settings.Chart.LineWidth;
 
-                double[] topYs = displayedYs.Select(y =>  y / 2.0).ToArray();
-                double[] botYs = displayedYs.Select(y => -y / 2.0).ToArray();
+            double[] topYs = displayedYs.Select(y =>  y / 2.0).ToArray();
+            double[] botYs = displayedYs.Select(y => -y / 2.0).ToArray();
 
-                if (!_designMode)
-                    DrawLineFill(plot, xs, topYs, botYs, col);
+            if (!_designMode)
+                DrawLineFill(plot, xs, topYs, botYs, col);
 
-                var top = plot.Add.Scatter(xs, topYs);
-                top.LegendText = _designMode ? "Reference line" : "Scan";
-                top.LineWidth  = lw;
-                top.MarkerSize = 0;
-                top.Color      = col;
+            var top = plot.Add.Scatter(xs, topYs);
+            top.LegendText = _designMode ? "Reference line" : "Scan";
+            top.LineWidth  = lw;
+            top.MarkerSize = 0;
+            top.Color      = col;
 
-                var bot = plot.Add.Scatter(xs, botYs);
-                bot.LineWidth  = lw;
-                bot.MarkerSize = 0;
-                bot.Color      = col;
-            }
-
-            if (_vm.Settings.Chart.ShowRawSeries)
-            {
-                var rawAlpha = (float)Math.Clamp(_vm.Settings.Chart.RawOpacity, 0.0, 1.0);
-                var rawCol   = Colors.Orange.WithAlpha(rawAlpha);
-
-                var rawTop = plot.Add.Scatter(xs, pts.Select(p =>  p.RawY / 2.0).ToArray());
-                rawTop.LegendText = "Raw";
-                rawTop.LineWidth  = 1;
-                rawTop.MarkerSize = 0;
-                rawTop.Color      = rawCol;
-
-                var rawBot = plot.Add.Scatter(xs, pts.Select(p => -p.RawY / 2.0).ToArray());
-                rawBot.LineWidth  = 1;
-                rawBot.MarkerSize = 0;
-                rawBot.Color      = rawCol;
-            }
+            var bot = plot.Add.Scatter(xs, botYs);
+            bot.LineWidth  = lw;
+            bot.MarkerSize = 0;
+            bot.Color      = col;
 
             var hline = plot.Add.HorizontalLine(0);
             hline.Color     = Colors.Gray.WithAlpha(0.4f);
@@ -1208,7 +1168,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         DisplaySegments.Clear();
         DesignNodes.Clear();
         TotalVolumeText   = string.Empty;
-        _lastImportedFile = "-";
         _useSharedDensity = true;
         _sharedDensity    = 0.0;
         _waterIsSalt      = false;
@@ -1631,6 +1590,10 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         OnPropertyChanged(nameof(UseSharedDensity));
         OnPropertyChanged(nameof(SharedDensity));
         OnPropertyChanged(nameof(IsSinking));
+        OnPropertyChanged(nameof(LineType));   // the three radios: they stayed on Floating (31/12/2026)
+        OnPropertyChanged(nameof(IsFloatingType));
+        OnPropertyChanged(nameof(IsNeutralType));
+        OnPropertyChanged(nameof(IsSinkingType));
         OnPropertyChanged(nameof(IsFullLine));
         OnPropertyChanged(nameof(WaterIsSalt));
         OnPropertyChanged(nameof(WaterTempC));
@@ -1644,7 +1607,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _currentProjectPath = path;
         _isDirty            = false;
         _isCompensatedDerivative = project.IsCompensatedDerivative;
-        _lastImportedFile   = _importedSeries.Count > 0 ? _importedSeries[^1].Name : "-";
         if (path != null) RecentFilesService.Add(path);
         _templateLineUid = project.TemplateLineUid;
 
@@ -1924,23 +1886,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         }
     }
 
-    private void CloseProject_Click(object sender, RoutedEventArgs e)
-    {
-        if (!ConfirmDiscardIfDirty()) return;
-
-        ClearProjectState();
-        UpdateCompModeUI();
-        _projectName        = "Untitled";
-        _projectCreatedAt   = DateTime.UtcNow;
-        _currentProjectPath = null;
-        _isDirty            = false;
-
-        RefreshPlot();
-        RefreshStatusBar();
-        UpdateProjectTitle();
-        UiStatus = "Project closed";
-    }
-
     private void ApplyDesignMode()
     {
         var scanVis   = _designMode ? Visibility.Collapsed : Visibility.Visible;
@@ -2055,50 +2000,30 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         double[] xs    = pts.Select(p => p.X).ToArray();
         bool     inDesign = _designMode;
 
-        if (_vm.Settings.Chart.ShowFilteredSeries)
-        {
-            var alpha = (float)Math.Clamp(_vm.Settings.Chart.FilteredOpacity, 0.0, 1.0);
-            // In design mode magenta (9/12/2026, was yellow-green) so the scan outline
-            // reads against both the white background and the design fill.
-            var col = inDesign
-                ? new ScottColor(220, 0, 150).WithAlpha(0.95f)
-                : Colors.Blue.WithAlpha(alpha);
-            int lw = inDesign ? 2 : _vm.Settings.Chart.LineWidth;
+        var alpha = (float)Math.Clamp(_vm.Settings.Chart.FilteredOpacity, 0.0, 1.0);
+        // In design mode magenta (9/12/2026, was yellow-green) so the scan outline
+        // reads against both the white background and the design fill.
+        var col = inDesign
+            ? new ScottColor(220, 0, 150).WithAlpha(0.95f)
+            : Colors.Blue.WithAlpha(alpha);
+        int lw = inDesign ? 2 : _vm.Settings.Chart.LineWidth;
 
-            double[] topYs = displayedYs.Select(y =>  y / 2.0).ToArray();
-            double[] botYs = displayedYs.Select(y => -y / 2.0).ToArray();
+        double[] topYs = displayedYs.Select(y =>  y / 2.0).ToArray();
+        double[] botYs = displayedYs.Select(y => -y / 2.0).ToArray();
 
-            if (!inDesign)
-                DrawLineFill(plot, xs, topYs, botYs, col);
+        if (!inDesign)
+            DrawLineFill(plot, xs, topYs, botYs, col);
 
-            var top = plot.Add.Scatter(xs, topYs);
-            top.LegendText = inDesign ? "Reference line" : "Scan";
-            top.LineWidth  = lw;
-            top.MarkerSize = 0;
-            top.Color      = col;
+        var topLine = plot.Add.Scatter(xs, topYs);
+        topLine.LegendText = inDesign ? "Reference line" : "Scan";
+        topLine.LineWidth  = lw;
+        topLine.MarkerSize = 0;
+        topLine.Color      = col;
 
-            var bot = plot.Add.Scatter(xs, botYs);
-            bot.LineWidth  = lw;
-            bot.MarkerSize = 0;
-            bot.Color      = col;
-        }
-
-        if (_vm.Settings.Chart.ShowRawSeries)
-        {
-            var rawAlpha = (float)Math.Clamp(_vm.Settings.Chart.RawOpacity, 0.0, 1.0);
-            var rawCol   = Colors.Orange.WithAlpha(rawAlpha);
-
-            var rawTop = plot.Add.Scatter(xs, pts.Select(p =>  p.RawY / 2.0).ToArray());
-            rawTop.LegendText = "Raw";
-            rawTop.LineWidth  = 1;
-            rawTop.MarkerSize = 0;
-            rawTop.Color      = rawCol;
-
-            var rawBot = plot.Add.Scatter(xs, pts.Select(p => -p.RawY / 2.0).ToArray());
-            rawBot.LineWidth  = 1;
-            rawBot.MarkerSize = 0;
-            rawBot.Color      = rawCol;
-        }
+        var botLine = plot.Add.Scatter(xs, botYs);
+        botLine.LineWidth  = lw;
+        botLine.MarkerSize = 0;
+        botLine.Color      = col;
 
         // Centre axis
         var hline = plot.Add.HorizontalLine(0);
@@ -5893,91 +5818,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         MessageBox.Show($"Exported {ProjectSegments.Count} segments.\n{dlg.FileName}", "Export Design");
     }
 
-    private void SaveNodes_Click(object sender, RoutedEventArgs e)
-    {
-        if (_segmentNodes.Count == 0)
-        {
-            MessageBox.Show("No nodes to save.", "Warning",
-                            MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        var dlg = new SaveFileDialog
-        {
-            Filter     = "Node files (*.nodes.csv)|*.nodes.csv|CSV files (*.csv)|*.csv",
-            DefaultExt = ".nodes.csv",
-            FileName   = "flyline_nodes.nodes.csv"
-        };
-        if (dlg.ShowDialog() != true) return;
-
-        var sorted = _segmentNodes.OrderBy(n => n.X).ToList();
-        var sb = new StringBuilder();
-        sb.AppendLine("Position cm,Diameter mm");
-        foreach (var node in sorted)
-            sb.AppendLine(FormattableString.Invariant($"{node.X:0.0},{node.Y:0.000}"));
-
-        File.WriteAllText(dlg.FileName, sb.ToString(), Encoding.UTF8);
-        UiStatus = $"Nodes saved ({sorted.Count})";
-    }
-
-    private void LoadNodes_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new OpenFileDialog
-        {
-            Filter = "Node files (*.nodes.csv;*.csv)|*.nodes.csv;*.csv",
-            Title  = "Load design nodes"
-        };
-        if (dlg.ShowDialog() != true) return;
-
-        try
-        {
-            var lines = File.ReadAllLines(dlg.FileName, Encoding.UTF8)
-                            .Where(l => !string.IsNullOrWhiteSpace(l))
-                            .Skip(1)  // skip header
-                            .ToList();
-
-            var loaded = new List<(double X, double Y)>();
-
-            foreach (var line in lines)
-            {
-                var parts = line.Split(',');
-                if (parts.Length < 2) continue;
-                if (double.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double x) &&
-                    double.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double y))
-                    loaded.Add((x, y));
-            }
-
-            if (loaded.Count == 0)
-            {
-                MessageBox.Show("No valid nodes found in file.", "Warning",
-                                MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (_segmentNodes.Count > 0)
-            {
-                var res = MessageBox.Show(
-                    $"Replace the {_segmentNodes.Count} existing nodes with the {loaded.Count} loaded nodes?",
-                    "Load Nodes", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (res != MessageBoxResult.Yes) return;
-            }
-
-            _segmentNodes.Clear();
-            _undoHistory.Clear();
-            _segmentNodes.AddRange(loaded);
-
-            RefreshPlot();
-            FitAfterRefresh();
-            RefreshSegmentTable();
-            MarkDirty();
-            UiStatus = $"Loaded {loaded.Count} nodes from {Path.GetFileName(dlg.FileName)}";
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error reading file:\n{ex.Message}", "Error",
-                            MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
     private (double X, double Y)? FindNearestNode(System.Windows.Point screenPos)
     {
         (double X, double Y)? best = null;
@@ -6136,18 +5976,29 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     private async Task<bool> Send(string cmd) => await _vm.SendCommandAsync(cmd);
 
     // Connection
-    private async void Connect_Click(object sender, RoutedEventArgs e)
+    /// <summary>One button (31/12/2026): connects, disconnects, or stops the automatic retries.</summary>
+    private async void ConnectOrDisconnect_Click(object sender, RoutedEventArgs e)
     {
-        if (!CanTakeGauge()) return;
-        UiStatus = "Connecting...";
-        await _vm.ConnectAsync(initiatedByUser: true);
-        UiStatus = "Connection requested";
+        if (_vm.IsConnected || _vm.IsRetrying)
+        {
+            await _vm.DisconnectAsync();
+            UiStatus = "Disconnected";
+        }
+        else
+        {
+            if (!CanTakeGauge()) return;
+            UiStatus = "Connecting...";
+            await _vm.ConnectAsync(initiatedByUser: true);
+            UiStatus = "Connection requested";
+        }
+        UpdateConnectionUi();
     }
 
-    private async void Disconnect_Click(object sender, RoutedEventArgs e)
+    private void UpdateConnectionUi()
     {
-        await _vm.DisconnectAsync();
-        UiStatus = "Disconnected";
+        ConnLed.Fill = (System.Windows.Media.Brush)FindResource(_vm.IsConnected ? "Success" : "Danger");
+        ConnectBtn.Content = _vm.IsConnected ? "Disconnect" : _vm.IsRetrying ? "Stop trying" : "Connect";
+        ConnectBtn.Style = (Style)FindResource(_vm.IsConnected || _vm.IsRetrying ? "BtnSecondary" : "BtnPrimary");
     }
 
     // Motor / scan commands
@@ -6383,44 +6234,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         UiStatus = "Position zeroed and chart cleared";
     }
 
-    private async void ReadRaw_Click(object sender, RoutedEventArgs e)
+    /// <summary>The offset card, on screen only when the master still has a caliper offset.</summary>
+    private async void OffsetCard_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        await Send("readraw");
-        _vm.AppendLog("Note: readraw response appears on the device serial console");
-        UiStatus = "Raw read requested";
-    }
-
-    private async void SetDisplayZero_Click(object sender, RoutedEventArgs e)
-    {
-        await Send("setdisplayzero");
-        UiStatus = "Display zero set";
-    }
-
-    private async void ResetOffset_Click(object sender, RoutedEventArgs e)
-    {
-        await Send("resetoffset");
-        UiStatus = "Offset reset";
-    }
-
-    private async void SetOffset_Click(object sender, RoutedEventArgs e)
-    {
-        var input = Microsoft.VisualBasic.Interaction.InputBox(
-            "Enter offset value in mm (use dot as decimal separator):",
-            "Set Offset",
-            "0.00");
-
-        if (string.IsNullOrWhiteSpace(input)) return;
-
-        if (TryParseDouble(input, out var offset))
-        {
-            await Send($"setoffset {offset.ToString("0.000", CultureInfo.InvariantCulture)}");
-            UiStatus = $"Offset set: {offset:0.000} mm";
-        }
-        else
-        {
-            MessageBox.Show("Invalid value. Use dot as decimal separator (e.g. 0.25).",
-                            "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        if (MessageBox.Show($"The gauge subtracts {_vm.OffsetText} from every diameter it measures.\n\n" +
+                            "It was meant for the old caliper: the optical sensor is calibrated with a pin, in the Sensor window.\n\n" +
+                            "Zero the offset? Scans already taken do not change.",
+                "Offset", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (await Send("resetoffset")) UiStatus = "Offset zeroed";
     }
 
     // GOTOPOS: dialog, cursor and chart menu in MainWindow.Goto.cs
@@ -6480,7 +6301,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         {
             var series = LoadImportedSeries(dlg.FileName);
             _importedSeries.Add(series);
-            _lastImportedFile = Path.GetFileName(dlg.FileName);
             UiStatus = $"CSV imported: {series.Name} ({series.Xs.Length} points)";
             RefreshPlot();
             FitAfterRefresh();
@@ -6562,7 +6382,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                 added++;
             }
 
-            _lastImportedFile = Path.GetFileName(dlg.FileName);
             RefreshPlot();
             FitAfterRefresh();
             RefreshStatusBar();
@@ -6578,13 +6397,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
     }
 
     // Chart controls
-    private void FitPlot_Click(object sender, RoutedEventArgs e)
-    {
-        PlotControl.Plot.Axes.AutoScale();
-        PlotControl.Refresh();
-        UiStatus = "Axes fitted";
-    }
-
     private void ClearImported_Click(object sender, RoutedEventArgs e)
     {
         if (_importedSeries.Count == 0)
@@ -6605,7 +6417,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
 
         int removed = _importedSeries.Count;
         _importedSeries.Clear();
-        _lastImportedFile = "-";
         RefreshPlot();
         MarkDirty();
         UiStatus = $"Removed {removed} overlay(s)";
@@ -6975,22 +6786,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         UiStatus = $"Filtered opacity = {opacity:0.00}";
     }
 
-    private void RawOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-    {
-        if (!_chartControlsInitialized || !IsLoaded)
-            return;
-
-        double opacity = Math.Round(e.NewValue, 2);
-        if (Math.Abs(_vm.Settings.Chart.RawOpacity - opacity) < 0.0001)
-            return;
-
-        _vm.Settings.Chart.RawOpacity = opacity;
-        _vm.SaveSettings();
-        RefreshStatusBar();
-        RefreshPlot();
-        UiStatus = $"Raw opacity = {opacity:0.00}";
-    }
-
     // Settings
     private void FitView_Click(object sender, RoutedEventArgs e)
     {
@@ -7204,8 +6999,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         _prototypeWindow.Close();
         if (_prototypeWindow != null) e.Cancel = true;
     }
-
-    private void Exit_Click(object sender, RoutedEventArgs e) => ExitRequested?.Invoke(this);
 
     // Log
     private void TxtLog_TextChanged(object sender, TextChangedEventArgs e)

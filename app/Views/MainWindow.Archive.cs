@@ -9,7 +9,7 @@ namespace DiametroLineaDesktop.Views;
 
 /// <summary>
 /// LINE ARCHIVE in the tab (21/12/2026). A tab can be bound to an archived line: opened from the
-/// archive, or a scan saved with "Save to archive…". Then the scan view is that line's photograph and
+/// archive, or a scan put there with Save. Then the scan view is that line's photograph and
 /// Save writes the scan, the weighings and the water back to the archive (the design side of the tab
 /// is not stored there: a design is a project, a .flp). "New project from this line" opens a new
 /// project tab with the line as template.
@@ -45,12 +45,11 @@ public partial class MainWindow
 
     private void UpdateArchiveUi()
     {
-        if (SaveToArchiveBtn == null) return;
+        if (ArchiveDetailsBtn == null) return;
         bool bound = _archiveLine is { Id: > 0 };
-        SaveToArchiveBtn.Content = bound ? "🗄 Save to archive" : "🗄 Save to archive…";
-        SaveToArchiveBtn.ToolTip = bound
-            ? $"Write the scan, weighings and water back to the archived line \"{_archiveLine!.DisplayName}\" (also Ctrl+S / Save)"
-            : "Put this scan (with its weight, density and sink speed) in the line archive";
+        SaveBtn.ToolTip = _kind != TabKind.Analysis ? "Save the project (Ctrl+S)"
+            : bound ? $"Write the scan, weighings and water back to the archived line \"{_archiveLine!.DisplayName}\" (Ctrl+S)"
+            : "Put this scan (with its weight, density and sink speed) in the Line Archive (Ctrl+S)";
         ArchiveDetailsBtn.Visibility = bound ? Visibility.Visible : Visibility.Collapsed;
         string project = _archiveLine?.ProjectPath ?? "";
         LinkProjectBtn.Content = new TextBlock   // a TextBlock: "_" in a file name is not an access key
@@ -178,7 +177,7 @@ public partial class MainWindow
                 v._archiveLine!.Id = 0;   // Save puts it back as a new line
                 v.MarkDirty();
                 v.UpdateArchiveUi();
-                v.UiStatus = "This line was deleted from the archive: Save to archive… puts it back";
+                v.UiStatus = "This line was deleted from the archive: Save puts it back";
             }
         };
     }
@@ -212,8 +211,6 @@ public partial class MainWindow
                    (line.Measured is { HasDensity: true } ? "" : " · not weighed yet (⚖ From weight)") +
                    ". Save writes back to the archive.";
     }
-
-    private void SaveToArchive_Click(object sender, RoutedEventArgs e) => SaveToArchive(askDetails: _archiveLine is not { Id: > 0 });
 
     private void ArchiveDetails_Click(object sender, RoutedEventArgs e) => SaveToArchive(askDetails: true);
 

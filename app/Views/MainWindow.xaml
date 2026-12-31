@@ -125,6 +125,8 @@
             <Setter Property="Background" Value="#2E3548"/>
         </Style>
 
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
         <Style x:Key="MetricCard" TargetType="Border">
             <Setter Property="Background"      Value="{StaticResource CardBg}"/>
             <Setter Property="BorderBrush"     Value="{StaticResource BorderBrush2}"/>
@@ -275,10 +277,11 @@
                             </Border>
                         </Popup>
                     </Grid>
-                    <Button Content="Save"
+                    <Button x:Name="SaveBtn"
+                            Content="Save"
                             Style="{StaticResource BtnSecondary}"
                             Click="SaveProject_Click"
-                            ToolTip="Save project"/>
+                            ToolTip="Save (Ctrl+S)"/>
                     <Button x:Name="SaveAsBtn"
                             Content="Save As"
                             Style="{StaticResource BtnGhost}"
@@ -290,10 +293,6 @@
                             Style="{StaticResource BtnSecondary}"
                             Click="ExportMenu_Click"
                             ToolTip="Everything this tab can export: PDF, CSV, PNG"/>
-                    <Button Content="Close"
-                            Style="{StaticResource BtnGhost}"
-                            Click="CloseProject_Click"
-                            ToolTip="Close project"/>
                     <Separator Style="{StaticResource ToolSep}"/>
                     <Button Content="🗄 Line Archive"
                             Style="{StaticResource BtnSecondary}"
@@ -322,9 +321,6 @@
                             VerticalAlignment="Center" Visibility="Collapsed">
                         <TextBlock x:Name="KindBadgeText" FontSize="12" FontWeight="Bold" Foreground="#0E1218"/>
                     </Border>
-                    <ToggleButton x:Name="DesignModeToggle"
-                                  Visibility="Collapsed"
-                                  IsChecked="True"/>
                     <StackPanel x:Name="ConnectionPanel" Orientation="Horizontal">
                         <Ellipse x:Name="ConnLed"
                                  Width="10" Height="10"
@@ -336,13 +332,10 @@
                                    VerticalAlignment="Center"
                                    FontSize="12"
                                    Margin="0,0,16,0"/>
-                        <Button Content="Connect"
+                        <Button x:Name="ConnectBtn"
+                                Content="Connect"
                                 Style="{StaticResource BtnPrimary}"
-                                Click="Connect_Click"/>
-                        <Button Content="Disconnect"
-                                Style="{StaticResource BtnSecondary}"
-                                Click="Disconnect_Click"
-                                Margin="6,0,0,0"/>
+                                Click="ConnectOrDisconnect_Click"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -396,14 +389,6 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </Border>
-                        <Button Content="RX ON"
-                                Style="{StaticResource BtnSecondary}"
-                                Click="ScanOn_Click"
-                                IsEnabled="{Binding CanEnableScan}"/>
-                        <Button Content="RX OFF"
-                                Style="{StaticResource BtnSecondary}"
-                                Click="ScanOff_Click"
-                                IsEnabled="{Binding ScanReceiving}"/>
                         <Separator Style="{StaticResource ToolSep}"/>
                         <Button Content="FAST &lt;"
                                 Style="{StaticResource BtnSecondary}"
@@ -417,28 +402,18 @@
                                 Style="{StaticResource BtnSecondary}"
                                 Click="Goto_Click"
                                 IsEnabled="{Binding CanControl}"/>
-                        <Button Content="Status"
+                        <Button x:Name="GaugeBtn"
+                                Content="Gauge ▾"
                                 Style="{StaticResource BtnGhost}"
-                                Click="MotorStatus_Click"/>
-                        <Separator Style="{StaticResource ToolSep}"/>
-                        <Button Content="Set Zero"
-                                Style="{StaticResource BtnSecondary}"
-                                Click="SetDisplayZero_Click"/>
-                        <Button Content="Set Offset"
-                                Style="{StaticResource BtnSecondary}"
-                                Click="SetOffset_Click"/>
-                        <Button Content="Reset Offset"
-                                Style="{StaticResource BtnGhost}"
-                                Click="ResetOffset_Click"/>
-                        <Button Content="Read Raw"
-                                Style="{StaticResource BtnGhost}"
-                                Click="ReadRaw_Click"/>
+                                Click="GaugeMenu_Click"
+                                ToolTip="RX ON / OFF by hand, motor status. SCAN turns RX on and STOP turns it off."/>
                         <Separator Style="{StaticResource ToolSep}"/>
                     </StackPanel>
 
                     <Button Content="Fit"
                             Style="{StaticResource BtnSecondary}"
-                            Click="FitPlot_Click"/>
+                            Click="FitView_Click"
+                            ToolTip="Fit chart to all visible data"/>
                     <ToggleButton x:Name="AutoFitToggle"
                                   Content="Auto-Fit"
                                   Style="{StaticResource ToggleBase}"
@@ -562,10 +537,6 @@
                         <Separator Style="{StaticResource ToolSep}"/>
                     </StackPanel>
 
-                    <Button Content="Fit View"
-                            Style="{StaticResource BtnGhost}"
-                            Click="FitView_Click"
-                            ToolTip="Fit chart to all visible data"/>
                     <Button x:Name="ShowScanBtn"
                             Content="Hide Scan"
                             Style="{StaticResource BtnGhost}"
@@ -597,14 +568,6 @@
                           VerticalScrollBarVisibility="Disabled"
                           Margin="16,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-
-                    <Border Style="{StaticResource MetricCard}">
-                        <StackPanel>
-                            <TextBlock Text="Connection" FontSize="10" Foreground="{StaticResource TextMuted}"/>
-                            <TextBlock Text="{Binding ConnectionStatus}" FontSize="15" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextPrimary}" Margin="0,3,0,0"/>
-                        </StackPanel>
-                    </Border>
 
                     <Border Style="{StaticResource MetricCard}">
                         <StackPanel>
@@ -655,14 +618,6 @@
 
                     <Border Style="{StaticResource MetricCard}">
                         <StackPanel>
-                            <TextBlock Text="Display" FontSize="10" Foreground="{StaticResource TextMuted}"/>
-                            <TextBlock Text="{Binding CurrentDisplay}" FontSize="15" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextPrimary}" Margin="0,3,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource MetricCard}">
-                        <StackPanel>
                             <TextBlock Text="Speed" FontSize="10" Foreground="{StaticResource TextMuted}"/>
                             <TextBlock Text="{Binding Speed}" FontSize="15" FontWeight="SemiBold"
                                        Foreground="{StaticResource Warning}" Margin="0,3,0,0"/>
@@ -679,19 +634,16 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource MetricCard}">
+                    <!-- Leftover of the caliper: the optical gauge is calibrated with a pin (Sensor window), but the
+                         master still subtracts this from every diameter. Shown only when it is not zero. -->
+                    <Border Background="{StaticResource Danger}" CornerRadius="8" Padding="14,8" Margin="0,0,8,0"
+                            Visibility="{Binding HasOffset, Converter={StaticResource BoolToVis}}"
+                            Cursor="Hand" MouseLeftButtonUp="OffsetCard_Click"
+                            ToolTip="The gauge subtracts this offset from every diameter it measures. Click to zero it.">
                         <StackPanel>
-                            <TextBlock Text="Display Zero" FontSize="10" Foreground="{StaticResource TextMuted}"/>
-                            <TextBlock Text="{Binding DisplayZeroText}" FontSize="15" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextPrimary}" Margin="0,3,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource MetricCard}">
-                        <StackPanel>
-                            <TextBlock Text="Offset" FontSize="10" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock Text="⚠ Offset · click to zero it" FontSize="10" Foreground="White"/>
                             <TextBlock Text="{Binding OffsetText}" FontSize="15" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextPrimary}" Margin="0,3,0,0"/>
+                                       Foreground="White" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
 
@@ -837,10 +789,6 @@
                             Height="26" Padding="8,0"
                             FontSize="11"
                             Click="ClearLog_Click"/>
-                    <Slider x:Name="RawOpacitySlider"
-                            Width="0" Height="0" Visibility="Collapsed"
-                            Minimum="0.05" Maximum="1.00"
-                            ValueChanged="RawOpacitySlider_ValueChanged"/>
                 </StackPanel>
             </Expander.Header>
 
@@ -913,11 +861,6 @@
                             FontSize="11" Padding="6,2" VerticalAlignment="Center" Cursor="Hand"
                             ToolTip="Forget the measured densities of the existing line (the scan stays)"/>
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
-                    <Button x:Name="SaveToArchiveBtn"
-                            Content="🗄 Save to archive…"
-                            Click="SaveToArchive_Click"
-                            FontSize="11" FontWeight="SemiBold" Padding="8,2" VerticalAlignment="Center" Cursor="Hand"
-                            ToolTip="Put this scan (with its weight, density and sink speed) in the line archive"/>
                     <Button x:Name="ArchiveDetailsBtn"
                             Content="Details…"
                             Click="ArchiveDetails_Click"
@@ -1773,12 +1716,6 @@
                            FontSize="11"
                            Margin="16,0,0,0"
                            VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="3"
-                           Text="{Binding ElementName=MainWin, Path=AutoFitStatus}"
-                           Foreground="{StaticResource TextMuted}"
-                           FontSize="11"
-                           VerticalAlignment="Center"
-                           Margin="0,0,16,0"/>
                 <TextBlock Grid.Column="4"
                            Text="{Binding ElementName=MainWin, Path=ImportedSeriesStatus}"
                            Foreground="{StaticResource TextMuted}"

@@ -31,9 +31,6 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Profilo" Margin="0,0,8,8" VerticalAlignment="Center"/>
-                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Backend.ProfileName}" Margin="0,0,0,8"/>
-
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Host / IP" Margin="0,0,8,8" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Backend.Host}" Margin="0,0,0,8"/>
 
@@ -64,57 +61,6 @@
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>
-            </TabItem>
-
-            <TabItem Header="Grafico">
-                <Grid Margin="12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="170"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <CheckBox Grid.Row="0" Grid.ColumnSpan="2"
-                              Content="Mostra serie filtrata"
-                              IsChecked="{Binding Chart.ShowFilteredSeries}"
-                              Margin="0,0,0,8"/>
-
-                    <CheckBox Grid.Row="1" Grid.ColumnSpan="2"
-                              Content="Mostra serie raw"
-                              IsChecked="{Binding Chart.ShowRawSeries}"
-                              Margin="0,0,0,8"/>
-
-                    <CheckBox Grid.Row="2" Grid.ColumnSpan="2"
-                              Content="Auto-fit grafico"
-                              IsChecked="{Binding Chart.AutoFit}"
-                              Margin="0,0,0,8"/>
-
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Tema" Margin="0,0,8,8" VerticalAlignment="Center"/>
-                    <ComboBox Grid.Row="3" Grid.Column="1" SelectedValue="{Binding Chart.Theme}" Margin="0,0,0,8">
-                        <ComboBoxItem Content="Light"/>
-                        <ComboBoxItem Content="Dark"/>
-                    </ComboBox>
-
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Unità asse X" Margin="0,0,8,8" VerticalAlignment="Center"/>
-                    <ComboBox Grid.Row="4" Grid.Column="1" SelectedValue="{Binding Chart.XAxisUnit}" Margin="0,0,0,8">
-                        <ComboBoxItem Content="cm"/>
-                        <ComboBoxItem Content="m"/>
-                    </ComboBox>
-
-                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Smoothing alpha" Margin="0,0,8,8" VerticalAlignment="Center"/>
-                    <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Chart.SmoothingAlpha}" Margin="0,0,0,8"/>
-
-                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Spessore linea" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Chart.LineWidth}" />
-                </Grid>
             </TabItem>
 
             <TabItem Header="Prototipi">

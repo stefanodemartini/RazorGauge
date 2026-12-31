@@ -38,8 +38,6 @@ public partial class MainWindow
     public event Action<MainWindow>? ActivateRequested;
     /// <summary>Raised when a file this view produced (an IsoSink file) should be opened in a tab.</summary>
     public event Action<MainWindow, string>? OpenInNewTabRequested;
-    /// <summary>Raised by the Exit menu item: closes the whole application.</summary>
-    public event Action<MainWindow>? ExitRequested;
 
     /// <summary>
     /// True for a tab nothing was done in yet: opening a file there replaces it instead of adding
@@ -67,6 +65,22 @@ public partial class MainWindow
             PreviewKeyDown    += (_, _) => UseOwnCore();
             IsVisibleChanged  += (_, e) => { if (e.NewValue is true) UseOwnCore(); };
         }
+    }
+
+    /// <summary>
+    /// Ctrl+S. Focus goes to the Save button first, as with a click: a value still being typed
+    /// (density box, table cell) is taken before the file is written.
+    /// </summary>
+    public void SaveFromKeyboard()
+    {
+        if (_kind == TabKind.None) return;
+        var before = System.Windows.Input.Keyboard.FocusedElement;
+        SaveBtn.Focus();
+        Dispatcher.InvokeAsync(() =>
+        {
+            SaveProject_Click(this, new RoutedEventArgs());
+            if (before is UIElement { IsVisible: true } el) el.Focus();
+        }, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private bool _compactHooked;
@@ -100,7 +114,7 @@ public partial class MainWindow
         if (!e.Cancel) MainWindow_ClosingPrototype(this, e);
         if (e.Cancel) return false;
         s_openViews.Remove(this);
-        if (_vm.IsConnected) _ = _vm.DisconnectAsync();
+        if (_vm.IsConnected || _vm.IsRetrying) _ = _vm.DisconnectAsync();
         return true;
     }
 

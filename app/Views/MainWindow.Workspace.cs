@@ -60,10 +60,9 @@ public partial class MainWindow
         bool changed = _kind != k;
         _kind = k;
         _designMode = k == TabKind.Project;
-        DesignModeToggle.IsChecked = _designMode;
         // Scanning happens only in an analysis: a project tab gives the gauge up (a blank tab that
         // auto-connected at start-up and became a project; it has no scan, nothing is running).
-        if (k == TabKind.Project && _vm.IsConnected) _ = _vm.DisconnectAsync();
+        if (k == TabKind.Project && (_vm.IsConnected || _vm.IsRetrying)) _ = _vm.DisconnectAsync();
         ApplyDesignMode();
         if (changed) OnPropertyChanged(nameof(Kind));
         UpdateProjectTitle();
@@ -74,6 +73,7 @@ public partial class MainWindow
     {
         if (StartPanel == null) return;
         UpdateGaugeScanUi();
+        UpdateArchiveUi();   // the Save tooltip follows the kind
         bool analysis = _kind != TabKind.Project;
 
         StartPanel.Visibility = _kind == TabKind.None ? Visibility.Visible : Visibility.Collapsed;
@@ -151,6 +151,23 @@ public partial class MainWindow
         m.IsOpen = true;
     }
 
+    /// <summary>What is rarely needed on the gauge (31/12/2026). RX by hand is for a line pulled without the motor.</summary>
+    private void GaugeMenu_Click(object sender, RoutedEventArgs e)
+    {
+        var m = new ContextMenu { PlacementTarget = GaugeBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        void Add(string text, RoutedEventHandler run, bool enabled)
+        {
+            var i = new MenuItem { Header = text, IsEnabled = enabled };
+            i.Click += run;
+            m.Items.Add(i);
+        }
+        Add("RX ON — record without the motor (line pulled by hand)", ScanOn_Click, _vm.CanEnableScan);
+        Add("RX OFF — stop recording, the motor is not touched", ScanOff_Click, _vm.ScanReceiving);
+        m.Items.Add(new Separator());
+        Add("Ask the motor status", MotorStatus_Click, _vm.IsConnected);
+        m.IsOpen = true;
+    }
+
     /// <summary>All the exports of this tab in one menu (Stefano 28/12/2026: they were in different
     /// places). What cannot be exported yet is greyed and says what is missing.</summary>
     private void ExportMenu_Click(object sender, RoutedEventArgs e)
@@ -179,7 +196,7 @@ public partial class MainWindow
             Add("PNG — chart…", ExportPng_Click, scan, "no scan yet");
             m.Items.Add(new Separator());
             Add("🧩 Prototype — use this line as a piece…", ExportToPrototype_Click, scan && !_vm.ScanReceiving,
-                scan ? "RX is ON: turn it off first" : "no scan yet");
+                scan ? "RX is ON: press STOP first" : "no scan yet");
         }
         m.IsOpen = true;
     }

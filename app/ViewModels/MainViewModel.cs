@@ -29,14 +29,11 @@ public class MainViewModel : ObservableObject
     private string _motorState = "--";
     private string _currentLength = "0 cm";
     private string _currentDiameter = "0.00 mm";
-    private string _currentDisplay = "0.00 mm";
     private string _speed = "0.00 cm/s";
     private string _speedStatus = "—";
     private string _pointsCount = "0";
     private string _gotoStatus = "";
-    private string _lastUpdate = "--";
     private string _logText = "";
-    private string _displayZeroText = "0.00 mm";
     private double _measuredLengthCm;
     private string _ppcText = "—";
     private string _ppcSourceText = string.Empty;
@@ -95,7 +92,6 @@ public class MainViewModel : ObservableObject
     }
 
     public string CurrentDiameter  { get => _currentDiameter;  set => SetProperty(ref _currentDiameter, value); }
-    public string CurrentDisplay   { get => _currentDisplay;   set => SetProperty(ref _currentDisplay, value); }
     public string Speed            { get => _speed;            set => SetProperty(ref _speed, value); }
     public string SpeedStatus      { get => _speedStatus;      set => SetProperty(ref _speedStatus, value); }
     public string PointsCount      { get => _pointsCount;      set => SetProperty(ref _pointsCount, value); }
@@ -149,9 +145,7 @@ public class MainViewModel : ObservableObject
         if (SensorWarning) AppendLog($"SENSORE: {SensorStatus} — {SensorDetail}");
         else if (was)      AppendLog("SENSORE: avviso rientrato, sensore OK");
     }
-    public string LastUpdate       { get => _lastUpdate;       set => SetProperty(ref _lastUpdate, value); }
     public string LogText          { get => _logText;          set => SetProperty(ref _logText, value); }
-    public string DisplayZeroText  { get => _displayZeroText;  set => SetProperty(ref _displayZeroText, value); }
 
     /// <summary>
     /// Pulses-per-cm the device is actually using, and whether it comes from its EEPROM calibration
@@ -161,6 +155,8 @@ public class MainViewModel : ObservableObject
     public string PpcText          { get => _ppcText;          set => SetProperty(ref _ppcText, value); }
     public string PpcSourceText    { get => _ppcSourceText;    set => SetProperty(ref _ppcSourceText, value); }
     public bool   PpcIsCalibrated  { get => _ppcIsCalibrated;  set => SetProperty(ref _ppcIsCalibrated, value); }
+    private bool _hasOffset;
+    public bool HasOffset          { get => _hasOffset;        set => SetProperty(ref _hasOffset, value); }
     public string OffsetText       { get => _offsetText;       set => SetProperty(ref _offsetText, value); }
 
     public bool SmoothingEnabled
@@ -206,6 +202,8 @@ public class MainViewModel : ObservableObject
 
     // Motor controls are unavailable until the device WebSocket is connected, and during GOTOPOS.
     public bool IsConnected   => _backend.IsConnected;
+    /// <summary>Not connected but still trying by itself: the button must be able to stop it.</summary>
+    public bool IsRetrying    => _shouldReconnect && !_backend.IsConnected && _settings.Backend.ReconnectSeconds > 0;
     public bool CanControl    => _backend.IsConnected && !_isGoToActive;
     public bool CanEnableScan => _backend.IsConnected && !_scanReceiving && !_isGoToActive;
 
@@ -540,7 +538,6 @@ public class MainViewModel : ObservableObject
     {
         Backend = new BackendSettings
         {
-            ProfileName           = _settings.Backend.ProfileName,
             Host                  = _settings.Backend.Host,
             WebSocketPort         = _settings.Backend.WebSocketPort,
             HttpPort              = _settings.Backend.HttpPort,
@@ -552,19 +549,19 @@ public class MainViewModel : ObservableObject
         },
         Chart = new ChartSettings
         {
-            ShowFilteredSeries = _settings.Chart.ShowFilteredSeries,
-            ShowRawSeries      = _settings.Chart.ShowRawSeries,
             AutoFit            = _settings.Chart.AutoFit,
-            Theme              = _settings.Chart.Theme,
-            XAxisUnit          = _settings.Chart.XAxisUnit,
             SmoothingAlpha     = _settings.Chart.SmoothingAlpha,
             LineWidth          = _settings.Chart.LineWidth,
-            FilteredOpacity    = _settings.Chart.FilteredOpacity,
-            RawOpacity         = _settings.Chart.RawOpacity
+            FilteredOpacity    = _settings.Chart.FilteredOpacity
         },
         Prototype = new PrototypeSettings
         {
             LibraryFolder = _settings.Prototype.LibraryFolder
+        },
+        Design = new DesignSettings   // was missing: saving Settings reset both (31/12/2026)
+        {
+            PdfLanguage     = _settings.Design.PdfLanguage,
+            CompNozzleCount = _settings.Design.CompNozzleCount
         }
     };
 
@@ -582,7 +579,6 @@ public class MainViewModel : ObservableObject
         {
             try
             {
-                LastUpdate = DateTime.Now.ToLongTimeString();
 
                 using var doc = BackendClient.TryParseJson(msg);
                 if (doc is null) return;
@@ -595,8 +591,8 @@ public class MainViewModel : ObservableObject
                         case "params":
                             var dz  = root.TryGetProperty("displayZero", out var dzEl)  ? dzEl.GetDouble()  : 0;
                             var off = root.TryGetProperty("offset",      out var offEl) ? offEl.GetDouble() : 0;
-                            DisplayZeroText = $"{dz:0.00} mm";
                             OffsetText      = $"{off:0.00} mm";
+                            HasOffset       = Math.Abs(off) >= 0.005;   // sent with 2 decimals
 
                             string ppcLog = string.Empty;
                             if (root.TryGetProperty("ppc", out var ppcEl))
@@ -763,7 +759,6 @@ public class MainViewModel : ObservableObject
                         var y   = diaEl.GetDouble();
                         var raw = root.TryGetProperty("rawDisplay", out var rawEl) ? rawEl.GetDouble() : y;
                         CurrentDiameter = $"{y:0.00} mm";
-                        CurrentDisplay  = $"{raw:0.00} mm";
                         AddLivePoint(x, raw, y);
                     }
 

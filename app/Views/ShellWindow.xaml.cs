@@ -181,7 +181,6 @@ public partial class ShellWindow : Window
 
         view.PropertyChanged += View_PropertyChanged;
         view.ActivateRequested += View_ActivateRequested;
-        view.ExitRequested += View_ExitRequested;
         view.OpenInNewTabRequested += View_OpenInNewTabRequested;
         view.PreviewMouseDown += View_FocusGained;
         view.PreviewGotKeyboardFocus += View_FocusGained;
@@ -199,7 +198,6 @@ public partial class ShellWindow : Window
         var view = tab.View;
         view.PropertyChanged -= View_PropertyChanged;
         view.ActivateRequested -= View_ActivateRequested;
-        view.ExitRequested -= View_ExitRequested;
         view.OpenInNewTabRequested -= View_OpenInNewTabRequested;
         view.PreviewMouseDown -= View_FocusGained;
         view.PreviewGotKeyboardFocus -= View_FocusGained;
@@ -363,15 +361,6 @@ public partial class ShellWindow : Window
         Show(v);
     }
 
-    private static void View_ExitRequested(MainWindow v)
-    {
-        foreach (var w in System.Windows.Application.Current.Windows.OfType<ShellWindow>().ToList())
-        {
-            w.Close();
-            if (w.IsVisible) return;   // the user cancelled on an unsaved project
-        }
-    }
-
     // ── Commands ─────────────────────────────────────────────────────────────
 
     private void NewTab()
@@ -460,6 +449,7 @@ public partial class ShellWindow : Window
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
             if (e.Key == Key.T && Keyboard.Modifiers == ModifierKeys.Control) { NewTab(); e.Handled = true; }
+            else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control) { FocusedView?.SaveFromKeyboard(); e.Handled = true; }
             else if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control)
             {
                 if (FocusedView is { } v && TabOf(v) is { } t) CloseTab(t);

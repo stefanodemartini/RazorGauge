@@ -44,7 +44,7 @@ public partial class MainWindow
         => ScanExtent() is not { } s ? null
          : (Math.Max(s.A, _measuredLine?.RangeFromCm ?? s.A), Math.Min(s.B, _measuredLine?.RangeToCm ?? s.B));
 
-    private const string RxOnRangeHint = "RX is ON: turn it off to set start and end on the chart";
+    private const string RxOnRangeHint = "RX is ON: press STOP to set start and end on the chart";
 
     /// <summary>RX still on over a scan: no handles and no cuts, and the user must be told why.</summary>
     private bool RangeBlockedByRx => !_designMode && _kind == TabKind.Analysis && _vm.ScanReceiving && ScanExtent() is not null;

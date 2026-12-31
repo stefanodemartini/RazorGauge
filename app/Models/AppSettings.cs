@@ -21,7 +21,6 @@ public class PrototypeSettings
 }
 public class BackendSettings
 {
-    public string ProfileName { get; set; } = "ESP32 Lab";
     public string Host { get; set; } = "192.168.1.50";
     public int WebSocketPort { get; set; } = 81;
     public int HttpPort { get; set; } = 80;
@@ -33,15 +32,10 @@ public class BackendSettings
 }
 public class ChartSettings
 {
-    public bool ShowFilteredSeries { get; set; } = true;
-    public bool ShowRawSeries { get; set; } = false;
     public bool AutoFit { get; set; } = true;
-    public string Theme { get; set; } = "Light";
-    public string XAxisUnit { get; set; } = "cm";
     public double SmoothingAlpha { get; set; } = 0.10;
     public int LineWidth { get; set; } = 2;
     public double FilteredOpacity { get; set; } = 1.0;
-    public double RawOpacity { get; set; } = 0.65;
 }
 public class MeasurementPoint
 {
