@@ -21,7 +21,19 @@ public class PrototypeProject
     /// </summary>
     public double JointAllowanceCm { get; set; } = 4.0;
 
+    /// <summary>Water for the theoretical sink speeds (same meaning as in a project): "fresh" | "salt".</summary>
+    public string WaterType  { get; set; } = "fresh";
+    public double WaterTempC { get; set; } = 20.0;
+
     public List<PrototypePiece> Pieces { get; set; } = new();
+}
+
+/// <summary>A stretch of a piece with its own density, in the piece's own scan coordinates (cm).</summary>
+public class PieceDensityZone
+{
+    public double StartCm     { get; set; }
+    public double EndCm       { get; set; }
+    public double DensityGCm3 { get; set; }
 }
 
 /// <summary>
@@ -43,6 +55,13 @@ public class PrototypePiece
     public string ColorHex   { get; set; } = "3296FF";
     /// <summary>Material density from the source project, g/cm³. 0 = unknown (no weight estimate).</summary>
     public double DensityGCm3 { get; set; }
+
+    /// <summary>
+    /// Stretches of the piece whose density differs from <see cref="DensityGCm3"/> (Stefano, 31/12/2026):
+    /// a line with head and running line of two materials stays ONE piece, no splice where the material
+    /// changes. Scan coordinates, so cuts and flips never touch them. Empty = one density throughout.
+    /// </summary>
+    public List<PieceDensityZone> DensityZones { get; set; } = new();
 
     /// <summary>The source project's core (core + coating, 19/11/2026): <see cref="DensityGCm3"/> is
     /// the compound around it, so the piece's mass needs it. Empty / null for a piece with no known
@@ -92,6 +111,29 @@ public class PrototypePiece
     {
         if (Flipped) TrimStartCm = cm; else TrimEndCm = cm;
     }
+
+    /// <summary>Density (g/cm³) at a scan X of this piece; 0 = unknown.</summary>
+    public double DensityAtSource(double sourceX)
+        => DensityZones.FirstOrDefault(z => sourceX >= z.StartCm && sourceX < z.EndCm)?.DensityGCm3 ?? DensityGCm3;
+
+    /// <summary>The kept part cut wherever the density changes, in scan order.</summary>
+    public List<(double From, double To, double Rho)> KeptDensitySpans()
+    {
+        double a = SourceFrom, b = SourceTo;
+        var cuts = DensityZones.SelectMany(z => new[] { z.StartCm, z.EndCm })
+            .Where(x => x > a + 1e-6 && x < b - 1e-6).Append(a).Append(b).Distinct().OrderBy(x => x).ToList();
+        var spans = new List<(double From, double To, double Rho)>();
+        for (int i = 0; i + 1 < cuts.Count; i++)
+        {
+            double rho = DensityAtSource((cuts[i] + cuts[i + 1]) / 2);
+            if (spans.Count > 0 && Math.Abs(spans[^1].Rho - rho) < 1e-9) spans[^1] = (spans[^1].From, cuts[i + 1], rho);
+            else spans.Add((cuts[i], cuts[i + 1], rho));
+        }
+        return spans;
+    }
+
+    /// <summary>Every bit of the kept part has a density: it can be weighed and its speed computed.</summary>
+    [JsonIgnore] public bool HasDensity => KeptDensitySpans() is { Count: > 0 } s && s.All(x => x.Rho > 0);
 
     /// <summary>Converts an assembly X into this piece's own scan X.</summary>
     public double ToSourceX(double assemblyX)

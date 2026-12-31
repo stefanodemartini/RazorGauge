@@ -31,6 +31,9 @@ public static class MeasuredLineAnalysis
         public double[] LocalSinkIns = Array.Empty<double>();
         public double WholeSinkIns = double.NaN, HeadSinkIns = double.NaN, RunningSinkIns = double.NaN;
         public double? HeadEndCm;
+        /// <summary>Indices of the first point of a new stretch (a prototype's joints and density changes):
+        /// the map must not average speeds across them. Empty for a scanned line.</summary>
+        public HashSet<int> Breaks = new();
         public double VolumeCm3, MassG, HeadMassG, RunningMassG, HeadVolumeCm3, RunningVolumeCm3;
         public double ComCm = double.NaN;
         /// <summary>Mass of the first 30 ft from the tip, grains; and whether the scan is that long.</summary>

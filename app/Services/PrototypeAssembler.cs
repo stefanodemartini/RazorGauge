@@ -42,6 +42,8 @@ public class LibraryPiece
     public double[] Xs            { get; init; } = Array.Empty<double>();
     public double[] Ds            { get; init; } = Array.Empty<double>();
     public double   DensityGCm3   { get; init; }
+    /// <summary>Stretches with another density than <see cref="DensityGCm3"/> (scan coordinates from 0).</summary>
+    public List<PieceDensityZone> DensityZones { get; init; } = new();
     /// <summary>The source project's core: <see cref="DensityGCm3"/> is the compound around it.</summary>
     public string     CoreType    { get; init; } = string.Empty;
     public CoreModel? Core        { get; init; }
@@ -52,7 +54,10 @@ public class LibraryPiece
 
     public string Summary =>
         string.Create(CultureInfo.InvariantCulture, $"{LengthCm / 100.0:0.00} m   Ø {MinD:0.00}–{MaxD:0.00} mm")
-        + (DensityGCm3 > 0 ? string.Create(CultureInfo.InvariantCulture, $"   ρ {DensityGCm3:0.00}") : "");
+        + (DensityGCm3 > 0 || DensityZones.Count > 0
+            ? "   ρ " + string.Join(" / ", DensityZones.Select(z => z.DensityGCm3).Append(DensityGCm3).Where(d => d > 0).Distinct()
+                .Select(d => d.ToString("0.00", CultureInfo.InvariantCulture)))
+            : "");
 
     /// <summary>Tiny symmetric silhouette for the library list (frozen, so it can be built off the UI thread).</summary>
     public System.Windows.Media.Geometry? Thumbnail { get; init; }
@@ -96,8 +101,29 @@ public static class PieceLibrary
         var (xs, ds) = ScanCleaner.Clean(project.ScanPoints);
         if (xs.Length < MinPoints) return null;
 
-        double density = project.SharedDensityGCm3 > 0 ? project.SharedDensityGCm3
-                       : project.NozzleDefinitions.FirstOrDefault()?.DensityGCm3 ?? 0;
+        double x0 = project.ScanPoints.Where(p => p.FilteredY >= ScanCleaner.MinValidDiameterMm).Min(p => p.X);
+        double density;
+        List<PieceDensityZone> zones;
+        // What was weighed on the real line comes before the design's compound; it includes the core.
+        bool measured = project.MeasuredLine is { HasDensity: true };
+        if (measured)
+            (density, zones) = MeasuredDensities(project.MeasuredLine, x0);
+        else
+        {
+            density = project.SharedDensityGCm3 > 0 ? project.SharedDensityGCm3
+                    : project.NozzleDefinitions.FirstOrDefault()?.DensityGCm3 ?? 0;
+            zones = new();
+            // Only zones of another material than M1: the others are colours (same rule as the design).
+            double m1 = project.NozzleDefinitions.FirstOrDefault()?.DensityGCm3 ?? 0;
+            foreach (var z in project.NozzleZones.OrderBy(z => z.StartCm))
+            {
+                double rho = z.NozzleIndex > 0 && z.NozzleIndex < project.NozzleDefinitions.Count
+                    ? project.NozzleDefinitions[z.NozzleIndex].DensityGCm3 : 0;
+                if (rho > 0 && m1 > 0 && Math.Abs(rho - m1) > 0.0005 && z.EndCm > z.StartCm)
+                    zones.Add(new PieceDensityZone { StartCm = z.StartCm - x0, EndCm = z.EndCm - x0, DensityGCm3 = rho });
+            }
+            if (zones.Count > 0) density = m1;
+        }
 
         string folder = libraryRoot == null ? string.Empty
                       : System.IO.Path.GetRelativePath(libraryRoot, System.IO.Path.GetDirectoryName(path) ?? libraryRoot);
@@ -111,8 +137,9 @@ public static class PieceLibrary
             Xs          = xs,
             Ds          = ds,
             DensityGCm3 = density,
-            CoreType    = project.CoreType ?? string.Empty,
-            Core        = LineCore.FromProject(project),
+            DensityZones = zones,
+            CoreType    = measured ? string.Empty : project.CoreType ?? string.Empty,
+            Core        = measured ? null : LineCore.FromProject(project),
             Thumbnail   = BuildThumbnail(xs, ds),
         };
     }
@@ -123,20 +150,38 @@ public static class PieceLibrary
     /// physical piece (parts, cut list, "both use the same scan"). The measured density already
     /// includes the core, so the piece carries none. Null when the scan is too short to be a piece.
     /// </summary>
-    public static LibraryPiece? FromScan(IEnumerable<MeasurementPoint> points, string name, double densityGCm3)
+    public static LibraryPiece? FromScan(IReadOnlyCollection<MeasurementPoint> points, string name, MeasuredLineData? measured)
     {
         var (xs, ds) = ScanCleaner.Clean(points);
         if (xs.Length < MinPoints) return null;
         var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes<double>(xs.Concat(ds).ToArray());
+        double x0 = points.Where(p => p.FilteredY >= ScanCleaner.MinValidDiameterMm).Min(p => p.X);
+        var (density, zones) = MeasuredDensities(measured, x0);
         return new LibraryPiece
         {
             Name        = name,
             Path        = "scan-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))[..16],
             Xs          = xs,
             Ds          = ds,
-            DensityGCm3 = densityGCm3,
+            DensityGCm3 = density,
+            DensityZones = zones,
         };
     }
+
+    /// <summary>A measured line's densities as a piece carries them: the running line's (or the only one)
+    /// as the base, the head as a zone. <paramref name="x0"/> = scan X where the piece starts.</summary>
+    private static (double Density, List<PieceDensityZone> Zones) MeasuredDensities(MeasuredLineData? m, double x0)
+    {
+        var zones = new List<PieceDensityZone>();
+        if (m is not { HasDensity: true }) return (0, zones);
+        if (!m.IsTwoMaterials) return (m.DensityGCm3, zones);
+        if (m.HeadEndCm!.Value > x0)
+            zones.Add(new PieceDensityZone { StartCm = 0, EndCm = m.HeadEndCm.Value - x0, DensityGCm3 = m.HeadDensityGCm3!.Value });
+        return (m.RunningDensityGCm3!.Value, zones);
+    }
+
+    internal static List<PieceDensityZone> CopyZones(IEnumerable<PieceDensityZone> zones)
+        => zones.Select(z => new PieceDensityZone { StartCm = z.StartCm, EndCm = z.EndCm, DensityGCm3 = z.DensityGCm3 }).ToList();
 
     /// <summary>Copies a library piece's core onto a prototype piece.</summary>
     internal static void SetCore(PrototypePiece piece, LibraryPiece lib)
@@ -275,7 +320,11 @@ public static class PrototypeAssembler
             piece.Xs = lib.Xs;
             piece.Ds = lib.Ds;
             if (string.IsNullOrEmpty(piece.Name)) piece.Name = lib.Name;
-            if (piece.DensityGCm3 <= 0) piece.DensityGCm3 = lib.DensityGCm3;
+            if (piece.DensityGCm3 <= 0 && piece.DensityZones.Count == 0)
+            {
+                piece.DensityGCm3  = lib.DensityGCm3;
+                piece.DensityZones = PieceLibrary.CopyZones(lib.DensityZones);
+            }
         }
         // Pieces saved before the core was carried (23/11/2026): read it back from the source scan,
         // when it can still be read. A piece that cannot be read keeps no core, as before.
@@ -300,6 +349,7 @@ public static class PrototypeAssembler
             Name        = lib.Name,
             SourcePath  = lib.Path,
             DensityGCm3 = lib.DensityGCm3,
+            DensityZones = PieceLibrary.CopyZones(lib.DensityZones),
             Xs          = lib.Xs,
             Ds          = lib.Ds,
             ColorHex    = Palette[project.Pieces.Count % Palette.Length],
@@ -328,6 +378,7 @@ public static class PrototypeAssembler
             PartNumber  = 1,
             SourcePath  = piece.SourcePath,
             DensityGCm3 = piece.DensityGCm3,
+            DensityZones = PieceLibrary.CopyZones(piece.DensityZones),
             CoreType        = piece.CoreType,
             CoreDiameterMm  = piece.CoreDiameterMm,
             CoreDensityGCm3 = piece.CoreDensityGCm3,
@@ -377,7 +428,7 @@ public static class PrototypeAssembler
         {
             var p = ordered[i];
             double kept = p.VisibleEnd - p.VisibleStart;
-            double? m = p.DensityGCm3 > 0 ? PieceMass(p) : null;
+            double? m = p.HasDensity ? PieceMass(p) : null;
             if (m.HasValue) mass += m.Value; else massKnown = false;
 
             // Left/right on the chart → scan-start/scan-end on the bench.
@@ -481,10 +532,13 @@ public static class PrototypeAssembler
     /// the compound itself, as before 23/11/2026.</summary>
     public static double PieceMass(PrototypePiece p)
     {
-        double a = Math.Min(p.ToSourceX(p.VisibleStart), p.ToSourceX(p.VisibleEnd));
-        double b = Math.Max(p.ToSourceX(p.VisibleStart), p.ToSourceX(p.VisibleEnd));
+        return p.KeptDensitySpans().Sum(s => SpanMass(p, s.From, s.To, s.Rho));
+    }
+
+    private static double SpanMass(PrototypePiece p, double a, double b, double rho)
+    {
         var core = p.Core;
-        double LinMass(double dMm) => AreaCm2(dMm) * LineCore.Effective(dMm, p.DensityGCm3, core); // g/cm
+        double LinMass(double dMm) => AreaCm2(dMm) * LineCore.Effective(dMm, rho, core); // g/cm
         double mass = 0;
         double prevX = a, prevM = LinMass(p.DiameterAtSource(a));
         foreach (double x in p.Xs.Where(x => x > a && x < b).Append(b))
@@ -630,9 +684,9 @@ public static class PrototypeAssembler
         foreach (var (x, d) in r.Profile)
             project.ScanPoints.Add(new MeasurementPoint { X = Math.Round(x, 2), RawY = Math.Round(d, 3), FilteredY = Math.Round(d, 3) });
 
-        var densities = r.Pieces.Select(p => p.Piece.DensityGCm3).Distinct().ToList();
-        if (densities.Count == 1 && densities[0] > 0)
-            project.SharedDensityGCm3 = densities[0];
+        project.WaterType  = proto.WaterType;
+        project.WaterTempC = proto.WaterTempC;
+
         // The density is a compound: without its core the finished line would weigh and sink as a
         // homogeneous body. Carried over only when every piece has the same core.
         var cores = r.Pieces.Select(p => (p.Piece.CoreType, p.Piece.CoreDiameterMm, p.Piece.CoreDensityGCm3)).Distinct().ToList();
@@ -642,7 +696,81 @@ public static class PrototypeAssembler
             project.CoreDiameterMm  = cores[0].CoreDiameterMm;
             project.CoreDensityGCm3 = cores[0].CoreDensityGCm3;
         }
+        SetDensities(project, r, sameCore: cores.Count == 1);
         return project;
+    }
+
+    /// <summary>
+    /// The pieces' densities as the project's materials: one density → the shared one; up to four → M1
+    /// (the longest) plus zones, drawn diameters kept. With different cores a project cannot say them
+    /// all, so each stretch gets its whole-section density (core included, same mass) and no core.
+    /// More than four, or a stretch with none: nothing is set and the notes say so.
+    /// </summary>
+    private static void SetDensities(FlyLineProject project, AssemblyResult r, bool sameCore)
+    {
+        const double same = 0.0005;
+        var spans = new List<(double A, double B, double Rho)>();
+        foreach (var pr in r.Pieces)
+        {
+            var p = pr.Piece;
+            var own = p.KeptDensitySpans();
+            if (p.Flipped) own.Reverse();
+            foreach (var s in own)
+            {
+                double a = pr.StartInLineCm + (p.Flipped ? p.SourceTo - s.To : s.From - p.SourceFrom);
+                double rho = s.Rho;
+                if (!sameCore && rho > 0 && p.Core != null)
+                    rho = SpanMass(p, s.From, s.To, rho) / SpanVolume(p, s.From, s.To);
+                spans.Add((a, a + s.To - s.From, rho));
+            }
+        }
+        if (spans.Count == 0 || spans.All(s => s.Rho <= 0)) return;
+        if (spans.Any(s => s.Rho <= 0))
+        {
+            project.Notes += "\nDensity not set: a stretch of the prototype has none.";
+            return;
+        }
+
+        var materials = new List<(double Rho, double Length)>();
+        foreach (var s in spans)
+        {
+            int k = materials.FindIndex(m => Math.Abs(m.Rho - s.Rho) <= same);
+            if (k < 0) materials.Add((s.Rho, s.B - s.A));
+            else materials[k] = (materials[k].Rho, materials[k].Length + s.B - s.A);
+        }
+        if (materials.Count > 4)
+        {
+            project.Notes += Inv($"\nDensity not set: the prototype has {materials.Count} densities, a project holds 4.");
+            return;
+        }
+        materials = materials.OrderByDescending(m => m.Length).ToList();
+        project.SharedDensityGCm3 = materials[0].Rho;
+        if (materials.Count == 1) return;
+
+        string[] colours = { "DC3232", "F5F5F5", "28A428", "3296FF" };   // the app's own M1–M4 defaults
+        for (int i = 0; i < 4; i++)
+            project.NozzleDefinitions.Add(new NozzleDefinition { ColorHex = colours[i], DensityGCm3 = i < materials.Count ? materials[i].Rho : 0 });
+        project.ZoneDensityAdaptDiameters = false;   // measured diameters: a zone must never reshape them
+        foreach (var s in spans)
+        {
+            int k = materials.FindIndex(m => Math.Abs(m.Rho - s.Rho) <= same);
+            if (k == 0) continue;
+            var last = project.NozzleZones.LastOrDefault();
+            if (last != null && last.NozzleIndex == k && Math.Abs(last.EndCm - s.A) < 0.05) last.EndCm = Math.Round(s.B, 1);
+            else project.NozzleZones.Add(new NozzleZone { StartCm = Math.Round(s.A, 1), EndCm = Math.Round(s.B, 1), NozzleIndex = k });
+        }
+    }
+
+    private static double SpanVolume(PrototypePiece p, double a, double b)
+    {
+        double v = 0, prevX = a, prevA = AreaCm2(p.DiameterAtSource(a));
+        foreach (double x in p.Xs.Where(x => x > a && x < b).Append(b))
+        {
+            double area = AreaCm2(p.DiameterAtSource(x));
+            v += (area + prevA) / 2 * (x - prevX);
+            prevX = x; prevA = area;
+        }
+        return v;
     }
 
     private static string Inv(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);

@@ -123,14 +123,9 @@ public partial class PrototypeWindow : Window
         if (LibraryList.SelectedItem is LibraryPiece lib) AddPiece(lib);
     }
 
-    /// <summary>What to type as ρ, by source scan; shown with the warnings until every part has its ρ
-    /// (the status bar is overwritten as soon as the mouse is on the chart).</summary>
-    private readonly Dictionary<string, string> _densityHints = new();
-
     /// <summary>Adds a piece after the last one, optionally already cut at its two ends (cm).</summary>
-    public void AddPiece(LibraryPiece lib, double trimStartCm = 0, double trimEndCm = 0, string? densityHint = null)
+    public void AddPiece(LibraryPiece lib, double trimStartCm = 0, double trimEndCm = 0)
     {
-        if (densityHint != null) _densityHints[lib.Path] = densityHint;
         PushUndo();
         var piece = PrototypeAssembler.CreatePiece(lib, _project);
         piece.TrimStartCm = trimStartCm;
@@ -149,15 +144,119 @@ public partial class PrototypeWindow : Window
     private void Recompute()
     {
         _result = PrototypeAssembler.Assemble(_project);
+        _sink = PrototypeSink.Compute(_result, WaterIsSalt, _project.WaterTempC);
         RenderChart();
+        RenderSinkMap();
         RefreshTable();
         CutListBox.Text = _result.Pieces.Count == 0 ? "Add pieces from the library on the left." : PrototypeAssembler.CutList(_result, _project.JointAllowanceCm);
-        WarningsText.Text = string.Join("\n", _result.Warnings.Concat(_project.Pieces
-            .Where(p => p.DensityGCm3 <= 0 && _densityHints.ContainsKey(p.SourcePath))
-            .Select(p => _densityHints[p.SourcePath]).Distinct()));
+        WarningsText.Text = string.Join("\n", _result.Warnings);
         TotalsText.Text = _result.Pieces.Count == 0 ? string.Empty
             : Inv($"{_result.Pieces.Count} pieces   length {_result.LengthCm / 100.0:0.00} m")
-              + (_result.MassG.HasValue ? Inv($"   mass {_result.MassG:0.00} g  ({_result.MassGrains:0} gr)") : "   mass: density missing");
+              + (_result.MassG.HasValue ? Inv($"   mass {_result.MassG:0.00} g  ({_result.MassGrains:0} gr)") : "   mass: density missing")
+              + (double.IsNaN(_sink.WholeIns) ? "" : $"   sink {MeasuredLineAnalysis.SinkText(_sink.WholeIns)}");
+    }
+
+    // ── Sink speed of the finished line ────────────────────────────────────
+
+    private PrototypeSink.Result _sink = new();
+    private ScottPlot.Plottables.VerticalLine? _sinkCursor;
+
+    private bool WaterIsSalt => _project.WaterType == "salt";
+
+    /// <summary>The finished line coloured by local sink speed, under the chart. X = position in the
+    /// finished line (pieces end to end), not the chart's: overlaps and gaps are gone here.</summary>
+    private void RenderSinkMap()
+    {
+        SaltToggle.IsChecked = WaterIsSalt;
+        if (!WaterTempBox.IsKeyboardFocused) WaterTempBox.Text = _project.WaterTempC.ToString("0.#", CultureInfo.CurrentCulture);
+
+        var plot = SinkMapPlot.Plot;
+        plot.Clear();
+        _sinkCursor = null;
+        var map = _sink.Map;
+        var missing = _result.Pieces.Where(p => !p.Piece.HasDensity).Select(p => p.Name).ToList();
+        SinkSummaryText.Text = _result.Pieces.Count == 0 ? "add pieces to see it"
+            : missing.Count == _result.Pieces.Count ? "no density yet — type ρ in the table below"
+            : missing.Count > 0 ? $"local {MeasuredLineAnalysis.LocalRangeText(map!)}   —   no density: {string.Join(", ", missing)}"
+            : $"whole line {MeasuredLineAnalysis.SinkText(_sink.WholeIns)}   local {MeasuredLineAnalysis.LocalRangeText(map!)}";
+        if (map != null)
+        {
+            SinkMapRenderer.DrawMeasured(plot, map, 11);
+            foreach (var p in _result.Pieces.Skip(1))
+            {
+                var v = plot.Add.VerticalLine(p.StartInLineCm);
+                v.Color = ScottPlot.Colors.Black.WithAlpha(0.55f);
+                v.LinePattern = LinePattern.Dashed;
+                v.LineWidth = 1;
+            }
+            _sinkCursor = plot.Add.VerticalLine(0);
+            _sinkCursor.Color = ScottPlot.Colors.Gray;
+            _sinkCursor.LineWidth = 1;
+            _sinkCursor.IsVisible = false;
+        }
+        plot.XLabel("Position in the finished line (cm)");
+        plot.YLabel("Ø/2 (mm)");
+        SinkMapPlot.Refresh();
+    }
+
+    private void SinkMap_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_sink.Map is not { } map || _sinkCursor == null) return;
+        var pos = e.GetPosition(SinkMapPlot);
+        float sc = SinkMapPlot.DisplayScale;
+        double x = SinkMapPlot.Plot.GetCoordinates(new Pixel((float)pos.X * sc, (float)pos.Y * sc)).X;
+        var pr = _result.Pieces.LastOrDefault(p => x >= p.StartInLineCm);
+        if (pr == null || x > map.EndCm) { SinkMap_MouseLeave(sender, e); return; }
+        double sx = pr.Piece.ToSourceX(pr.Piece.VisibleStart + x - pr.StartInLineCm);
+        double rho = pr.Piece.DensityAtSource(sx);
+        StatusText.Text = Inv($"finished line {x:0} cm   {pr.Name}: Ø {pr.Piece.DiameterAtSource(sx):0.00}")
+            + (rho > 0 ? Inv($"   ρ {rho:0.000}   sink ") + MeasuredLineAnalysis.SinkText(PrototypeSink.LocalIns(pr.Piece, sx, WaterIsSalt, _project.WaterTempC)) : "   no density");
+        _sinkCursor.X = x;
+        _sinkCursor.IsVisible = true;
+        SinkMapPlot.Refresh();
+    }
+
+    private void SinkMap_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (_sinkCursor is not { IsVisible: true }) return;
+        _sinkCursor.IsVisible = false;
+        SinkMapPlot.Refresh();
+    }
+
+    private GridLength _sinkRowHeight = new(210);
+
+    private void SinkToggle_Click(object sender, RoutedEventArgs e)
+    {
+        bool on = SinkToggle.IsChecked == true;
+        if (!on) _sinkRowHeight = SinkRow.Height;
+        SinkRow.Height      = on ? _sinkRowHeight : new GridLength(0);
+        SinkSplitRow.Height = new GridLength(on ? 5 : 0);
+    }
+
+    private void SaltToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _project.WaterType = SaltToggle.IsChecked == true ? "salt" : "fresh";
+        MarkDirty();
+        Recompute();
+    }
+
+    private void WaterTempBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) { WaterTempBox_Commit(sender, e); e.Handled = true; }
+    }
+
+    private void WaterTempBox_Commit(object sender, RoutedEventArgs e)
+    {
+        const NumberStyles styles = NumberStyles.Float;
+        if ((double.TryParse(WaterTempBox.Text, styles, CultureInfo.CurrentCulture, out double v) ||
+             double.TryParse(WaterTempBox.Text, styles, CultureInfo.InvariantCulture, out v)) && v >= 0 && v <= 40
+            && Math.Abs(v - _project.WaterTempC) > 1e-9)
+        {
+            _project.WaterTempC = v;
+            MarkDirty();
+            Recompute();
+        }
+        WaterTempBox.Text = _project.WaterTempC.ToString("0.#", CultureInfo.CurrentCulture);
     }
 
     private void RenderChart()
@@ -321,7 +420,7 @@ public partial class PrototypeWindow : Window
 
     private void RefreshTable()
     {
-        var rows = _result.Pieces.Select(r => new PieceRow(r)).ToList();
+        var rows = _result.Pieces.Select(r => new PieceRow(r, _sink.PieceIns.GetValueOrDefault(r.Piece, double.NaN))).ToList();
         // Pieces with nothing kept aren't in the result, but must stay editable in the table.
         rows.AddRange(_project.Pieces.Where(p => _result.Pieces.All(r => r.Piece != p))
                                      .Select(p => new PieceRow(p)));
@@ -690,7 +789,11 @@ public partial class PrototypeWindow : Window
         var under = _project.Pieces.Select(p => (p, d: p.DiameterAt(x.Value))).Where(t => t.d.HasValue).ToList();
         string text = Inv($"x {x:0} cm");
         foreach (var (p, dia) in under)
+        {
             text += Inv($"   {p.DisplayName}: Ø {dia:0.00}");
+            double v = PrototypeSink.LocalIns(p, p.ToSourceX(x.Value), WaterIsSalt, _project.WaterTempC);
+            if (!double.IsNaN(v)) text += $" sink {MeasuredLineAnalysis.SinkText(v)}";
+        }
         if (under.Count == 2)
             text += Inv($"   Δ {Math.Abs(under[0].d!.Value - under[1].d!.Value):0.00} mm");
         StatusText.Text = text;
@@ -786,6 +889,7 @@ public partial class PrototypeWindow : Window
     private static PrototypePiece Clone(PrototypePiece p) => new()
     {
         Id = p.Id, Name = p.Name, PartNumber = p.PartNumber, SourcePath = p.SourcePath, ColorHex = p.ColorHex, DensityGCm3 = p.DensityGCm3,
+        DensityZones = PieceLibrary.CopyZones(p.DensityZones),
         CoreType = p.CoreType, CoreDiameterMm = p.CoreDiameterMm, CoreDensityGCm3 = p.CoreDensityGCm3,
         Xs = p.Xs, Ds = p.Ds,   // scan arrays are never mutated — share them
         Flipped = p.Flipped, TrimStartCm = p.TrimStartCm, TrimEndCm = p.TrimEndCm, OffsetCm = p.OffsetCm,
@@ -820,6 +924,9 @@ public partial class PrototypeWindow : Window
         if (e.EditAction != DataGridEditAction.Commit) return;
         if (e.Row.Item is not PieceRow row || e.EditingElement is not TextBox tb) return;
 
+        // Unchanged text is not an edit: it is rounded, and "1.241 / 0.781" is not a number.
+        if (e.Column.Header?.ToString() == "ρ g/cm³" && tb.Text.Trim() == row.DensityText) return;
+
         // Read the typed text directly: the binding hasn't pushed it into the row yet at this point.
         const NumberStyles styles = NumberStyles.Float;
         if (!double.TryParse(tb.Text, styles, CultureInfo.CurrentCulture, out double v) &&
@@ -838,6 +945,7 @@ public partial class PrototypeWindow : Window
                 break;
             case "ρ g/cm³":
                 p.DensityGCm3 = Math.Max(0, v);
+                p.DensityZones.Clear();   // one typed value = one density for the whole piece
                 break;
             default:
                 _undo.Pop();
@@ -1084,9 +1192,12 @@ public partial class PrototypeWindow : Window
         public double  DLeft     { get; }
         public double  DRight    { get; }
         public string  MassText  { get; }
+        /// <summary>The kept part as one body, on its own (theoretical).</summary>
+        public string  SinkText  { get; } = "—";
 
-        public PieceRow(PrototypePieceResult r)
+        public PieceRow(PrototypePieceResult r, double sinkIns)
         {
+            SinkText = MeasuredLineAnalysis.SinkText(sinkIns);
             Piece = r.Piece; Number = r.Number; KeptCm = r.KeptCm; CutLengthCm = r.CutLengthCm; DLeft = r.DLeftMm; DRight = r.DRightMm;
             MassText = r.MassG.HasValue ? r.MassG.Value.ToString("0.00", CultureInfo.InvariantCulture) : "—";
         }
@@ -1103,6 +1214,16 @@ public partial class PrototypeWindow : Window
         // Setters exist only so the columns are editable; the edit is applied in CellEditEnding.
         public double CutStart  { get => Piece.TrimStartCm; set { } }
         public double CutEnd    { get => Piece.TrimEndCm;   set { } }
-        public double Density   { get => Piece.DensityGCm3; set { } }
+        /// <summary>Density of the kept part, left to right when it changes along it.</summary>
+        public string DensityText
+        {
+            get
+            {
+                var spans = Piece.KeptDensitySpans();
+                if (Piece.Flipped) spans.Reverse();
+                return string.Join(" / ", spans.Select(s => s.Rho.ToString("0.000", CultureInfo.InvariantCulture)));
+            }
+            set { }
+        }
     }
 }

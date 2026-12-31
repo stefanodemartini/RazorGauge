@@ -314,6 +314,9 @@ int Assemble(string[] a)
 
     Console.WriteLine(proto.Name);
     Console.Write(PrototypeAssembler.CutList(result, proto.JointAllowanceCm));
+    var sink = PrototypeSink.Compute(result, proto.WaterType == "salt", proto.WaterTempC);
+    if (sink.Map is { } map)
+        Console.WriteLine($"   sink {MeasuredLineAnalysis.SinkText(sink.WholeIns)} whole line, local {MeasuredLineAnalysis.LocalRangeText(map)} (theoretical, {proto.WaterType} {proto.WaterTempC:0.#} C)");
     foreach (var w in result.Warnings) Console.WriteLine($"  ! {w}");
 
     string? outPath = Opt(a, "-o");

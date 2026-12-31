@@ -89,13 +89,14 @@ public static class SinkMapRenderer
         {
             int j = i;
             double sum = 0; int cnt = 0;
-            while (j < n - 1 && r.Xs[j] < r.Xs[i] + binCm)
+            while (j < n - 1 && r.Xs[j] < r.Xs[i] + binCm && !(j > i && r.Breaks.Contains(j)))
             {
                 if (!double.IsNaN(r.LocalSinkIns[j])) { sum += r.LocalSinkIns[j]; cnt++; }
                 j++;
             }
             if (j == i) j = i + 1;
-            bins.Add((r.Xs[i], r.Xs[j], DAt(i), DAt(j), cnt > 0 ? sum / cnt : double.NaN));
+            int end = r.Breaks.Contains(j) ? Math.Max(i, j - 1) : j;   // a stretch ends on its own diameter
+            bins.Add((r.Xs[i], r.Xs[end], DAt(i), DAt(end), cnt > 0 ? sum / cnt : double.NaN));
             i = j;
         }
         if (bins.Count == 0) return;

@@ -12,6 +12,21 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
+## PUNTO DI RIPRESA — 31/12/2026 (2): densita' e velocita' di affondamento nei prototipi
+
+**Richiesta di Stefano:** i pezzi conservano la densita', per vedere nella finestra la sink speed del prototipo assemblato.
+**Fatto:** un pezzo puo' avere piu' densita' (`PrototypePiece.DensityZones`), quindi testa + running line resta un pezzo solo, senza
+giunzione finta; tagli, flip, split e salvataggio le conservano. Mappa della velocita' della linea finita sotto il grafico, velocita' al
+cursore, colonna Sink, velocita' della linea intera, acqua dolce/salata e temperatura nel `.flproto` (`Services/PrototypeSink.cs`, stesso
+modello dell'analisi). La libreria legge la densita' misurata se c'e', altrimenti quella del progetto con le sue zone. Export .flp: fino a
+4 densita' diventano M1 + zone, diametri non toccati. `flyline assemble` stampa anche la velocita'.
+**Provato** via harness su copie: Di3 (1.241/0.781) = analisi (36.05 g, 0.21 ips linea intera), identica anche girata e divisa; prototipo di
+3 pezzi salvato/riletto ed esportato/riletto (141.92 g, 1.28 ips); finestra vera con acqua, temperatura e rho scritta in tabella; liste di
+taglio dei 5 .flproto di Stefano identiche a prima. **Non provato a mano:** mouse sulla mappa, Export da un'analisi a due densita', aspetto a schermo;
+l'.flp a piu' zone non e' stato aperto nella finestra principale.
+**Da sapere:** in 4 dei 5 .flproto di Stefano le rho sono 0: la velocita' compare scrivendole in tabella. Non fatto: velocita' obiettivo con
+scostamento per pezzo; velocita' nel PDF della lista di taglio.
+
 ## PUNTO DI RIPRESA — 31/12/2026: lista di taglio dei prototipi in PDF
 
 **Richiesta di Stefano:** stampare la cutting list dei prototipi, con schema e istruzioni dal testo gia' nell'app. **Fatto:** pulsante
@@ -22,7 +37,7 @@ e PDF leggono lo stesso calcolo (`PrototypeAssembler.CuttingPlan`). Aggiunta ris
 **Provato:** i 5 .flproto di Stefano (copie): testo a schermo identico a prima, PDF controllati; Open via harness. Non provati a mano:
 pulsante PDF e finestra Salva. Le prove a mano e i punti aperti del 28 e 30/12 restano validi.
 
-**DA FARE ALLA PROSSIMA SESSIONE (Stefano, 31/12) - prototipi compensati con pezzi di linea:** nella gestione dei prototipi va conservata
+**FATTO il 31/12, vedi sopra (era: da fare alla prossima sessione) - prototipi compensati con pezzi di linea:** nella gestione dei prototipi va conservata
 l'informazione della densita', e quindi della velocita' di affondamento, per realizzare profili compensati (IsoSink) unendo pezzi di linea.
 Come sta oggi il codice: ogni pezzo ha UNA densita' (`PrototypePiece.DensityGCm3`), usata solo per la massa; la finestra Prototype e il PDF
 non mostrano velocita'; con due densita' (testa/running line) dall'analisi la rho resta vuota; "Export .flp" conserva la densita' solo se

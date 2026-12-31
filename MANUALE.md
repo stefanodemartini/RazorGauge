@@ -1292,8 +1292,10 @@ progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posi
 - **Da un'analisi (30/12/2026)**: nella scheda dell'analisi **⬇ Export ▾ → 🧩 Prototype — use this line as a piece…** aggiunge
   quella linea dopo l'ultimo pezzo, già tagliata su *Analyse from … to …* (lo scan arriva intero: il taglio si può riprendere con
   la maniglia). Si ripete da altre analisi per unire più linee: la finestra Prototype è **una sola per tutte le schede** e si chiude
-  con l'ultima. È una copia: analisi e archivio non cambiano. Con due densità (testa e running line) la ρ resta vuota e un avviso
-  sotto la lista di taglio dice dove dividere il pezzo e quali ρ scrivere. Con RX acceso la voce è disattivata
+  con l'ultima. È una copia: analisi e archivio non cambiano. Con due densità (testa e running line) il pezzo resta **uno solo** e le
+  porta entrambe, ognuna sul suo tratto (dal 31/12/2026). Con RX acceso la voce è disattivata
+- **Densità del pezzo**: se il `.flp` contiene una linea pesata vale la densità misurata (core compreso), anche doppia; altrimenti
+  quella del progetto, con le zone di materiale diverso da M1. Un pezzo con ρ 0 non ha velocità finché non la si scrive in tabella
 - Pulizia automatica minima della scansione: si scartano solo le letture "senza linea" (< 0.10 mm) e le
   X ripetute (mediate). Loop saldati, picchi e punte sfilacciate alle estremità **restano** — si tagliano.
 
@@ -1314,6 +1316,16 @@ progettazione: i diametri dei pezzi non si modificano mai, si tagliano e si posi
     sinistra e la testa di quello di destra esattamente in quel punto (i due pezzi si toccano lì);
   - su un pezzo → **✂ Split here into two parts**, **✂ Cut here, keep the left/right part**, **🎨 Color**,
     **⇄ Flip 180°**, **Reset cuts**, **Remove piece**.
+
+### Velocità di affondamento (31/12/2026)
+Sotto il grafico, **THEORETICAL SINK SPEED** mostra la linea **finita** (pezzi uniti testa-a-testa, giunzioni tratteggiate) colorata
+secondo la velocità locale: blu = più lenta, rosso = più veloce, grigio = galleggia, senza colore = pezzo senza densità.
+- In alto: velocità della linea intera (solo se tutti i pezzi hanno una densità) e intervallo delle velocità locali.
+- Mouse sulla mappa: posizione nella linea finita, pezzo, Ø, ρ e velocità. Sul grafico dei pezzi la velocità è accanto al Ø.
+- Colonna **Sink** in tabella: il tratto tenuto di quel pezzo, da solo, come corpo unico.
+- **Salt water** e **°C**: acqua del calcolo, salvata nel `.flproto` (default dolce, 20 °C).
+- Durante un trascinamento la mappa si aggiorna al rilascio. **Sink speed** nella toolbar la nasconde.
+- È lo stesso modello dell'analisi: valori teorici, non misurati; le giunzioni (colla, ago) non sono considerate.
 
 ### Colore dei pezzi
 Ogni pezzo — e ogni parte dopo uno split, anche se viene dallo stesso pezzo — ha il suo colore.
@@ -1367,7 +1379,8 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
 - Ordine = ordine sul grafico (da sinistra). Colonne: direzione, lunghezza intera, **Trim scan-start** /
   **Trim scan-end** (tagli sul grafico, editabili, cm), **In line** (lunghezza nella linea finita),
   **Cut length** (lunghezza del pezzo tagliato al banco, margini splice inclusi), Ø alle due estremità
-  tenute, **ρ** (editabile) e massa.
+  tenute, **ρ** (editabile), massa e **Sink**. Se la densità cambia lungo il pezzo la ρ mostra tutti i valori da sinistra a destra
+  (`1.241 / 0.781`); scrivendo un numero solo diventa la densità di tutto il pezzo.
 - I tagli sono sempre espressi rispetto alle **estremità della scansione** del pezzo: *scan-start* =
   l'estremità entrata per prima nel sensore (X = 0 nel file sorgente), *scan-end* = l'altra. Così la
   lista si legge uguale al banco qualunque sia l'orientamento nel prototipo.
@@ -1410,8 +1423,10 @@ pezzo deve avere **almeno 4 cm in più ad ogni estremità che si unisce** a un a
 - **Close gaps** → fa scorrere i pezzi verso sinistra in modo che ognuno inizi dove finisce il precedente.
 - **Export .flp…** → la linea finita come progetto normale: la sua *scansione* è il profilo assemblato
   (pezzi uniti testa-a-testa da X = 0; a ogni giunzione il salto di Ø è registrato con due punti alla
-  stessa X). Le Notes contengono la lista di taglio. Se tutti i pezzi hanno la stessa ρ, diventa la
-  densità del progetto.
+  stessa X). Le Notes contengono la lista di taglio. Una sola ρ diventa la
+  densità del progetto; da 2 a 4 diventano M1 (la più lunga) e zone, coi diametri lasciati come misurati. Se i pezzi hanno core
+  diversi ogni tratto prende la densità della sezione intera (stessa massa) e il progetto resta senza core. Con più di 4 densità, o
+  un tratto senza, la densità non viene scritta e le Notes lo dicono.
 - **Open in Profiler** → esporta e apre subito il risultato nella finestra principale (chiede prima di
   salvare il progetto aperto, se modificato).
 - Se al momento dell'export ci sono ancora sovrapposizioni viene chiesta conferma: le parti sovrapposte

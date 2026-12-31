@@ -182,6 +182,8 @@
                 <Button Content="Fit"         Style="{StaticResource BtnGhost}" Click="Fit_Click"/>
                 <ToggleButton x:Name="OriginalShapeToggle" Content="Original shape" Style="{StaticResource ToggleBase}" IsChecked="True"
                               Click="OriginalShape_Click" ToolTip="Show each piece's full original shape as a dashed outline — split parts included"/>
+                <ToggleButton x:Name="SinkToggle" Content="Sink speed" Style="{StaticResource ToggleBase}" IsChecked="True"
+                              Click="SinkToggle_Click" ToolTip="Show the theoretical sink speed along the finished line, under the chart"/>
                 <Separator Style="{StaticResource ToolSep}"/>
                 <Button Content="Copy cut list"   Style="{StaticResource BtnGhost}" Click="CopyCutList_Click"/>
                 <Button Content="🖨 Cut list PDF…" Style="{StaticResource BtnBase}" Click="CutListPdf_Click" ToolTip="Save the cut list as a PDF with drawings of the cuts, and open it to print"/>
@@ -234,7 +236,30 @@
 
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#12151C"/>
 
-            <ScottPlot:WpfPlot Grid.Column="2" x:Name="Chart" Margin="4"/>
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="120"/>
+                    <RowDefinition x:Name="SinkSplitRow" Height="5"/>
+                    <RowDefinition x:Name="SinkRow" Height="210"/>
+                </Grid.RowDefinitions>
+                <ScottPlot:WpfPlot Grid.Row="0" x:Name="Chart" Margin="4"/>
+                <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="#12151C"/>
+                <DockPanel Grid.Row="2" Margin="4,0,4,2">
+                    <DockPanel DockPanel.Dock="Top" Margin="4,0,4,3">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <ToggleButton x:Name="SaltToggle" Content="Salt water" Style="{StaticResource ToggleBase}" Height="24" Padding="8,0"
+                                          Click="SaltToggle_Click" ToolTip="Off = fresh water"/>
+                            <TextBox x:Name="WaterTempBox" Width="38" Height="24" Style="{StaticResource DarkBox}" Margin="6,0,0,0"
+                                     HorizontalContentAlignment="Right" LostFocus="WaterTempBox_Commit" KeyDown="WaterTempBox_KeyDown"/>
+                            <TextBlock Text="°C" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="THEORETICAL SINK SPEED" Foreground="{StaticResource TextMuted}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   ToolTip="Colours: each section as an isolated cylinder of its diameter and density. Whole line: one body at one speed. Computed, not measured."/>
+                        <TextBlock x:Name="SinkSummaryText" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <ScottPlot:WpfPlot x:Name="SinkMapPlot" MouseMove="SinkMap_MouseMove" MouseLeave="SinkMap_MouseLeave"/>
+                </DockPanel>
+            </Grid>
         </Grid>
 
         <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="#12151C"/>
@@ -244,7 +269,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="6"/>
-                <ColumnDefinition Width="540"/>
+                <ColumnDefinition Width="430"/>
             </Grid.ColumnDefinitions>
 
             <DataGrid Grid.Column="0" x:Name="PiecesGrid" Style="{StaticResource DarkGrid}"
@@ -268,17 +293,18 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="#"      Binding="{Binding Number}"    IsReadOnly="True" Width="28"/>
-                    <DataGridTextColumn Header="Piece"  Binding="{Binding Name}"      IsReadOnly="True" Width="*"/>
-                    <DataGridTextColumn Header="Dir"    Binding="{Binding Direction}" IsReadOnly="True" Width="70"/>
+                    <DataGridTextColumn Header="Piece"  Binding="{Binding Name}"      IsReadOnly="True" Width="*" MinWidth="90"/>
+                    <DataGridTextColumn Header="Dir"    Binding="{Binding Direction}" IsReadOnly="True" Width="64"/>
                     <DataGridTextColumn Header="Full (cm)"       Binding="{Binding FullCm, StringFormat=0}"  IsReadOnly="True" Width="70"/>
-                    <DataGridTextColumn Header="Trim scan-start" Binding="{Binding CutStart, StringFormat=0.#}" Width="110"/>
-                    <DataGridTextColumn Header="Trim scan-end"   Binding="{Binding CutEnd, StringFormat=0.#}"   Width="100"/>
-                    <DataGridTextColumn Header="In line (cm)"    Binding="{Binding KeptCm, StringFormat=0.#}"   IsReadOnly="True" Width="90"/>
-                    <DataGridTextColumn Header="Cut length"      Binding="{Binding CutLengthCm, StringFormat=0.#}" IsReadOnly="True" Width="80"/>
+                    <DataGridTextColumn Header="Trim scan-start" Binding="{Binding CutStart, StringFormat=0.#}" Width="108"/>
+                    <DataGridTextColumn Header="Trim scan-end"   Binding="{Binding CutEnd, StringFormat=0.#}"   Width="96"/>
+                    <DataGridTextColumn Header="In line (cm)"    Binding="{Binding KeptCm, StringFormat=0.#}"   IsReadOnly="True" Width="86"/>
+                    <DataGridTextColumn Header="Cut length"      Binding="{Binding CutLengthCm, StringFormat=0.#}" IsReadOnly="True" Width="76"/>
                     <DataGridTextColumn Header="Ø left"          Binding="{Binding DLeft, StringFormat=0.00}"   IsReadOnly="True" Width="55"/>
                     <DataGridTextColumn Header="Ø right"         Binding="{Binding DRight, StringFormat=0.00}"  IsReadOnly="True" Width="58"/>
-                    <DataGridTextColumn Header="ρ g/cm³"         Binding="{Binding Density, StringFormat=0.000}" Width="65"/>
-                    <DataGridTextColumn Header="Mass (g)"        Binding="{Binding MassText}"                    IsReadOnly="True" Width="65"/>
+                    <DataGridTextColumn Header="ρ g/cm³"         Binding="{Binding DensityText}" Width="95"/>
+                    <DataGridTextColumn Header="Mass (g)"        Binding="{Binding MassText}"                    IsReadOnly="True" Width="62"/>
+                    <DataGridTextColumn Header="Sink"            Binding="{Binding SinkText}"                    IsReadOnly="True" Width="70"/>
                 </DataGrid.Columns>
             </DataGrid>
 
