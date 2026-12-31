@@ -20,6 +20,10 @@ tutte le schede, e la scheda resta vuota; New parte da un prototipo vuoto e chie
 nell'app vera: pagina a 1600, 1200 e 900 px (la larghezza minima), nuovo, apri, nuovo con prototipo non salvato, voci del menu. **Non provata a
 mano:** la scelta del file in Open prototype. Da fare: le prove a mano aperte qui sotto.
 
+**Razionalizzazione dell'app (richiesta di Stefano, 31/12):** analisi in `ANALISI_RAZIONALIZZAZIONE.md`, nessuna modifica all'app. Toolbar oltre lo
+schermo (progetto 2490 px, analisi 2055), confronti e generazione sparsi, residui del calibro. Sei difetti, tra cui il selettore che mostra
+Floating per linee Sinking all'apertura. **In attesa delle decisioni di Stefano** (in fondo al documento).
+
 ## 31/12/2026 (2): densita' e velocita' di affondamento nei prototipi
 
 **Richiesta di Stefano:** i pezzi conservano la densita', per vedere nella finestra la sink speed del prototipo assemblato.
