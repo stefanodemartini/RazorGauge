@@ -343,7 +343,7 @@ Sotto la tabella appare la riga **Totals**:
 ## 5. Ugelli e Colori (Nozzle System)
 
 ### Definizione degli Ugelli (M1–M4)
-- **M1**: materiale di base — definisce il colore del profilo di design e la sua densità è sempre quella impostata in "Material ρ" (sezione 6). La cella densità di M1 nella griglia è di sola lettura: si modifica solo da "Material ρ" / From Weight / From Sink Speed, per evitare disallineamenti
+- **M1**: materiale di base — definisce il colore del profilo di design e la sua densità è sempre quella impostata in **Compound ρ (M1)** (sezione 6). Nella griglia la densità di M1 è in grigio: il doppio clic porta alla casella dove si cambia
 - Ogni ugello ha: **colore** + **densità** (g/cm³) + **etichetta**
 - **La griglia mostra solo gli ugelli realmente in uso**: con un solo materiale si vede solo M1; M2–M4 compaiono automaticamente solo quando servono davvero (densità propria, zona colore assegnata, o attivati manualmente)
 - Pulsante **＋ Material** → attiva deliberatamente il prossimo ugello nascosto, per poterlo configurare prima di usarlo in una zona
@@ -386,7 +386,7 @@ Se la zona appena aggiunta (o un ugello già assegnato a una zona) ha una densit
 > **No** — i diametri restano quelli disegnati; il peso della zona cambia di conseguenza
 
 Dopo la conferma:
-- **Una zona con materiale proprio è parte del design, non una compensazione**: la finestra resta in NC (griglie editabili, pannello "Material ρ" visibile) e il file resta uno solo — non viene forkato nessun file IsoSink
+- **Una zona con materiale proprio è parte del design, non una compensazione**: la finestra resta in NC (griglie editabili, casella Compound ρ visibile) e il file resta uno solo — non viene forkato nessun file IsoSink
 - Il grafico disegna direttamente il profilo reale, con i colori scelti per ciascun ugello/zona (non il gradiente automatico della compensazione fisica)
 - La colonna **Sink** della tabella segmenti mostra la velocità di affondamento reale di ogni segmento (non un target unico — ogni zona affonda alla propria velocità fisica)
 - Accanto alle colonne di disegno compaiono anche **Comp. Start / Comp. End / ρ Start / ρ End**: con l'adattamento di massa i diametri da produrre non sono quelli disegnati, e servono al produttore
@@ -502,11 +502,14 @@ transizione:
 > con l'interruttore attivo viene convertito all'apertura: le densità misurate passano nella vista Scan e la zona
 > "Head" creata da From weight viene tolta dal progetto.)
 
-La barra *Design Project* è su due righe: nella seconda ci sono **Compound ρ**, From weight, From sink speed
-e l'acqua.
+La barra *Design Project* è su due righe: nella seconda ci sono **Compound ρ (M1)**, **Set from ▾** e l'acqua.
 
-**Metodo 1 — Dalla pesatura (⚖ From weight):**
-1. Pulsante **From Weight** → dialog
+**Dove si cambia una densità (31/12/2026).** Compare in quattro posti, ma si imposta in uno solo: quella di **M1** nella casella Compound ρ,
+quelle di **M2–M4** nella tabella Nozzles. Un **doppio clic** su una densità delle tabelle dei segmenti (Sp.W.), degli ugelli o delle zone porta nel
+punto giusto, pronto per scrivere. Nei file IsoSink le densità sono tutte bloccate.
+
+**Metodo 1 — Dalla pesatura:**
+1. **Set from ▾ → ⚖ Weight of the finished line…** (prima *From weight…*)
 2. Scegliere cosa si è pesato: Intera linea / Solo testa / Segmenti personalizzati
 3. Inserire il peso misurato in grammi (accetta `.` o `,` come decimale)
 4. Il peso è quello della linea finita (core compreso), il risultato è il **compound** per il core scelto,
@@ -525,14 +528,14 @@ dove scan e nodi si sovrappongono. Servono lo scan, la densità misurata e i nod
   compound esce da 0.88–2.0. La linea misurata non viene toccata.
 
 **Metodo 2 — Dalla velocità target:**
-1. Pulsante **From Sink Speed** → dialog
+1. **Set from ▾ → ⏬ Sink speed wanted…** (prima *From sink speed…*)
 2. Inserire la velocità target in in/s (es. `1.5`)
 3. Il calcolo inverso determina la densità richiesta
 4. Warning se superiore a 2.5 g/cm³ (limite pratico del tungsteno)
 5. OK per applicare
 
 **Metodo diretto:**
-- Campo **Density (g/cm³)** nella sezione Sinking Tools → inserire il valore e premere Enter
+- Casella **Compound ρ (M1)** → inserire il valore e premere Enter
 
 ### Parametri Acqua
 - **Water type**: Fresh / Salt
@@ -1115,7 +1118,7 @@ tabella Segments (una per tratto di materiale **e** di taper) servono solo a sch
 - Il file NC salva solo il proprio profilo, a densità unica (più le eventuali zone a materiale
   proprio) — resta sempre "puro" e ricompensabile. Salvare l'NC **non** genera più alcun file IsoSink
 - Il file compensato è **bloccato** (`IsCompensatedDerivative`): la voce IsoSink di Generate ▾, i
-  controlli densità e la cella densità di M1 sono disabilitati. Per cambiare la compensazione si
+  controlli densità e le densità di tutti gli ugelli (M1–M4) sono disabilitati. Per cambiare la compensazione si
   torna al file NC originale e si ricompensa da lì
 
 ---
@@ -1180,7 +1183,7 @@ L'opposto della generazione per peso linea (§10): stessa geometria (stesso tape
 - **Generate ▾ → Family by sink speed…** apre un dialogo con uno slider da **Floating** a **10.0 in/s**
 - Si trascina lo slider sulla velocità desiderata e si preme **+ Add to list**; si ripete per ogni variante voluta, poi **Generate**
 - Dal 16/11/2026 lo slider scatta a **passi di 0.05 in/s**: prima era continuo e su 0–10 in/s ogni pixel valeva circa 0.03, quindi un valore tondo come 0.70 non si centrava. Sotto lo slider c'è una **casella** dove scrivere la velocità esatta (es. 0.72, accetta anche la virgola, 0 = Floating); con Invio la velocità viene aggiunta alla lista
-- Per ogni velocità, densità (uniforme) e diametro (fattore di scala uniforme su tutta la linea) vengono risolti **insieme**: la densità si ricava con lo stesso metodo del pulsante "⏬ From sink speed…" (`SinkingSpeedCalc.DensityForTargetSinkSpeed`), il diametro si scala per compensarla in modo che la **massa nei primi 30 ft resti identica a quella della linea sorgente** — nessuna compensazione per-slice, ma nemmeno densità libera di far variare il peso
+- Per ogni velocità, densità (uniforme) e diametro (fattore di scala uniforme su tutta la linea) vengono risolti **insieme**: la densità si ricava con lo stesso metodo di "Set from ▾ → Sink speed wanted…" (`SinkingSpeedCalc.DensityForTargetSinkSpeed`), il diametro si scala per compensarla in modo che la **massa nei primi 30 ft resti identica a quella della linea sorgente** — nessuna compensazione per-slice, ma nemmeno densità libera di far variare il peso
 - Risultato: tutte le varianti generate restano nella **stessa classe AFTMA** della sorgente, esattamente come nelle linee reali in famiglia (es. WF6F / WF6I / WF6S3 / WF6S5 sono tutte "WF6"). Per andare più veloci a parità di peso, il diametro si riduce (materiale più denso, meno volume); per la variante Floating (densità fissata a `RhoFloor` = 0.88 g/cm³, che galleggia), il diametro invece aumenta
 - Se una velocità richiesta supera quella raggiungibile a ρ = 2.5 g/cm³ (limite pratico) a parità di massa, il file viene generato comunque alla densità limite e segnalato nel riepilogo come "non esattamente raggiungibile"
 
@@ -1233,7 +1236,7 @@ Differenze dalle zone ugello (§5):
 - non è reversibile ridigitando il numero vecchio: la riscalatura si applicherebbe una seconda volta. Usa **Ctrl+Z**
 - la scelta è **sticky**: la risposta viene proposta come default alla modifica successiva
 
-> I pulsanti **⚖ From weight…** e **⏬ From sink speed…** non innescano la riscalatura: lì la densità viene risolta *a partire da* un obiettivo, e riscalare i diametri sotto combatterebbe proprio ciò che si è appena risolto.
+> Le due voci di **Set from ▾** (peso e velocità) non innescano la riscalatura: lì la densità viene risolta *a partire da* un obiettivo, e riscalare i diametri sotto combatterebbe proprio ciò che si è appena risolto.
 
 ---
 

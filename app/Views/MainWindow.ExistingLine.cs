@@ -537,7 +537,6 @@ public partial class MainWindow
             NozzleZones.Clear();
             _sharedDensity = Math.Round(cRun, 4);
             OnPropertyChanged(nameof(SharedDensity));
-            SpWeightColumn.IsReadOnly = true;
             ApplySharedDensity();
             var head = Nozzles[1];
             head.DensityGCm3 = Math.Round(cHead, 4);
@@ -552,7 +551,6 @@ public partial class MainWindow
         {
             _sharedDensity = Math.Round(cSingle, 4);
             OnPropertyChanged(nameof(SharedDensity));
-            SpWeightColumn.IsReadOnly = true;
             ApplySharedDensity();
         }
         TriggerCompRecompute();

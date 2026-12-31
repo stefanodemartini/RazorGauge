@@ -1618,7 +1618,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // A baked compensated snapshot is locked (IsCompensatedDerivative) even though it now has
         // real per-segment density — you edit material by going back to the source, not by
         // hand-editing slice densities here.
-        SpWeightColumn.IsReadOnly = _useSharedDensity || _isCompensatedDerivative;
 
         // Restore compensated profile if one was saved.
         _lastZoneAdaptChoice = project.ZoneDensityAdaptDiameters;
@@ -3118,13 +3117,14 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         });
     }
 
-    /// <summary>M1's density is the whole-line base material — it's set from the "Material ρ"
-    /// controls (direct entry / from weight / from sink speed), not typed into this grid, so the
+    /// <summary>M1's density is the whole-line base material — it's set from the Compound ρ
+    /// box (direct entry or Set from ▾), not typed into this grid, so the
     /// two inputs can't drift out of sync.</summary>
     private void NozzleDefsGrid_BeginningEdit(object sender, DataGridBeginningEditEventArgs e)
     {
         if (e.Column.Header?.ToString() != "ρ g/cm³" || e.Row.Item is not NozzleDefinitionVm nz) return;
-        if (nz.Number == 1) { e.Cancel = true; return; }
+        if (DensityLocked()) { e.Cancel = true; return; }   // its profile was solved for these densities
+        if (nz.Number == 1) { e.Cancel = true; GoToCompoundDensity(); return; }
         _preEditNozzleDensity = nz.DensityGCm3;
     }
 
@@ -3347,7 +3347,8 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
                                System.Windows.Threading.DispatcherPriority.Background);
     }
 
-    /// <summary>The base-material rows are derived from the zones around them: not editable.</summary>
+    /// <summary>The base-material rows are derived from the zones around them: not editable.
+    /// (A double click on their density goes to its box: MainWindow.Density.cs.)</summary>
     private void NozzleZonesGrid_BeginningEdit(object sender, DataGridBeginningEditEventArgs e)
     {
         if (e.Row.Item is NozzleZoneVm { IsImplicit: true }) e.Cancel = true;
@@ -3905,7 +3906,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         // Always apply as uniform material density (single ρ along the entire line)
         _sharedDensity = density;
         OnPropertyChanged(nameof(SharedDensity));
-        SpWeightColumn.IsReadOnly = true;
         ApplySharedDensity();
         TriggerCompRecompute();
         MarkDirty();
@@ -3933,7 +3933,6 @@ public partial class MainWindow : System.Windows.Controls.UserControl, INotifyPr
         double density = dlg.ResultDensity;
         _sharedDensity = density;
         OnPropertyChanged(nameof(SharedDensity));
-        SpWeightColumn.IsReadOnly = true;
         ApplySharedDensity();
         TriggerCompRecompute();
         MarkDirty();

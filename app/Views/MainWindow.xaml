@@ -979,8 +979,8 @@
                     <StackPanel x:Name="NcDensityPanel"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
-                        <TextBlock Text="Compound ρ:"
-                                   ToolTip="Density of the compound (what the nozzle extrudes); the core is added on top"
+                        <TextBlock Text="Compound ρ (M1):"
+                                   ToolTip="Density of the compound (what the nozzle extrudes); the core is added on top. It is material M1 of the Nozzles and Zones tables."
                                    FontSize="11"
                                    Foreground="{StaticResource TextMuted}"
                                    VerticalAlignment="Center"
@@ -991,28 +991,21 @@
                                  VerticalAlignment="Center"
                                  HorizontalContentAlignment="Center"
                                  Text="{Binding ElementName=MainWin, Path=SharedDensity, StringFormat='0.00', UpdateSourceTrigger=LostFocus}"
-                                 ToolTip="Material density in g/cm³ — uniform along the entire NC line"
+                                 ToolTip="Density of M1, the base material: the whole line except the zones on M2–M4 (their densities are in the Nozzles table)"
                                  Margin="0,0,4,0"/>
                         <TextBlock Text="g/cm³"
                                    FontSize="11"
                                    Foreground="{StaticResource TextMuted}"
                                    VerticalAlignment="Center"/>
-                        <Button Content="⚖ From weight…"
-                                Click="FromWeight_Click"
+                        <Button x:Name="SetDensityBtn"
+                                Content="Set from ▾"
+                                Click="SetDensityMenu_Click"
                                 FontSize="11"
                                 Padding="6,2"
                                 Margin="8,0,0,0"
                                 VerticalAlignment="Center"
                                 Cursor="Hand"
-                                ToolTip="Compound for the chosen core from the weight of the finished line (V from the nodes). An existing line is weighed in the scan view (Existing Line panel)."/>
-                        <Button Content="⏬ From sink speed…"
-                                Click="FromSinkSpeed_Click"
-                                FontSize="11"
-                                Padding="6,2"
-                                Margin="6,0,0,0"
-                                VerticalAlignment="Center"
-                                Cursor="Hand"
-                                ToolTip="Back-calculate density from a desired sink speed"/>
+                                ToolTip="Compute the density from the weight of the finished line, or from the sink speed you want"/>
                     </StackPanel>
                     <!-- Water settings for sinking speed -->
                     <Separator Style="{StaticResource ToolSep}" Margin="12,0"/>
@@ -1102,6 +1095,7 @@
                               CanUserAddRows="False"
                               CanUserDeleteRows="False"
                               CanUserReorderColumns="False"
+                              MouseDoubleClick="DensityCell_DoubleClick"
                               CellEditEnding="SegmentsDataGrid_CellEditEnding">
                         <DataGrid.RowStyle>
                             <Style TargetType="DataGridRow">
@@ -1158,8 +1152,9 @@
                                                IsReadOnly="True"/>
                             <DataGridTextColumn x:Name="SpWeightColumn"
                                                Header="Sp.W. (g/cm³)"
-                                               Binding="{Binding EffectiveSpecWeightGCm3, StringFormat='0.00', UpdateSourceTrigger=PropertyChanged}"
-                                               Width="105"/>
+                                               Binding="{Binding EffectiveSpecWeightGCm3, StringFormat='0.00', Mode=OneWay}"
+                                               Width="105"
+                                               IsReadOnly="True"/>
                             <DataGridTextColumn x:Name="OrigSinkColumn"
                                                Header="Sink (in/s)"
                                                Binding="{Binding SinkSpeedText}"
@@ -1289,7 +1284,21 @@
                                 <!-- Density -->
                                 <DataGridTextColumn Header="ρ g/cm³"
                                                    Binding="{Binding DensityGCm3, StringFormat='0.00'}"
-                                                   Width="70"/>
+                                                   Width="70">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Margin" Value="2,0"/>
+                                            <Style.Triggers>
+                                                <!-- M1 follows the Compound ρ box -->
+                                                <DataTrigger Binding="{Binding Number}" Value="1">
+                                                    <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+                                                    <Setter Property="FontStyle" Value="Italic"/>
+                                                    <Setter Property="ToolTip" Value="Set in the Compound ρ (M1) box above: double-click to go there"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                                 <!-- Label -->
                                 <DataGridTextColumn Header="Label"
                                                    Binding="{Binding Label}"
@@ -1324,11 +1333,12 @@
                                   CanUserDeleteRows="False"
                                   CanUserSortColumns="False"
                                   BeginningEdit="NozzleZonesGrid_BeginningEdit"
+                                  MouseDoubleClick="DensityCell_DoubleClick"
                                   ContextMenuOpening="NozzleZonesGrid_ContextMenuOpening"
                                   CellEditEnding="NozzleZonesGrid_CellEditEnding"
                                   PreviewKeyDown="NozzleZonesGrid_PreviewKeyDown"
                                   RowHeight="26"
-                                  ToolTip="The line's materials in order. Grey rows are M1, the base material, wherever no zone applies (derived, not editable). Right-click a row for its options (change nozzle, extend, split, merge, remove…). Del removes the selected zone. Each zone uses one nozzle.">
+                                  ToolTip="The line's materials in order. Grey rows are M1, the base material, wherever no zone applies (derived, not editable). Double-click a density to go where it is set. Right-click a row for its options (change nozzle, extend, split, merge, remove…). Del removes the selected zone. Each zone uses one nozzle.">
                             <!-- Filled on opening, for the right-clicked row (MainWindow.ZoneMenu.cs) -->
                             <DataGrid.ContextMenu><ContextMenu/></DataGrid.ContextMenu>
                             <DataGrid.RowStyle>

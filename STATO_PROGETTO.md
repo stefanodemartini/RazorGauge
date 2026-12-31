@@ -12,14 +12,23 @@
 
 Aggiornato: 31 dicembre 2026 (punto di ripresa sotto).
 
-## PUNTO DI RIPRESA — 31/12/2026 (6): l'archivio nella libreria dei prototipi (B7)
+## PUNTO DI RIPRESA — 31/12/2026 (7): densità del progetto e Set from (C1, C2)
+
+**Richiesta di Stefano:** procedere con la densità del progetto e Set from. **Fatto** (`Views/MainWindow.Density.cs`): la casella si chiama
+**Compound ρ (M1)**; **Set from ▾** riunisce From weight e From sink speed (la densità della linea di riferimento resta in Reference ▾); M1 in grigio
+nella tabella Nozzles; doppio clic su una densità di segmenti, ugelli o zone = si va dove si imposta. **Corretti:** nei file IsoSink si potevano
+riscrivere le densità di M2-M4 (il profilo restava quello di prima); in un progetto nuovo la colonna Sp.W. era modificabile fino al primo
+salvataggio e riapertura. **Provato** via harness: doppi clic su linea a 4 materiali, a uno e su file bloccato, voci del menu e i due dialoghi, il
+progetto non risulta modificato. **Non provato:** uso col mouse. **Da fare, se Stefano conferma:** C3 (Floating/Neutral/Sinking come
+indicatore), C4 (tratti in cm dell'analisi), A7 (Export .flp e Open in Profiler), poi gruppo 4.
+
+## 31/12/2026 (6): l'archivio nella libreria dei prototipi (B7)
 
 **Richiesta di Stefano:** l'archivio nella libreria dei prototipi. **Fatto:** nella finestra Prototype la libreria ha due elenchi, **🗄 Archive** (quello
 iniziale) e **📐 Files** (i .flp della cartella, come prima). Un pezzo d'archivio arriva tagliato su inizio e fine dell'analisi, con le densità pesate, e ha
 la stessa chiave del pezzo mandato dall'analisi: riconosciuto come lo stesso pezzo fisico. Ricerca a più parole nei due elenchi; aggiornamento
 automatico quando l'archivio cambia. **Provato** via harness su copia dell'archivio: 65 linee in 0.12 s, pezzo con tratto scelto (100-1500 cm = 14.00 m),
-pezzo a due densità (41.20 g come in archivio), ricerca, linea archiviata a finestra aperta, salva/riapri. **Non provato:** uso col mouse.
-**Da fare, se Stefano conferma:** resto del gruppo 3 (C1-C4, A7), poi gruppo 4 (finestra unica delle famiglie, lingua unica).
+pezzo a due densità (41.20 g come in archivio), ricerca, linea archiviata a finestra aperta, salva/riapri. **Non provato:** uso col mouse. Resto: vedi (7).
 
 ## 31/12/2026 (5): Use this line e Gauge, gruppo dei menu chiuso
 
